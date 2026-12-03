@@ -1,0 +1,5 @@
+2500	28.32	70799.3	SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE
+50	17.32	865.8	TRUNCATE inventory.stock_movements, inventory.reservations, inventory.stock_holdings RESTART IDENTITY CASCADE
+10000	0.04	416.9	SELECT "inventory"."stock_holdings"."id", "inventory"."stock_holdings"."batch_id", "inventory"."stock_holdings"."product_id", "inventory"."stock_holdings"."list
+50	1.65	82.5	INSERT INTO "inventory"."stock_movements" ("id","holding_id","movement_type","quantity","source_type","source_id","reason","created_at") VALUES ($1,$2,CAST($3::
+50	1.65	82.5	INSERT INTO "inventory"."stock_holdings" ("id","batch_id","product_id","listing_id","batch_code","product_name","harvest_date","best_before","owner_type","locat

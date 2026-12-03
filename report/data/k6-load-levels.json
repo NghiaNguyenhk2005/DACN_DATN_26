@@ -1,0 +1,397 @@
+{
+  "generatedAt": "2026-12-03T16:41:22.374Z",
+  "commit": "dd449c5",
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "threads": 12,
+    "ramGB": 15.7,
+    "os": "Windows_NT 10.0.26300",
+    "node": "v22.19.0",
+    "k6": "k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)",
+    "postgres": "pgvector/pgvector:pg17 trong Docker (docker compose, farmery-db)"
+  },
+  "setup": {
+    "api": "node dist/main.js; STORAGE=memory, INVENTORY_STORAGE=prisma (tồn kho PostgreSQL, FOR UPDATE), RATE_LIMIT_ENABLED=false, VALIDATE_RESPONSES=false, DEMO_MODE=true; API mới mỗi lượt",
+    "browse": "apps/perf/scenarios/browse.js -e VUS=n: tăng 20 s, giữ 60 s, giảm 10 s; chuỗi tìm kiếm → chi tiết → truy xuất đọc catalog TRONG BỘ NHỚ (tồn khả dụng đọc từ PostgreSQL); song song 4 người mua đặt đơn nhẹ",
+    "oversell": "apps/perf/scenarios/oversell.js -e BUYERS=50 -e ROUNDS=50; API LOADTEST_BUYERS=50; tồn 8 trên PostgreSQL",
+    "aiService": "tắt (không chạy apps/ai khi đo tải); không có AI_SERVICE_URL nên tìm kiếm dùng từ khóa + từ điển khái niệm",
+    "loadGenerator": "k6 chạy cùng máy với API và PostgreSQL",
+    "thresholds": "browse: p95 < 2 s, trung vị < 3 s, lỗi < 1%; oversell: 0 bán vượt"
+  },
+  "notes": [
+    "Máy dùng chung: trong lúc đo có tiến trình khác chạy song song (biên dịch LaTeX của phiên khác, các container Docker của dự án khác); số đo chịu nhiễu nền, nhất là lượt 100 VU số 2 (p95 1112 ms, gấp ~5 lần hai lượt còn lại).",
+    "Lượt 25 VU số 1 đo lại lúc 23:39 vì lần đầu bị một tiến trình k6 sót từ lần chạy hỏng trước chạy chồng; số cũ bỏ.",
+    "Không tăng quá 200 VU: tới 200 VU vẫn đạt ngưỡng (p95 < 2 s, lỗi 0%) nhưng p95 đã gần 1 s và CPU máy khoảng 60% (đo bằng Win32_Processor.LoadPercentage giữa lượt).",
+    "Dịch vụ AI (apps/ai) tắt trong suốt phần đo tải."
+  ],
+  "levels": [
+    {
+      "vus": 25,
+      "runs": 3,
+      "browseP95MsMedian": 9.02,
+      "browseP95MsRange": [
+        7.21,
+        18.1
+      ],
+      "browseMedMsMedian": 3.19,
+      "browseErrorRateMax": 0,
+      "totalRpsMedian": 33.2,
+      "allThresholdsPassed": true
+    },
+    {
+      "vus": 50,
+      "runs": 3,
+      "browseP95MsMedian": 12.64,
+      "browseP95MsRange": [
+        9.09,
+        12.74
+      ],
+      "browseMedMsMedian": 3.54,
+      "browseErrorRateMax": 0,
+      "totalRpsMedian": 60.7,
+      "allThresholdsPassed": true
+    },
+    {
+      "vus": 100,
+      "runs": 3,
+      "browseP95MsMedian": 215.51,
+      "browseP95MsRange": [
+        183.71,
+        1112.32
+      ],
+      "browseMedMsMedian": 10.29,
+      "browseErrorRateMax": 0,
+      "totalRpsMedian": 109.7,
+      "allThresholdsPassed": true
+    },
+    {
+      "vus": 200,
+      "runs": 3,
+      "browseP95MsMedian": 954.01,
+      "browseP95MsRange": [
+        916.67,
+        960.7
+      ],
+      "browseMedMsMedian": 121.38,
+      "browseErrorRateMax": 0,
+      "totalRpsMedian": 170.7,
+      "allThresholdsPassed": true
+    }
+  ],
+  "browseRuns": [
+    {
+      "vus": 25,
+      "run": 1,
+      "k6Exit": 0,
+      "browseRequests": 2516,
+      "browseP95Ms": 18.1,
+      "browseMedMs": 5.1,
+      "browseAvgMs": 7.22,
+      "browseMaxMs": 110.65,
+      "browseErrorRate": 0,
+      "totalRequests": 3060,
+      "totalRps": 33.2,
+      "ordersCreated": 176,
+      "ordersP95Ms": 72.48,
+      "vusMax": 29,
+      "topPgQuery": {
+        "calls": 176,
+        "meanMs": 2.62,
+        "totalMs": 460.3,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "vus": 25,
+      "run": 2,
+      "k6Exit": 0,
+      "browseRequests": 2536,
+      "browseP95Ms": 7.21,
+      "browseMedMs": 2.97,
+      "browseAvgMs": 3.55,
+      "browseMaxMs": 146.4,
+      "browseErrorRate": 0,
+      "totalRequests": 3086,
+      "totalRps": 33.4,
+      "ordersCreated": 178,
+      "ordersP95Ms": 73.13,
+      "vusMax": 29,
+      "topPgQuery": {
+        "calls": 178,
+        "meanMs": 4.03,
+        "totalMs": 716.6,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "vus": 25,
+      "run": 3,
+      "k6Exit": 0,
+      "browseRequests": 2536,
+      "browseP95Ms": 9.02,
+      "browseMedMs": 3.19,
+      "browseAvgMs": 4.11,
+      "browseMaxMs": 94.63,
+      "browseErrorRate": 0,
+      "totalRequests": 3092,
+      "totalRps": 32.9,
+      "ordersCreated": 180,
+      "ordersP95Ms": 59.37,
+      "vusMax": 29,
+      "topPgQuery": {
+        "calls": 180,
+        "meanMs": 2.48,
+        "totalMs": 446.2,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "vus": 50,
+      "run": 1,
+      "k6Exit": 0,
+      "browseRequests": 5060,
+      "browseP95Ms": 12.74,
+      "browseMedMs": 3.54,
+      "browseAvgMs": 5.39,
+      "browseMaxMs": 299.5,
+      "browseErrorRate": 0,
+      "totalRequests": 5616,
+      "totalRps": 60.8,
+      "ordersCreated": 180,
+      "ordersP95Ms": 47.96,
+      "vusMax": 54,
+      "topPgQuery": {
+        "calls": 180,
+        "meanMs": 2.97,
+        "totalMs": 533.8,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "vus": 50,
+      "run": 2,
+      "k6Exit": 0,
+      "browseRequests": 5060,
+      "browseP95Ms": 9.09,
+      "browseMedMs": 3.15,
+      "browseAvgMs": 4.04,
+      "browseMaxMs": 26.19,
+      "browseErrorRate": 0,
+      "totalRequests": 5610,
+      "totalRps": 60.7,
+      "ordersCreated": 178,
+      "ordersP95Ms": 80.85,
+      "vusMax": 54,
+      "topPgQuery": {
+        "calls": 178,
+        "meanMs": 7.28,
+        "totalMs": 1296.1,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "vus": 50,
+      "run": 3,
+      "k6Exit": 0,
+      "browseRequests": 5056,
+      "browseP95Ms": 12.64,
+      "browseMedMs": 3.91,
+      "browseAvgMs": 5.31,
+      "browseMaxMs": 102.57,
+      "browseErrorRate": 0,
+      "totalRequests": 5603,
+      "totalRps": 60.6,
+      "ordersCreated": 177,
+      "ordersP95Ms": 57.47,
+      "vusMax": 54,
+      "topPgQuery": {
+        "calls": 3792,
+        "meanMs": 0.05,
+        "totalMs": 194.6,
+        "query": "SELECT listing_id, COALESCE(SUM(qty_on_hand - qty_reserved) FILTER (WHERE NOT is_locked), $1) AS available FROM inventory.stock_holdings GROUP BY listing_id"
+      }
+    },
+    {
+      "vus": 100,
+      "run": 1,
+      "k6Exit": 0,
+      "browseRequests": 9608,
+      "browseP95Ms": 215.51,
+      "browseMedMs": 8.87,
+      "browseAvgMs": 44.78,
+      "browseMaxMs": 1004.9,
+      "browseErrorRate": 0,
+      "totalRequests": 10116,
+      "totalRps": 109.7,
+      "ordersCreated": 164,
+      "ordersP95Ms": 466.85,
+      "vusMax": 104,
+      "topPgQuery": {
+        "calls": 164,
+        "meanMs": 16.12,
+        "totalMs": 2644.3,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "vus": 100,
+      "run": 2,
+      "k6Exit": 0,
+      "browseRequests": 8084,
+      "browseP95Ms": 1112.32,
+      "browseMedMs": 49.45,
+      "browseAvgMs": 192.87,
+      "browseMaxMs": 2969.5,
+      "browseErrorRate": 0,
+      "totalRequests": 8508,
+      "totalRps": 91.9,
+      "ordersCreated": 136,
+      "ordersP95Ms": 1204.36,
+      "vusMax": 104,
+      "topPgQuery": {
+        "calls": 136,
+        "meanMs": 48.79,
+        "totalMs": 6636,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "vus": 100,
+      "run": 3,
+      "k6Exit": 0,
+      "browseRequests": 9724,
+      "browseP95Ms": 183.71,
+      "browseMedMs": 10.29,
+      "browseAvgMs": 36.28,
+      "browseMaxMs": 1040.66,
+      "browseErrorRate": 0,
+      "totalRequests": 10238,
+      "totalRps": 110.5,
+      "ordersCreated": 166,
+      "ordersP95Ms": 323.2,
+      "vusMax": 104,
+      "topPgQuery": {
+        "calls": 166,
+        "meanMs": 8.48,
+        "totalMs": 1407.7,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "vus": 200,
+      "run": 1,
+      "k6Exit": 0,
+      "browseRequests": 15396,
+      "browseP95Ms": 916.67,
+      "browseMedMs": 120.59,
+      "browseAvgMs": 245.3,
+      "browseMaxMs": 1329.11,
+      "browseErrorRate": 0,
+      "totalRequests": 15850,
+      "totalRps": 170.7,
+      "ordersCreated": 146,
+      "ordersP95Ms": 643.63,
+      "vusMax": 204,
+      "topPgQuery": {
+        "calls": 146,
+        "meanMs": 30.63,
+        "totalMs": 4472.7,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "vus": 200,
+      "run": 2,
+      "k6Exit": 0,
+      "browseRequests": 15092,
+      "browseP95Ms": 960.7,
+      "browseMedMs": 121.41,
+      "browseAvgMs": 265.45,
+      "browseMaxMs": 1435.24,
+      "browseErrorRate": 0,
+      "totalRequests": 15546,
+      "totalRps": 167.8,
+      "ordersCreated": 146,
+      "ordersP95Ms": 459.45,
+      "vusMax": 204,
+      "topPgQuery": {
+        "calls": 146,
+        "meanMs": 34.51,
+        "totalMs": 5038.5,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "vus": 200,
+      "run": 3,
+      "k6Exit": 0,
+      "browseRequests": 15452,
+      "browseP95Ms": 954.01,
+      "browseMedMs": 121.38,
+      "browseAvgMs": 242.48,
+      "browseMaxMs": 1504.45,
+      "browseErrorRate": 0,
+      "totalRequests": 15903,
+      "totalRps": 172.3,
+      "ordersCreated": 145,
+      "ordersP95Ms": 681.03,
+      "vusMax": 204,
+      "topPgQuery": {
+        "calls": 145,
+        "meanMs": 41.92,
+        "totalMs": 6078.1,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    }
+  ],
+  "oversellRuns": [
+    {
+      "run": 1,
+      "k6Exit": 0,
+      "accepted": 180,
+      "rejectedStockConflict": 2320,
+      "unexpectedStatus": 0,
+      "oversellViolations": 0,
+      "reservedMatchesAccepted": 1,
+      "ordersP95Ms": 399.89,
+      "topPgQuery": {
+        "calls": 2500,
+        "meanMs": 28.32,
+        "totalMs": 70799.3,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "run": 2,
+      "k6Exit": 0,
+      "accepted": 184,
+      "rejectedStockConflict": 2316,
+      "unexpectedStatus": 0,
+      "oversellViolations": 0,
+      "reservedMatchesAccepted": 1,
+      "ordersP95Ms": 372.47,
+      "topPgQuery": {
+        "calls": 2500,
+        "meanMs": 25.86,
+        "totalMs": 64642.6,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    },
+    {
+      "run": 3,
+      "k6Exit": 0,
+      "accepted": 197,
+      "rejectedStockConflict": 2303,
+      "unexpectedStatus": 0,
+      "oversellViolations": 0,
+      "reservedMatchesAccepted": 1,
+      "ordersP95Ms": 382.33,
+      "topPgQuery": {
+        "calls": 2500,
+        "meanMs": 27.89,
+        "totalMs": 69718.3,
+        "query": "SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE"
+      }
+    }
+  ]
+}
