@@ -122,4 +122,30 @@ Farmery xét bốn nhóm bài toán AI hỗ trợ ra quyết định, trong đó
 
 \textbf{Dự báo giá.} Đây là bài toán chuỗi thời gian, kết hợp mô hình thống kê (ARIMA, SARIMA) với học máy khi dữ liệu đủ lớn \parencite{hyndman2021forecasting}; giúp nhân viên thu mua quyết định mua lô nào, giá nào và đặt giá bán lẻ còn lãi sau hao hụt. Hướng này đã được kiểm chứng: Ninjacart dự báo nhu cầu bằng học máy \parencite{ninjacart}, Farm2Market công bố độ chính xác khoảng 82\% \parencite{farm2market_2025}. Dự báo nhu cầu cần dữ liệu giao dịch mà nền tảng mới chưa có nên để ở hướng phát triển. Dữ liệu mở về nông sản rất hạn chế: mục ``Nông nghiệp'' trên Cổng dữ liệu mở quốc gia chỉ có hai bộ dữ liệu \parencite{opendata_govvn}, còn số liệu của Cục Thống kê theo quý và năm \parencite{cucthongke_nongnghiep} chỉ đủ dựng đường nền theo mùa vụ. Do đó \label{subsec:nguondulieunongsan}hướng khả thi kết hợp ba lớp: số liệu vĩ mô làm đường nền, trong đó giá nhà sản xuất theo tháng của FAOSTAT \parencite{faostat_producerprices} là nguồn huấn luyện duy nhất đủ dài, còn bản tin giá tuần của Trung tâm Khuyến nông Lâm Đồng \parencite{khuyennong_lamdong_gia} mới có vài tuần liên tục nên chỉ làm bằng chứng giá trong nước; dữ liệu Farmery tích lũy (giai đoạn đầu dùng phương pháp thống kê đơn giản theo mùa vụ); hệ thống truy xuất quốc gia dùng để chuẩn hóa lược đồ định danh chứ không để lấy dữ liệu huấn luyện. Hạn chế này được nêu lại khi đánh giá ở Chương~\ref{chap:danhgia}.
 
+\textbf{Các họ mô hình dự báo chuỗi thời gian.}\label{subsec:mohinhdubao} Gọi $y_t$ là giá của một mặt hàng ở tháng $t$, $m = 12$ là chu kỳ mùa vụ theo năm và $\hat{y}_{T+h|T}$ là giá dự báo cho $h$ tháng sau, chỉ dùng dữ liệu tới tháng $T$. Đồ án xét bốn mô hình đại diện cho bốn cách tiếp cận \parencite{hyndman2021forecasting}:
+\begin{itemize}
+    \item \textbf{Seasonal naive (mốc so sánh).} Lấy giá cùng tháng của năm gần nhất: $\hat{y}_{T+h|T} = y_{T+h-m}$ (với $h \le m$). Mô hình không học gì nhưng nắm được mùa vụ, nên là mốc tối thiểu: mô hình nào không thắng mốc này thì không đáng triển khai.
+    \item \textbf{SARIMA (thống kê cổ điển).} Mở rộng ARIMA của Box--Jenkins \parencite{box2015time} thêm phần mùa vụ, ký hiệu $\text{SARIMA}(p,d,q)(P,D,Q)_m$:
+    \[
+        \phi_p(B)\,\Phi_P(B^m)\,(1-B)^d\,(1-B^m)^D\,y_t = \theta_q(B)\,\Theta_Q(B^m)\,\varepsilon_t ,
+    \]
+    trong đó $B$ là toán tử lùi ($B y_t = y_{t-1}$), $(1-B)^d$ và $(1-B^m)^D$ là sai phân thường và sai phân mùa vụ để khử xu hướng và mùa, $\phi, \Phi$ là đa thức tự hồi quy, $\theta, \Theta$ là đa thức trung bình trượt, $\varepsilon_t$ là nhiễu trắng. Ưu điểm là ít tham số, ước lượng được trên chuỗi ngắn và có khoảng dự báo theo lý thuyết; hạn chế là giả định quan hệ tuyến tính và cấu trúc ổn định theo thời gian.
+    \item \textbf{Prophet (mô hình cộng tính).} Tách chuỗi thành các thành phần cộng lại \parencite{taylor2018prophet}: $y_t = g(t) + s(t) + h(t) + \varepsilon_t$, với $g(t)$ là xu hướng tuyến tính từng khúc (tự tìm điểm đổi xu hướng), $s(t)$ là mùa vụ biểu diễn bằng chuỗi Fourier, $h(t)$ là hiệu ứng ngày lễ. Prophet được thiết kế cho dữ liệu theo ngày nhiều năm, ít cần chỉnh tham số và dễ giải thích từng thành phần; với chuỗi theo tháng chỉ khoảng 150 điểm, các điểm đổi xu hướng dễ bị khớp quá mức.
+    \item \textbf{LightGBM (học máy trên đặc trưng trễ).} Bài toán dự báo được chuyển thành hồi quy có giám sát: đặc trưng là các giá trễ $y_{t-1}, \ldots, y_{t-11}$, tháng trong năm, tháng của điểm cần dự báo; nhãn là thay đổi giá sau $h$ tháng. LightGBM là cây quyết định tăng cường theo gradient \parencite{ke2017lightgbm}, học được quan hệ phi tuyến và tương tác giữa đặc trưng, là thành phần chính của nhiều lời giải đứng đầu cuộc thi dự báo M5 \parencite{makridakis2022m5}. Đổi lại cần đủ mẫu để không khớp quá mức, và không tự có khoảng dự báo: phải huấn luyện thêm mô hình phân vị (quantile) 10\% và 90\%.
+\end{itemize}
+Các mô hình học sâu (LSTM, Transformer cho chuỗi thời gian) không được xét vì cần lượng dữ liệu lớn hơn nhiều so với vài trăm điểm theo tháng; kết quả các cuộc thi dự báo M4 cho thấy trên chuỗi ngắn có mùa vụ, phương pháp thống kê và kết hợp đơn giản vẫn rất cạnh tranh \parencite{makridakis2020m4}.
+
+\textbf{Chỉ số đánh giá dự báo.}\label{subsec:chisodubao} Với $n$ điểm kiểm tra có giá thật $y_t$ và giá dự báo $\hat{y}_t$:
+\begin{itemize}
+    \item \textbf{MAPE} (sai số phần trăm tuyệt đối trung bình) đọc trực tiếp theo phần trăm, dễ hiểu với nhân viên thu mua:
+    \[
+        \text{MAPE} = \frac{100\%}{n}\sum_{t=1}^{n}\left|\frac{y_t - \hat{y}_t}{y_t}\right| .
+    \]
+    \item \textbf{MASE} (sai số tuyệt đối có thang đo) chia sai số của mô hình cho sai số trung bình của seasonal naive trên tập huấn luyện \parencite{hyndman2006mase}; MASE dưới 1 nghĩa là mô hình tốt hơn mốc, so được giữa các mặt hàng có mức giá khác nhau:
+    \[
+        \text{MASE} = \frac{\frac{1}{n}\sum_{t=1}^{n}\left|y_t - \hat{y}_t\right|}{\frac{1}{T-m}\sum_{t=m+1}^{T}\left|y_t - y_{t-m}\right|} .
+    \]
+    \item \textbf{Độ phủ khoảng dự báo 80\%}: tỷ lệ điểm kiểm tra có giá thật nằm trong khoảng $[\hat{y}^{\text{thấp}}_t, \hat{y}^{\text{cao}}_t]$ mà mô hình đưa ra. Độ phủ gần 80\% là khoảng đáng tin; cao hơn nhiều là khoảng quá rộng (an toàn nhưng ít giá trị), thấp hơn nhiều là khoảng quá hẹp (tự tin sai).
+\end{itemize}
+
 \textbf{Giám sát dấu hiệu bất thường.} Các kỹ thuật học máy (thống kê, phân loại, phân cụm \parencite{chandola2009anomaly}) cần lưu lượng giao dịch lớn và tập nhãn gian lận đã xác nhận --- hai điều kiện nền tảng mới chưa có, nên không kiểm chứng được bằng số đo (mục~\ref{sec:muctieudanhgia}). Trong đồ án, Farmery dùng \emph{luật ngưỡng} do quản trị viên cấu hình (nhiều đánh giá năm sao cùng người mua trong thời gian ngắn, tỷ lệ hủy đơn vượt mức, giá lệch quá biên độ so với trung vị danh mục) làm lớp cảnh báo trước khi nhân sự xem xét; thay bằng học máy khi đủ dữ liệu được để ở hướng phát triển (Chương~\ref{chap:ketluan}).
