@@ -68,9 +68,9 @@ def fc_seasonal_naive(y: pd.Series, h: int):
     return np.array([vals[len(vals) - SEASON + (k % SEASON)] for k in range(h)]), None, None
 
 
-def fc_sarima(y: pd.Series, h: int):
+def fc_sarima(y: pd.Series, h: int, order=(1, 1, 1), seasonal=(0, 1, 1)):
     ly = np.log(y.to_numpy())
-    res = SARIMAX(ly, order=(1, 1, 1), seasonal_order=(0, 1, 1, SEASON),
+    res = SARIMAX(ly, order=order, seasonal_order=(*seasonal, SEASON),
                   enforce_stationarity=False, enforce_invertibility=False).fit(disp=False)
     f = res.get_forecast(h)
     ci = f.conf_int(alpha=0.2)
@@ -93,7 +93,7 @@ def _lag_features(ly: np.ndarray, month: np.ndarray, t: int) -> list[float]:
     return lags + [ly[t], month[t], float(month[t] in (1, 2))]
 
 
-def fc_lightgbm(y: pd.Series, h: int):
+def fc_lightgbm(y: pd.Series, h: int, **params):
     ly = np.log(y.to_numpy())
     month = y.index.month.to_numpy()
     n = len(ly)
@@ -108,6 +108,7 @@ def fc_lightgbm(y: pd.Series, h: int):
         x_last = np.array(last + [float(y.index[-1].month - 1 + k) % 12 + 1]).reshape(1, -1)
         common = dict(n_estimators=200, learning_rate=0.05, num_leaves=8, min_child_samples=5,
                       subsample=0.8, subsample_freq=1, colsample_bytree=0.8, random_state=0, verbose=-1)
+        common.update(params)
         mid = lgb.LGBMRegressor(objective="regression", **common).fit(X, t_target).predict(x_last)[0]
         q10 = lgb.LGBMRegressor(objective="quantile", alpha=0.1, **common).fit(X, t_target).predict(x_last)[0]
         q90 = lgb.LGBMRegressor(objective="quantile", alpha=0.9, **common).fit(X, t_target).predict(x_last)[0]
