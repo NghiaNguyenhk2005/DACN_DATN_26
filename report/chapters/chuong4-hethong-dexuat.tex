@@ -129,9 +129,9 @@ Chế tài tăng dần: ẩn sản phẩm và yêu cầu phân loại lại; tá
 \noindent\textbf{6. Bán sỉ (B2B).}
 \begin{itemize}
     \item \emph{Báo giá:} nhà cung cấp công bố bảng giá bậc, MOQ và lịch giao. Doanh nghiệp mua sỉ gửi yêu cầu báo giá (RFQ); nếu chưa đạt MOQ, hệ thống gợi ý gộp đơn hoặc chuyển sang bán lẻ. Nhà cung cấp phản hồi một báo giá (FR6.2); bên mua chấp nhận hoặc từ chối.
-    \item \emph{Hợp đồng và giao hàng:} khi chấp nhận, hệ thống sinh hợp đồng một lần từ mẫu chuẩn kèm phạt vi phạm, điều khoản thanh toán và mã băm; hai bên \emph{xác nhận giao kết} bằng mã dùng một lần qua email, hệ thống lưu tài khoản, thời điểm và mã băm văn bản. Nhà cung cấp tự giao hoặc thuê 3PL một đợt, xuất hóa đơn; bên mua xác nhận nhận hàng rồi thanh toán qua cổng, mọi lần thanh toán đơn sỉ đều qua bước xác thực nâng (FR7.5); Farmery ghi hoa hồng và xuất hóa đơn dịch vụ.
-    \item \emph{Đã bỏ khỏi phạm vi:} thương lượng nhiều vòng, nhiều phiên bản hợp đồng, giao nhiều đợt, ký quỹ và khấu trừ thuế thay (FR6.2, FR6.3, FR6.5, FR7.3, FR7.4), vì đồ án dồn nguồn lực cho trục bán lẻ và chưa có khách sỉ thật để kiểm chứng các biến thể này.
-    \item \emph{Ngoại lệ:} giao thiếu hoặc trễ thì phạt theo hợp đồng và ghi vào uy tín; bên mua chậm thanh toán thì nhắc và có thể tạm khóa RFQ mới; từ chối một phần thì hàng về đúng dòng tồn nguồn, tranh chấp xử lý theo hợp đồng (FR10.3).
+    \item \emph{Hợp đồng và giao hàng:} khi chấp nhận, hệ thống sinh hợp đồng một lần từ mẫu chuẩn kèm phạt vi phạm, điều khoản thanh toán và mã băm; hai bên \emph{xác nhận giao kết} bằng mã dùng một lần qua email, hệ thống lưu tài khoản, thời điểm và mã băm văn bản. Ngay sau khi ký, bên mua thanh toán toàn bộ giá trị hợp đồng qua cổng (bản giả lập), qua bước xác thực nâng (FR7.5); sau đó nhà cung cấp tự giao hoặc thuê 3PL giao một đợt và xuất hóa đơn; Farmery ghi hoa hồng và xuất hóa đơn dịch vụ.
+    \item \emph{Đã bỏ khỏi phạm vi:} thương lượng nhiều vòng, nhiều phiên bản hợp đồng, giao nhiều đợt, ký quỹ và khấu trừ thuế thay (FR6.2, FR6.3, FR6.5, FR7.3, FR7.4), vì đồ án dồn nguồn lực cho trục bán lẻ và chưa có khách sỉ thật để kiểm chứng các biến thể này; riêng ký quỹ không còn cần vì đơn sỉ thanh toán toàn bộ ngay sau khi ký, không có khoản tiền giữ theo mốc giao.
+    \item \emph{Ngoại lệ:} giao thiếu hoặc trễ thì phạt theo hợp đồng và ghi vào uy tín; thanh toán thất bại hoặc quá hạn sau khi ký thì hợp đồng không được thực hiện và phần hàng giữ chỗ được nhả về dòng tồn của nhà cung cấp; từ chối một phần thì hàng về đúng dòng tồn nguồn, tranh chấp xử lý theo hợp đồng (FR10.3).
 \end{itemize}
 
 \noindent\textbf{7. Quản lý tồn kho theo dòng tồn.}
@@ -143,7 +143,7 @@ Chế tài tăng dần: ẩn sản phẩm và yêu cầu phân loại lại; tá
 
 \noindent\textbf{8. Giao hàng đơn lẻ ba chặng.}
 \begin{itemize}
-    \item \emph{Chặng đầu} (nông hộ về kho sơ chế): nhà cung cấp tự đưa. \emph{Chặng giữa} (Lâm Đồng về TP.HCM, khoảng ba trăm ki-lô-mét): xe lạnh thuê theo chuyến cố định, mỗi \emph{chuyến trung chuyển} có danh sách đơn lập sau giờ chốt, nhân viên kho cập nhật lúc rời kho và lúc bàn giao. \emph{Chặng cuối:} 3PL nội thành giao; bản hiện thực do nhân viên vận hành chuyển trạng thái, còn kết nối GHN thật (tạo vận đơn, nhận cập nhật trạng thái) \emph{chỉ thiết kế}.
+    \item \emph{Chặng đầu} (nông hộ về kho sơ chế): nhà cung cấp tự đưa. \emph{Chặng giữa} (Lâm Đồng về TP.HCM, khoảng ba trăm ki-lô-mét): xe lạnh thuê theo chuyến cố định, mỗi \emph{chuyến trung chuyển} có danh sách đơn lập sau giờ chốt, nhân viên kho cập nhật lúc rời kho và lúc bàn giao. \emph{Chặng cuối:} 3PL nội thành giao. Bản hiện thực không kết nối đơn vị vận chuyển: nhân viên kho và nhân viên vận hành tự chuyển bước trên cả ba chặng; kết nối GHN (tạo vận đơn, nhận cập nhật trạng thái) \emph{chỉ thiết kế}.
     \item Phí giao gồm cước 3PL và phần bù chặng giữa chia theo đơn, miễn khi vượt ngưỡng. Đơn sỉ không qua ba chặng này.
 \end{itemize}
 
@@ -182,7 +182,8 @@ Báo cáo mô tả hệ thống theo phạm vi sẽ hoàn thiện trước buổ
 \bottomrule
 \endfoot
 \multicolumn{3}{l}{\cellcolor{tblaltbg}\textbf{Chỉ thiết kế: đã có thiết kế ở Chương~\ref{chap:phantich}, cố ý chưa hiện thực}} \\
-Kết nối thật cổng thanh toán VNPay (môi trường thử nghiệm, thông báo kết quả thanh toán; FR7.1) và GHN (vận đơn, cập nhật trạng thái; FR8.1) & Đã hiện thực bản giả lập sau cùng giao diện tích hợp, đủ cho COD, hoàn tiền, trạng thái chặng cuối; kết nối thật phụ thuộc dịch vụ bên ngoài và không có chỉ số ở Chương~\ref{chap:danhgia} & Tài khoản môi trường thử nghiệm, địa chỉ công khai nhận thông báo từ đối tác \\
+Kết nối thật cổng thanh toán VNPay (môi trường thử nghiệm, thông báo kết quả thanh toán; FR7.1) & Đã hiện thực bản giả lập sau cùng giao diện tích hợp, đủ cho thanh toán đơn lẻ, đơn sỉ, COD, hoàn tiền; kết nối thật phụ thuộc dịch vụ bên ngoài và không có chỉ số ở Chương~\ref{chap:danhgia} & Tài khoản môi trường thử nghiệm, địa chỉ công khai nhận thông báo từ cổng \\
+Kết nối GHN: tạo vận đơn, nhận cập nhật trạng thái chặng cuối (FR8.1) & Không có bản giả lập vận chuyển; giao ba chặng do nhân viên kho và nhân viên vận hành tự chuyển bước & Tài khoản GHN, địa chỉ công khai nhận cập nhật trạng thái \\
 Cảnh báo chứng nhận sắp hết hạn, tồn thấp (FR11.2, FR3.3) & Sự kiện chứng nhận hết hạn và tồn thấp đã được phát; chưa nối vào kênh thông báo & Thêm lịch quét, nối kênh thông báo \\
 Hiển thị dự báo giá cho nhân viên thu mua (FR12.2) & Mô hình chạy offline, đo sai số trên giá công khai; chưa có giá nội bộ & Sai số đạt ngưỡng trên dữ liệu nội bộ \\
 Ghi nhật ký canh tác ngoại tuyến: hàng đợi trên máy, tự gửi lại khi có mạng, chống ghi trùng (NFR7.3) & Cần service worker và hàng đợi bền; hiện có bản nháp biểu mẫu trên máy và trang báo mất mạng & Kiểm thử đồng bộ không trùng trên hai điện thoại thật \\
@@ -222,7 +223,7 @@ Farmery là nền tảng thương mại điện tử chuyên biệt cho nông s�
 
 Hệ thống có năm khối chức năng: \emph{nền tảng chung} (tài khoản, phân quyền, thông báo, tệp: FR1, FR11); \emph{nguồn cung} (hồ sơ nhà cung cấp, chứng nhận, sản phẩm, truy xuất, tồn kho: FR2--FR4); \emph{giao dịch} (bán sỉ, bán lẻ, thu mua và kho, thanh toán: FR5--FR7, FR13); \emph{sau bán} (giao hàng, đổi trả, đánh giá: FR5.5, FR8, FR9); \emph{vận hành và hỗ trợ quyết định} (quản trị, AI: FR10, FR12).
 
-Người dùng truy cập qua hai ứng dụng web riêng cùng gọi một API. \emph{Ứng dụng mua hàng} (khách vãng lai, khách lẻ, khách sỉ, nhà cung cấp) là ứng dụng web cài đặt được (PWA): mở bằng đường dẫn, cài được lên màn hình chính, biểu mẫu nhật ký giữ bản nháp trên máy khi sóng yếu, còn ghi và đồng bộ ngoại tuyến \emph{chỉ thiết kế} (NFR7.3); trang truy xuất và trang sản phẩm dựng sẵn phía máy chủ để mở nhanh khi quét QR và để máy tìm kiếm lập chỉ mục. \emph{Ứng dụng nội bộ} cho sáu vai trò nhân sự, bắt buộc xác thực hai lớp (NFR3.6). Tách hai ứng dụng giữ ứng dụng mua hàng nhẹ và không để màn hình quyền cao tải xuống máy người dùng ngoài. Hình~\ref{fig:c4-ngucanh} là sơ đồ ngữ cảnh (C4 mức 1~\cite{brown_c4model}); hai mức sau ở mục~\ref{sec:kientruc}. Mười hệ thống bên ngoài chia ba nhóm: ba có trong bản hiện thực, đứng sau giao diện tích hợp (cổng thanh toán và hóa đơn điện tử giả lập, email); GHN có bản giả lập, kết nối thật \emph{chỉ thiết kế}; sáu còn lại là \emph{hướng phát triển} (Web Push, SMS, TraceViet, tổ chức chứng thực chữ ký số, đăng nhập Google, Facebook).
+Người dùng truy cập qua hai ứng dụng web riêng cùng gọi một API. \emph{Ứng dụng mua hàng} (khách vãng lai, khách lẻ, khách sỉ, nhà cung cấp) là ứng dụng web cài đặt được (PWA): mở bằng đường dẫn, cài được lên màn hình chính, biểu mẫu nhật ký giữ bản nháp trên máy khi sóng yếu, còn ghi và đồng bộ ngoại tuyến \emph{chỉ thiết kế} (NFR7.3); trang truy xuất và trang sản phẩm dựng sẵn phía máy chủ để mở nhanh khi quét QR và để máy tìm kiếm lập chỉ mục. \emph{Ứng dụng nội bộ} cho sáu vai trò nhân sự, bắt buộc xác thực hai lớp (NFR3.6). Tách hai ứng dụng giữ ứng dụng mua hàng nhẹ và không để màn hình quyền cao tải xuống máy người dùng ngoài. Hình~\ref{fig:c4-ngucanh} là sơ đồ ngữ cảnh (C4 mức 1~\cite{brown_c4model}); hai mức sau ở mục~\ref{sec:kientruc}. Mười hệ thống bên ngoài chia ba nhóm: ba có trong bản hiện thực, đứng sau giao diện tích hợp (cổng thanh toán và hóa đơn điện tử giả lập, email); kết nối GHN \emph{chỉ thiết kế}; sáu còn lại là \emph{hướng phát triển} (Web Push, SMS, TraceViet, tổ chức chứng thực chữ ký số, đăng nhập Google, Facebook).
 
 \begin{figure}[H]
 \centering
@@ -291,7 +292,7 @@ Bảng~\ref{tab:personas} trình bày bốn persona theo cách tiếp cận pers
 
 \begingroup
 \tblsetup\tblzebra
-\begin{longtable}{L{2.60cm} L{3.90cm} L{4.20cm} L{4.20cm}}
+\begin{longtable}{L{2.50cm} L{3.70cm} L{4.10cm} L{4.10cm}}
 \caption{Bốn persona đại diện}
 \label{tab:personas} \\
 \toprule
@@ -375,7 +376,7 @@ FR1.7 & Khách và nhà cung cấp tự chọn bật xác thực hai lớp bằn
 FR2.1 & Thiết lập hồ sơ (tên, ảnh, mô tả, vùng trồng); hồ sơ là trang nguồn gốc công khai, không phải gian hàng riêng. \\
 FR2.2 & Báo cáo doanh thu, số đơn, sản phẩm bán chạy cho nhà cung cấp \emph{(hướng phát triển)}. \\
 FR2.3 & Nhà cung cấp theo dõi tồn kho của mình theo lô (chi tiết ở FR13). \\
-FR2.4 & Khai báo loại người bán cho nghĩa vụ thuế (tự sản xuất; hộ hoặc cá nhân kinh doanh; doanh nghiệp hoặc hợp tác xã) và nhóm thuế sản phẩm, kiểm duyệt viên xác nhận; dùng cho hóa đơn (FR7.2) và khấu trừ thuế (FR7.4). \\
+FR2.4 & Khai báo loại người bán cho nghĩa vụ thuế (tự sản xuất; hộ hoặc cá nhân kinh doanh; doanh nghiệp hoặc hợp tác xã) và nhóm thuế sản phẩm, kiểm duyệt viên xác nhận; dùng cho hóa đơn (FR7.2). \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR3. Chứng nhận chất lượng}} \\
 FR3.1 & Tải lên chứng nhận VietGAP, GlobalGAP, hữu cơ, OCOP, HACCP kèm tệp, mã số, cơ quan cấp, ngày hết hạn. \\
 FR3.2 & Kiểm duyệt viên duyệt hoặc từ chối chứng nhận trước khi hiển thị công khai. \\
@@ -399,17 +400,17 @@ FR5.7 & Đăng ký nhận thông báo khi sản phẩm có hàng hoặc vào mù
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR6. Bán sỉ (B2B)}} \\
 FR6.1 & Doanh nghiệp mua sỉ gửi RFQ cho một hoặc nhiều nhà cung cấp, nêu số lượng, thời gian giao, tiêu chuẩn chất lượng. \\
 FR6.2 & Nhà cung cấp phản hồi một báo giá (giá bậc, số lượng, ngày giao); bên mua chấp nhận hoặc từ chối; thương lượng nhiều vòng \emph{(đã bỏ khỏi phạm vi)}. \\
-FR6.3 & Khi báo giá được chấp nhận, hệ thống sinh hợp đồng một lần từ mẫu chuẩn; hai bên xác nhận giao kết bằng mã dùng một lần qua email, hệ thống lưu tài khoản, thời điểm, mã băm văn bản; giao một đợt, thanh toán qua cổng khi bên mua xác nhận nhận hàng; nhiều phiên bản hợp đồng \emph{(đã bỏ khỏi phạm vi)}. \\
+FR6.3 & Khi báo giá được chấp nhận, hệ thống sinh hợp đồng một lần từ mẫu chuẩn; hai bên xác nhận giao kết bằng mã dùng một lần qua email, hệ thống lưu tài khoản, thời điểm, mã băm văn bản; bên mua thanh toán toàn bộ qua cổng ngay sau khi ký, rồi nhà cung cấp giao một đợt; nhiều phiên bản hợp đồng \emph{(đã bỏ khỏi phạm vi)}. \\
 FR6.4 & Tự áp khung giá sỉ khi đạt MOQ thỏa thuận trong hợp đồng. \\
 FR6.5 & Lịch giao nhiều đợt trên một hợp đồng \emph{(đã bỏ khỏi phạm vi)}; mỗi hợp đồng giao một đợt. \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR7. Thanh toán, hóa đơn và thuế}} \\
 FR7.1 & Chuyển khoản, VietQR, ví điện tử qua cổng trung gian được cấp phép, và COD có điều kiện; hoàn tiền qua cổng theo quyết định khiếu nại. Bản hiện thực dùng cổng giả lập; kết nối VNPay thử nghiệm và IPN \emph{(chỉ thiết kế)}. \\
 FR7.2 & Phát hành hóa đơn điện tử cho đơn lẻ khi hoàn tất, kèm mã tra cứu (bản giả lập); kết nối nhà cung cấp thật \emph{(hướng phát triển)}. \\
-FR7.3 & Ký quỹ cho đơn sỉ vượt ngưỡng: tiền giữ tại cổng trung gian, giải ngân sau khi bên mua xác nhận nhận đủ hàng \emph{(đã bỏ khỏi phạm vi)}; đơn sỉ thanh toán sau khi bên mua xác nhận nhận hàng. \\
+FR7.3 & Ký quỹ cho đơn sỉ vượt ngưỡng \emph{(đã bỏ khỏi phạm vi)}: đơn sỉ thanh toán toàn bộ ngay sau khi ký và giao một đợt, không có khoản tiền giữ theo mốc giao. \\
 FR7.4 & Đối soát đơn sỉ: tính hoa hồng, xuất hóa đơn dịch vụ; khấu trừ và nộp thuế thay nhà cung cấp là hộ, cá nhân kinh doanh \emph{(đã bỏ khỏi phạm vi)}. \\
 FR7.5 & Xác thực nâng khi thanh toán: đơn lẻ có giá trị từ ngưỡng cấu hình (mặc định 2.000.000 đ) và mọi lần thanh toán đơn sỉ chỉ được thực hiện sau khi người mua nhập đúng mã dùng một lần gửi qua email, hoặc mã TOTP nếu tài khoản đã bật (FR1.7); kết quả xác thực gắn với phiên và đơn, chỉ dùng một lần (NFR3.7). \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR8. Giao hàng và khiếu nại}} \\
-FR8.1 & Giao đơn lẻ ba chặng: nhà cung cấp tự đưa hàng về kho; nhân viên kho lập chuyến trung chuyển xe lạnh sau giờ chốt và cập nhật trạng thái; chặng cuối giao theo khung giờ khách chọn, nhân viên vận hành chuyển trạng thái; kết nối GHN thật để tạo vận đơn và nhận cập nhật trạng thái \emph{(chỉ thiết kế)}. \\
+FR8.1 & Giao đơn lẻ ba chặng: nhà cung cấp tự đưa hàng về kho; nhân viên kho lập chuyến trung chuyển xe lạnh sau giờ chốt và cập nhật trạng thái; chặng cuối giao theo khung giờ khách chọn, nhân viên vận hành chuyển trạng thái; kết nối GHN để tạo vận đơn và nhận cập nhật trạng thái \emph{(chỉ thiết kế)}. \\
 FR8.2 & Tính phí giao gồm cước 3PL và phần bù chặng giữa, miễn khi vượt ngưỡng, hiển thị trước khi xác nhận đơn. \\
 FR8.3 & Đổi trả, hoàn tiền, khiếu nại theo chính sách: thời hạn theo nhóm hàng, minh chứng ảnh hoặc video, hoàn tiền không cần trả hàng dưới ngưỡng (ghi bút toán hủy); quyết định trong thời hạn cam kết (FR10.3). \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR9. Tương tác người dùng}} \\
