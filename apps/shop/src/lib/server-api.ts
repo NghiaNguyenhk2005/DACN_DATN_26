@@ -6,6 +6,9 @@ import { API_URL } from "@/lib/api";
 
 // API nhận IP từ shop khi cả hai dịch vụ đều nằm sau các tuyến proxy tin cậy.
 
+// Máy chủ shop gọi API qua địa chỉ nội bộ khi có (Docker: http://api:4000/api); trình duyệt vẫn dùng NEXT_PUBLIC_API_URL.
+const SERVER_API_URL = process.env.API_INTERNAL_URL || API_URL;
+
 /**
  * Số tầng proxy đứng TRƯỚC shop (nginx, load balancer) mà ta tin. X-Forwarded-For có dạng "khách, proxy1, proxy2":
  * mỗi proxy thêm IP của bên gọi vào cuối, nên chỉ phần thêm bởi proxy tin cậy mới đáng tin, phần đầu do khách tự khai.
@@ -33,7 +36,9 @@ export async function getClientIp(): Promise<string | null> {
  * tính theo từng khách thay vì theo cả shop.
  */
 export function createServerClient(token?: string | null): ApiClient {
-  const client = createApiClient(token ? { baseUrl: API_URL, getToken: () => token } : { baseUrl: API_URL });
+  const client = createApiClient(
+    token ? { baseUrl: SERVER_API_URL, getToken: () => token } : { baseUrl: SERVER_API_URL },
+  );
   client.use({
     async onRequest({ request }) {
       const ip = await getClientIp();
