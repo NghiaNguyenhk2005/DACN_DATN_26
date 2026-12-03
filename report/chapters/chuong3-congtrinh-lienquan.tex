@@ -8,7 +8,7 @@ Chương này khảo sát các nghiên cứu đã công bố (mục~\ref{sec:ngh
 
 Bốn công trình dưới đây mỗi công trình soi vào một khía cạnh của bài toán:
 \begin{itemize}
-    \item \textbf{Nền tảng thương mại điện tử và nông hộ nhỏ.} Morepje và cộng sự (2024) tổng quan giai đoạn 2010--2024 tại châu Phi hạ Sahara: nền tảng số cải thiện tiếp cận thị trường, giúp bán giá tốt hơn và giảm tổn thất sau thu hoạch, nhưng còn hai rào cản dai dẳng là hạ tầng số thiếu và trình độ số của nông dân thấp \parencite{morepje2024ecommerce}. \emph{Liên hệ:} hai rào cản này trùng khó khăn của nhóm nhà cung cấp (mục~\ref{sec:doituongnguoidung}) và là căn cứ cho yêu cầu giao diện tối giản (NFR6); các nền tảng trong nghiên cứu thuần trung gian nên nông dân vẫn tự đóng gói và giao đơn nhỏ --- đúng chỗ luồng bán lẻ 1P nhắm tới.
+    \item \textbf{Nền tảng thương mại điện tử và nông hộ nhỏ.} Morepje và cộng sự (2024) tổng quan giai đoạn 2010--2024 tại châu Phi hạ Sahara: nền tảng số cải thiện tiếp cận thị trường, giúp bán giá tốt hơn và giảm tổn thất sau thu hoạch, nhưng còn hai rào cản dai dẳng là hạ tầng số thiếu và trình độ số của nông dân thấp \parencite{morepje2024ecommerce}. \emph{Liên hệ:} hai rào cản này trùng khó khăn của nhóm nhà cung cấp (mục~\ref{sec:doituongnguoidung}) và là căn cứ cho yêu cầu giao diện tối giản (NFR6); các nền tảng trong nghiên cứu thuần trung gian nên nông dân vẫn tự đóng gói và giao đơn nhỏ, đúng chỗ luồng bán lẻ 1P nhắm tới.
     \item \textbf{Chuẩn định danh cho truy xuất nguồn gốc.} Keogh và cộng sự (2020) kết luận chuẩn GS1 kết hợp blockchain, dù cần thiết, \emph{không tự giải quyết} bất cân xứng thông tin vì chuẩn không bảo đảm dữ liệu đưa vào là đúng \parencite{keogh2020blockchain}. \emph{Liên hệ:} lập luận nền cho việc dùng nguyên lý GS1 trên cơ sở dữ liệu tập trung (mục~\ref{subsec:gs1blockchain}) và đặt kiểm duyệt chứng nhận của con người làm lớp bảo đảm dữ liệu đầu vào.
     \item \textbf{Học máy trong dự báo giá nông sản.} Tran và cộng sự (2023) ghi nhận tiềm năng nhưng chỉ ra hạn chế về chất lượng và độ dài chuỗi dữ liệu lịch sử \parencite{tran2023pricepredict}. \emph{Liên hệ:} căn cứ để ưu tiên mô hình chuỗi thời gian có thành phần mùa vụ thay vì học sâu, đánh giá offline trên dữ liệu giá công khai (mục~\ref{sec:giaiphapcongnghe}).
     \item \textbf{Đề xuất tích hợp gần nhất.} Farm2Market (2025) kết hợp blockchain, ký quỹ smart contract, AI dự báo giá (độ chính xác khoảng 82\%) và QR truy xuất \parencite{farm2market_2025}. \emph{Liên hệ:} mới dừng ở đề xuất, chưa có dữ liệu vận hành và không phục vụ song song bán lẻ và bán sỉ; con số 82\% là mốc để Farmery đặt ngưỡng dự báo giá thấp hơn một chút (Phụ lục~E).
@@ -49,7 +49,7 @@ Buudien.vn, VIPO Mall & Chuyên nông sản, B2B và xuất khẩu, 3P & Hạ t�
 \subsection{Các nền tảng quốc tế}
 \label{subsec:sosanhquocte}
 
-Ba nền tảng quốc tế minh họa các hướng số hóa nông nghiệp đã kiểm chứng thương mại, mỗi nền tảng đều có giới hạn mà Farmery nhắm khắc phục. \textbf{e-Choupal} (ITC, Ấn Độ, từ 2000) dùng kiosk internet tại làng để bỏ tầng trung gian, tăng thu nhập nông dân tới 50\% ở quy mô khoảng 4 triệu nông dân \parencite{business_standard_2020_echoupal}, nhưng chỉ phục vụ chuỗi nội bộ của ITC, không phải marketplace mở. \textbf{Pinduoduo} (Trung Quốc) dùng mua chung nối trực tiếp hơn 12 triệu nông dân với người tiêu dùng \parencite{nasdaq_2021_pinduoduo}, nhưng thuần B2C, không có bán sỉ theo MOQ và không nhấn mạnh truy xuất. \textbf{Ninjacart} (Ấn Độ) dùng học máy dự báo nhu cầu, phục vụ hơn 17.000 điểm bán lẻ trong 12 giờ và trả tiền nông dân trong 24 giờ \parencite{ninjacart}, nhưng thuần B2B và chi phí kho lạnh cao.
+Ba nền tảng quốc tế minh họa các hướng số hóa nông nghiệp đã kiểm chứng thương mại, mỗi nền tảng đều có giới hạn mà Farmery nhắm khắc phục. e-Choupal (ITC, Ấn Độ, từ 2000) dùng kiosk internet tại làng để bỏ tầng trung gian, tăng thu nhập nông dân tới 50\% ở quy mô khoảng 4 triệu nông dân \parencite{business_standard_2020_echoupal}, nhưng chỉ phục vụ chuỗi nội bộ của ITC, không phải marketplace mở. Pinduoduo (Trung Quốc) dùng mua chung nối trực tiếp hơn 12 triệu nông dân với người tiêu dùng \parencite{nasdaq_2021_pinduoduo}, nhưng thuần B2C, không có bán sỉ theo MOQ và không nhấn mạnh truy xuất. Ninjacart (Ấn Độ) dùng học máy dự báo nhu cầu, phục vụ hơn 17.000 điểm bán lẻ trong 12 giờ và trả tiền nông dân trong 24 giờ \parencite{ninjacart}, nhưng thuần B2B và chi phí kho lạnh cao.
 
 \section{Vì sao các nền tảng hiện có chưa đi theo hướng này}
 \label{sec:visaochualam}
@@ -85,7 +85,7 @@ Bảng~\ref{tab:researchgap} đối chiếu các nền tảng theo cùng một b
 Song song bán lẻ và bán sỉ theo MOQ & $\times$ & $\times$ & $\circ$ một phần & $\times$ chỉ B2B & $\times$ không nêu & \checkmark \\
 Mô hình sở hữu hàng hóa & $\times$ chỉ 3P & $\times$ chỉ 3P & $\circ$ chủ yếu 3P & $\times$ chỉ 3P & $\times$ không nêu & \checkmark{} 3P và 1P \\
 Truy xuất gắn nhật ký canh tác & $\times$ & $\times$ & $\circ$ QR cơ bản & $\circ$ không rõ & \checkmark{} blockchain & \checkmark{} QR và nhật ký \\
-Xác thực chứng nhận GAP & $\times$ & $\times$ & $\circ$ không rõ & $\circ$ không rõ & $\times$ không nêu & \checkmark{} hai cấp \\
+Xác thực chứng nhận GAP & $\times$ & $\times$ & $\circ$ không rõ & $\circ$ không rõ & $\times$ không nêu & \checkmark{} ba tầng \\
 AI hỗ trợ ra quyết định & $\circ$ không cho nông sản & $\circ$ không cho nông sản & $\times$ & $\times$ & \checkmark{} dự báo giá & \checkmark{} ba mô-đun \\
 Đã kiểm chứng thương mại & \checkmark{} 56\% GMV & $\circ$ thu hẹp, 3\% & \checkmark & \checkmark & $\times$ mới nghiên cứu & $\circ$ đang xây dựng \\
 \bottomrule
@@ -93,4 +93,4 @@ AI hỗ trợ ra quyết định & $\circ$ không cho nông sản & $\circ$ khô
 \end{table}
 \endgroup
 
-Khoảng trống Farmery hướng tới gồm ba phần: truy xuất gắn nhật ký canh tác theo nguyên lý GS1 (mục~\ref{subsec:gs1blockchain}); phục vụ song song hai luồng trên cùng nguồn cung --- bán sỉ theo MOQ do nhà cung cấp tự bán và bán lẻ do nền tảng thu mua rồi bán lại; và tích hợp các mô-đun AI hỗ trợ ra quyết định. Tổ hợp này chưa được nền tảng đối chứng hiện thực đủ cùng lúc, vì những lý do ở mục~\ref{sec:visaochualam}.
+Khoảng trống Farmery hướng tới gồm ba phần: truy xuất gắn nhật ký canh tác theo nguyên lý GS1 (mục~\ref{subsec:gs1blockchain}); phục vụ song song hai luồng trên cùng nguồn cung, gồm bán sỉ theo MOQ do nhà cung cấp tự bán và bán lẻ do nền tảng thu mua rồi bán lại; và tích hợp các mô-đun AI hỗ trợ ra quyết định. Tổ hợp này chưa được nền tảng đối chứng hiện thực đủ cùng lúc, vì những lý do ở mục~\ref{sec:visaochualam}.

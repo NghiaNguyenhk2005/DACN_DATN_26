@@ -2,33 +2,72 @@
 \label{chap:ketluan}
 
 \section{Kết quả đạt được}
-% TODO: đối chiếu mục tiêu MT1--MT7 (mục~\ref{sec:muctieu}): mục tiêu nào đã hoàn thành, mức độ, kèm số liệu từ Chương~\ref{chap:danhgia}.
+\label{sec:ketquadatduoc}
+
+Farmery đã chạy được trọn trục bán lẻ đầu--cuối: nhà cung cấp đăng lô và được kiểm duyệt, nền tảng thu mua và nhập kho, khách lẻ tìm, đặt, nhận hàng rồi quét mã truy xuất; luồng bán sỉ chạy ở mức tối giản. Bảng~\ref{tab:doichieumuctieu} đối chiếu bảy mục tiêu ở mục~\ref{sec:muctieu} với kết quả ở Chương~\ref{chap:danhgia}. Một mục tiêu được xếp \emph{đạt một phần} khi phần cốt lõi đã chạy nhưng một thành phần nêu trong mục tiêu còn ở dạng giả lập, chưa có số đo, hoặc tập đo nhỏ hơn mức đã đặt.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{3.90cm} L{1.85cm} L{8.75cm}}
+\caption{Đối chiếu mục tiêu MT1--MT7 với kết quả}
+\label{tab:doichieumuctieu} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mục tiêu} & \textbf{Mức} & \textbf{Bằng chứng} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mục tiêu} & \textbf{Mức} & \textbf{Bằng chứng} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+MT1. Đăng ký, xác thực, kiểm duyệt chứng nhận nhà cung cấp & Đạt & Kiểm thử đầu--cuối: nhà cung cấp đăng sản phẩm kèm chứng nhận và gửi duyệt, kiểm duyệt viên duyệt hoặc từ chối lô kèm lý do, mã OTP đăng nhập hết hiệu lực sau năm lần nhập sai. Xác minh chứng nhận vẫn làm thủ công (mục~\ref{sec:phamvi}). \\
+MT2. Truy xuất QR gắn nhật ký canh tác theo lô & Đạt & Kịch bản đăng lô, ghi nhật ký, duyệt rồi khách mở trang truy xuất chạy trọn; trang truy xuất đạt 97 điểm hiệu năng Lighthouse trên điện thoại. \\
+MT3. Bán sỉ tối giản & Đạt & Yêu cầu báo giá, một vòng phản hồi giá, hợp đồng xác nhận bằng mã dùng một lần, thanh toán toàn bộ và giao một đợt chạy trên bản giả lập cổng thanh toán; ca gửi yêu cầu báo giá từ khung mua đạt. Ký quỹ, giao nhiều đợt, khấu trừ thuế thay cho nhà cung cấp đã bỏ khỏi phạm vi. \\
+MT4. Tự thu mua và bán lại & Đạt & Chống bán vượt: 50 người mua đồng thời tranh một dòng tồn có giới hạn trên PostgreSQL, ba lượt, mỗi lượt 2.500 yêu cầu, 0 đơn bán vượt (mục~\ref{sec:danhgiahieunang}). \\
+MT5. Trục bán lẻ phía khách hàng & Đạt một phần & Duyệt hàng có p95 lần lượt 9, 13, 216 và 954 ms ở 25, 50, 100 và 200 người dùng đồng thời, lỗi 0\%, dưới ngưỡng 2 giây của NFR1.1; năm trên sáu kịch bản đầu--cuối đạt, gồm chặn COD với đơn trên 1.000.000 đ và trang chờ tự cập nhật khi thanh toán xong. Ca mua hàng đầu--cuối hết giờ; thanh toán là bản giả lập, kết nối GHN chỉ thiết kế. \\
+MT6. Tính năng AI hỗ trợ ra quyết định & Đạt một phần & Tìm kiếm lai đạt nDCG@10 0,95 trên bộ dev và 0,80 trên bộ test, so với 0,59 và 0,38 của tìm từ khóa (mục~\ref{sec:danhgiaAI}); dự báo giá có MAPE trên tập test 1,1--3,4\% với mô hình được chọn, dưới ngưỡng 20\%. Sản phẩm tương tự chỉ đo được trên 39 sản phẩm, ít hơn mức 50 đã đặt; từ điển tự bổ sung chưa có số đo. \\
+MT7. Kiểm duyệt và giám sát vi phạm & Đạt & Menu và quyền theo vai trò, chặn tài khoản không phải nhân viên, tự đăng xuất khi hết phiên đều đạt trong kiểm thử đầu--cuối; giám sát dùng luật ngưỡng. Báo cáo thống kê để ở hướng phát triển. \\
+\end{longtable}
+\endgroup
+% SO-DO: kết quả kiểm thử bước xác thực nâng khi thanh toán (FR7.5) cho MT5 và của từ điển tìm kiếm tự bổ sung (FR12.4) cho MT6, khi hai phần này hoàn thiện.
+
+Ở nhóm đánh giá giao diện, các trang phía khách đạt 90--97 điểm hiệu năng Lighthouse trên điện thoại. Phần thử khả dụng với người thật không thực hiện, nên trong bốn nhóm mục tiêu đánh giá ở mục~\ref{sec:muctieudanhgia}, ba nhóm chức năng, hiệu năng và mô-đun AI đạt, còn nhóm giao diện và khả dụng chỉ đạt một phần: có số đo Lighthouse nhưng chưa có phản hồi của người dùng thật.
 
 \section{Hạn chế của phiên bản hiện tại}
+\label{sec:hanche}
 
-Ngoài giới hạn kỹ thuật ở mục~\ref{sec:phamvi}, một số hạng mục được chủ động đưa ra khỏi phạm vi vì không kiểm chứng được bằng số đo (theo nguyên tắc ở mục~\ref{sec:muctieudanhgia}):
+Các hạn chế dưới đây lấy từ chính số đo ở Chương~\ref{chap:danhgia}, xếp theo mức ảnh hưởng tới kết luận.
+
 \begin{itemize}
-    \item \textbf{Phát hiện bất thường bằng học máy:} hiện chỉ dùng luật ngưỡng; học máy cần lưu lượng giao dịch thật đủ lớn và tập nhãn gian lận đã xác nhận, cả hai đều chưa có.
-    \item \textbf{Phân quyền nội bộ trong tài khoản doanh nghiệp} (người đặt hàng, kế toán, người duyệt chi): không mang đặc thù nông sản.
-    \item \textbf{Mua trả sau và hạn mức tín dụng cho khách sỉ:} kéo theo thẩm định tín dụng và thu hồi nợ, vượt phạm vi một đồ án phần mềm.
-    \item \textbf{Ứng dụng di động riêng và kênh hỗ trợ qua mạng xã hội} cho nhà cung cấp ít rành công nghệ.
-    \item \textbf{Luồng bán sỉ tối giản:} thương lượng nhiều vòng, giao nhiều đợt, ký quỹ và khấu trừ thuế thay chỉ dừng ở thiết kế.
+    \item \emph{Số đo tìm kiếm có thể hơi lạc quan.} nDCG@10 của tìm kiếm lai giảm từ 0,95 trên bộ dev xuống 0,80 trên bộ test 30 câu (0,88 trên 18 câu giữ riêng). Từ điển khái niệm được viết khi đã biết nhãn của bộ chính và bộ 18 câu, lượt quét ngưỡng tương đồng chạy trên cả ba bộ, nên không bộ nào hoàn toàn chưa nhìn thấy; cách tách dev và test chỉ được áp dụng chặt từ nay. Ở tập test, chế độ lai chỉ trả rỗng cho 2 trên 5 câu ngoài danh mục. Multilingual-E5 xếp hạng nhỉnh hơn ở cùng ngưỡng (0,88 so với 0,80 trên tập test) nhưng không chặn được câu ngoài danh mục nào, còn nâng ngưỡng để chặn thì gần như mất phần vector, vì vậy nhóm giữ BGE-M3.
+    \item \emph{Dự báo giá chưa ổn định giữa các mặt hàng.} Khi chia train, validation, test theo thời gian, mô hình đơn giản seasonal naive thắng mô hình được chọn ở khoai tây (MAPE test 1,7\% so với 2,5\% của SARIMA); với cà phê, chọn tham số trên validation lại cho MAPE test 3,35\%, tệ hơn 2,65\% của tham số cố định trước đó; khoảng dự báo 80\% của LightGBM cho nấm chỉ phủ 42\% giá thực tế, tức khoảng quá hẹp. Mỗi mặt hàng chỉ có 24 điểm test trên chuỗi giá công khai theo tháng, nên dự báo chưa đủ tin cậy để hiện cho nhân viên thu mua.
+    \item \emph{Điều kiện đo tải khác cấu hình triển khai.} k6, máy chủ nghiệp vụ và PostgreSQL (trong Docker) chạy chung một máy xách tay (Intel Core i5-11400H, 15,7 GB RAM, Windows 11). Lúc đo chỉ tồn kho chạy trên PostgreSQL, danh mục đọc từ bộ nhớ và dịch vụ AI tắt. p95 vẫn dưới ngưỡng nhưng tăng nhanh từ 13 ms ở 50 người dùng lên 954 ms ở 200 người dùng, nên kết quả chỉ cho thấy xu hướng, chưa phải năng lực của hệ thống khi triển khai thật.
+    \item \emph{Giao diện trên điện thoại.} Dù điểm hiệu năng phía khách đạt 90--97, thời gian hiển thị nội dung lớn nhất (LCP) trên điện thoại của trang chủ, tìm kiếm, chi tiết sản phẩm và truy xuất là 2,6--3,0 giây, vượt ngưỡng ``tốt'' 2,5 giây. Trang quản trị chỉ đạt 68--75 trên điện thoại (96--99 trên máy tính); nhóm chấp nhận vì đây là ứng dụng nội bộ dùng trên máy tính.
+    \item \emph{Kiểm thử đầu--cuối chưa trọn.} Playwright đạt 27 trên 28 ca. Ca kịch bản mua hàng đầu--cuối vượt giới hạn 30 giây cả khi chạy lại, do kịch bản dài và máy chủ phát triển biên dịch trang lần đầu; ảnh chụp lúc hết giờ cho thấy luồng đã tới bước cuối, nhưng ca này chưa được chứng minh chạy trọn trong giới hạn.
+    \item \emph{Chưa kiểm chứng với người dùng và dịch vụ thật.} Không có buổi thử khả dụng với nông dân, hợp tác xã; PWA chỉ được kiểm bằng công cụ giả lập thiết bị của trình duyệt. Chưa có kết nối thật với VNPay, GHN và hóa đơn điện tử. Toàn bộ dữ liệu kiểm thử là dữ liệu mô phỏng.
 \end{itemize}
 
+Ngoài các hạn chế đo được, một số hạng mục được chủ động để ngoài phạm vi vì không kiểm chứng được bằng số đo (mục~\ref{sec:muctieudanhgia}): phát hiện bất thường bằng học máy, vì cần lưu lượng giao dịch thật và tập nhãn gian lận đã xác nhận; phân quyền nội bộ trong tài khoản doanh nghiệp, vì không mang đặc thù nông sản; mua trả sau và hạn mức tín dụng cho khách sỉ, vì kéo theo thẩm định tín dụng và thu hồi nợ; ứng dụng di động riêng và kênh hỗ trợ qua mạng xã hội. Thương lượng nhiều vòng, nhiều phiên bản hợp đồng, giao nhiều đợt, ký quỹ và khấu trừ thuế thay cho nhà cung cấp đã bỏ khỏi phạm vi (Bảng~\ref{tab:chi-thiet-ke}).
+
 \section{Hướng phát triển}
+\label{sec:huongphattrien}
 
 \subsection{Mở rộng về nghiệp vụ}
 
-Mỗi hạng mục dưới đây có điều kiện kích hoạt riêng; phần mới dừng ở thiết kế được liệt kê ở Bảng~\ref{tab:chi-thiet-ke}.
+Mỗi hạng mục dưới đây có điều kiện kích hoạt riêng, nêu ở Bảng~\ref{tab:chi-thiet-ke}.
 \begin{itemize}
-    \item \textbf{Kết nối thật} cổng thanh toán VNPay (kèm IPN) và GHN (kèm webhook) khi có tài khoản và hợp đồng; Web Push, cảnh báo chứng nhận và tồn thấp, trao đổi theo đơn, báo hàng về, thương lượng sỉ nhiều vòng; đưa dự báo giá lên màn hình thu mua khi MAPE ổn định trên dữ liệu thật.
-    \item \textbf{Mô hình học máy cho giám sát bất thường} khi đã tích lũy đủ dữ liệu và nhãn từ phán quyết của nhân sự, đi từ unsupervised sang supervised.
-    \item \textbf{Mở rộng vận hành:} điều phối nhiều kho sơ chế, tối ưu tuyến khi mở rộng địa bàn; đội giao hàng riêng chỉ khi mật độ đơn đủ để chi phí cố định trên mỗi đơn thấp hơn cước 3PL; hàng đợi ghi nhật ký canh tác ngoại tuyến có tự gửi lại và chống ghi trùng bằng \texttt{Idempotency-Key}; ứng dụng di động gốc cho nhân viên kho và hỗ trợ vùng khi ứng dụng web không đáp ứng nhu cầu ngoại tuyến.
-    \item \textbf{Mở rộng kinh doanh:} dịch vụ kho mở cho nhà cung cấp rồi doanh nghiệp ngoài sàn; chào sỉ phần tồn dư của Farmery khi quy tắc không cạnh tranh với nhà cung cấp đã được kiểm chứng; gói hiển thị nổi bật luôn gắn nhãn ``Tài trợ''; ký số hợp đồng sỉ; cảnh báo khan hiếm cho khách sỉ.
-    \item \textbf{Xuất khẩu:} bổ sung giấy tờ theo lô (mục~\ref{subsec:chungnhan}); theo phân tích khoảng cách ở mục~\ref{subsec:nhatkycanhtac-xuatkhau}, làm theo thứ tự: thay trường vùng trồng tự do bằng tham chiếu mã số vùng trồng chính thức, đặt thời hạn lưu nhật ký theo thị trường đích, mở rộng mô hình truy xuất sang cơ sở đóng gói và đơn vị kiểm dịch.
-    \item \textbf{Đồng bộ TraceViet} khi được cấp quyền: đẩy dữ liệu lô đã duyệt theo chuẩn đã công bố, hiển thị mã truy xuất do Bộ cấp; khi có giao diện tra cứu mã vùng trồng và chứng nhận cho bên ngoài thì thay đối chiếu thủ công.
+    \item \emph{Hiện thực phần đã có thiết kế:} kết nối thật VNPay và GHN khi có tài khoản và hợp đồng; cảnh báo chứng nhận sắp hết hạn và tồn thấp; hiển thị dự báo giá cho nhân viên thu mua khi sai số ổn định trên giá nội bộ; ghi nhật ký canh tác ngoại tuyến có tự gửi lại và chống ghi trùng; buổi thử khả dụng với nông dân, hợp tác xã theo bộ công cụ ở Phụ lục~A.
+    \item \emph{Chức năng mới:} đăng nhập Google, Facebook, OTP qua SMS, thông báo đẩy Web Push, đối chiếu khuôn mặt trong eKYC; trao đổi theo đơn, báo khi có hàng, phản hồi đánh giá, mã giảm giá, yêu thích; gợi ý cá nhân hóa và tìm nhà cung cấp theo ngữ nghĩa khi có dữ liệu tương tác; kết nối hóa đơn điện tử thật và ký số hợp đồng sỉ.
+    \item \emph{Nâng độ tin cậy của mô-đun AI:} lập bộ truy vấn test mới sau khi khóa từ điển, lấy từ nhật ký truy vấn thật; với dự báo giá, đánh giá trên giá nội bộ, hiệu chỉnh độ rộng khoảng dự báo và giữ seasonal naive làm mốc so sánh bắt buộc. Giám sát bất thường chuyển từ luật ngưỡng sang học máy khi đã tích lũy đủ dữ liệu và nhãn từ phán quyết của nhân sự, đi từ học không giám sát sang có giám sát.
+    \item \emph{Mở rộng vận hành:} điều phối nhiều kho sơ chế, tối ưu tuyến khi mở rộng địa bàn; đội giao hàng riêng chỉ khi mật độ đơn đủ để chi phí cố định trên mỗi đơn thấp hơn cước 3PL; ứng dụng di động gốc cho nhân viên kho và hỗ trợ vùng khi ứng dụng web không đáp ứng nhu cầu ngoại tuyến.
+    \item \emph{Mở rộng kinh doanh:} dịch vụ kho mở cho nhà cung cấp rồi doanh nghiệp ngoài sàn; chào sỉ phần tồn dư của Farmery khi quy tắc không cạnh tranh với nhà cung cấp đã được kiểm chứng; gói hiển thị nổi bật luôn gắn nhãn ``Tài trợ''; cảnh báo khan hiếm cho khách sỉ.
+    \item \emph{Xuất khẩu:} bổ sung giấy tờ theo lô (mục~\ref{subsec:chungnhan}); theo phân tích khoảng cách ở mục~\ref{subsec:nhatkycanhtac-xuatkhau}, làm theo thứ tự: thay trường vùng trồng tự do bằng tham chiếu mã số vùng trồng chính thức, đặt thời hạn lưu nhật ký theo thị trường đích, mở rộng mô hình truy xuất sang cơ sở đóng gói và đơn vị kiểm dịch.
+    \item \emph{Đồng bộ TraceViet và báo cáo thống kê:} khi được cấp quyền, đẩy dữ liệu lô đã duyệt theo chuẩn đã công bố và hiển thị mã truy xuất do Bộ cấp; khi có giao diện tra cứu mã vùng trồng và chứng nhận cho bên ngoài thì thay đối chiếu thủ công; báo cáo thống kê làm khi có dữ liệu giao dịch thật.
 \end{itemize}
 
 \subsection{Mở rộng về kiến trúc}
 
-Modular monolith (mục~\ref{sec:kientruc}) có thể tách dần nhờ ba ràng buộc RB1--RB3. Thứ tự hợp lý: (1) trang truy xuất công khai, vì chỉ đọc, không nằm trong giao dịch và dễ bị tải đột biến khi nhiều người quét cùng lúc; (2) thông báo, vì đã chạy qua bus sự kiện (khi tách thì thay bằng hàng đợi bền như Redis); (3) tìm kiếm, chuyển sang search engine chuyên dụng khi thời gian truy vấn vượt ngưỡng NFR1.1. Ngược lại \textbf{tồn kho và đơn hàng nên giữ chung} càng lâu càng tốt vì chống bán vượt đang dựa vào transaction có row-level locking trong một cơ sở dữ liệu; tách ra phải thay bằng giữ chỗ và giao dịch bù phức tạp hơn nhiều. Với quy mô Farmery hướng tới, nhiều khả năng việc tách sẽ không bao giờ cần: microservices chỉ đáng khi có nhiều đội phát triển song song, không phải khi cần hệ thống chạy nhanh hơn.
+Modular monolith (mục~\ref{sec:kientruc}) có thể tách dần nhờ ba ràng buộc RB1--RB3. Thứ tự hợp lý là: (1) trang truy xuất công khai, vì chỉ đọc, không nằm trong giao dịch và dễ bị tải đột biến khi nhiều người quét cùng lúc; (2) thông báo, vì đã chạy qua bus sự kiện, khi tách thì thay bằng hàng đợi bền như Redis; (3) tìm kiếm, trước hết chuyển chỉ mục vector trong bộ nhớ sang pgvector theo thiết kế đã có, rồi sang search engine chuyên dụng khi thời gian truy vấn vượt ngưỡng NFR1.1. Ngược lại, tồn kho và đơn hàng nên giữ chung càng lâu càng tốt, vì chống bán vượt đang dựa vào transaction có row-level locking trong một cơ sở dữ liệu; tách ra phải thay bằng giữ chỗ và giao dịch bù phức tạp hơn nhiều. Với quy mô Farmery hướng tới, nhiều khả năng việc tách sẽ không bao giờ cần: microservices chỉ đáng khi có nhiều đội phát triển song song, không phải khi cần hệ thống chạy nhanh hơn.
