@@ -8,7 +8,7 @@ Bảng~\ref{tab:testcase} liệt kê 78 test case theo nhóm yêu cầu. Mỗi c
 \begin{itemize}
     \item \textbf{Đạt:} bộ tự động đã chạy và qua ở lần chạy CI gần nhất trên nhánh chính (27/11, gồm cả job Playwright không chặn gộp), hoặc đã đo thật và ghi kết quả ở Chương~\ref{chap:danhgia}; \lq\lq bản bộ nhớ\rq\rq{} là đo trên lớp lưu trữ trong bộ nhớ, \lq\lq hỗn hợp\rq\rq{} là chỉ mô-đun tồn kho chạy trên PostgreSQL, các mô-đun khác vẫn ở bộ nhớ.
     \item \textbf{Chưa chạy lại:} có mã kiểm thử nhưng không nằm trong CI (bộ hộp đen) nên chưa chạy lại sau lần sửa cuối.
-    \item \textbf{Chưa chạy:} ca thủ công, hoặc ca chờ điều kiện (nhóm nhà cung cấp).
+    \item \textbf{Chưa chạy:} ca thủ công chưa thực hiện; riêng ca thử khả dụng với nhóm nhà cung cấp không tổ chức, chỉ dừng ở bộ công cụ ở Phụ lục~A.
     \item \textbf{Sẽ chạy khi hoàn thiện:} ca đã thiết kế cho các chức năng đang hoàn thiện trước buổi bảo vệ (TOTP tùy chọn, bước xác thực nâng khi thanh toán, từ điển tìm kiếm tự bổ sung); chưa có kết quả.
 \end{itemize}
 Chưa có ca cho các phần còn đang làm hoặc mới có thiết kế: thu mua và nhập kho (FR13.1, FR13.2, FR13.4), kết nối GHN, đổi trả và hoàn tiền (FR8), đánh giá và uy tín (FR5.5), thông báo web (FR11.1), điều khoản dịch vụ (FR1.6); các ca này được thêm khi phần mã tương ứng xong.

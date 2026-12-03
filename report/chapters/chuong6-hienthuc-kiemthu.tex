@@ -58,7 +58,7 @@ farmery/
 
 Hệ thống chạy bằng Docker theo đúng các container ở Hình~\ref{fig:c4-container} (mục~\ref{sec:kientruc}). Một Dockerfile đa tầng dùng chung cho ba ứng dụng Node.js: tầng cài thư viện chỉ chép tệp khai báo gói nên được dùng lại khi chỉ sửa mã; ba tầng build riêng cho từng ứng dụng; image chạy chỉ giữ kết quả build (máy chủ nghiệp vụ chạy dưới tài khoản không đặc quyền, ứng dụng mua hàng dùng bản đóng gói độc lập của Next.js, ứng dụng nội bộ là tệp tĩnh do nginx phục vụ). Một tầng phụ áp migration và nạp dữ liệu mẫu rồi thoát. Dịch vụ AI có Dockerfile riêng trên Python 3.11, dùng PyTorch bản CPU cho image nhỏ.
 
-Docker Compose ghép container theo ba tệp. Tệp chính chạy ba ứng dụng ở chế độ chạy thử, lưu trữ trong bộ nhớ. Tệp ghép PostgreSQL thêm container PostgreSQL 17 kèm pgvector và bước migration, máy chủ nghiệp vụ chuyển sang lưu trữ PostgreSQL và chỉ khởi động sau khi migration xong. Tệp ghép dịch vụ AI chỉ mở dịch vụ trong mạng nội bộ của Compose, máy chủ nghiệp vụ gọi kèm mã bí mật dùng chung; mặc định dịch vụ trả vector giả cho nhẹ, bật BGE-M3 thật thì mô hình được tải một lần vào ổ dữ liệu riêng. Container phụ thuộc chỉ khởi động khi container nó cần đã qua kiểm tra tình trạng. Đây là bản chạy trên một máy, dùng cho trình diễn và các lần đo ở Chương~\ref{chap:danhgia}; hệ thống chưa được đưa lên máy chủ công khai.
+Docker Compose ghép container theo ba tệp. Tệp chính chạy ba ứng dụng ở chế độ chạy thử, lưu trữ trong bộ nhớ. Tệp ghép PostgreSQL kéo container PostgreSQL 17 kèm pgvector vào và thêm bước migration, máy chủ nghiệp vụ chuyển sang lưu trữ PostgreSQL và chỉ khởi động sau khi migration xong. Tệp ghép dịch vụ AI chỉ mở dịch vụ trong mạng nội bộ của Compose, máy chủ nghiệp vụ gọi kèm mã bí mật dùng chung; mặc định dịch vụ trả vector giả cho nhẹ, bật BGE-M3 thật thì mô hình được tải một lần vào ổ dữ liệu riêng. Container phụ thuộc chỉ khởi động khi container nó cần đã qua kiểm tra tình trạng. Đây là bản chạy trên một máy, dùng cho trình diễn và các lần đo ở Chương~\ref{chap:danhgia}; hệ thống chưa được đưa lên máy chủ công khai.
 
 \subsection{Hiện thực các mô-đun chính}
 \label{sec:hienthucmodule}
@@ -214,8 +214,8 @@ Hệ thống & \texttt{GET /health}; \texttt{POST /dev/reset} (chỉ ở chế �
 \bottomrule
 \endfoot
 200, 201 & Thành công; 201 khi tạo tài nguyên mới \\
-400 & Dữ liệu sai hợp đồng (sai kiểu, sai định dạng, thiếu trường), JSON hỏng, con trỏ phân trang tự đặt \\
-401 & Thiếu hoặc sai mã truy cập (kèm header \texttt{WWW-Authenticate}); OTP hoặc TOTP sai, hết hạn \\
+400 & Dữ liệu sai hợp đồng (sai kiểu, sai định dạng, thiếu trường), JSON hỏng, con trỏ phân trang tự đặt; mã OTP ký hợp đồng sỉ sai \\
+401 & Thiếu hoặc sai mã truy cập (kèm header \texttt{WWW-Authenticate}); OTP đăng nhập hoặc TOTP sai, hết hạn \\
 403 & Đã đăng nhập nhưng vai trò không được gọi thao tác, hoặc tài nguyên thuộc nhà cung cấp khác \\
 404 & Không tồn tại; đơn của khách khác cũng trả 404 để không lộ việc đơn đó tồn tại \\
 409 & Xung đột với trạng thái hiện tại: không đủ tồn khi giữ chỗ, cổng thanh toán từ chối, thanh toán lần hai \\
@@ -263,4 +263,4 @@ Ca kiểm thử được thiết kế bằng bốn kỹ thuật hộp đen \pare
 \end{itemize}
 Ngoài bốn kỹ thuật trên, hai yêu cầu khó nhất có ca riêng cho tình huống đồng thời: nhiều khách cùng tranh phần tồn cuối (TC-31, TC-64) và gửi trùng đơn song song (TC-32).
 
-Bộ test case ở Phụ lục~H (Bảng~\ref{tab:testcase}) gồm 78 ca chia theo nhóm yêu cầu. Truy vết đi theo hai chiều: mỗi ca ghi mã FR, NFR được kiểm, ngưỡng của ca phi chức năng lấy đúng từ Bảng~\ref{tab:nguongNFR}; cột cách chạy chỉ ra bộ kiểm thử tự động chứa ca, mà tên ca trong mã là câu mô tả hành vi bằng tiếng Việt, nên từ một ca hỏng trong CI lần được về yêu cầu và ngược lại. Một yêu cầu thường có nhiều ca (ca đúng, ca sai, ca biên); yêu cầu chưa hiện thực chưa có ca, danh sách nêu ở đầu Phụ lục~H. Các ca cho TOTP tùy chọn, bước xác thực nâng và từ điển tự bổ sung đã được thiết kế và sẽ chạy khi hai chức năng này hoàn thiện. Trạng thái từng ca ghi ở Phụ lục~H; bảng tổng hợp đạt, không đạt theo yêu cầu ở Chương~\ref{chap:danhgia}.
+Bộ test case ở Phụ lục~H (Bảng~\ref{tab:testcase}) gồm 78 ca chia theo nhóm yêu cầu. Truy vết đi theo hai chiều: mỗi ca ghi mã FR, NFR được kiểm, ngưỡng của ca phi chức năng lấy đúng từ Bảng~\ref{tab:nguongNFR}; cột cách chạy chỉ ra bộ kiểm thử tự động chứa ca, mà tên ca trong mã là câu mô tả hành vi bằng tiếng Việt, nên từ một ca hỏng trong CI lần được về yêu cầu và ngược lại. Một yêu cầu thường có nhiều ca (ca đúng, ca sai, ca biên); yêu cầu chưa hiện thực chưa có ca, danh sách nêu ở đầu Phụ lục~H. Các ca cho TOTP tùy chọn, bước xác thực nâng và từ điển tự bổ sung đã được thiết kế và sẽ chạy khi ba chức năng này hoàn thiện. Trạng thái từng ca ghi ở Phụ lục~H; bảng tổng hợp đạt, không đạt theo yêu cầu ở Chương~\ref{chap:danhgia}.
