@@ -6,6 +6,7 @@ Soạn 2026-10-28, bổ trợ cho `VIVA-TOMTAT.md` (đọc file đó trước). 
 - Mỗi câu: ý chính nói trước (1 câu in đậm) rồi gạch đầu dòng. Đọc cả nhóm vài lần, đừng học thuộc từng chữ.
 - Ba nhãn của báo cáo (Ch4 §4.3.1, thống nhất toàn báo cáo): **Đã hiện thực** (mục không ghi chú) / **Chỉ thiết kế** (đặc tả đầy đủ nhưng cố ý không làm trong đồ án) / **Để sau prototype** (thuộc MVP hoặc đã cam kết, chưa làm ở prototype, sẽ làm khi có điều kiện ở `tab:chi-thiet-ke`).
 - Nhãn dùng trong file này: **[Hiện thực]** = chạy trên API thật có test; **[Giao diện]** = nhãn riêng của file viva: giao diện dựng theo hợp đồng nhưng API còn 501; **[Để sau prototype]** và **[Chỉ thiết kế]** = đúng nhãn báo cáo; **[Chưa có mã]** = nhãn riêng của file viva: thuộc bản nộp (báo cáo không gắn nhãn) nhưng chưa có mã ở prototype; **[Ngoài phạm vi]** = hướng phát triển (Ch8). Chỉ hai nhãn "Chỉ thiết kế" và "Để sau prototype" được nói với hội đồng như nhãn của báo cáo.
+- Cập nhật 27/11: phần tìm kiếm ngữ nghĩa và sản phẩm tương tự ở nhóm I (Q74, Q75, Q75a, Q75b, Q76, Q79, Q80) đã theo bản BGE-M3 chạy thật và số đo Ch7 `tab:ketquaTimKiem`. Các phần khác vẫn theo hiện trạng 28/10 dưới đây.
 - Hiện trạng mã chốt ngày 28/10 (nhánh `feat/fe-e2e-kich-ban-lo`): 20/40 thao tác hợp đồng có handler; lưu trữ trong bộ nhớ; 9 mô-đun chỉ có file module rỗng (`retail`, `payment`, `inventory`, `fulfillment`, `procurement`, `wholesale`, `engagement`, `notification`, `media`). Báo cáo hiện 286 trang (`main.pdf`).
 - Số mục kiểu "Ch4 §4.1.2" suy từ thứ tự LaTeX, có thể lệch 1 so với PDF; mở PDF đối chiếu trước khi trích. Chỗ chưa chắc ghi "(cần xác nhận)", gom ở cuối file.
 - Quy tắc vàng khi trả lời chức năng chưa chạy: **thiết kế, vì sao, kế hoạch, hiện trạng** - không nhận là đã chạy.
@@ -254,7 +255,7 @@ Soạn 2026-10-28, bổ trợ cho `VIVA-TOMTAT.md` (đọc file đó trước). 
 - **Ý chính: khác ngôn ngữ, khác tài nguyên, và để sự cố AI không chặn giao dịch.**
 - Python cho BGE-M3, SARIMA/Prophet; dịch vụ gợi ý chết thì trang chủ lùi về "bán chạy" (Ch5 "Các quyết định kiến trúc").
 - Dịch vụ AI không đọc thẳng CSDL, nhận dữ liệu qua sự kiện hoặc lời gọi nội bộ.
-- **[Chưa có mã]** Cẩn thận: dịch vụ AI chưa có trong `apps/` (xem Q74).
+- **[Hiện thực]** (cập nhật 27/11): `apps/ai` có `POST /embed` bằng BGE-M3; dịch vụ chết thì tìm kiếm lùi về từ điển khái niệm (xem Q74, Q80).
 
 **Q32. Mô-đun trong mã thật khác gì thiết kế?**
 - **Ý chính: 4 mô-đun có mã (identity, catalog, supplier, operations), 9 mô-đun mới là file module rỗng.**
@@ -524,28 +525,63 @@ Soạn 2026-10-28, bổ trợ cho `VIVA-TOMTAT.md` (đọc file đó trước). 
 ## I. AI: tìm kiếm ngữ nghĩa, sản phẩm tương tự, dự báo giá (Q74-Q81)
 
 **Q74. Hệ thống có những tính năng AI nào và đã chạy chưa?**
-- **Ý chính: ba tính năng, đều chưa có dịch vụ AI thật; có bản tạm cho tìm kiếm và tương tự.**
+- **Ý chính: ba tính năng; tìm kiếm ngữ nghĩa và sản phẩm tương tự đã chạy với BGE-M3 thật và có số đo ở Ch7.**
 
-| Tính năng | Thiết kế | Hiện trạng mã 28/10 |
+| Tính năng | Thiết kế | Hiện trạng mã 27/11 |
 |---|---|---|
-| Tìm kiếm ngữ nghĩa lai (FR12.3) | FTS (`unaccent`, trigram) + vector BGE-M3, hợp nhất RRF | Bỏ dấu + Levenshtein trong bộ nhớ. **[Chưa có mã]** cho vector |
-| Sản phẩm tương tự (FR12.1) | láng giềng cosine, loại sản phẩm đang xem, chỉ còn hàng | Cùng danh mục, lấy 4 sản phẩm đầu. Bản tạm [Hiện thực], vector [Chưa có mã]; gợi ý cá nhân hóa [Chỉ thiết kế] |
-| Dự báo giá (FR12.2) | SARIMA/Prophet, đối chứng gradient boosting, chạy offline hằng tuần | Chưa có. **[Chưa có mã]** |
+| Tìm kiếm ngữ nghĩa lai (FR12.3) | FTS (`unaccent`, trigram) + vector BGE-M3, hợp nhất RRF | **[Hiện thực]** vector BGE-M3 trộn từ điển khái niệm, gộp với từ khóa bằng RRF. Nhánh từ khóa và chỉ mục vector vẫn chạy trong bộ nhớ của API, chưa dùng `unaccent`/trigram/pgvector |
+| Sản phẩm tương tự (FR12.1) | láng giềng cosine, loại sản phẩm đang xem, chỉ còn hàng | **[Hiện thực]** láng giềng vector (cosine ≥ 0,5), hiện 5 sản phẩm. Gợi ý cá nhân hóa [Chỉ thiết kế] |
+| Dự báo giá (FR12.2) | SARIMA/Prophet, đối chứng gradient boosting, chạy offline | Đã đo offline trên chuỗi tháng FAOSTAT (Ch7 `tab:ketquaDuBao`); file này chưa cập nhật chi tiết |
 
-- Không có dịch vụ Python/FastAPI nào trong `apps/`; chưa có `product_embeddings`, `price_forecasts` thật.
+- Dịch vụ AI là `apps/ai` (Python, FastAPI): `POST /embed` trả vector 1024 chiều, gọi nội bộ có token. API gọi qua `EmbeddingProvider`.
 
 **Q75. Tìm kiếm ngữ nghĩa lai hoạt động ra sao?**
-- **Ý chính: chạy hai nhánh (từ khóa và vector) rồi hợp nhất bằng RRF.**
-- Từ khóa: PostgreSQL full-text với `unaccent` và trigram (gõ sai, không dấu); vector: embedding BGE-M3 trong pgvector.
-- RRF (Reciprocal Rank Fusion) trộn hai bảng xếp hạng không cần chuẩn hóa điểm (Ch2, Ch5 §5.2.3).
+- **Ý chính: chạy hai nhánh (từ khóa và ngữ nghĩa) rồi hợp nhất bằng RRF.**
+- Thiết kế: từ khóa là PostgreSQL full-text với `unaccent` và trigram (gõ sai, không dấu); vector là embedding BGE-M3 trong pgvector.
+- RRF (Reciprocal Rank Fusion) trộn hai bảng xếp hạng không cần chuẩn hóa điểm: điểm = Σ w / (60 + hạng) (Ch2, Ch5 §5.2.3).
 - Chạy được từ ngày đầu vì vector có sẵn, không cần dữ liệu hành vi (cold start).
+- Bản đang chạy (Ch6, Ch7):
+  - Nhánh từ khóa: khớp theo từ, chấm điểm theo bậc (tên → danh mục → mô tả), chạy trong bộ nhớ.
+  - Nhánh ngữ nghĩa: nhúng câu tìm bằng BGE-M3, lấy sản phẩm có cosine ≥ 0,45 (tối đa 50), rồi trộn RRF với từ điển khái niệm trọng số 0,5.
+  - Vector sản phẩm được nhúng khi API khởi động và nhúng lại khi có sự kiện `ProductChanged`. Văn bản nhúng gồm tên, đường dẫn danh mục, vùng trồng, chứng nhận, mô tả.
+- Cẩn thận: nói "chỉ mục vector đang nằm trong bộ nhớ", đừng nói "đã chạy trên pgvector".
+
+**Q75a. Trước và sau khi có BGE-M3, tìm kiếm khác nhau thế nào?**
+- **Ý chính: trước, phần "ngữ nghĩa" chỉ là từ điển viết tay; sau, hệ thống so nghĩa câu tìm với nghĩa sản phẩm, từ điển giữ lại làm phần phụ.**
+
+| | Trước (06/11) | Sau (23/11) |
+|---|---|---|
+| Nhánh ngữ nghĩa | Từ điển khái niệm trỏ vào danh mục ("quà biếu" → OCOP) | Vector BGE-M3 (cosine ≥ 0,45) trộn từ điển trọng số 0,5 |
+| Câu từ điển không có khóa ("quả mọng", "đồ uống có caffeine") | Rỗng hoặc thiếu | Vẫn tìm được theo nghĩa |
+| Sản phẩm mới đăng | Phải sửa từ điển nếu là khái niệm mới | Tự nhúng khi có `ProductChanged` |
+| Sản phẩm tương tự | Cùng danh mục, hiện 4; chỉ 33% sản phẩm đủ 5 gợi ý | Láng giềng vector, hiện 5; 100% đủ 5 gợi ý |
+| Dịch vụ AI lỗi | Không có dịch vụ AI | Lùi về từ điển như bản trước, không trả lỗi 5xx |
+
+- Số đo nDCG@10 (Ch7 `tab:ketquaTimKiem`, 39 sản phẩm):
+
+| Bộ câu | Chỉ từ khóa | Từ khóa + từ điển (trước) | Bản chốt (sau) |
+|---|---|---|---|
+| Bộ chính (36 câu) | 0,59 | 1,00 | 0,95 |
+| Bộ độc lập (18 câu) | 0,62 | 0,89 | 0,88 |
+| Bộ mở rộng (12 câu, từ điển không có khóa) | 0,02 | 0,52 | **0,67** |
+
+- Sản phẩm tương tự: Precision@5 tăng từ 0,52 lên 0,65. Độ trễ tìm kiếm: p95 173 ms (ngưỡng dưới 1 giây).
+
+**Q75b. Bộ chính giảm từ 1,00 xuống 0,95, sao lại gọi là bước tiến? (câu bẫy)**
+- **Ý chính: số 1,00 là "học tủ"; trên câu chưa gặp, bản mới hơn rõ, và hệ thống không còn phụ thuộc vào người viết từ điển.**
+- Hiểu câu lạ: từ điển được viết khi đã biết đáp án của bộ chính và bộ độc lập, nên 1,00 và 0,89 là số lạc quan. Thước đo công bằng là bộ mở rộng (gán nhãn trước khi chạy): 0,52 lên 0,67.
+- Mở rộng được: sàn có nhiều nhà cung cấp tự đăng hàng. Từ điển cần người sửa mỗi khi có khái niệm mới, vector thì tự nhúng sản phẩm mới.
+- Gợi ý tương tự có nghĩa hơn: vượt ranh giới danh mục, danh mục ít hàng vẫn đủ 5 gợi ý.
+- Không mất gì: giữ hợp đồng `SemanticSearch`, giữ từ điển, có đường lùi khi dịch vụ AI chết hoặc chậm quá 2 giây.
+- Đạt ngưỡng đặt trước: nDCG@10 hơn từ khóa 61% (bộ chính) và 42% (bộ độc lập), mốc là 15%; Recall@10 không thấp hơn.
+- Nói thẳng giới hạn: 39 sản phẩm, nhãn một người gán, bộ mở rộng chỉ 10 câu trong danh mục; câu ngoài danh mục ở bộ độc lập chỉ chặn được 1/3; Precision@5 0,65 chỉ vừa qua mốc 0,6. Đây là bước tiến về khả năng tổng quát, chưa phải bằng chứng thống kê ở quy mô thật.
 
 **Q76. Số liệu ngưỡng AI lấy ở đâu khi chương 7 chưa có kết quả? (câu bẫy)**
-- **Ý chính: ngưỡng đặt trước (Phụ lục L, `tab:nguongAI`); Ch7 mới là khung, chưa có số đo.**
+- **Ý chính: ngưỡng đặt trước khi hiện thực (Phụ lục L, `tab:nguongAI`), rồi Ch7 đối chiếu số đo với ngưỡng đó.**
 - Search: nDCG@10 hơn từ khóa >= 15%, Recall@10 không thấp hơn, p95 < 1 s, trên >= 50 truy vấn gán nhãn tay.
 - Tương tự: Precision@5 >= 0,6 trên >= 50 sản phẩm. Dự báo: MAPE < 20% (đặt thấp hơn ~82% của Farm2Market).
 - Nguyên tắc: đặt ngưỡng trước hiện thực để không chọn chỉ số sau khi biết kết quả.
-- Cẩn thận: nói "ngưỡng cần đạt", tuyệt đối không nói "đã đạt".
+- Cập nhật 27/11: tìm kiếm và sản phẩm tương tự nay đã có số đo và đạt ngưỡng (xem Q75a, Ch7 `tab:ketquaTimKiem`). Chỉ nói "đã đạt" với những mục Ch7 ghi "đạt"; mục nào chưa có số đo thì vẫn nói "ngưỡng cần đạt".
 
 **Q77. Dữ liệu AI lấy ở đâu khi chưa có giao dịch thật? (câu bẫy)**
 - **Ý chính: dùng dữ liệu công khai và bộ gán nhãn tay, ghi rõ giới hạn.**
@@ -561,14 +597,15 @@ Soạn 2026-10-28, bổ trợ cho `VIVA-TOMTAT.md` (đọc file đó trước). 
 
 **Q79. Vì sao BGE-M3, không dùng API mô hình ngôn ngữ ngoài?**
 - **Ý chính: mô hình embedding đa ngữ, có thể tự lưu trữ (cần xác nhận lý do chi tiết).**
-- Chạy trong dịch vụ Python riêng; vector lưu trong pgvector cùng PostgreSQL, tránh đồng bộ hai nơi (Ch5 §5.2).
+- Chạy trong dịch vụ Python riêng (`apps/ai`), không tốn phí gọi API ngoài; thiết kế lưu vector trong pgvector cùng PostgreSQL để tránh đồng bộ hai nơi (Ch5 §5.2).
 - Bảng so sánh phương án ở Phụ lục I.
-- Cẩn thận: chưa chạy thật; mọi con số hiệu năng của BGE-M3 trong báo cáo là kỳ vọng.
+- Đã chạy thật trên CPU máy demo: nạp mô hình 51 giây, đỉnh bộ nhớ khoảng 2,2 GB, cần khoảng 3 GB RAM trống. Khi demo nhớ làm nóng mô hình trước.
+- Cẩn thận: chỉ mục vector hiện nằm trong bộ nhớ API, chưa dùng pgvector; chưa đo so sánh với Multilingual-E5.
 
 **Q80. Dịch vụ AI gặp sự cố thì hệ thống ra sao?**
 - **Ý chính: suy giảm êm - lùi về luật đơn giản.**
 - Gợi ý: trang chủ lùi về "bán chạy"; tìm kiếm lùi về từ khóa (FTS). Giao dịch không phụ thuộc AI (Ch5).
-- **[Chưa có mã]** nhưng hành vi lùi từ khóa đã tồn tại ở bản tạm.
+- Tìm kiếm **[Hiện thực]**: chỉ mục vector chưa dựng xong, dịch vụ AI lỗi hoặc chậm quá 2 giây thì nhánh ngữ nghĩa lùi về từ điển khái niệm, không trả lỗi 5xx. Không cấu hình dịch vụ AI thì chạy như bản từ khóa + từ điển.
 
 **Q81. Dự báo giá dùng thế nào trong nghiệp vụ?**
 - **Ý chính: hỗ trợ nhân viên thu mua quyết định giá và lượng khi lập đơn thu mua.**
@@ -739,7 +776,7 @@ Soạn 2026-10-28, bổ trợ cho `VIVA-TOMTAT.md` (đọc file đó trước). 
 6. **Q47** - Vì sao prototype dùng bộ nhớ.
 7. **Q62** - Vì sao không blockchain.
 8. **Q66** - Nhập liệu thay nhà cung cấp.
-9. **Q76** - Ngưỡng AI khi Ch7 chưa có số đo.
+9. **Q75b** - BGE-M3: vì sao là bước tiến dù bộ chính giảm.
 10. **Q97** - Chương 7 chưa có kết quả, nói thế nào.
 
 Dự phòng: Q31 (vì sao tách AI), Q53 (COD), Q55 (hoa hồng), Q68 (TraceViet).
@@ -910,7 +947,7 @@ Những mục dưới đây báo cáo, `DECISIONS.md` hoặc `NOTES.md` **không
 | 5 | Phương pháp phát triển (Scrum, Kanban...) | Chỉ có MoSCoW và kế hoạch hai giai đoạn theo mốc nộp | "Nhóm làm theo quy trình nào?" | Nêu kế hoạch hai giai đoạn, MoSCoW, quy trình git, CI; không nhận là Scrum nếu không có tài liệu |
 | 6 | Lý do chọn GHN hơn GHTK | Ph.I chỉ ghi GHTK "năng lực API tương tự, dùng làm dự phòng" | "Vì sao GHN?" | Dựa vào môi trường thử công khai, webhook (tiêu chí báo cáo ghi); đừng nói GHN rẻ hơn hay nhanh hơn |
 | 7 | Lý do chọn VNPay hơn các cổng khác ngoài MoMo, PayOS | Chỉ có ba ứng viên (VNPay, MoMo, PayOS) | "Sao không ZaloPay, Stripe, ShopeePay?" | Thừa nhận chỉ so ba; nêu tiêu chí tích hợp một lần và môi trường thử |
-| 8 | BGE-M3 so với các mô hình nhúng khác | Ph.I có ba mô hình (BGE-M3, Multilingual-E5, SBERT tiếng Việt); không có số đo so sánh; lý do ngoài báo cáo: cần xác nhận | "Đã so BGE-M3 với E5 chưa?" | Nêu E5 là đối chứng khi đo nDCG@10 ở Chương 7 (chưa có số đo) |
+| 8 | BGE-M3 so với các mô hình nhúng khác | Ph.I có ba mô hình (BGE-M3, Multilingual-E5, SBERT tiếng Việt); không có số đo so sánh; lý do ngoài báo cáo: cần xác nhận | "Đã so BGE-M3 với E5 chưa?" | Thừa nhận chưa: Ch7 đo BGE-M3 so với tìm từ khóa làm đường cơ sở, chưa chạy E5 |
 | 9 | Chọn "hybrid" cho gợi ý nhưng chỉ hiện thực sản phẩm tương tự | Đã ghi hai giai đoạn | "Vậy hybrid có thật không?" | Nói rõ: hybrid là thiết kế, phần chạy là sản phẩm tương tự theo vector (nhóm I, Q74-Q81) |
 | 10 | Chọn giữa REST và GraphQL; JWT và phiên | Hợp đồng viết trước bằng OpenAPI (DEC 2026-10-13), phiên ngắn cho nội bộ (NFR3.6); không có so sánh với GraphQL, không có so sánh JWT/phiên | "Vì sao REST?" | Dựa vào hợp đồng OpenAPI sinh kiểu chung cho FE và BE (DEC); thừa nhận không so sánh |
 | 11 | k6 so với JMeter; GitHub Actions + SonarQube Cloud so với công cụ khác | DEC (SỬA 2026-09-30) chỉ ghi chốt k6 thay cho cách ghi cũ "k6 hoặc JMeter", không nêu lý do; SonarQube Cloud chọn vì bản miễn phí cho kho riêng tư đến 50 nghìn dòng | "Vì sao k6?" | Thừa nhận không có đối chiếu; nêu tiêu chí chi phí và chạy trong CI |

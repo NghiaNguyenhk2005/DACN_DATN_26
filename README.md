@@ -64,7 +64,7 @@ Ba nơi ghi phạm vi phải khớp nhau: báo cáo mục 1.3.4, nhãn trong dan
 |---|---|---|
 | Tìm theo ngữ nghĩa (FR12.3) | Tìm lai: từ khóa (`unaccent` + `pg_trgm`) và vector BGE-M3 (pgvector), hợp nhất bằng RRF | nDCG@10, Recall@10 so với chỉ tìm từ khóa; p95 dưới 1 giây |
 | Sản phẩm tương tự (FR12.1) | Láng giềng gần nhất theo cosine trên vector sản phẩm, lọc còn hàng | Precision@5 trên tập gán nhãn tay |
-| Dự báo giá (FR12.2) | SARIMA, Prophet, đối chứng gradient boosting; chạy offline hằng tuần; hiển thị cho nhân viên thu mua | MAPE trên tập kiểm tra tách theo thời gian |
+| Dự báo giá (FR12.2) | SARIMA, Prophet, đối chứng gradient boosting; chạy offline hằng tháng trên giá FAOSTAT của bốn mặt hàng khớp; hiển thị cho nhân viên thu mua | MAPE trên tập kiểm tra tách theo thời gian |
 
 Ngưỡng đạt ở Phụ lục L của báo cáo. Dịch vụ AI viết bằng Python (FastAPI), tách khỏi API nghiệp vụ.
 
