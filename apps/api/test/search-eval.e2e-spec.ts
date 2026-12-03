@@ -1,3 +1,4 @@
+import { EmbeddingProvider } from "../src/integrations/embedding-provider";
 import { createTestApp, type TestApp } from "./support";
 import { EVAL_QUERIES, HELDOUT_QUERIES, type EvalQuery } from "./search-eval/queries";
 import type { Summary } from "./search-eval/metrics";
@@ -12,7 +13,8 @@ const THRESHOLDS: Record<"main" | "heldout", Omit<Summary, "queries">> = {
 describe("Bộ đánh giá tìm kiếm", () => {
   let t: TestApp;
   beforeAll(async () => {
-    t = await createTestApp();
+    // Ngưỡng khóa cho từ khóa + từ điển khái niệm: tắt vector kể cả khi môi trường có AI_SERVICE_URL (số BGE-M3 đo ở ai-eval).
+    t = await createTestApp([], (b) => b.overrideProvider(EmbeddingProvider).useValue(null));
   });
   afterAll(() => t.app.close());
 

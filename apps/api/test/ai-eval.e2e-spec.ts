@@ -2,10 +2,15 @@ import { HttpEmbeddingProvider, EmbeddingProvider } from "../src/integrations/em
 import { ProductEmbeddingIndex } from "../src/modules/catalog/search/product-embedding-index";
 import { SemanticSearch } from "../src/modules/catalog/search/semantic-search";
 import { VectorSemanticSearch } from "../src/modules/catalog/search/vector-semantic-search";
-import { EVAL_QUERIES, EXTENSION_QUERIES, HELDOUT_QUERIES } from "./search-eval/queries";
-import type { Summary } from "./search-eval/metrics";
+import { KeywordSearch } from "../src/modules/catalog/search/keyword-search";
+import { CONCEPT_WEIGHT, MIN_SIM } from "../src/modules/catalog/search/vector-config";
+import { EVAL_QUERIES, EXTENSION_QUERIES, HELDOUT_QUERIES, type EvalQuery } from "./search-eval/queries";
+import { K_LEVELS, summarizeAtK, type AtKSummary, type Summary } from "./search-eval/metrics";
 import { runQueries } from "./search-eval/runner";
-import { runSimilar } from "./similar-eval/runner";
+import { SIMILAR_LABELS } from "./similar-eval/labels";
+import { runSimilar, similarList, type SimilarMode } from "./similar-eval/runner";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import request from "supertest";
 import { createTestApp, type TestApp } from "./support";
 
@@ -15,6 +20,25 @@ const describeReal = process.env.AI_SERVICE_URL ? describe : describe.skip;
 const f = (x: number) => x.toFixed(2);
 const cell = (a: Summary) => `${f(a.ndcgAt10)} | ${f(a.recallAt10)} | ${f(a.precisionAt5)} | ${f(a.outOfCatalogEmpty)}`;
 const row = (name: string, a: Summary, b: Summary, c: Summary) => `| ${name} | ${cell(a)} | ${cell(b)} | ${cell(c)} |`;
+
+// Đo nhiều mốc @k: bộ chính (đã dùng để chỉnh từ điển, tham số) là dev; bộ độc lập + bộ mở rộng là test. Ghi JSON cho báo cáo.
+const AT_K_OUT = process.env.AI_EVAL_OUT ?? resolve(__dirname, "../../../report/data/ai-eval-at-k.json");
+const SEARCH_MODES = [
+  { key: "keyword", label: "Chỉ từ khóa", minSim: 2, conceptWeight: 0, keyword: true },
+  { key: "vector", label: "Chỉ vector", minSim: MIN_SIM, conceptWeight: 0, keyword: false },
+  { key: "hybrid", label: "Lai RRF (bản chốt)", minSim: MIN_SIM, conceptWeight: CONCEPT_WEIGHT, keyword: true },
+] as const;
+const SIMILAR_MODES: { key: SimilarMode; label: string }[] = [
+  { key: "category", label: "Chỉ cùng danh mục" },
+  { key: "vector", label: "Chỉ vector" },
+  { key: "hybrid", label: "Vector rồi bù cùng danh mục (bản chốt)" },
+];
+const SPLITS: Record<"dev" | "test", { sets: Record<string, EvalQuery[]> }> = {
+  dev: { sets: { main: EVAL_QUERIES } },
+  test: { sets: { heldout: HELDOUT_QUERIES, extension: EXTENSION_QUERIES } },
+};
+const atKLine = (name: string, s: AtKSummary) =>
+  `| ${name} | ${[1, 5, 10, 20].map((k) => `${f(s.atK[k]!.ndcg)}/${f(s.atK[k]!.recall)}/${f(s.atK[k]!.hitRate)}/${f(s.atK[k]!.mrr)}`).join(" | ")} |`;
 
 describeReal("Đo tìm kiếm ngữ nghĩa với BGE-M3 thật", () => {
   let t: TestApp;
@@ -79,5 +103,86 @@ describeReal("Đo tìm kiếm ngữ nghĩa với BGE-M3 thật", () => {
       lines.push(row(c.name, main.summary, held.summary, ext.summary));
     }
     console.log(lines.join("\n"));
+  });
+
+  it("nhiều mốc @k theo ba chế độ, tách dev/test; ghi JSON", async () => {
+    const health = (await (await fetch(new URL("/health", process.env.AI_SERVICE_URL))).json()) as { model: string; dim: number; status: string };
+    const keyword = t.app.get(KeywordSearch);
+    const search: Record<string, Record<string, unknown>> = { dev: {}, test: {} };
+    const bySet: Record<string, Record<string, AtKSummary>> = {};
+    const lines = ["| Tập | Chế độ | @1 nDCG/R/Hit/MRR | @5 | @10 | @20 |", "|---|---|---|---|---|---|"];
+    try {
+      for (const mode of SEARCH_MODES) {
+        vector.minSim = mode.minSim;
+        vector.conceptWeight = mode.conceptWeight;
+        const spy = mode.keyword ? null : jest.spyOn(keyword, "rank").mockResolvedValue([]);
+        for (const [split, { sets }] of Object.entries(SPLITS)) {
+          const all: { relevant: string[]; returned: string[] }[] = [];
+          for (const [setName, queries] of Object.entries(sets)) {
+            const { results } = await runQueries(t, queries);
+            const cases = results.map((r) => ({ relevant: r.query.relevant, returned: r.returned }));
+            (bySet[setName] ??= {})[mode.key] = summarizeAtK(cases);
+            all.push(...cases);
+          }
+          const summary = summarizeAtK(all);
+          search[split]![mode.key] = summary;
+          lines.push(atKLine(`${split} | ${mode.label}`, summary));
+        }
+        spy?.mockRestore();
+      }
+    } finally {
+      vector.minSim = MIN_SIM;
+      vector.conceptWeight = CONCEPT_WEIGHT;
+    }
+
+    const maxK = Math.max(...K_LEVELS);
+    for (const id of Object.keys(SIMILAR_LABELS)) {
+      const res = await request(t.http()).get(`/api/products/${id}`).expect(200);
+      expect(await similarList(t, id, "hybrid", 5)).toEqual((res.body.similar as { id: string }[]).map((x) => x.id));
+    }
+    const similar: Record<string, AtKSummary & { meanListLength: number }> = {};
+    for (const mode of SIMILAR_MODES) {
+      const cases = await Promise.all(
+        Object.entries(SIMILAR_LABELS).map(async ([id, relevant]) => ({ relevant, returned: await similarList(t, id, mode.key, maxK) })),
+      );
+      similar[mode.key] = { ...summarizeAtK(cases), meanListLength: cases.reduce((a, c) => a + c.returned.length, 0) / cases.length };
+      lines.push(atKLine(`tương tự | ${mode.label}`, similar[mode.key]!));
+    }
+    console.log(lines.join("\n"));
+
+    const count = (qs: EvalQuery[]) => ({ queries: qs.length, inCatalog: qs.filter((q) => q.relevant.length).length, outOfCatalog: qs.filter((q) => !q.relevant.length).length });
+    const out = {
+      generatedAt: new Date().toISOString(),
+      embedder: { service: "apps/ai", model: health.model, dim: health.dim },
+      corpus: { products: t.app.get(ProductEmbeddingIndex).size },
+      kLevels: K_LEVELS,
+      split: {
+        rule: "dev = bộ chính EVAL_QUERIES (đã dùng để chỉnh từ điển và tham số); test = HELDOUT_QUERIES + EXTENSION_QUERIES (viết/gán nhãn trước, không dùng để chỉnh)",
+        dev: { sets: ["EVAL_QUERIES"], ...count(EVAL_QUERIES) },
+        test: { sets: ["HELDOUT_QUERIES", "EXTENSION_QUERIES"], ...count([...HELDOUT_QUERIES, ...EXTENSION_QUERIES]) },
+      },
+      definitions: {
+        precision: "trúng trong min(k,|R|) đầu / min(k,|R|) (ở k=5 trùng P@5 cũ)",
+        precisionStrict: "trúng trong k đầu / k",
+        recall: "trúng trong k đầu / |R|",
+        hitRate: "1 nếu có ≥1 kết quả liên quan trong k đầu",
+        ndcg: "DCG@k nhị phân / IDCG@k với min(k,|R|) kết quả lý tưởng",
+        mrr: "MRR@k: 1/hạng kết quả liên quan đầu tiên nếu hạng ≤ k, không thì 0; trường mrr ngoài atK là MRR không cắt",
+        averaging: "trung bình trên các câu/sản phẩm có |R| > 0; câu ngoài danh mục chỉ tính outOfCatalogEmpty",
+      },
+      modes: {
+        search: Object.fromEntries(SEARCH_MODES.map((m) => [m.key, { label: m.label, minSim: m.minSim > 1 ? null : m.minSim, conceptWeight: m.conceptWeight, keyword: m.keyword }])),
+        similar: Object.fromEntries(SIMILAR_MODES.map((m) => [m.key, { label: m.label }])),
+      },
+      search,
+      searchBySet: bySet,
+      similar: { products: Object.keys(SIMILAR_LABELS).length, apiLimit: 5, evalLimit: maxK, modes: similar },
+    };
+    if (!/bge-m3/i.test(health.model) || health.status !== "ok") {
+      console.warn(`Dịch vụ AI không phải BGE-M3 thật (${health.model}, ${health.status}): không ghi ${AT_K_OUT}`);
+      return;
+    }
+    mkdirSync(dirname(AT_K_OUT), { recursive: true });
+    writeFileSync(AT_K_OUT, `${JSON.stringify(out, (_, v: unknown) => (typeof v === "number" && !Number.isInteger(v) ? Number(v.toFixed(4)) : v), 2)}\n`);
   });
 });
