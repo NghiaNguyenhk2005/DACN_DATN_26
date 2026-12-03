@@ -216,6 +216,34 @@ Nấm & 14,0 & 2,3 & 9,9 & 1,8 & LightGBM & 0,22 & 48\% \\
     \item \textbf{Khoảng tin cậy chưa đáng tin ở mọi mô hình.} Độ phủ khoảng 80\% của SARIMA 85--96\% (khoảng quá rộng), của LightGBM 42--69\% và Prophet 35--60\% (quá hẹp); mô hình được chọn cho nấm là LightGBM chỉ phủ 48\%, nên khoảng này chưa dùng được làm biên độ giá tham khảo.
 \end{itemize}
 
+\noindent\textbf{So sánh bốn mô hình.} Bảng~\ref{tab:sosanhmohinhdubao} gộp kết quả của bốn mặt hàng theo từng mô hình (số liệu từ \texttt{apps/ai/forecast/results/metrics.csv} cho chuỗi đã nối và \texttt{results/raw/metrics.csv} cho chuỗi thô; hạng là thứ tự MAPE trong từng mặt hàng, 1 là tốt nhất).
+
+\begin{table}[t]
+\centering
+\caption{So sánh bốn mô hình dự báo giá, trung bình trên bốn mặt hàng}
+\label{tab:sosanhmohinhdubao}
+\tblsetup\tblzebra
+\begin{tabular}{L{2.30cm} L{1.85cm} L{1.55cm} L{1.85cm} L{1.85cm} L{1.95cm} L{2.10cm}}
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mô hình} & \textbf{MAPE chuỗi nối (\%)} & \textbf{Hạng trung bình} & \textbf{MAPE tầm 1 tháng (\%)} & \textbf{MAPE tầm 3 tháng (\%)} & \textbf{Độ phủ 80\%} & \textbf{MAPE chuỗi thô (\%)} \\
+\midrule
+Seasonal naive & 9,35 & 3,75 & 9,49 & 9,27 & --- & 32,63 \\
+SARIMA & \textbf{2,59} & \textbf{1,25} & 2,10 & \textbf{3,75} & 85--96\% & 7,40 \\
+Prophet & 6,74 & 3,25 & 6,26 & 7,61 & 35--60\% & 30,08 \\
+LightGBM & 2,82 & 1,75 & \textbf{2,08} & 3,81 & 42--69\% & \textbf{7,25} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{SARIMA ổn định nhất:} hạng nhất ở chè, cà phê, khoai tây và hạng hai ở nấm; khoảng dự báo là khoảng duy nhất không quá hẹp. Phù hợp chuỗi có mùa vụ đều và ít biến cố, đúng đặc điểm giá nhà sản xuất theo tháng.
+    \item \textbf{LightGBM ngang SARIMA về độ chính xác, kém về khoảng dự báo:} tốt nhất ở nấm và ở tầm 1 tháng, MAPE trung bình chỉ hơn SARIMA 0,23 điểm phần trăm; trên chuỗi thô (còn điểm gãy giá) LightGBM nhỉnh hơn vì học trên thay đổi giá tương đối nên ít bị kéo theo mức giá cũ. Khoảng phân vị 10--90\% quá hẹp (phủ 42--69\%) do mô hình phân vị học trên ít mẫu.
+    \item \textbf{Prophet kém cả hai, chỉ hơn mốc ở ba mặt hàng:} xu hướng từng khúc của Prophet bám theo các đợt tăng giảm ngắn trên chuỗi tháng chỉ khoảng 150 điểm, nên dự báo bị kéo lệch (khoai tây 8,6\% so với mốc 8,4\%). Trên chuỗi thô, MAPE trung bình 30\% --- gần bằng mốc --- cho thấy Prophet nhạy nhất với điểm gãy giá.
+    \item \textbf{Sai số tăng theo tầm dự báo:} SARIMA từ 2,1\% (1 tháng) lên 3,8\% (3 tháng), LightGBM từ 2,1\% lên 3,8\%; seasonal naive gần như không đổi vì không dùng thông tin gần nhất. Dự báo nên dùng cho quyết định thu mua trong 1--2 tháng tới, tầm 3 tháng chỉ để tham khảo xu hướng.
+    \item \textbf{Kết luận chọn mô hình:} không có mô hình thắng ở mọi mặt hàng, nên cách chọn theo kết quả kiểm tra ngược cho từng mặt hàng (mục~\ref{sec:giaiphapcongnghe}) hợp lý hơn chọn trước một mô hình. Nếu chỉ được triển khai một mô hình cho mọi mặt hàng, SARIMA là lựa chọn an toàn nhờ hạng ổn định và khoảng dự báo dùng được.
+\end{itemize}
+
 \noindent\textbf{Giới hạn của kết quả dự báo giá.} Chỉ mười trong 39 sản phẩm mẫu (khoai tây, nấm, chè, cà phê) có mặt hàng tương ứng; dâu tây, cà chua, xà lách, ớt chuông, bơ không có trong FAOSTAT nên không đo được. Dữ liệu là giá nhà sản xuất cấp quốc gia, dừng ở 01/2025, không phải giá Đà Lạt hay giá giao dịch của nền tảng. Nối chuỗi tại điểm gãy làm MAPE thấp hơn thực tế của chuỗi thô, và nguyên nhân gãy chưa tra được. Mô hình được chọn bằng chính tập kiểm tra nên số đo hơi lạc quan. Bản tin giá tuần của Trung tâm Khuyến nông Lâm Đồng \parencite{khuyennong_lamdong_gia} chỉ có sáu kỳ liên tục nên không đủ để đo.
 
 \noindent\textbf{Xếp mức theo thang ba mức.} Bảng~\ref{tab:thangdoAI} (Phụ lục~E) xếp từng chỉ số vào mức Chưa đạt, Đạt hoặc Tốt. Ba mô-đun đều đạt các chỉ số nghiệm thu chính (nDCG@10, p95, Precision@5, MAPE). Bốn điểm đáng nêu vì chưa tới mức Tốt hoặc chưa đạt: câu ngoài danh mục trả rỗng mới 5 trên 8 câu (mức Đạt, chưa tới Tốt); Precision@5 của sản phẩm tương tự chỉ vừa qua ngưỡng 0,6; độ phủ khoảng 80\% của mô hình chọn cho nấm chỉ 48\% và MASE của nấm trên chuỗi thô là 1,28 (Chưa đạt). Các điểm này được phản ánh lại ở mục Hạn chế của Chương~\ref{chap:ketluan}.
