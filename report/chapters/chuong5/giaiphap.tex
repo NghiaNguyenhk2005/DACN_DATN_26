@@ -1,11 +1,11 @@
 \section{Giải pháp công nghệ}
 \label{sec:giaiphapcongnghe}
 
-Mỗi hạng mục được quyết định bằng cách nêu phương án ứng viên, đối chiếu theo năm tiêu chí chung rồi chọn: đáp ứng yêu cầu phi chức năng (mục~\ref{sec:yeucauphichucnang}), phù hợp đặc thù nông sản (dữ liệu theo lô, nhiều ảnh, tìm theo vùng và mùa vụ), độ trưởng thành và hệ sinh thái, chi phí (ưu tiên mã nguồn mở hoặc gói miễn phí), và chi phí học của nhóm. Nguyên tắc xuyên suốt là \textbf{giảm tối đa số thành phần hạ tầng phải vận hành}, vì mỗi thành phần thêm vào kéo theo chi phí cài đặt, giám sát và đồng bộ dữ liệu. Bảng~\ref{tab:congnghe} nêu kết luận; đối sánh các hướng tiếp cận AI ở Phụ lục~F.
+Mỗi hạng mục được chọn bằng cách nêu các phương án ứng viên rồi đối chiếu theo năm tiêu chí chung: đáp ứng yêu cầu phi chức năng (mục~\ref{sec:yeucauphichucnang}), phù hợp đặc thù nông sản (dữ liệu theo lô, nhiều ảnh, tìm theo vùng và mùa vụ), độ trưởng thành và hệ sinh thái, chi phí (ưu tiên mã nguồn mở hoặc gói miễn phí), và chi phí học của nhóm. Nguyên tắc xuyên suốt là giảm tối đa số thành phần hạ tầng phải vận hành, vì mỗi thành phần thêm vào kéo theo chi phí cài đặt, giám sát và đồng bộ dữ liệu. Bảng~\ref{tab:congnghe} tóm tắt kết luận cho phần nền; các mô-đun AI và bước xác thực nâng khi thanh toán được đối sánh riêng ở các mục sau, thông số chi tiết của các mô hình nhúng ở Phụ lục~F.
 
 \begingroup
 \tblsetup\tblzebra
-\begin{longtable}{L{2.90cm} L{3.40cm} L{8.95cm}}
+\begin{longtable}{L{2.80cm} L{3.30cm} L{8.80cm}}
 \caption{Lựa chọn công nghệ và lý do chính}
 \label{tab:congnghe} \\
 \toprule
@@ -20,29 +20,67 @@ Mỗi hạng mục được quyết định bằng cách nêu phương án ứng
 \endhead
 \bottomrule
 \endfoot
-Ứng dụng mua hàng & Next.js, PWA & Trang truy xuất và trang sản phẩm mở công khai qua QR, cần SSR và lập chỉ mục; service worker giữ trang đã xem và trang báo mất mạng, hàng đợi ngoại tuyến chỉ thiết kế (NFR7.3). Loại Vue/Nuxt, Angular \\
+Ứng dụng mua hàng & Next.js, PWA & Trang truy xuất và trang sản phẩm mở công khai qua QR, cần SSR và lập chỉ mục; service worker giữ trang đã xem và trang báo mất mạng, hàng đợi ngoại tuyến \emph{(chỉ thiết kế)} (NFR7.3). Loại Vue/Nuxt, Angular \\
 Ứng dụng nội bộ & React, Vite, Refine & Chủ yếu danh sách, biểu mẫu, hàng đợi theo vai trò, không cần SSR; tách khỏi Next.js để mã màn hình quyền cao không nằm trong gói tải xuống của khách. Loại React-Admin \\
 Kho mã & Monorepo pnpm, Turborepo & Chia sẻ kiểu dữ liệu sinh từ API, chỉ dựng lại phần bị ảnh hưởng. Loại tách nhiều kho (đồng bộ kiểu bằng tay), Nx (cấu hình nặng) \\
 Framework máy chủ & NestJS (Node.js, TypeScript) & Chung ngôn ngữ với giao diện; mô-đun và guard phù hợp phân quyền nhiều vai trò (NFR3.6). Loại Spring Boot, Django/FastAPI, Laravel \\
 Truy cập dữ liệu & Prisma & Lược đồ khai báo một nơi, sinh kiểu và migration; riêng giữ chỗ và trừ tồn viết SQL thô \texttt{SELECT \ldots{} FOR UPDATE} trong giao dịch, gom ở một lớp. Loại TypeORM, Drizzle \\
-Cơ sở dữ liệu & PostgreSQL (pgvector) & Một mình đáp ứng ba nhu cầu: giao dịch có khóa dòng để chống bán vượt (NFR4.1), JSON có chỉ mục cho nhật ký canh tác, và vector cho tìm kiếm ngữ nghĩa (FR12.3) không cần cơ sở dữ liệu vector riêng. Loại MySQL, MongoDB \\
-Tìm kiếm và lọc & Full-text của PostgreSQL & Đủ cho 100 người dùng đồng thời (NFR1.1) và các bộ lọc FR4.5; search engine riêng phát sinh bài toán đồng bộ. Chuyển khi truy vấn vượt ngưỡng NFR1.1 \\
+Cơ sở dữ liệu & PostgreSQL & Giao dịch có khóa dòng để chống bán vượt (NFR4.1) và JSON có chỉ mục cho nhật ký canh tác. Lưu vector ngay trong PostgreSQL bằng pgvector để khỏi cần cơ sở dữ liệu vector riêng \emph{(chỉ thiết kế)}. Loại MySQL, MongoDB \\
+Tìm kiếm và lọc & Chỉ mục trong bộ nhớ máy chủ & Với vài chục tới vài trăm sản phẩm, khớp từ khóa và so vector ngay trong bộ nhớ đủ nhanh cho 100 người dùng đồng thời (NFR1.1) và các bộ lọc FR4.5, không cần search engine riêng. Chuyển sang full-text và pgvector của PostgreSQL khi danh mục lớn hơn \emph{(chỉ thiết kế)} \\
 Lưu trữ tệp & MinIO (S3) & Không phình cơ sở dữ liệu, không cản nhân bản ngang (NFR2.2) \\
-Sự kiện và cache & Bus sự kiện trong tiến trình; Redis \emph{(chỉ thiết kế)} & Bản hiện thực phát và nhận sự kiện ngay trong máy chủ (bên nhận chỉ xử lý một lần); Redis làm hàng đợi bền và cache đọc nhiều khi cần chạy nhiều bản sao máy chủ. Không cần message broker riêng \\
-Thanh toán & VNPay (thử nghiệm) & Gom nhiều phương thức sau một lần tích hợp, có môi trường thử nghiệm; PayOS cho VietQR. Kết nối thật \emph{chỉ thiết kế}, bản hiện thực dùng giả lập \\
-Vận chuyển chặng cuối & GHN (thử nghiệm) & Có API vận đơn, webhook, môi trường thử nghiệm; chặng giữa do nhân viên kho cập nhật. \emph{Chỉ thiết kế} \\
-Hóa đơn điện tử & Lớp tích hợp, bản giả lập & Cùng giao diện với nhà cung cấp thật (VNPT, Viettel, MISA); kết nối thật cần hợp đồng và chứng thư số \\
-Thông báo & Thông báo web, email SMTP & Web Push (chuẩn W3C, khóa VAPID) và SMS \emph{chỉ thiết kế}; trang đơn tự hỏi lại trạng thái mỗi 5 giây \\
+Sự kiện và cache & Bus sự kiện trong tiến trình; Redis \emph{(chỉ thiết kế)} & Bản hiện thực phát và nhận sự kiện ngay trong máy chủ, bên nhận chỉ xử lý mỗi sự kiện một lần; Redis làm hàng đợi bền và cache đọc nhiều khi cần chạy nhiều bản sao máy chủ. Không cần message broker riêng \\
+Thanh toán & VNPay (thử nghiệm) & Gom nhiều phương thức sau một lần tích hợp, có môi trường thử nghiệm; PayOS cho VietQR. Hiện thực bản giả lập cùng giao diện; kết nối thật \emph{(chỉ thiết kế)} \\
+Vận chuyển chặng cuối & GHN (thử nghiệm) & Có API vận đơn, webhook, môi trường thử nghiệm; kết nối GHN \emph{(chỉ thiết kế)}; bản hiện thực để nhân viên kho và nhân viên vận hành tự chuyển bước cả ba chặng \\
+Hóa đơn điện tử & Lớp tích hợp, bản giả lập & Cùng giao diện với nhà cung cấp thật (VNPT, Viettel, MISA); kết nối thật cần hợp đồng và chứng thư số nên là \emph{(hướng phát triển)} \\
+Thông báo & Thông báo web, email SMTP & Web Push theo chuẩn W3C \emph{(hướng phát triển)}, SMS \emph{(hướng phát triển)}; trang đơn tự hỏi lại trạng thái theo chu kỳ ngắn \\
 \end{longtable}
 \endgroup
 
-Ba mô-đun AI tách thành một dịch vụ riêng bằng Python và FastAPI vì toàn bộ thư viện học máy cần dùng thuộc hệ sinh thái Python; mô hình bám theo ngưỡng ở Bảng~\ref{tab:nguongAI}.
-\begin{itemize}
-    \item \textbf{Tìm kiếm ngữ nghĩa:} tìm kiếm lai giữa full-text PostgreSQL (\texttt{unaccent} cho gõ không dấu, \texttt{pg\_trgm} chịu gõ sai) và tìm theo vector BGE-M3 \parencite{chen2024bgem3}, hợp nhất bằng reciprocal rank fusion. Không tốn phí gọi API, giữ điểm mạnh của từ khóa với tên riêng và vùng trồng, có sẵn đường cơ sở để so sánh (FR4.5). Loại tìm theo vector thuần túy, mô hình ngôn ngữ lớn chuyển câu hỏi thành bộ lọc, và tìm kiếm hội thoại (thực chất là trợ lý ảo đã bỏ khỏi phạm vi).
-    \item \textbf{Gợi ý sản phẩm:} mô hình hybrid hai giai đoạn. Phần hiện thực là ``sản phẩm tương tự'' tính từ vector sản phẩm, đo bằng Precision@5; phần theo hành vi chỉ thiết kế. Hybrid cho phép dựa vào đặc trưng nông sản (mùa vụ, vùng trồng, chứng nhận) khi chưa có lịch sử tương tác (NC4).
-    \item \textbf{Dự báo giá:} chạy song song bốn mô hình đại diện bốn cách tiếp cận (mục~\ref{subsec:mohinhdubao}) rồi chọn theo kết quả kiểm tra ngược cho từng mặt hàng, thay vì chọn trước một mô hình. Bảng~\ref{tab:sosanhdubao} đối chiếu các phương án.
-    \item \textbf{Giám sát bất thường} dùng luật ngưỡng do quản trị viên cấu hình (lý do ở Chương~\ref{chap:coso}).
-\end{itemize}
+% ---------------------------------------------------------------------------
+\subsection{Hướng tiếp cận cho các mô-đun AI}
+\label{subsec:giaiphap-ai}
+
+Ba mô-đun AI được tách thành một dịch vụ riêng viết bằng Python và FastAPI, vì các thư viện học máy cần dùng đều thuộc hệ sinh thái Python; mức chất lượng mỗi mô-đun phải đạt nằm ở Bảng~\ref{tab:nguongAI}. Với mỗi mô-đun, nhóm xét vài hướng tiếp cận đại diện (Bảng~\ref{tab:sosanh-huongai}). Cột nhận xét là nhận định dựa trên tài liệu công bố của từng hướng, chưa phải số đo; hướng được chọn được đo thật ở Chương~\ref{chap:danhgia}.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.30cm} L{3.50cm} L{6.40cm} L{2.35cm}}
+\caption{Đối sánh các hướng tiếp cận cho từng mô-đun AI}
+\label{tab:sosanh-huongai} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mô-đun} & \textbf{Hướng tiếp cận} & \textbf{Nhận xét chính} & \textbf{Kết luận} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mô-đun} & \textbf{Hướng tiếp cận} & \textbf{Nhận xét chính} & \textbf{Kết luận} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Tìm kiếm theo ngữ nghĩa & Tìm kiếm lai: từ khóa và vector, hợp nhất theo thứ hạng \parencite{cormack2009rrf} & Giữ điểm mạnh của từ khóa với tên riêng, vùng trồng; mô hình nhúng mã nguồn mở, không tốn phí gọi API & Chọn \\
+& Chỉ tìm theo vector & Dễ bỏ sót kết quả khớp chính xác tên sản phẩm, vùng trồng & Không chọn \\
+& Mô hình ngôn ngữ lớn chuyển câu hỏi thành bộ lọc & Cần API trả phí hoặc hạ tầng chạy mô hình lớn; khó đánh giá bằng số & Không chọn \\
+& Tìm kiếm dạng hội thoại & Thực chất là trợ lý ảo, đã bỏ khỏi phạm vi & Không chọn \\
+Gợi ý sản phẩm & Lọc cộng tác thuần \parencite{su2009collaborative} & Không hoạt động khi chưa có lịch sử tương tác & Không chọn \\
+& Lọc theo nội dung thuần & Chạy được ngay nhưng gợi ý đơn điệu khi dữ liệu tăng & Không chọn \\
+& Hybrid hai giai đoạn & Dựa vào đặc trưng nông sản khi chưa có dữ liệu, chuyển dần sang hành vi & Chọn \\
+& Mạng nơ-ron & Cần lượng tương tác lớn hơn nhiều so với khả năng thu thập & Không chọn \\
+Dự báo giá & Chuỗi thời gian có mùa vụ \parencite{hyndman2021forecasting} & Hợp chuỗi ngắn có mùa vụ rõ, dễ giải thích; so sánh chi tiết ở Bảng~\ref{tab:sosanhdubao} & Chọn \\
+& Gradient boosting trên đặc trưng thời gian & Học được quan hệ phi tuyến; làm mô hình đối chứng & Đối chứng \\
+& Mạng nơ-ron hồi quy (RNN, LSTM) & Cần lượng dữ liệu vượt xa khả năng thu thập & Không chọn \\
+Giám sát bất thường & Luật ngưỡng cấu hình được & Kiểm chứng được, minh bạch, không cần dữ liệu huấn luyện & Chọn \\
+& Học không giám sát \parencite{chandola2009anomaly} & Chưa đủ lưu lượng thật để học phân bố bình thường & Hướng phát triển \\
+& Học có giám sát & Chưa có tập nhãn gian lận đã xác nhận để đo chất lượng & Hướng phát triển \\
+\end{longtable}
+\endgroup
+
+Với tìm kiếm, nhóm chọn tìm kiếm lai vì hai nửa bù cho nhau. Tìm theo từ khóa, khớp theo từng từ trên tên, danh mục và mô tả, bắt chính xác tên riêng và vùng trồng, còn tìm theo vector BGE-M3 \parencite{chen2024bgem3} hiểu những câu không chứa tên sản phẩm như ``rau ăn lẩu''. Tìm từ khóa còn là đường cơ sở sẵn có để đo phần cải thiện của vector (FR4.5). Hai lựa chọn con quan trọng nhất của hướng này là mô hình nhúng và cách hợp nhất hai danh sách kết quả, được đối sánh ở hai mục ngay sau.
+
+Với gợi ý sản phẩm, mô hình hybrid cho phép dựa vào đặc trưng nông sản (mùa vụ, vùng trồng, chứng nhận) khi chưa có lịch sử tương tác (NC4). Phần đã hiện thực là ``sản phẩm tương tự'' tính từ chính vector sản phẩm của tìm kiếm, đo bằng Precision@5; phần dựa trên hành vi để cá nhân hóa là \emph{hướng phát triển}.
+
+Với dự báo giá, thay vì chọn trước một mô hình, hệ thống chạy song song bốn mô hình đại diện bốn cách tiếp cận (mục~\ref{subsec:mohinhdubao}) rồi chọn theo kết quả kiểm tra ngược cho từng mặt hàng; Bảng~\ref{tab:sosanhdubao} đối chiếu các phương án. Giám sát bất thường dùng luật ngưỡng do quản trị viên cấu hình, lý do nêu ở Chương~\ref{chap:coso}.
 
 \begingroup
 \tblsetup\tblzebra
@@ -72,3 +110,101 @@ LSTM, Transformer & Mạng nơ-ron học trực tiếp chuỗi & Mạnh khi có 
 \endgroup
 
 \noindent Cả bốn mô hình được chọn dự báo trên logarit của giá (trừ seasonal naive) để sai số tỷ lệ với mức giá, và được kiểm tra ngược theo cùng một quy trình (Chương~\ref{chap:danhgia}). Mô hình dùng cho mỗi mặt hàng là mô hình có MAPE thấp nhất trong cả bốn, tính cả seasonal naive: nếu không mô hình nào thắng mốc thì giá dự báo chính là giá cùng kỳ năm trước, tránh đưa ra con số kém hơn cách đoán đơn giản nhất.
+
+% ---------------------------------------------------------------------------
+\subsection{Mô hình nhúng văn bản}
+\label{subsec:giaiphap-nhung}
+
+Mô hình nhúng quyết định chất lượng của cả tìm kiếm ngữ nghĩa lẫn sản phẩm tương tự, nên nhóm so sánh năm phương án theo các tiêu chí sát với Farmery: hiểu tiếng Việt (kể cả câu lẫn từ tiếng Anh), độ dài đầu vào tối đa, chạy được trên máy của nhóm mà không tốn phí theo lượt gọi, và kích thước mô hình (Bảng~\ref{tab:sosanh-nhung}).
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.70cm} L{2.90cm} L{1.80cm} L{3.10cm} L{1.70cm}}
+\caption{So sánh các phương án mô hình nhúng văn bản}
+\label{tab:sosanh-nhung} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Phương án} & \textbf{Tiếng Việt} & \textbf{Độ dài đầu vào} & \textbf{Chạy cục bộ, chi phí, kích thước} & \textbf{Quyết định} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Phương án} & \textbf{Tiếng Việt} & \textbf{Độ dài đầu vào} & \textbf{Chạy cục bộ, chi phí, kích thước} & \textbf{Quyết định} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+BGE-M3 \parencite{chen2024bgem3} & Hơn 100 ngôn ngữ, huấn luyện riêng cho truy hồi đa ngôn ngữ & Tới 8192 token & Mã nguồn mở, chạy được trên CPU; cỡ XLM-R large, vector 1024 chiều & Chọn \\
+Multilingual-E5 \parencite{wang2024me5} & Khoảng 100 ngôn ngữ, huấn luyện cho truy hồi & Tới 512 token & Mã nguồn mở, có ba cỡ (nhỏ đến lớn); câu tìm và văn bản phải gắn tiền tố riêng & Đối chứng \\
+XLM-RoBERTa gốc, không tinh chỉnh \parencite{conneau2020xlmr} & 100 ngôn ngữ nhưng chỉ học mô hình ngôn ngữ, chưa học so khớp câu & Tới 512 token & Mã nguồn mở; vector lấy trung bình từ mô hình chưa tinh chỉnh cho độ tương đồng câu kém \parencite{reimers2019sbert} & Không chọn \\
+Mô hình riêng cho tiếng Việt (PhoBERT kèm SBERT) \parencite{nguyen2020phobert} & Tốt với tiếng Việt chuẩn; cần tách từ trước, kém với câu lẫn tiếng Anh & Tới 256 token & Mã nguồn mở; phải tự tinh chỉnh cho so khớp câu, thêm bước tách từ & Không chọn \\
+API embedding thương mại \parencite{openai2024embeddings} & Đa ngôn ngữ, chất lượng tốt & Khoảng 8000 token & Trả phí theo token; dữ liệu sản phẩm và câu tìm gửi ra ngoài; phụ thuộc mạng & Không chọn \\
+\end{longtable}
+\endgroup
+
+BGE-M3 được chọn vì đáp ứng đủ các tiêu chí cùng lúc: đã được huấn luyện cho bài toán truy hồi trên hơn 100 ngôn ngữ, có tiếng Việt; nhận văn bản dài nên không phải cắt mô tả sản phẩm; mã nguồn mở nên chạy cục bộ, không tốn phí và không đưa dữ liệu ra ngoài. Trên máy demo, mô hình chạy bằng CPU chiếm khoảng 2,2~GB bộ nhớ, chấp nhận được với một dịch vụ riêng. Multilingual-E5 gần nhất về chất lượng nhưng giới hạn 512 token và bắt buộc gắn tiền tố cho câu tìm và văn bản, nên được giữ làm đối chứng khi đo.
+% SO-DO: nDCG@10, Recall@10 của Multilingual-E5 trên cùng bộ câu tìm (Ch.7 nêu là đối chứng); nếu không đo thì sửa câu trên và Ch.7.
+XLM-RoBERTa gốc chỉ là nền: chưa được huấn luyện để hai câu cùng nghĩa có vector gần nhau, nên muốn dùng phải tự tinh chỉnh, mà nhóm không có dữ liệu gán nhãn đủ lớn. API thương mại bị loại vì chi phí lặp lại theo lượt gọi và vì câu tìm của người dùng phải gửi ra dịch vụ bên ngoài. Thông số chi tiết của các mô hình ở Phụ lục~F; kiến trúc và cách huấn luyện BGE-M3 ở Phụ lục~J.
+
+% ---------------------------------------------------------------------------
+\subsection{Hợp nhất kết quả tìm kiếm lai}
+\label{subsec:giaiphap-hopnhat}
+
+Tìm kiếm lai trả về hai danh sách: một từ tìm theo từ khóa, chấm điểm theo bậc khớp (tên, danh mục, mô tả), và một từ vector, chấm theo độ tương đồng cosine. Hai loại điểm này không cùng thang nên không thể cộng thẳng. Bảng~\ref{tab:sosanh-hopnhat} so sánh ba cách xử lý.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.80cm} L{4.10cm} L{4.45cm} L{3.20cm}}
+\caption{So sánh các cách hợp nhất kết quả tìm kiếm lai}
+\label{tab:sosanh-hopnhat} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Phương án} & \textbf{Cách làm} & \textbf{Ưu, nhược với Farmery} & \textbf{Quyết định} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Phương án} & \textbf{Cách làm} & \textbf{Ưu, nhược với Farmery} & \textbf{Quyết định} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Reciprocal rank fusion (RRF) \parencite{cormack2009rrf} & Mỗi kết quả nhận tổng $w/(k + \text{hạng})$ qua các danh sách, $k = 60$ & Chỉ dùng thứ hạng nên không cần chuẩn hóa điểm; dùng được ngay không cần dữ liệu để chỉnh; có trọng số để giảm ảnh hưởng của nguồn kém tin cậy & Chọn \\
+Tổ hợp tuyến tính điểm đã chuẩn hóa \parencite{bruch2023fusion} & Chuẩn hóa điểm mỗi danh sách về cùng thang rồi cộng có trọng số $\alpha$ & Giữ được độ chênh điểm, có thể tốt hơn RRF khi chỉnh $\alpha$ trên dữ liệu gán nhãn; với vài chục câu gán nhãn dễ khớp quá mức & Hướng phát triển, khi nhật ký truy vấn đủ lớn \\
+Chỉ dùng vector & Bỏ danh sách từ khóa & Đơn giản nhưng mất khớp chính xác tên riêng, vùng trồng; câu ngoài danh mục vẫn có độ tương đồng không nhỏ & Không chọn \\
+\end{longtable}
+\endgroup
+
+RRF được chọn vì phù hợp với giai đoạn đầu của hệ thống: bộ câu tìm gán nhãn chỉ có vài chục câu, đủ để đánh giá nhưng không đủ để chỉnh trọng số tổ hợp tuyến tính mà không khớp quá mức vào chính bộ đó. Hằng số $k = 60$ lấy theo bài báo gốc. \textcite{bruch2023fusion} cho thấy tổ hợp tuyến tính có thể vượt RRF khi được chỉnh trên dữ liệu của miền ứng dụng, vì vậy khi nhật ký truy vấn thật đủ lớn, đây là hướng đáng thử lại.
+
+% ---------------------------------------------------------------------------
+\subsection{Xác thực nâng khi thanh toán}
+\label{subsec:giaiphap-xacthuc}
+
+Đơn bán lẻ từ 2.000.000~đ trở lên và mọi đơn sỉ yêu cầu người mua xác nhận thêm một lần trước khi thanh toán, dù đã đăng nhập, để giảm thiệt hại khi phiên đăng nhập bị chiếm. Bảng~\ref{tab:sosanh-xacthuc} so sánh bốn phương thức cho bước này theo chi phí, yêu cầu với người dùng và mức an toàn.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.40cm} L{2.50cm} L{3.00cm} L{3.80cm} L{2.50cm}}
+\caption{So sánh các phương thức xác thực nâng khi thanh toán}
+\label{tab:sosanh-xacthuc} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Phương thức} & \textbf{Chi phí} & \textbf{Người dùng cần có} & \textbf{Mức an toàn} & \textbf{Quyết định} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Phương thức} & \textbf{Chi phí} & \textbf{Người dùng cần có} & \textbf{Mức an toàn} & \textbf{Quyết định} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+OTP qua email & Không phát sinh, dùng máy chủ email sẵn có & Email đã đăng ký, mọi tài khoản đều có & Phụ thuộc an toàn của hộp thư; không chứng minh việc sở hữu một thiết bị cụ thể \parencite{nist80063b} & Chọn, mặc định \\
+TOTP \parencite{rfc6238} & Không phát sinh & Ứng dụng xác thực trên điện thoại, cài một lần & Mã sinh ngay trên máy người dùng, không đi qua kênh gửi; vẫn có thể bị lừa nhập vào trang giả & Chọn khi người dùng đã bật; bắt buộc với nhân sự nội bộ \\
+OTP qua SMS & Tốn phí mỗi tin, cần đăng ký tên thương hiệu với nhà mạng & Số điện thoại & Bị xếp vào loại hạn chế vì nguy cơ chiếm SIM, chuyển hướng tin nhắn \parencite{nist80063b} & Hướng phát triển \\
+WebAuthn, khóa truy cập \parencite{w3c_webauthn2} & Không phát sinh & Thiết bị và trình duyệt hỗ trợ khóa truy cập & Cao nhất: khóa gắn với tên miền nên chống được trang giả & Hướng phát triển \\
+\end{longtable}
+\endgroup
+
+Nhóm chọn OTP qua email làm mặc định vì không tốn phí và không đòi người dùng có thêm thiết bị hay ứng dụng nào: mọi tài khoản khách và nhà cung cấp đều đã có email. Khách và nhà cung cấp có thể tự bật TOTP; khi đã bật, bước xác thực nâng dùng TOTP thay cho email vì mã không phải đi qua kênh gửi nào. Nhân sự nội bộ bắt buộc dùng TOTP do có quyền cao hơn. SMS không thuộc phần hiện thực vì tốn phí mỗi lần gửi và kém an toàn hơn TOTP. WebAuthn an toàn nhất nhưng cần kiểm thử trên nhiều loại thiết bị và trình duyệt, vượt khả năng của nhóm trong thời gian đồ án, nên để ở hướng phát triển.
