@@ -1,0 +1,29 @@
+# Thêm vào docker-compose.yml để bật dịch vụ AI (apps/ai) cho tìm kiếm ngữ nghĩa: pnpm docker:up:ai.
+# Mặc định AI_EMBEDDER=fake (vector băm, nhẹ). AI_EMBEDDER=real nạp BGE-M3: lần đầu tải ~2,2 GB vào volume, cần ≥ ~3 GB RAM
+# trống cho Docker. Cổng 8000 không mở ra máy, chỉ API gọi qua mạng nội bộ.
+services:
+  ai:
+    build: apps/ai
+    image: farmery-ai
+    environment:
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-docker-demo-ai-token}
+      AI_EMBEDDER: ${AI_EMBEDDER:-fake}
+      AI_MODEL_CACHE: /models
+    volumes:
+      - farmery-ai-models:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    environment:
+      AI_SERVICE_URL: http://ai:8000
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-docker-demo-ai-token}
+    depends_on:
+      ai:
+        condition: service_healthy
+
+volumes:
+  farmery-ai-models:
