@@ -18,7 +18,7 @@ cho doanh nghiệp) và **bán lẻ** (Farmery thu mua rồi bán lại cho ngư
 
 ## Phạm vi
 
-Báo cáo thiết kế đủ cả hai luồng. Bản nộp cuối kỳ (31/12/2026) hiện thực theo ba mức:
+Báo cáo thiết kế đủ cả hai luồng. Bản nộp cuối kỳ (nộp báo cáo trước 21/12/2026, bảo vệ 06/01/2027) hiện thực theo ba mức:
 
 - **Trục bán lẻ đầu–cuối, làm sâu:** tìm kiếm (có tìm theo ngữ nghĩa), sản phẩm tương tự, giỏ hàng, đặt hàng có giữ
   chỗ tồn, thanh toán, theo dõi đơn, giao ba chặng, đổi trả – hoàn tiền, đánh giá, thông báo, truy xuất QR.
@@ -64,7 +64,7 @@ Ba nơi ghi phạm vi phải khớp nhau: báo cáo mục 1.3.4, nhãn trong dan
 |---|---|---|
 | Tìm theo ngữ nghĩa (FR12.3) | Tìm lai: từ khóa (`unaccent` + `pg_trgm`) và vector BGE-M3 (pgvector), hợp nhất bằng RRF | nDCG@10, Recall@10 so với chỉ tìm từ khóa; p95 dưới 1 giây |
 | Sản phẩm tương tự (FR12.1) | Láng giềng gần nhất theo cosine trên vector sản phẩm, lọc còn hàng | Precision@5 trên tập gán nhãn tay |
-| Dự báo giá (FR12.2) | SARIMA, Prophet, đối chứng gradient boosting; chạy offline hằng tuần; hiển thị cho nhân viên thu mua | MAPE trên tập kiểm tra tách theo thời gian |
+| Dự báo giá (FR12.2) | SARIMA, Prophet, đối chứng gradient boosting; chạy offline hằng tháng trên giá FAOSTAT của bốn mặt hàng khớp; hiển thị cho nhân viên thu mua | MAPE trên tập kiểm tra tách theo thời gian |
 
 Ngưỡng đạt ở Phụ lục L của báo cáo. Dịch vụ AI viết bằng Python (FastAPI), tách khỏi API nghiệp vụ.
 
