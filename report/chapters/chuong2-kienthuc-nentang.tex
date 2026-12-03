@@ -81,7 +81,7 @@ Luật Giao dịch điện tử 20/2023 \parencite{luatgddt2023} & Chữ ký s�
 
 Một số điểm được để mở vì quy định còn thay đổi hoặc cần nhân sự xác nhận:
 \begin{itemize}
-    \item Hệ thống chỉ lưu loại người bán và để nhân sự xác nhận việc khấu trừ thuế với nông dân tự sản xuất, không tự suy ra tỷ lệ.
+    \item Hệ thống chỉ lưu loại người bán (nông dân tự sản xuất hay hộ kinh doanh) để lập hóa đơn đúng nội dung, không tự suy ra tỷ lệ thuế.
     \item Nghị định 46/2026/NĐ-CP thay Nghị định 15/2018 đang bị tạm ngưng hiệu lực \parencite{nq15_2026}, nên điều kiện kho sơ chế có thể đổi theo văn bản mới.
     \item Ngưỡng doanh thu không chịu thuế \parencite{nd141_2026} để ở cấu hình chứ không ghi cứng vào thiết kế.
 \end{itemize}
@@ -115,7 +115,7 @@ Mô hình ``The Market for Lemons'' của Akerlof \parencite{akerlof1970lemons} 
 
 Một sàn đa vai trò thường gồm lớp giao diện theo từng nhóm người dùng, lớp API và nghiệp vụ, lớp dữ liệu (cơ sở dữ liệu quan hệ kèm kho lưu trữ đối tượng cho ảnh, chứng nhận) và phần tích hợp bên thứ ba qua API. Quyền truy cập được kiểm soát theo mô hình \emph{RBAC} \parencite{sandhu1996rbac}: quyền cấp qua vai trò thay vì cho từng người dùng, nhờ đó thực thi được nguyên tắc đặc quyền tối thiểu.
 
-Thanh toán đi qua trung gian thanh toán, tức tổ chức được cấp phép thu hộ, chi hộ (VNPay, Momo). Với giao dịch B2B giá trị lớn, thị trường còn dùng \emph{escrow} (ký quỹ): tiền người mua được bên trung gian giữ và chỉ giải ngân khi điều kiện đã thỏa thuận được đáp ứng. Farmery đã bỏ ký quỹ khỏi phạm vi vì bán sỉ chỉ giao một đợt và thanh toán khi bên mua xác nhận nhận hàng.
+Thanh toán đi qua trung gian thanh toán, tức tổ chức được cấp phép thu hộ, chi hộ (VNPay, Momo). Với giao dịch B2B giá trị lớn, thị trường còn dùng \emph{escrow} (ký quỹ): tiền người mua được bên trung gian giữ và chỉ giải ngân khi điều kiện đã thỏa thuận được đáp ứng. Farmery đã bỏ ký quỹ khỏi phạm vi vì đơn sỉ được thanh toán toàn bộ qua cổng ngay sau khi hai bên ký hợp đồng và chỉ giao một đợt, nên không có khoản tiền nào cần giữ lại theo từng mốc giao.
 
 Theo Business Model Canvas \parencite{osterwalder2010bmc}, doanh thu của một marketplace thường gồm hoa hồng giao dịch, phí niêm yết, dịch vụ giá trị gia tăng và quảng cáo. Giai đoạn đầu nên ưu tiên hoa hồng vì gắn với giá trị giao dịch thực và ít cản người bán mới; mô hình doanh thu của Farmery được phân tích tại mục~\ref{sec:businessmodelcanvas}.
 
