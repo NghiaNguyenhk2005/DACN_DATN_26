@@ -1,0 +1,119 @@
+\section{Phân tích}
+\label{sec:phantich}
+
+\subsection{Mô hình hóa quy trình nghiệp vụ}
+\label{subsec:mohinhquytrinh}
+
+Các quy trình ở mục~\ref{sec:quytrinhnghiepvu} được mô hình hóa bằng sơ đồ hoạt động UML, mỗi cột (swimlane) là một tác nhân hoặc chính hệ thống, tô màu theo loại (người dùng bên ngoài, nhân sự nội bộ, hệ thống, hệ thống bên ngoài). Điều kiện rẽ nhánh ghi trong ngoặc vuông trên nhánh ra; thanh đậm là rẽ và hợp song song; đồng hồ cát là sự kiện thời gian (giờ chốt đơn, hết thời hạn khiếu nại); hình cờ lõm là tín hiệu nhận từ hệ thống bên ngoài. Báo cáo giữ hai sơ đồ mở đầu trục bán lẻ.
+
+Hình~\ref{fig:act-thu-mua} là bước đứng trước kênh bán lẻ và là điểm khác biệt căn bản so với sàn thuần trung gian: hàng chỉ thành dòng tồn của Farmery sau khi nhà cung cấp xác nhận đơn và nhân viên kho nghiệm thu. Hình~\ref{fig:act-dat-hang} cho thấy tồn kho bị khóa và giữ chỗ trước khi thanh toán nên hai khách không thể cùng mua phần hàng cuối; chỉ khi thanh toán thành công trong 15 phút (hoặc đơn COD đủ điều kiện) phần giữ chỗ mới thành trừ tồn.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.62\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/act-thu-mua.png}
+\end{adjustbox}
+\caption{Sơ đồ hoạt động: thu mua, nghiệm thu, đóng gói và đặt giá bán lẻ}
+\label{fig:act-thu-mua}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.62\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/act-dat-hang.png}
+\end{adjustbox}
+\caption{Sơ đồ hoạt động: đặt hàng, giữ chỗ tồn kho và thanh toán đơn lẻ}
+\label{fig:act-dat-hang}
+\end{figure}
+
+\subsection{Mô hình hóa tương tác}
+\label{sec:sddchitiet}
+
+Các tác nhân khớp với vai trò RBAC ở mục~\ref{sec:doituongnguoidung}: khách vãng lai (tìm kiếm, quét QR, xem sản phẩm, đăng ký), khách lẻ (\texttt{buyer\_retail}, luồng 1P), khách sỉ (\texttt{buyer\_wholesale}, luồng 3P), nhà cung cấp (\texttt{seller}), sáu vai trò nội bộ và ba hệ thống bên ngoài (cổng thanh toán, hóa đơn điện tử đều giả lập; đơn vị vận chuyển \emph{chỉ thiết kế}). \emph{Khách vãng lai} và \emph{Nhân sự nội bộ} là hai tác nhân trừu tượng gom việc chung để sơ đồ gọn hơn; sáu vai trò nội bộ là các tập quyền độc lập, không kế thừa nhau (NFR3.1). Dịch vụ AI không phải tác nhân mà là thành phần bên trong hệ thống. Một use case phải do tác nhân bên ngoài khởi xướng để đạt mục tiêu của chính tác nhân đó; việc hệ thống tự làm (sinh QR khi lô được duyệt, sinh hợp đồng khi báo giá được chốt) là bước hoặc hậu điều kiện của use case.
+
+Hình~\ref{fig:usecase-overview} là sơ đồ tổng quan, nhóm theo năm gói ứng với năm khối mô-đun (Bảng~\ref{tab:module-io}): cột trái là use case của người dùng bên ngoài, cột phải của nhân sự nội bộ; use case của trục bán lẻ viền đậm, use case chỉ thiết kế vẽ xám nét đứt; mũi tên từ use case tới hệ thống bên ngoài mà nó gọi.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.82\textheight},center}
+\includegraphics{image/comparison/usecase-overview.png}
+\end{adjustbox}
+\caption{Sơ đồ Use Case tổng quan hệ thống Farmery}
+\label{fig:usecase-overview}
+\end{figure}
+
+Ba use case được đặc tả, chọn để đủ các loại luồng: UC-B4 (Bảng~\ref{tab:uc-b4}; nhân sự duyệt, hệ thống tự sinh mã QR), UC-C4 (Bảng~\ref{tab:uc-c4}; trục bán lẻ có hệ thống bên ngoài), UC-C6 (Bảng~\ref{tab:uc-c6}; đổi trả, hai bên thao tác và rẽ nhánh theo quyết định).
+
+\begingroup
+\tblsetup
+\begin{longtable}{L{3.00cm} L{12.25cm}}
+\caption{Đặc tả use case UC-B4 --- Duyệt sản phẩm và lô hàng}
+\label{tab:uc-b4} \\
+\toprule
+\rowcolor{tblheadbg}
+\multicolumn{2}{l}{\textbf{UC-B4: Duyệt sản phẩm và lô hàng}} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\textbf{Actor chính} & Kiểm duyệt viên (\texttt{staff\_moderation}) \\
+\textbf{Tiền điều kiện} & Sản phẩm và lô đã qua kiểm tra tự động sơ bộ (FR4.6); lô có tối thiểu một bản ghi nhật ký canh tác và ảnh sản phẩm thật \\
+\textbf{Luồng chính} &
+1. Kiểm duyệt viên mở hàng đợi duyệt, xem sản phẩm, nhật ký canh tác, chứng nhận liên quan.\newline
+2. Đối chiếu mã số vùng trồng với cổng công bố của Bộ và ghi kết quả.\newline
+3. Phê duyệt sản phẩm và lô.\newline
+4. Hệ thống sinh mã định danh lô theo GS1 (GTIN kèm số lô) và mã QR dẫn tới trang truy xuất công khai.\newline
+5. Hệ thống phát sự kiện \texttt{BatchApproved}: mô-đun tồn kho mở dòng tồn của nhà cung cấp cho lô; nhà cung cấp nhận thông báo. \\
+\textbf{Ngoại lệ} & 3a. Không đạt: từ chối kèm lý do, nhà cung cấp nhận hướng dẫn bổ sung. 4a. Lô đã có QR (đính chính sau duyệt): không sinh mã mới, chỉ cập nhật trang truy xuất. \\
+\textbf{Hậu điều kiện} & Sản phẩm hiển thị công khai; lô có QR quét được và dòng tồn sẵn sàng giao dịch. \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\tblsetup
+\begin{longtable}{L{3.00cm} L{12.25cm}}
+\caption{Đặc tả use case UC-C4 --- Đặt hàng và thanh toán đơn bán lẻ}
+\label{tab:uc-c4} \\
+\toprule
+\rowcolor{tblheadbg}
+\multicolumn{2}{l}{\textbf{UC-C4: Đặt hàng và thanh toán đơn bán lẻ}} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\textbf{Actor} & Khách lẻ (chính); cổng thanh toán (phụ) \\
+\textbf{Tiền điều kiện} & Khách đã đăng nhập; giỏ hàng có ít nhất một sản phẩm còn bán \\
+\textbf{Luồng chính} &
+1. Khách chọn địa chỉ, khung giờ, cách thanh toán; hệ thống hiển thị tiền hàng, thuế, cước (FR5.2, FR8.2).\newline
+2. Khách xác nhận; hệ thống khóa dòng tồn của Farmery và giữ chỗ 15 phút, đơn ``Đã đặt''.\newline
+3. Hệ thống tạo giao dịch, chuyển khách sang cổng thanh toán; cổng xử lý và gửi kết quả (bản hiện thực dùng cổng giả lập; kết nối VNPay và IPN \emph{chỉ thiết kế}).\newline
+4. Hệ thống chuyển đơn ``Đã thanh toán'', đổi giữ chỗ thành trừ tồn, đưa đơn vào hàng đóng gói, thông báo khách. \\
+\textbf{Ngoại lệ} & COD: chỉ khi đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng, bỏ qua bước 3, đơn xác nhận ngay. Không đủ tồn: báo khách bỏ sản phẩm hoặc giảm số lượng. Thanh toán thất bại hoặc quá 15 phút: hủy đơn, nhả giữ chỗ. Xác nhận sau giờ chốt: vào chuyến trung chuyển ngày kế tiếp. \\
+\textbf{Hậu điều kiện} & Đơn ``Đã thanh toán'' (hoặc COD đã xác nhận) và tồn đã trừ; hoặc đơn bị hủy và tồn trở về như trước khi đặt. \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\tblsetup
+\begin{longtable}{L{3.00cm} L{12.25cm}}
+\caption{Đặc tả use case UC-C6 --- Yêu cầu đổi trả, hoàn tiền đơn lẻ}
+\label{tab:uc-c6} \\
+\toprule
+\rowcolor{tblheadbg}
+\multicolumn{2}{l}{\textbf{UC-C6: Yêu cầu đổi trả, hoàn tiền đơn lẻ}} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endfoot
+\textbf{Actor} & Khách lẻ (chính); nhân viên vận hành ra quyết định; cổng thanh toán (hoàn tiền) \\
+\textbf{Tiền điều kiện} & Đơn ``Đã giao'' và còn trong thời hạn khiếu nại của nhóm hàng (rau lá 24 giờ, củ quả 48 giờ, hàng khô 7 ngày) \\
+\textbf{Luồng chính} &
+1. Khách chọn đơn, sản phẩm, lý do, đính kèm ảnh hoặc video.\newline
+2. Hệ thống kiểm tra thời hạn, tạo yêu cầu vào hàng đợi có hạn xử lý; khách nhận xác nhận trong 24 giờ.\newline
+3. Nhân viên vận hành xem minh chứng, yêu cầu bổ sung ngay trên yêu cầu nếu cần.\newline
+4. Trong 3 ngày làm việc, nhân viên quyết định hoàn tiền không cần trả hàng, đổi hàng hoặc từ chối kèm lý do; mỗi lần đổi trạng thái hệ thống email cho khách.\newline
+5. Nếu hoàn tiền: hệ thống ra lệnh hoàn qua cổng và ghi bút toán hủy vào sổ nhập xuất; tiền về trong 7 ngày làm việc. \\
+\textbf{Ngoại lệ} & Quá hạn hoặc hàng tươi trả vì đổi ý: không tạo yêu cầu, nêu chính sách. Giá trị vượt ngưỡng hoàn tiền không cần trả hàng: yêu cầu gửi trả, hàng về kho được ghi sổ trước khi hoàn. Lỗi của đơn vị vận chuyển: Farmery xử lý với khách trước, đòi lại sau. Quá hạn xử lý: tự nâng ưu tiên (FR10.3). \\
+\textbf{Hậu điều kiện} & Yêu cầu đóng với quyết định có lý do; nếu hoàn tiền thì giao dịch hoàn đã ghi ở cả cổng thanh toán và sổ nhập xuất. \\
+\end{longtable}
+\endgroup

@@ -1,0 +1,9 @@
+\subsection{Chính sách đối với xử lý của hệ thống và các bên thứ ba}
+\label{subsec:chinhsachbenthuba}
+
+\begin{itemize}
+    \item \textbf{Cổng thanh toán:} mọi thanh toán và hoàn tiền qua cổng được cấp phép, hệ thống chỉ lưu mã giao dịch để đối soát, không lưu dữ liệu thẻ (NFR3.4); kết quả chỉ được ghi nhận khi webhook có chữ ký hợp lệ và gửi lại nhiều lần chỉ xử lý một lần. Kết nối thật và ký quỹ (FR7.3) \emph{chỉ thiết kế}; bản hiện thực dùng cổng giả lập sau cùng giao diện tích hợp.
+    \item \textbf{Đơn vị vận chuyển chặng cuối (3PL):} tạo vận đơn qua REST và nhận trạng thái qua webhook \emph{(chỉ thiết kế)}; bản hiện thực để nhân viên vận hành chuyển bước. Thời gian chờ tối đa 5 giây và thử lại khi lỗi tạm thời (NFR7.1) áp cho mọi lời gọi qua lớp tích hợp, kể cả giả lập; lỗi của 3PL do Farmery xử lý với khách trước, đòi lại sau.
+    \item \textbf{Hóa đơn điện tử và đăng nhập bên thứ ba:} hóa đơn giả lập qua cùng giao diện nhà cung cấp thật sẽ dùng, nên khi kết nối thật chỉ đổi lớp tích hợp (FR7.2, NFR8.3); đăng nhập Google, Facebook \emph{(chỉ thiết kế)} vẫn phải xác thực OTP cho thao tác nhạy cảm (FR1.1, FR1.2).
+    \item \textbf{Xác minh chứng nhận và xử lý nội bộ:} xác minh làm thủ công, chuyển sang đối chiếu tự động khi có kết nối với cơ quan cấp; giới hạn tần suất (khóa 30 phút sau 5 lần sai), khóa tồn khi đặt hàng, lưu vết mọi thao tác quản trị (NFR3.5, NFR1.2).
+\end{itemize}

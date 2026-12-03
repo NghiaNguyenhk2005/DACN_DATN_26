@@ -1,0 +1,41 @@
+\subsection{Thiết kế mô-đun AI}
+\label{sec:thietkeAI}
+
+Cả ba mô-đun AI (Chương~\ref{chap:coso}) đi theo một luồng chung năm bước: \emph{thu thập} sự kiện từ quy trình nghiệp vụ (lượt xem, mua, đơn, đánh giá, hủy đơn); \emph{tiền xử lý} và trích đặc trưng; \emph{huấn luyện và suy luận} (dự báo giá tính lại theo lô định kỳ; vector sản phẩm tính khi sản phẩm được duyệt hoặc sửa mô tả; tìm kiếm và sản phẩm tương tự suy luận trực tuyến); \emph{phục vụ kết quả} qua API nội bộ (trang kết quả tìm kiếm, trang sản phẩm; màn hình thu mua \emph{(chỉ thiết kế)}); \emph{vòng phản hồi} ghi nhận phản ứng của người dùng để bổ sung tập đánh giá. Hình~\ref{fig:ai-luong} vẽ luồng này cho từng tính năng và Bảng~\ref{tab:tinhnangAI} cụ thể hóa thêm.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.5\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/ai-luong-du-lieu.png}
+\end{adjustbox}
+\caption{Luồng dữ liệu năm bước của ba tính năng AI}
+\label{fig:ai-luong}
+\end{figure}
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.30cm} L{4.20cm} L{4.20cm} L{4.20cm}}
+\caption{Ba tính năng AI của Farmery}
+\label{tab:tinhnangAI} \\
+\toprule
+\rowcolor{tblheadbg}
+& \textbf{Tìm kiếm ngữ nghĩa (FR12.3)} & \textbf{Sản phẩm tương tự (FR12.1)} & \textbf{Dự báo giá (FR12.2)} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+& \textbf{Tìm kiếm ngữ nghĩa (FR12.3)} & \textbf{Sản phẩm tương tự (FR12.1)} & \textbf{Dự báo giá (FR12.2)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{Ai dùng, ở đâu} & Khách vãng lai, khách lẻ; ô tìm kiếm của ứng dụng mua hàng & Khách vãng lai, khách lẻ; trang chi tiết sản phẩm & Nhân viên thu mua; màn hình lập đơn \emph{(chỉ thiết kế)}, bản hiện thực chưa có màn hình \\
+\textbf{Vào $\rightarrow$ ra} & Câu truy vấn hoặc từ khóa (không dấu, sai chính tả) $\rightarrow$ sản phẩm xếp theo điểm hợp nhất & Mã sản phẩm đang xem $\rightarrow$ tối đa 5 sản phẩm gần nghĩa nhất đang bán & Loại nông sản, chuỗi giá theo tháng $\rightarrow$ giá dự báo kèm khoảng tin cậy, xuất tệp để đo MAPE \\
+\textbf{Mô hình} & Full-text PostgreSQL (\texttt{unaccent}, trigram) cộng vector BGE-M3, hợp nhất bằng reciprocal rank fusion & Láng giềng gần nhất theo cosine trên vector BGE-M3, lọc còn hàng & Chuỗi thời gian có mùa vụ (SARIMA, Prophet), đối chứng gradient boosting \\
+\textbf{Dữ liệu} & Tên, mô tả, danh mục, vùng trồng của sản phẩm đã duyệt; vector tính lại khi sản phẩm đổi & Vector dùng chung với tìm kiếm & Giá nhà sản xuất theo tháng của FAOSTAT cho mặt hàng có chuỗi đủ dài; chạy offline theo lô \\
+\textbf{Chỉ số} & nDCG@10, Recall@10 so với tìm từ khóa trên tối thiểu 50 truy vấn gán nhãn tay; p95 dưới 1 giây & Precision@5 trên tập gán nhãn tay & MAPE trên tập kiểm tra tách theo thời gian \\
+\textbf{Mức hiện thực} & Hiện thực; tìm nhà cung cấp cho khách sỉ \emph{chỉ thiết kế} & Hiện thực; cá nhân hóa theo hành vi \emph{chỉ thiết kế} & Offline, đo MAPE; hiển thị cho nhân viên thu mua \emph{chỉ thiết kế} \\
+\end{longtable}
+\endgroup
+
+\noindent\textbf{Ngưỡng chất lượng mục tiêu.}\label{subsec:nguongAI} Vì cả ba mô-đun chưa có dữ liệu vận hành thật, ngưỡng được đặt ngay từ bước thiết kế để làm căn cứ đối chiếu ở Chương~\ref{chap:danhgia}: nDCG@10 và Recall@10 so với tìm từ khóa, Precision@5 trên tập gán nhãn tay, MAPE cho dự báo giá; mức tăng CTR chỉ dùng khi bật gợi ý cá nhân hóa \emph{(chỉ thiết kế)}. Bảng~\ref{tab:nguongAI} (Phụ lục~E) nêu từng ngưỡng kèm lý do chọn.

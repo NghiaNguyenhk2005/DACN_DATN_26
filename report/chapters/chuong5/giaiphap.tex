@@ -1,0 +1,74 @@
+\section{Giải pháp công nghệ}
+\label{sec:giaiphapcongnghe}
+
+Mỗi hạng mục được quyết định bằng cách nêu phương án ứng viên, đối chiếu theo năm tiêu chí chung rồi chọn: đáp ứng yêu cầu phi chức năng (mục~\ref{sec:yeucauphichucnang}), phù hợp đặc thù nông sản (dữ liệu theo lô, nhiều ảnh, tìm theo vùng và mùa vụ), độ trưởng thành và hệ sinh thái, chi phí (ưu tiên mã nguồn mở hoặc gói miễn phí), và chi phí học của nhóm. Nguyên tắc xuyên suốt là \textbf{giảm tối đa số thành phần hạ tầng phải vận hành}, vì mỗi thành phần thêm vào kéo theo chi phí cài đặt, giám sát và đồng bộ dữ liệu. Bảng~\ref{tab:congnghe} nêu kết luận; đối sánh các hướng tiếp cận AI ở Phụ lục~F.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.90cm} L{3.40cm} L{8.95cm}}
+\caption{Lựa chọn công nghệ và lý do chính}
+\label{tab:congnghe} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Hạng mục} & \textbf{Chọn} & \textbf{Lý do chính (phương án đã loại)} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Hạng mục} & \textbf{Chọn} & \textbf{Lý do chính (phương án đã loại)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Ứng dụng mua hàng & Next.js, PWA & Trang truy xuất và trang sản phẩm mở công khai qua QR, cần SSR và lập chỉ mục; service worker giữ trang đã xem và trang báo mất mạng, hàng đợi ngoại tuyến chỉ thiết kế (NFR7.3). Loại Vue/Nuxt, Angular \\
+Ứng dụng nội bộ & React, Vite, Refine & Chủ yếu danh sách, biểu mẫu, hàng đợi theo vai trò, không cần SSR; tách khỏi Next.js để mã màn hình quyền cao không nằm trong gói tải xuống của khách. Loại React-Admin \\
+Kho mã & Monorepo pnpm, Turborepo & Chia sẻ kiểu dữ liệu sinh từ API, chỉ dựng lại phần bị ảnh hưởng. Loại tách nhiều kho (đồng bộ kiểu bằng tay), Nx (cấu hình nặng) \\
+Framework máy chủ & NestJS (Node.js, TypeScript) & Chung ngôn ngữ với giao diện; mô-đun và guard phù hợp phân quyền nhiều vai trò (NFR3.6). Loại Spring Boot, Django/FastAPI, Laravel \\
+Truy cập dữ liệu & Prisma & Lược đồ khai báo một nơi, sinh kiểu và migration; riêng giữ chỗ và trừ tồn viết SQL thô \texttt{SELECT \ldots{} FOR UPDATE} trong giao dịch, gom ở một lớp. Loại TypeORM, Drizzle \\
+Cơ sở dữ liệu & PostgreSQL (pgvector) & Một mình đáp ứng ba nhu cầu: giao dịch có khóa dòng để chống bán vượt (NFR4.1), JSON có chỉ mục cho nhật ký canh tác, và vector cho tìm kiếm ngữ nghĩa (FR12.3) không cần cơ sở dữ liệu vector riêng. Loại MySQL, MongoDB \\
+Tìm kiếm và lọc & Full-text của PostgreSQL & Đủ cho 100 người dùng đồng thời (NFR1.1) và các bộ lọc FR4.5; search engine riêng phát sinh bài toán đồng bộ. Chuyển khi truy vấn vượt ngưỡng NFR1.1 \\
+Lưu trữ tệp & MinIO (S3) & Không phình cơ sở dữ liệu, không cản nhân bản ngang (NFR2.2) \\
+Sự kiện và cache & Bus sự kiện trong tiến trình; Redis \emph{(chỉ thiết kế)} & Bản hiện thực phát và nhận sự kiện ngay trong máy chủ (bên nhận chỉ xử lý một lần); Redis làm hàng đợi bền và cache đọc nhiều khi cần chạy nhiều bản sao máy chủ. Không cần message broker riêng \\
+Thanh toán & VNPay (thử nghiệm) & Gom nhiều phương thức sau một lần tích hợp, có môi trường thử nghiệm; PayOS cho VietQR. Kết nối thật \emph{chỉ thiết kế}, bản hiện thực dùng giả lập \\
+Vận chuyển chặng cuối & GHN (thử nghiệm) & Có API vận đơn, webhook, môi trường thử nghiệm; chặng giữa do nhân viên kho cập nhật. \emph{Chỉ thiết kế} \\
+Hóa đơn điện tử & Lớp tích hợp, bản giả lập & Cùng giao diện với nhà cung cấp thật (VNPT, Viettel, MISA); kết nối thật cần hợp đồng và chứng thư số \\
+Thông báo & Thông báo web, email SMTP & Web Push (chuẩn W3C, khóa VAPID) và SMS \emph{chỉ thiết kế}; trang đơn tự hỏi lại trạng thái mỗi 5 giây \\
+\end{longtable}
+\endgroup
+
+Ba mô-đun AI tách thành một dịch vụ riêng bằng Python và FastAPI vì toàn bộ thư viện học máy cần dùng thuộc hệ sinh thái Python; mô hình bám theo ngưỡng ở Bảng~\ref{tab:nguongAI}.
+\begin{itemize}
+    \item \textbf{Tìm kiếm ngữ nghĩa:} tìm kiếm lai giữa full-text PostgreSQL (\texttt{unaccent} cho gõ không dấu, \texttt{pg\_trgm} chịu gõ sai) và tìm theo vector BGE-M3 \parencite{chen2024bgem3}, hợp nhất bằng reciprocal rank fusion. Không tốn phí gọi API, giữ điểm mạnh của từ khóa với tên riêng và vùng trồng, có sẵn đường cơ sở để so sánh (FR4.5). Loại tìm theo vector thuần túy, mô hình ngôn ngữ lớn chuyển câu hỏi thành bộ lọc, và tìm kiếm hội thoại (thực chất là trợ lý ảo đã bỏ khỏi phạm vi).
+    \item \textbf{Gợi ý sản phẩm:} mô hình hybrid hai giai đoạn. Phần hiện thực là ``sản phẩm tương tự'' tính từ vector sản phẩm, đo bằng Precision@5; phần theo hành vi chỉ thiết kế. Hybrid cho phép dựa vào đặc trưng nông sản (mùa vụ, vùng trồng, chứng nhận) khi chưa có lịch sử tương tác (NC4).
+    \item \textbf{Dự báo giá:} chạy song song bốn mô hình đại diện bốn cách tiếp cận (mục~\ref{subsec:mohinhdubao}) rồi chọn theo kết quả kiểm tra ngược cho từng mặt hàng, thay vì chọn trước một mô hình. Bảng~\ref{tab:sosanhdubao} đối chiếu các phương án.
+    \item \textbf{Giám sát bất thường} dùng luật ngưỡng do quản trị viên cấu hình (lý do ở Chương~\ref{chap:coso}).
+\end{itemize}
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.10cm} L{3.25cm} L{3.25cm} L{3.40cm} L{2.20cm}}
+\caption{So sánh các phương án mô hình dự báo giá theo tháng}
+\label{tab:sosanhdubao} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mô hình} & \textbf{Cách dự báo} & \textbf{Điểm mạnh} & \textbf{Hạn chế với dữ liệu của đồ án} & \textbf{Quyết định} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mô hình} & \textbf{Cách dự báo} & \textbf{Điểm mạnh} & \textbf{Hạn chế với dữ liệu của đồ án} & \textbf{Quyết định} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Seasonal naive & Lấy giá cùng tháng năm trước & Không cần huấn luyện; nắm được mùa vụ & Không theo kịp xu hướng hay thay đổi mức giá & Mốc so sánh (MASE lấy làm thang) \\
+ARIMA không mùa vụ & Tự hồi quy và trung bình trượt trên chuỗi đã sai phân & Ít tham số, có khoảng dự báo & Bỏ qua chu kỳ 12 tháng vốn rõ ở nông sản & Loại, thay bằng SARIMA \\
+Holt--Winters (ETS) & Làm trơn mũ cho mức, xu hướng, mùa vụ & Đơn giản, nhanh & Trùng vai trò với SARIMA; khoảng dự báo kém linh hoạt hơn & Loại, giữ SARIMA làm đại diện thống kê \\
+SARIMA & ARIMA thêm sai phân và hệ số mùa vụ & Ước lượng được trên chuỗi ngắn; giải thích được; có khoảng dự báo lý thuyết & Giả định tuyến tính, cấu trúc ổn định; nhạy với điểm gãy mức giá & Chọn; bậc $(1,1,1)$ $(0,1,1)_{12}$ trên log giá \\
+Prophet & Cộng xu hướng từng khúc, mùa vụ Fourier, ngày lễ & Ít chỉnh tham số, tách thành phần dễ đọc & Thiết kế cho dữ liệu ngày; với chuỗi tháng ngắn dễ khớp quá mức điểm đổi xu hướng & Chọn làm đối chứng \\
+LightGBM & Hồi quy trên giá trễ và tháng, mỗi tầm một mô hình & Học quan hệ phi tuyến; mạnh trong cuộc thi M5 & Cần đủ mẫu; khoảng dự báo phải học riêng bằng hồi quy phân vị & Chọn làm đối chứng học máy \\
+LSTM, Transformer & Mạng nơ-ron học trực tiếp chuỗi & Mạnh khi có nhiều chuỗi dài, nhiều biến & Vài trăm điểm theo tháng không đủ huấn luyện; khó giải thích; tốn tài nguyên & Loại \\
+\end{longtable}
+\endgroup
+
+\noindent Cả bốn mô hình được chọn dự báo trên logarit của giá (trừ seasonal naive) để sai số tỷ lệ với mức giá, và được kiểm tra ngược theo cùng một quy trình (Chương~\ref{chap:danhgia}). Mô hình dùng cho mỗi mặt hàng là mô hình có MAPE thấp nhất trong cả bốn, tính cả seasonal naive: nếu không mô hình nào thắng mốc thì giá dự báo chính là giá cùng kỳ năm trước, tránh đưa ra con số kém hơn cách đoán đơn giản nhất.
