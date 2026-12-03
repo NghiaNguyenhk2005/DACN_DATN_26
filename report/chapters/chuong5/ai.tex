@@ -1,20 +1,11 @@
 \subsection{Thiết kế mô-đun AI}
 \label{sec:thietkeAI}
 
-Cả ba mô-đun AI (Chương~\ref{chap:coso}) đi theo một luồng chung năm bước: \emph{thu thập} sự kiện từ quy trình nghiệp vụ (lượt xem, mua, đơn, đánh giá, hủy đơn); \emph{tiền xử lý} và trích đặc trưng; \emph{huấn luyện và suy luận} (dự báo giá tính lại theo lô định kỳ; vector sản phẩm tính khi sản phẩm được duyệt hoặc sửa mô tả; tìm kiếm và sản phẩm tương tự suy luận trực tuyến); \emph{phục vụ kết quả} qua API nội bộ (trang kết quả tìm kiếm, trang sản phẩm; màn hình thu mua \emph{(chỉ thiết kế)}); \emph{vòng phản hồi} ghi nhận phản ứng của người dùng để bổ sung tập đánh giá. Hình~\ref{fig:ai-luong} vẽ luồng này cho từng tính năng và Bảng~\ref{tab:tinhnangAI} cụ thể hóa thêm.
-
-\begin{figure}[H]
-\centering
-\begin{adjustbox}{max totalsize={\textwidth}{0.5\textheight},center}
-\includegraphics[width=\textwidth]{image/comparison/ai-luong-du-lieu.png}
-\end{adjustbox}
-\caption{Luồng dữ liệu năm bước của ba tính năng AI}
-\label{fig:ai-luong}
-\end{figure}
+Farmery có ba tính năng AI: tìm kiếm ngữ nghĩa, gợi ý sản phẩm tương tự và dự báo giá (cơ sở lý thuyết ở Chương~\ref{chap:coso}). Mô hình chạy trong một dịch vụ AI tách khỏi máy chủ nghiệp vụ; dịch vụ này không đọc cơ sở dữ liệu mà chỉ nhận văn bản hoặc chuỗi số qua lời gọi nội bộ rồi trả vector và kết quả, còn việc lưu và dùng kết quả do mô-đun nghiệp vụ đảm nhận. Nhờ tách như vậy, khi dịch vụ AI ngừng thì khách vẫn tìm được sản phẩm và vẫn thấy gợi ý, chỉ là chất lượng thấp hơn (mục~\ref{subsec:ai-haichedo}). Bảng~\ref{tab:tinhnangAI} tóm tắt ba tính năng.
 
 \begingroup
 \tblsetup\tblzebra
-\begin{longtable}{L{2.30cm} L{4.20cm} L{4.20cm} L{4.20cm}}
+\begin{longtable}{L{2.20cm} L{4.05cm} L{4.05cm} L{4.05cm}}
 \caption{Ba tính năng AI của Farmery}
 \label{tab:tinhnangAI} \\
 \toprule
@@ -29,13 +20,90 @@ Cả ba mô-đun AI (Chương~\ref{chap:coso}) đi theo một luồng chung năm
 \endhead
 \bottomrule
 \endfoot
-\textbf{Ai dùng, ở đâu} & Khách vãng lai, khách lẻ; ô tìm kiếm của ứng dụng mua hàng & Khách vãng lai, khách lẻ; trang chi tiết sản phẩm & Nhân viên thu mua; màn hình lập đơn \emph{(chỉ thiết kế)}, bản hiện thực chưa có màn hình \\
-\textbf{Vào $\rightarrow$ ra} & Câu truy vấn hoặc từ khóa (không dấu, sai chính tả) $\rightarrow$ sản phẩm xếp theo điểm hợp nhất & Mã sản phẩm đang xem $\rightarrow$ tối đa 5 sản phẩm gần nghĩa nhất đang bán & Loại nông sản, chuỗi giá theo tháng $\rightarrow$ giá dự báo kèm khoảng tin cậy, xuất tệp để đo MAPE \\
-\textbf{Mô hình} & Full-text PostgreSQL (\texttt{unaccent}, trigram) cộng vector BGE-M3, hợp nhất bằng reciprocal rank fusion & Láng giềng gần nhất theo cosine trên vector BGE-M3, lọc còn hàng & Chuỗi thời gian có mùa vụ (SARIMA, Prophet), đối chứng gradient boosting \\
-\textbf{Dữ liệu} & Tên, mô tả, danh mục, vùng trồng của sản phẩm đã duyệt; vector tính lại khi sản phẩm đổi & Vector dùng chung với tìm kiếm & Giá nhà sản xuất theo tháng của FAOSTAT cho mặt hàng có chuỗi đủ dài; chạy offline theo lô \\
-\textbf{Chỉ số} & nDCG@10, Recall@10 so với tìm từ khóa trên tối thiểu 50 truy vấn gán nhãn tay; p95 dưới 1 giây & Precision@5 trên tập gán nhãn tay & MAPE trên tập kiểm tra tách theo thời gian \\
-\textbf{Mức hiện thực} & Hiện thực; tìm nhà cung cấp cho khách sỉ \emph{chỉ thiết kế} & Hiện thực; cá nhân hóa theo hành vi \emph{chỉ thiết kế} & Offline, đo MAPE; hiển thị cho nhân viên thu mua \emph{chỉ thiết kế} \\
+\textbf{Ai dùng, ở đâu} & Khách vãng lai, khách lẻ; ô tìm kiếm và trang kết quả của ứng dụng mua hàng & Khách vãng lai, khách lẻ; trang chi tiết sản phẩm & Nhân viên thu mua; màn hình lập đơn thu mua \emph{(chỉ thiết kế)} \\
+\textbf{Vào $\rightarrow$ ra} & Câu tìm hoặc từ khóa (có thể không dấu, sai chính tả) $\rightarrow$ sản phẩm xếp theo điểm hợp nhất & Sản phẩm đang xem $\rightarrow$ tối đa 5 sản phẩm gần nghĩa nhất còn hàng & Mặt hàng và chuỗi giá theo tháng $\rightarrow$ giá dự báo kèm khoảng dự báo 80\% \\
+\textbf{Mô hình} & Khớp từ khóa theo từ (bỏ dấu, ưu tiên tên rồi danh mục rồi mô tả) cộng vector BGE-M3 và từ điển khái niệm, hợp nhất bằng reciprocal rank fusion (RRF) & Láng giềng gần nhất theo cosine trên vector BGE-M3; thiếu thì bù sản phẩm cùng danh mục & Chuỗi thời gian có mùa vụ (SARIMA, Prophet) và LightGBM, so với mốc seasonal naive \\
+\textbf{Dữ liệu} & Tên, danh mục, vùng trồng, chứng nhận, mô tả của sản phẩm đã duyệt; vector tính lại khi sản phẩm đổi & Vector dùng chung với tìm kiếm & Giá nhà sản xuất theo tháng của FAOSTAT cho bốn mặt hàng có chuỗi đủ dài; chạy offline theo lô \\
+\textbf{Chỉ số} & nDCG@k, Recall@k, Precision@k, HitRate@k, MRR so với chỉ tìm từ khóa; p95 dưới 1 giây & Precision@k trên tập gán nhãn tay & MAPE trên khúc test tách theo thời gian; MASE và độ phủ khoảng 80\% là chỉ số phụ \\
+\textbf{Mức hiện thực} & Hiện thực; tìm nhà cung cấp theo ngữ nghĩa là \emph{hướng phát triển} & Hiện thực; gợi ý cá nhân hóa theo hành vi là \emph{hướng phát triển} & Huấn luyện và đo offline; hiển thị cho nhân viên thu mua \emph{(chỉ thiết kế)} \\
 \end{longtable}
 \endgroup
 
-\noindent\textbf{Ngưỡng chất lượng mục tiêu.}\label{subsec:nguongAI} Vì cả ba mô-đun chưa có dữ liệu vận hành thật, ngưỡng được đặt ngay từ bước thiết kế để làm căn cứ đối chiếu ở Chương~\ref{chap:danhgia}: nDCG@10 và Recall@10 so với tìm từ khóa, Precision@5 trên tập gán nhãn tay, MAPE cho dự báo giá; mức tăng CTR chỉ dùng khi bật gợi ý cá nhân hóa \emph{(chỉ thiết kế)}. Bảng~\ref{tab:nguongAI} (Phụ lục~E) nêu từng ngưỡng kèm lý do chọn.
+\subsubsection{Luồng dữ liệu và vòng phản hồi}
+\label{subsec:ai-luong}
+
+Cả ba tính năng đi qua cùng năm bước (Hình~\ref{fig:ai-luong}). Bước \emph{thu thập} lấy dữ liệu đầu vào: sản phẩm vừa được duyệt hoặc sửa, câu tìm của khách, chuỗi giá. Bước \emph{tiền xử lý} đưa dữ liệu về dạng mô hình dùng được: ghép các trường của sản phẩm thành một đoạn văn bản, chuẩn hóa tiếng Việt, nối chuỗi giá tại điểm gãy. Bước \emph{tính và suy luận} chạy mô hình: vector sản phẩm được tính khi sản phẩm đổi, câu tìm được nhúng ngay khi khách gõ, còn dự báo giá chạy lại theo lô. Bước \emph{phục vụ kết quả} trả kết quả cho đúng màn hình cần dùng.
+
+Bước \emph{vòng phản hồi} không chỉ đưa dữ liệu mới về bước thu thập. Mỗi loại tín hiệu cho biết lỗi nằm ở bước nào, nên được đưa về đúng bước đó (ba mũi tên phản hồi của mỗi tính năng trong Hình~\ref{fig:ai-luong}):
+\begin{itemize}
+    \item \textbf{Về bước thu thập:} câu tìm hoặc cặp sản phẩm mới được gán nhãn được bổ sung vào tập đánh giá; với dự báo giá, giá thu mua thực tế được nối vào chuỗi khi màn hình thu mua có dự báo \emph{(chỉ thiết kế)}.
+    \item \textbf{Về bước tiền xử lý:} truy vấn lặp lại mà không có kết quả nghĩa là hệ thống thiếu khái niệm, nên từ điển được bổ sung (tự động, mục~\ref{subsec:ai-tudien}); gợi ý sản phẩm tương tự lệch nghĩa thì xem lại các trường được ghép vào văn bản nhúng; sai số dự báo tăng vọt thì kiểm tra lại điểm gãy và cách nối chuỗi.
+    \item \textbf{Về bước tính và suy luận:} kết quả lệch so với nhãn hoặc trả quá ít kết quả thì chỉnh ngưỡng cosine và trọng số hợp nhất; sản phẩm tương tự thiếu hoặc thừa thì chỉnh ngưỡng và luật bù; MAPE trên khúc validation xấu đi thì chọn lại bậc mô hình, tham số hoặc mô hình.
+\end{itemize}
+Trong các vòng trên, chỉ việc bổ sung từ điển chạy tự động và có ràng buộc; các vòng còn lại do nhóm phát triển thực hiện bằng cách chạy lại bộ đo ở mục~\ref{subsec:ai-chiatap}, vì với vài chục sản phẩm, để hệ thống tự chỉnh ngưỡng sẽ dễ khớp theo nhiễu hơn là cải thiện thật. Tín hiệu ``khách bỏ qua kết quả'' (không mở sản phẩm nào sau khi tìm) cần ghi lượt nhấp theo từng người dùng, thuộc phần gợi ý cá nhân hóa nên là \emph{hướng phát triển}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.72\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/ai-luong-du-lieu.png}
+\end{adjustbox}
+\caption{Luồng dữ liệu năm bước của ba tính năng AI; vòng phản hồi quay về từng bước 1, 2, 3 kèm tín hiệu và điều chỉnh tương ứng}
+\label{fig:ai-luong}
+\end{figure}
+
+\subsubsection{Hoạt động khi có và khi không có dịch vụ AI}
+\label{subsec:ai-haichedo}
+
+Tìm kiếm và sản phẩm tương tự đều có hai chế độ. Chế độ có AI dùng vector BGE-M3 \parencite{chen2024bgem3}; chế độ không có AI dùng đường lùi không cần mô hình. Đường lùi được dùng khi chưa cấu hình dịch vụ AI, khi chỉ mục vector đang được dựng lúc máy chủ khởi động, khi lời gọi nhúng câu tìm bị lỗi, hoặc khi sản phẩm vừa được duyệt chưa kịp có vector. Vector sản phẩm được giữ ở phía máy chủ nghiệp vụ, nên nếu dịch vụ AI ngừng sau khi chỉ mục đã dựng xong thì sản phẩm tương tự vẫn chạy bằng vector đã có; chỉ phần nhúng câu tìm mới phải lùi.
+
+\textbf{Sản phẩm tương tự} (Hình~\ref{fig:ai-tuongtu}). Khi sản phẩm đang xem đã có vector, hệ thống lấy các sản phẩm gần nhất theo cosine, chỉ giữ những sản phẩm có cosine từ 0,5 trở lên và xếp từ gần đến xa. Sau đó bỏ chính sản phẩm đang xem, bỏ sản phẩm hết hàng và lấy tối đa 5. Nếu chưa đủ 5, hệ thống bù bằng sản phẩm cùng danh mục lá còn hàng chưa có trong danh sách. Khi sản phẩm chưa có vector, chỉ còn bước bù này: lấy sản phẩm đã duyệt cùng danh mục lá, bỏ sản phẩm đang xem, lọc còn hàng, giữ theo thứ tự lưu. Đường lùi không xếp theo mức độ giống nhau và không gợi ý được sản phẩm gần nghĩa nằm ở danh mục khác; danh mục ít sản phẩm thì không đủ 5 gợi ý. Đây là lý do bản chỉ dùng cùng danh mục đạt Precision@5 thấp hơn và chỉ một phần ba số sản phẩm nhận đủ 5 gợi ý (Chương~\ref{chap:danhgia}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/comparison/ai-tuong-tu-hai-che-do.png}
+\caption{Luồng gợi ý sản phẩm tương tự khi có AI (vector) và khi không có AI (cùng danh mục)}
+\label{fig:ai-tuongtu}
+\end{figure}
+
+\textbf{Tìm kiếm} (Hình~\ref{fig:ai-timkiem}). Câu tìm được chuẩn hóa trước: chuyển chữ thường, tách từ; khách gõ không dấu thì so khớp trên văn bản đã bỏ dấu, khách gõ có dấu thì so có dấu để ``đồ'' không khớp nhầm ``đỏ''. Sau đó hai nhánh chạy song song. Nhánh từ khóa khớp theo từ, không theo chuỗi con, lần lượt ở tên, danh mục rồi mô tả, và chỉ giữ tầng tốt nhất có kết quả để khớp yếu ở mô tả không chen lên trên. Nhánh ngữ nghĩa ở chế độ có AI nhúng câu tìm bằng BGE-M3, lấy sản phẩm có cosine từ 0,45 trở lên, rồi trộn thêm kết quả của từ điển khái niệm với nửa trọng số: câu trừu tượng như ``đồ nướng'' thường có cosine thấp, nên từ điển giữ độ chính xác cho các khái niệm đã biết. Ở chế độ không có AI, nhánh này chỉ còn từ điển: câu chứa một khóa đã biết (``rau sạch'', ``quà biếu'') thì trả các sản phẩm thuộc danh mục, có tên hoặc chứng nhận đã gán cho khóa đó. Hai nhánh được hợp nhất bằng RRF \parencite{cormack2009rrf}, trong đó kết quả chỉ khớp ở mô tả mang nửa trọng số. Nếu cả hai nhánh đều rỗng, hệ thống thử khớp gần đúng, cho phép sai một ký tự với từ từ 3 ký tự và hai ký tự với từ từ 7 ký tự. Cuối cùng các bộ lọc (danh mục, giá, chứng nhận, còn hàng) được áp dụng và kết quả được phân trang theo đúng thứ tự đã xếp. Như vậy khi mất dịch vụ AI, tìm kiếm chỉ mất khả năng hiểu những câu ngoài từ điển (``quả mọng'', ``đồ uống có caffeine''); câu có từ khóa và câu có khóa trong từ điển vẫn cho kết quả như cũ.
+
+\begin{figure}[!htbp]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.5\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/ai-tim-kiem-hai-che-do.png}
+\end{adjustbox}
+\caption{Luồng tìm kiếm khi có AI và khi không có AI; chỉ nhánh ngữ nghĩa khác nhau giữa hai chế độ}
+\label{fig:ai-timkiem}
+\end{figure}
+
+\subsubsection{Từ điển tìm kiếm tự bổ sung}
+\label{subsec:ai-tudien}
+
+Từ điển khái niệm ban đầu do nhóm viết tay, nên chỉ phủ những khái niệm người viết đoán trước được; câu như ``quà tết'' không có trong từ điển thì không được mở rộng. Vector BGE-M3 bắt được một phần các câu này, nhưng như đã nêu, câu trừu tượng thường có cosine thấp. Từ điển tự bổ sung khép vòng phản hồi về bước tiền xử lý: hệ thống học khái niệm mới từ chính những câu khách tìm mà không ra kết quả, kèm các ràng buộc để không học nhầm. Quy trình gồm các bước:
+\begin{enumerate}
+    \item \textbf{Ghi nhật ký truy vấn ẩn danh.} Mỗi lần tìm, hệ thống ghi câu đã chuẩn hóa, số kết quả trả về và thời điểm; không ghi tài khoản hay phiên nên nhật ký không truy ngược được về người tìm. Các lần chạy bộ đo không được ghi, để câu của tập test không lọt vào từ điển.
+    \item \textbf{Chọn câu ứng viên.} Định kỳ, hoặc khi quản trị viên bấm chạy ngay, hệ thống gom các câu lặp lại nhiều lần trong một khoảng thời gian mà trả rỗng hoặc rất ít kết quả.
+    \item \textbf{Đề xuất khái niệm.} Mỗi câu ứng viên được nhúng bằng BGE-M3 và so với vector sản phẩm; các sản phẩm láng giềng đủ gần cho biết câu đó nên trỏ về danh mục nào. Đề xuất gồm khóa (câu ứng viên), danh mục đích và độ tương đồng làm căn cứ.
+    \item \textbf{Kiểm ràng buộc rồi tự áp dụng.} Đề xuất chỉ được áp dụng khi qua đủ năm điều kiện: độ tương đồng không thấp hơn ngưỡng cosine; câu đã lặp đủ số lần tối thiểu; số khái niệm mới trong ngày chưa vượt hạn mức; câu không chứa từ trong danh sách chặn; khóa chưa có trong từ điển. Đề xuất qua đủ điều kiện được thêm vào từ điển và ghi lịch sử (từ câu nào, độ tương đồng bao nhiêu, lúc nào) để gỡ lại được; đề xuất bị loại được ghi kèm lý do.
+    % SO-DO: giá trị ngưỡng cosine, số lần lặp tối thiểu, hạn mức khái niệm mỗi ngày theo bản cài đặt
+    \item \textbf{Cảnh báo bất thường cho người vận hành} khi tỷ lệ truy vấn rỗng tăng đột biến so với những ngày trước, khi số đề xuất vượt hạn mức trong ngày, hoặc khi dịch vụ AI không phản hồi lúc chạy đề xuất.
+\end{enumerate}
+Hạn mức mỗi ngày và danh sách chặn ngăn trường hợp ai đó gửi lặp một câu vô nghĩa hoặc câu xấu để ép hệ thống học khái niệm sai; cảnh báo giúp người vận hành phát hiện sớm khi dữ liệu sản phẩm hoặc dịch vụ AI có vấn đề. Tính năng có công tắc tắt: khi tắt, hệ thống ngừng ghi nhật ký và ngừng tự áp dụng, tìm kiếm chỉ dùng từ điển gốc, và bộ đo cho kết quả như trước khi có tính năng.
+
+\subsubsection{Chia dữ liệu đánh giá và các mốc đo}
+\label{subsec:ai-chiatap}
+
+Nguyên tắc chung: dữ liệu dùng để chỉnh (viết từ điển, chọn ngưỡng, chọn mô hình) tách khỏi dữ liệu dùng để báo cáo kết quả, để số đo không lạc quan vì đã ``nhìn thấy đáp án'' \parencite{manning2008introir}. Công thức của các chỉ số tìm kiếm ở mục~\ref{subsec:chisotimkiem}, của các chỉ số dự báo ở mục~\ref{subsec:chisodubao}.
+\begin{itemize}
+    \item \textbf{Tìm kiếm.} Tập phát triển (dev) là bộ chính 36 câu (33 câu trong danh mục, 3 câu ngoài danh mục), dùng để viết từ điển khái niệm, chọn ngưỡng cosine và trọng số trộn từ điển. Tập test gồm 30 câu: bộ 18 câu giữ riêng, viết sau bản cài đặt đầu, và bộ mở rộng 12 câu mà từ điển không có khóa, được gán nhãn trước khi chạy bản vector. Tập test chỉ chạy để báo cáo; câu nào được dùng để sửa hệ thống thì chuyển sang tập dev.
+    \item \textbf{Sản phẩm tương tự.} Với mỗi sản phẩm trong 39 sản phẩm mẫu, người gán nhãn ghi danh sách sản phẩm được coi là tương tự (cho phép khác danh mục). Không có tham số nào được học từ tập này; ngưỡng cosine được kiểm là kết quả không đổi trong khoảng 0,3--0,6. Tập quá nhỏ để tách riêng phần test, nên việc chọn cách ghép văn bản nhúng trên chính tập này làm số đo hơi lạc quan; điều này được nêu cùng kết quả ở Chương~\ref{chap:danhgia}.
+    \item \textbf{Dự báo giá.} Chuỗi tháng của mỗi mặt hàng được chia theo thời gian thành ba khúc liên tiếp, không xáo trộn: \emph{train} để huấn luyện, \emph{validation} để chọn bậc SARIMA, tham số LightGBM và mô hình cho từng mặt hàng, \emph{test} ở cuối chuỗi để chạy đúng một lần với mô hình đã chọn. Trong từng khúc, sai số được đo bằng kiểm tra ngược kiểu rolling-origin: dự báo 3 tháng tiếp theo từ nhiều mốc, mỗi mốc chỉ dùng dữ liệu trước đó \parencite{tashman2000outofsample}. Ba chuỗi chè, cà phê, nấm gãy mức giá giữa 12/2021 và 01/2022; chuỗi được nối tại điểm gãy trước khi chia, và mốc cắt được chọn để điểm gãy nằm trong khúc train, nhờ đó validation và test cùng một mặt bằng giá.
+    % SO-DO: mốc cắt train/validation/test (tháng) theo kết quả chạy chia tập
+\end{itemize}
+
+Các chỉ số tìm kiếm được đo ở $k = 1, 3, 5, 10, 15, 20$. Mốc 1 và 3 phản ánh những kết quả khách thấy đầu tiên; mốc 5 bằng số sản phẩm trong ô gợi ý khi gõ và số thẻ sản phẩm tương tự; mốc 10 là mốc nghiệm thu thường dùng; mốc 20 bằng một trang kết quả mặc định. Sản phẩm tương tự chỉ hiển thị 5 thẻ, nhưng khi đo thì nâng giới hạn trả về để có đủ các mốc như tìm kiếm. Với 39 sản phẩm, mỗi câu chỉ có vài sản phẩm liên quan, nên khi $k$ lớn Recall@k và HitRate@k gần như đạt trần, còn Precision@k giảm chỉ vì mẫu số tăng. Mốc 15 và 20 vì thế bão hòa, được giữ để thấy điểm bão hòa chứ không dùng để nghiệm thu.
+
+\subsubsection{Ngưỡng chất lượng mục tiêu}
+\label{subsec:nguongAI}
+
+Ba tính năng chưa có dữ liệu vận hành thật, nên ngưỡng được đặt ngay ở bước thiết kế, trước khi có số đo, để Chương~\ref{chap:danhgia} đối chiếu mà không chọn chỉ số theo kết quả. Tìm kiếm nghiệm thu bằng nDCG@10 và Recall@10 so với chỉ tìm từ khóa, sản phẩm tương tự bằng Precision@5 trên tập gán nhãn tay, dự báo giá bằng MAPE trên khúc test. Mức tăng tỷ lệ nhấp (CTR) chỉ áp dụng khi có gợi ý cá nhân hóa (\emph{hướng phát triển}). Bảng~\ref{tab:nguongAI} (Phụ lục~E) nêu từng ngưỡng kèm lý do chọn.
