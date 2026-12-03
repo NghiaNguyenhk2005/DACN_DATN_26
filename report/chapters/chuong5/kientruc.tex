@@ -6,16 +6,16 @@
 
 Kiến trúc là hệ quả của các lựa chọn công nghệ trên, trình bày theo mô hình C4~\cite{brown_c4model}: mức 1 là ngữ cảnh (Hình~\ref{fig:c4-ngucanh}, mục~\ref{sec:luongvanhanh}); mức 2 là bảy container (Hình~\ref{fig:c4-container}, Bảng~\ref{tab:container-io}); mức 3 là 13 mô-đun của máy chủ nghiệp vụ (Hình~\ref{fig:c4-module}). Mức 4 (mã nguồn) không vẽ tay mà nên sinh tự động khi cần. Quy ước mũi tên chung: hai chiều khi bên được gọi trả dữ liệu nghiệp vụ về (nhãn ghi phần gửi trước dấu chấm phẩy, phần nhận sau); một chiều khi chỉ gửi đi; mũi tên chạm biên một khung áp cho mọi phần tử trong khung.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\begin{adjustbox}{max totalsize={\textwidth}{0.62\textheight},center}
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/c4-container.png}
 \end{adjustbox}
 \caption{Kiến trúc tổng thể của Farmery: các container (C4 mức 2)}
 \label{fig:c4-container}
 \end{figure}
 
-Hai điểm đáng chú ý ở Bảng~\ref{tab:container-io}: tệp đi thẳng từ trình duyệt lên kho tệp qua đường dẫn ký trước nên máy chủ không trung chuyển ảnh lớn; dịch vụ AI không đọc cơ sở dữ liệu mà nhận dữ liệu qua sự kiện hoặc lời gọi (\texttt{ProductChanged}) và trả vector qua sự kiện \texttt{ProductEmbedded} để mô-đun sản phẩm tự lưu, nên nếu dịch vụ AI ngừng, tìm kiếm lùi về từ khóa và trang chủ lùi về sản phẩm bán chạy, giao dịch không gián đoạn. Sự kiện đi qua một cổng phát sự kiện nên mô-đun phát không phải gọi và chờ từng mô-đun nhận; bản hiện thực chạy cổng này trong tiến trình máy chủ, còn Redis (hàng đợi bền và cache) chỉ thiết kế và thay vào mà không phải sửa nơi phát. Giao dịch ghi như khóa dòng tồn chạy thẳng trên cơ sở dữ liệu.
+Hai điểm đáng chú ý ở Bảng~\ref{tab:container-io}: tệp đi thẳng từ trình duyệt lên kho tệp qua đường dẫn ký trước nên máy chủ không trung chuyển ảnh lớn; dịch vụ AI không đọc cơ sở dữ liệu: khi sản phẩm được tạo hoặc duyệt, mô-đun sản phẩm nhận sự kiện \texttt{ProductChanged}, gọi dịch vụ AI để nhúng mô tả, giữ vector trong bộ nhớ rồi phát \texttt{ProductEmbedded}. Nhờ vậy nếu dịch vụ AI ngừng, tìm kiếm lùi về từ khóa và từ điển khái niệm, sản phẩm tương tự vẫn chạy bằng vector đã có hoặc lùi về cùng danh mục, giao dịch không gián đoạn. Sự kiện đi qua một cổng phát sự kiện nên mô-đun phát không phải gọi và chờ từng mô-đun nhận; bản hiện thực chạy cổng này trong tiến trình máy chủ, còn Redis (hàng đợi bền và cache) chỉ thiết kế và thay vào mà không phải sửa nơi phát. Giao dịch ghi như khóa dòng tồn chạy thẳng trên cơ sở dữ liệu.
 
 \begingroup
 \tblsetup\tblzebra
@@ -37,10 +37,10 @@ Hai điểm đáng chú ý ở Bảng~\ref{tab:container-io}: tệp đi thẳng 
 Ứng dụng mua hàng & Next.js, PWA & Thao tác của khách và nhà cung cấp & Lời gọi \texttt{/api}; tệp tải thẳng lên kho tệp; trang truy xuất dựng sẵn phía máy chủ \\
 Ứng dụng nội bộ & React, Vite, Refine & Thao tác sáu vai trò sau đăng nhập hai lớp & Lời gọi \texttt{/api/admin}; ảnh nghiệm thu tải thẳng lên kho tệp \\
 Máy chủ nghiệp vụ & NestJS, 13 mô-đun & Yêu cầu REST; kết quả của dịch vụ AI; webhook bên ngoài \emph{(chỉ thiết kế)} & Phản hồi JSON; sự kiện qua bus sự kiện (Redis \emph{chỉ thiết kế}); lời gọi hệ thống ngoài \\
-Cơ sở dữ liệu & PostgreSQL, pgvector & Đọc, ghi của từng mô-đun trên schema riêng & Dữ liệu nghiệp vụ; kết quả tìm kiếm toàn văn và vector \\
+Cơ sở dữ liệu & PostgreSQL & Đọc, ghi của từng mô-đun trên schema riêng & Dữ liệu nghiệp vụ; chỉ mục vector pgvector \emph{(chỉ thiết kế)} \\
 Lưu trữ tệp & MinIO (S3) & Tệp tải lên qua đường dẫn ký trước & Ảnh công khai WebP nhiều cỡ; tệp riêng tư qua đường dẫn hạn ngắn \\
 Sự kiện và cache & Bus trong tiến trình; Redis \emph{(chỉ thiết kế)} & Sự kiện, tác vụ nền, dữ liệu đọc nhiều & Sự kiện cho mô-đun và dịch vụ AI đã đăng ký \\
-Dịch vụ AI & Python, FastAPI & \texttt{ProductChanged}; câu truy vấn; chuỗi giá theo tháng (offline) & Vector sản phẩm, vector truy vấn; giá dự báo kèm khoảng tin cậy \\
+Dịch vụ AI & Python, FastAPI & Mô tả sản phẩm và câu tìm qua lời gọi nhúng; chuỗi giá theo tháng (chạy offline) & Vector BGE-M3; giá dự báo kèm khoảng tin cậy (tệp kết quả offline) \\
 \end{longtable}
 \endgroup
 
@@ -50,9 +50,9 @@ Dịch vụ AI & Python, FastAPI & \texttt{ProductChanged}; câu truy vấn; chu
 
 Hình~\ref{fig:c4-module} áp ba ràng buộc lên 13 mô-đun, gom theo năm khối chức năng; thu mua, bán lẻ và bán sỉ cùng gọi mô-đun tồn kho để khóa dòng tồn nên tồn kho là điểm hội tụ duy nhất của các luồng giao dịch. Bảng~\ref{tab:module-io} ghi dữ liệu vào, ra, sự kiện phát và lời gọi ra ngoài của từng mô-đun; danh mục đầy đủ 17 sự kiện, kèm bên phát và bên nhận, ở Phụ lục~G.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\begin{adjustbox}{max totalsize={\textwidth}{0.62\textheight},center}
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/c4-module.png}
 \end{adjustbox}
 \caption{Các mô-đun của máy chủ nghiệp vụ (C4 mức 3)}
@@ -76,16 +76,16 @@ Hình~\ref{fig:c4-module} áp ba ràng buộc lên 13 mô-đun, gom theo năm kh
 \endhead
 \bottomrule
 \endfoot
-Nền tảng chung & \texttt{identity} (FR1) & Hồ sơ đăng ký, OTP, eKYC, đồng ý dữ liệu $\rightarrow$ tài khoản, vai trò, phiên & \texttt{UserVerified} & \texttt{notification} \\
-& \texttt{notification} (FR11) & Sự kiện đã đăng ký $\rightarrow$ thông báo web, email & --- & Email; Web Push, SMS \emph{(chỉ thiết kế)} \\
+Nền tảng chung & \texttt{identity} (FR1) & Hồ sơ đăng ký, OTP, TOTP, eKYC, đồng ý dữ liệu $\rightarrow$ tài khoản, vai trò, phiên, kết quả bước xác thực nâng & \texttt{UserVerified} & \texttt{notification} \\
+& \texttt{notification} (FR11) & Sự kiện đã đăng ký $\rightarrow$ thông báo web, email & --- & Email; Web Push, SMS \emph{(hướng phát triển)} \\
 & \texttt{media} & Yêu cầu tải tệp $\rightarrow$ đường dẫn ký trước; ảnh WebP nhiều cỡ & --- & Lưu trữ tệp \\
 Nguồn cung & \texttt{supplier} (FR2, FR3) & Hồ sơ, chứng nhận $\rightarrow$ hồ sơ đã duyệt, hạn hiệu lực & \texttt{CertExpired} & --- \\
-& \texttt{catalog} (FR4) & Sản phẩm, lô, nhật ký; câu tìm kiếm $\rightarrow$ lô đã duyệt kèm QR, trang truy xuất, kết quả tìm & \texttt{BatchApproved}, \texttt{ProductChanged} & Dịch vụ AI \\
+& \texttt{catalog} (FR4, FR12.3, FR12.4) & Sản phẩm, lô, nhật ký; câu tìm kiếm $\rightarrow$ lô đã duyệt kèm QR, trang truy xuất, kết quả tìm & \texttt{BatchApproved}, \texttt{ProductChanged}, \texttt{ProductEmbedded} & Dịch vụ AI \\
 & \texttt{inventory} (FR4.3, FR13) & Lệnh giữ chỗ, trừ, nhập, đóng gói, thu hồi $\rightarrow$ dòng tồn, sổ nhập xuất & \texttt{StockLow}, \texttt{BatchRecalled} & --- \\
 Giao dịch & \texttt{procurement} (FR13.1--13.2) & Chào giá lô, đơn thu mua, nghiệm thu $\rightarrow$ đơn đã xác nhận, nhập dòng tồn & \texttt{ProcurementReceived} & \texttt{inventory} \\
 & \texttt{retail} (FR5) & Giỏ, đơn lẻ, mua lại $\rightarrow$ đơn kèm dòng thời gian tám trạng thái & \texttt{OrderPlaced}, \texttt{OrderCancelled} & \texttt{inventory}, \texttt{payment}, \texttt{fulfillment} \\
 & \texttt{wholesale} (FR6) & RFQ, báo giá, xác nhận giao kết $\rightarrow$ hợp đồng kèm mã băm, đơn sỉ & \texttt{RfqUpdated}, \texttt{ContractConcluded} & \texttt{identity}, \texttt{media}, \texttt{inventory}, \texttt{payment} \\
-& \texttt{payment} (FR7) & Lệnh thanh toán, hoàn tiền $\rightarrow$ trạng thái thanh toán, hóa đơn giả lập, đối soát sỉ & \texttt{PaymentSucceeded}, \texttt{Refunded} & Cổng thanh toán, hóa đơn (giả lập) \\
+& \texttt{payment} (FR7) & Lệnh thanh toán đã qua bước xác thực nâng khi cần, hoàn tiền $\rightarrow$ trạng thái thanh toán, hóa đơn giả lập, đối soát sỉ & \texttt{PaymentSucceeded}, \texttt{Refunded} & Cổng thanh toán, hóa đơn (giả lập) \\
 Sau bán & \texttt{fulfillment} (FR8, FR9.1) & Đơn đã thanh toán, chuyến trung chuyển, yêu cầu đổi trả $\rightarrow$ vận đơn, trạng thái giao, quyết định khiếu nại & \texttt{ShipmentStatusChanged}, \texttt{CaseResolved} & Đơn vị vận chuyển \emph{(chỉ thiết kế)} \\
 & \texttt{engagement} (FR5.5, FR9.2) & Đánh giá sau đơn hoàn tất $\rightarrow$ điểm đánh giá, điểm uy tín & \texttt{ReviewPosted} & \texttt{retail} \\
 Vận hành & \texttt{operations} (FR10) & Quyết định duyệt, khóa, thu hồi; cấu hình $\rightarrow$ hàng đợi duyệt, nhật ký thao tác, bảng điều khiển & --- & \texttt{catalog}, \texttt{supplier}, \texttt{inventory}, \texttt{engagement} \\
@@ -97,11 +97,11 @@ Vận hành & \texttt{operations} (FR10) & Quyết định duyệt, khóa, thu h
 \subsection{Thiết kế sitemap}
 \label{sec:sitemap}
 
-Sitemap thể hiện tổ chức trang theo cấp bậc~\cite{nngroup_sitemap}, bắc cầu giữa use case (người dùng làm được gì) và thiết kế giao diện; Hình~\ref{fig:sitemap} trình bày hai cấp đầu. Ứng dụng mua hàng có bốn khu theo luồng nghiệp vụ (công khai kèm đăng ký, đăng nhập; khách lẻ; khách sỉ; nhà cung cấp), trục bán lẻ đi trọn từ tìm kiếm, chi tiết, giỏ, thanh toán tới đơn hàng, đổi trả, đánh giá. Ứng dụng nội bộ có sáu mục theo vai trò, mỗi người chỉ thấy mục của vai trò mình. Không có trang tin nhắn chung: trao đổi gắn với đơn hoặc yêu cầu đổi trả (FR9.1, \emph{chỉ thiết kế}). Trang chỉ thiết kế vẽ xám nét đứt. Sitemap độc lập framework: khi hiện thực, mỗi khu ứng với một nhóm route có bố cục và kiểm tra đăng nhập riêng.
+Sitemap thể hiện tổ chức trang theo cấp bậc~\cite{nngroup_sitemap}, bắc cầu giữa use case (người dùng làm được gì) và thiết kế giao diện; Hình~\ref{fig:sitemap} trình bày hai cấp đầu. Ứng dụng mua hàng có bốn khu theo luồng nghiệp vụ (công khai kèm đăng ký, đăng nhập; khách lẻ; khách sỉ; nhà cung cấp), trục bán lẻ đi trọn từ tìm kiếm, chi tiết, giỏ, thanh toán tới đơn hàng, đổi trả, đánh giá. Ứng dụng nội bộ có sáu mục theo vai trò, mỗi người chỉ thấy mục của vai trò mình. Không có trang tin nhắn chung: đổi trả xử lý ngay trên yêu cầu, còn trao đổi theo đơn (FR9.1) là \emph{hướng phát triển} nên không vẽ. Trang chỉ thiết kế vẽ xám nét đứt. Sitemap độc lập framework: khi hiện thực, mỗi khu ứng với một nhóm route có bố cục và kiểm tra đăng nhập riêng.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\begin{adjustbox}{max totalsize={\textwidth}{0.62\textheight},center}
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/sitemap-tong-quan.png}
 \end{adjustbox}
 \caption{Sitemap tổng quan của hai ứng dụng Farmery (cấp 1 và 2)}
@@ -111,24 +111,72 @@ Sitemap thể hiện tổ chức trang theo cấp bậc~\cite{nngroup_sitemap}, 
 \subsection{Thiết kế lược đồ tuần tự}
 \label{subsec:tuantu}
 
-Lược đồ tuần tự đi sâu hơn ở mức mô-đun: tách lời gọi khỏi giá trị trả về, vẽ nhánh loại trừ bằng khung \texttt{alt}, lặp bằng \texttt{loop}; mỗi đường đời là một mô-đun của Bảng~\ref{tab:module-io}, người dùng hoặc hệ thống bên ngoài; sự kiện qua bus sự kiện vẽ nét đứt màu tím. Hai luồng có nhiều mô-đun phối hợp nhất được chọn: đặt hàng và thanh toán đơn lẻ (Hình~\ref{fig:seq-dat-hang}) với ba nhánh trả trước thành công, COD đủ điều kiện, thất bại hoặc quá 15 phút; và từ yêu cầu báo giá đến xác nhận giao kết hợp đồng sỉ (Hình~\ref{fig:seq-hop-dong-si}), nơi báo giá được chấp nhận sinh hợp đồng có mã băm và mỗi bên xác nhận bằng OTP qua email. Qua hai lược đồ thấy rõ: mọi lời gọi cần kết quả ngay (giữ chỗ, trừ tồn, kiểm OTP) nằm trong cùng giao dịch, còn thông báo và cập nhật dòng thời gian đi qua sự kiện.
+Lược đồ tuần tự đi sâu hơn ở mức mô-đun: tách lời gọi khỏi giá trị trả về, vẽ nhánh loại trừ bằng khung \texttt{alt}, nhánh tùy chọn bằng \texttt{opt}, lặp bằng \texttt{loop}, chạy song song bằng \texttt{par}. Mỗi đường đời là một mô-đun của Bảng~\ref{tab:module-io}, một thành phần bên trong mô-đun, người dùng hoặc hệ thống bên ngoài; sự kiện qua bus sự kiện vẽ nét đứt màu tím, hệ thống bên ngoài chỉ thiết kế vẽ viền xám nét đứt. Sáu lược đồ được chọn: hai luồng giao dịch có nhiều mô-đun phối hợp nhất (đơn lẻ, đơn sỉ), bước xác thực nâng dùng chung cho cả hai, hai luồng tìm kiếm và kết nối thật với cổng thanh toán, đơn vị vận chuyển.
 
-\begin{figure}[H]
+Hình~\ref{fig:seq-dat-hang} là luồng đặt hàng và thanh toán đơn lẻ. Mô-đun tồn kho giữ chỗ cả đơn hoặc không giữ gì: chọn dòng tồn theo hạn dùng gần nhất, khóa dòng rồi mới ghi giữ chỗ, nên hai đơn đến cùng lúc không bán vượt phần hàng cuối. Đơn COD đủ điều kiện được trừ tồn ngay, đơn trả trước được giữ chỗ 15 phút. Khi khách thanh toán, mô-đun thanh toán gọi cổng qua lớp tích hợp có thời gian chờ 5 giây và thử lại khi hết giờ, đồng thời ghi giao dịch theo đơn để một đơn không bị thu hai lần; chỉ khi có kết quả thành công, mô-đun bán lẻ mới đổi giữ chỗ thành trừ tồn. Quá 15 phút chưa thanh toán thì đơn tự hủy và nhả giữ chỗ. Như vậy mọi lời gọi cần kết quả ngay (giữ chỗ, thu tiền, trừ tồn) nằm trên đường xử lý của khách, còn thông báo đi qua sự kiện.
+
+\begin{figure}[!htbp]
 \centering
-\begin{adjustbox}{max totalsize={\textwidth}{0.62\textheight},center}
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/seq-dat-hang.png}
 \end{adjustbox}
 \caption{Lược đồ tuần tự đặt hàng và thanh toán đơn lẻ}
 \label{fig:seq-dat-hang}
 \end{figure}
 
-\begin{figure}[H]
+Đơn lẻ từ 2.000.000 đ và mọi đơn sỉ phải qua bước xác thực nâng trước khi thu tiền (FR7.5, Hình~\ref{fig:seq-buoc-nang}). Mô-đun tài khoản chọn cách xác thực theo tài khoản: đã bật TOTP thì dùng mã từ ứng dụng xác thực (FR1.7), chưa bật thì gửi mã dùng một lần qua email. Mã đúng sinh ra một kết quả xác thực ngắn hạn gắn với đúng phiên và đúng đơn; mô-đun giao dịch kiểm kết quả này ngay trước khi gọi thanh toán rồi đánh dấu đã dùng, nên kết quả của đơn này không dùng được cho đơn khác và không dùng lại được lần thứ hai (NFR3.7). Người chiếm được phiên đăng nhập vì thế vẫn không thanh toán được đơn lớn nếu không có hộp thư hoặc ứng dụng xác thực của chủ tài khoản.
+
+\begin{figure}[!htbp]
 \centering
-\begin{adjustbox}{max totalsize={\textwidth}{0.62\textheight},center}
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/seq-buoc-nang.png}
+\end{adjustbox}
+\caption{Lược đồ tuần tự bước xác thực nâng khi thanh toán}
+\label{fig:seq-buoc-nang}
+\end{figure}
+
+Hình~\ref{fig:seq-hop-dong-si} đi trọn luồng sỉ: báo giá, ký hợp đồng bằng OTP, thanh toán toàn bộ, chờ giao, giao một đợt. RFQ dưới MOQ bị từ chối ngay kèm lượng tối thiểu. Nhà cung cấp báo giá đúng một lượt; khách sỉ chấp nhận thì hệ thống sinh hợp đồng một lần từ mẫu chuẩn kèm mã băm SHA-256, mỗi bên xác nhận giao kết bằng mã gửi qua email. Ngay sau khi ký, khách sỉ thanh toán toàn bộ giá trị hợp đồng qua cổng, có bước xác thực nâng; nhà cung cấp xuất kho giao một đợt, khách xác nhận nhận hàng và hệ thống lập đối soát hoa hồng. Tiền đã thu đủ trước khi giao và hàng chỉ giao một lần, nên không còn khoản nào phải giữ lại theo mốc giao; ký quỹ vì thế đã bỏ khỏi phạm vi.
+
+\begin{figure}[!htbp]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/seq-hop-dong-si.png}
 \end{adjustbox}
-\caption{Lược đồ tuần tự từ yêu cầu báo giá đến xác nhận giao kết hợp đồng sỉ}
+\caption{Lược đồ tuần tự bán sỉ: từ yêu cầu báo giá đến giao một đợt}
 \label{fig:seq-hop-dong-si}
+\end{figure}
+
+Hình~\ref{fig:seq-tim-kiem} bổ sung cho Hình~\ref{fig:ai-timkiem}: hình đó mô tả dữ liệu đi qua các bước xử lý, còn lược đồ tuần tự cho thấy thành phần nào gọi thành phần nào và đường lùi nằm ở đâu. Mô-đun sản phẩm chạy song song hai nhánh. Nhánh ngữ nghĩa gọi dịch vụ AI để nhúng câu tìm; nếu chỉ mục vector chưa dựng xong, dịch vụ AI lỗi hoặc không trả lời trong 2 giây, nhánh này lùi về từ điển khái niệm, nên khách vẫn nhận kết quả từ khóa cộng từ điển thay vì báo lỗi. Hai danh sách được hợp nhất bằng RRF, chỉ khi cả hai rỗng mới thử khớp gần đúng. Từ khóa và vector đều chạy trong bộ nhớ của máy chủ nghiệp vụ; chỉ mục vector trong PostgreSQL (pgvector) \emph{chỉ thiết kế}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/seq-tim-kiem.png}
+\end{adjustbox}
+\caption{Lược đồ tuần tự tìm kiếm lai và đường lùi khi dịch vụ AI không phản hồi}
+\label{fig:seq-tim-kiem}
+\end{figure}
+
+Hình~\ref{fig:seq-tu-dien} là vòng tự bổ sung từ điển (FR12.4, mục~\ref{subsec:ai-tudien}) ở mức tương tác. Khi công tắc đang bật, mỗi lần tìm, mô-đun sản phẩm ghi câu đã chuẩn hóa và số kết quả vào nhật ký ẩn danh; lượt chạy bộ đo không được ghi. Định kỳ hoặc khi quản trị viên bấm chạy ngay, hệ thống gom các câu lặp lại mà ít kết quả, nhờ dịch vụ AI nhúng, so với vector sản phẩm để đề xuất danh mục, rồi kiểm năm ràng buộc trước khi tự thêm vào từ điển. Ba tình huống bất thường (dịch vụ AI không phản hồi, đề xuất vượt hạn mức ngày, tỷ lệ truy vấn rỗng tăng đột biến) thành cảnh báo trên bảng giám sát của nhân viên vận hành (FR10.5); quản trị viên giữ danh sách chặn và công tắc tắt.
+
+\begin{figure}[!htbp]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/seq-tu-dien.png}
+\end{adjustbox}
+\caption{Lược đồ tuần tự vòng tự bổ sung từ điển tìm kiếm}
+\label{fig:seq-tu-dien}
+\end{figure}
+
+Hai kết nối thật \emph{chỉ thiết kế} được gom vào Hình~\ref{fig:seq-ket-noi-ngoai} vì cùng một khuôn: Farmery gọi ra qua lớp tích hợp có thời gian chờ và thử lại (NFR7.1), còn kết quả từ bên ngoài đi vào qua địa chỉ nhận thông báo, được kiểm chữ ký và chỉ xử lý một lần. Với VNPay, khách được chuyển sang trang của cổng, kết quả về qua IPN kèm chữ ký rồi mới phát sự kiện thanh toán thành công. Với GHN, khi đơn đã về kho TP.HCM, mô-đun giao hàng tạo vận đơn, sau đó mỗi lần GHN đổi trạng thái thì cập nhật trạng thái giao của đơn; giao thất bại thì tạo việc cho nhân viên vận hành. Bản hiện thực thay hai phần này bằng cổng giả lập trả kết quả ngay trong lời gọi thu tiền và nhân viên vận hành tự chuyển bước chặng cuối, nên khi kết nối thật chỉ cần thay lớp tích hợp.
+
+\begin{figure}[!htbp]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/seq-ket-noi-ngoai.png}
+\end{adjustbox}
+\caption{Lược đồ tuần tự kết nối thật với VNPay và GHN (chỉ thiết kế)}
+\label{fig:seq-ket-noi-ngoai}
 \end{figure}
 
 \subsection{Thiết kế lược đồ lớp}
@@ -136,11 +184,33 @@ Lược đồ tuần tự đi sâu hơn ở mức mô-đun: tách lời gọi kh
 
 Hình~\ref{fig:class-mien} trình bày các lớp miền của trục bán lẻ và phần nguồn cung đứng trước nó (đúng phạm vi hiện thực ở mục~\ref{sec:phamvi}); mỗi lớp ứng với một bảng cùng tên (mục~\ref{sec:csdl}) và thuộc đúng một mô-đun. Phương thức là thao tác nghiệp vụ chứ không phải hàm đọc ghi trường: đơn chỉ đổi trạng thái qua \texttt{advance}, \texttt{cancel}, \texttt{complete}; dòng tồn chỉ đổi qua \texttt{reserve} rồi \texttt{consume} hoặc \texttt{release}, nên ràng buộc không bán vượt, không nhảy cóc trạng thái nằm ở một chỗ. Quan hệ hợp thành (hình thoi đặc) khi lớp con không tồn tại tách khỏi lớp chứa; liên kết xuyên mô-đun vẽ nét đứt vì hai lớp chỉ giữ định danh của nhau (RB3), ví dụ \texttt{OrderItem} lưu \texttt{holdingId} và \texttt{batchId}.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\begin{adjustbox}{max totalsize={\textwidth}{0.62\textheight},center}
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/class-mien.png}
 \end{adjustbox}
 \caption{Lược đồ lớp miền của trục bán lẻ và nguồn cung}
 \label{fig:class-mien}
+\end{figure}
+
+Hai lược đồ lớp còn lại vẽ ở mức mã nguồn cho hai miền có nhiều lựa chọn thiết kế. Ở miền tìm kiếm (Hình~\ref{fig:class-tim-kiem}), mô-đun sản phẩm chỉ phụ thuộc hai lớp trừu tượng là tìm từ khóa và tìm ngữ nghĩa. Bản tìm ngữ nghĩa bằng vector giữ bản từ điển khái niệm làm đường lùi và lấy vector qua lớp trừu tượng của lớp tích hợp, nên đổi cách lưu chỉ mục (chẳng hạn sang pgvector) hay đổi mô hình nhúng chỉ cần thay lớp cài đặt, không sửa nơi gọi. Khối từ điển tự bổ sung vẽ nét đứt là phần thiết kế sẽ hoàn thiện, cấp khái niệm mới cho bản từ điển.
+
+\begin{figure}[!htbp]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/class-tim-kiem.png}
+\end{adjustbox}
+\caption{Lược đồ lớp của miền tìm kiếm}
+\label{fig:class-tim-kiem}
+\end{figure}
+
+Ở miền tài khoản (Hình~\ref{fig:class-tai-khoan}), đăng nhập dùng mã gửi qua email; mã chỉ được giữ ở dạng băm, có hạn dùng và giới hạn số lần nhập sai. Khóa TOTP được mã hóa trước khi lưu vào tài khoản; hiện TOTP bắt buộc với nhân sự nội bộ. Bước xác thực nâng và kết quả của nó vẽ nét đứt: phần này dùng lại kênh gửi mã và cách kiểm TOTP sẵn có, chỉ thêm ràng buộc kết quả gắn với phiên, với đơn và chỉ dùng một lần.
+
+\begin{figure}[!htbp]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/class-tai-khoan.png}
+\end{adjustbox}
+\caption{Lược đồ lớp của miền tài khoản, gồm phần thiết kế của bước xác thực nâng}
+\label{fig:class-tai-khoan}
 \end{figure}
