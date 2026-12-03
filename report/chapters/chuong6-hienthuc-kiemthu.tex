@@ -1,117 +1,265 @@
 \chapter{Hiện thực và kiểm thử}
 \label{chap:hienthuc}
+\renewcommand{\lstlistingname}{Đoạn mã}
 
-% TODO: toàn bộ chương này cần nhóm điền nội dung thực tế từ quá trình phát triển.
+Chương này trình bày cách thiết kế ở Chương~\ref{chap:phantich} được hiện thực: môi trường và công cụ, cấu trúc mã nguồn, cách đóng gói và chạy hệ thống, các mô-đun chính kèm hai đoạn mã minh họa, thiết kế API và cách tổ chức kiểm thử. Số đo của kiểm thử đầu--cuối, kiểm thử tải, đo giao diện và đánh giá AI được trình bày ở Chương~\ref{chap:danhgia}.
 
 \section{Hiện thực}
 \label{sec:hienthuc}
 
-% TODO: toàn bộ chương này cần nhóm điền nội dung thực tế từ quá trình phát triển. Khung mục dưới đây bám theo Ch.3 để đảm bảo tính nhất quán thiết kế--hiện thực.
-
 \subsection{Môi trường và công cụ phát triển}
 \label{sec:moitruong}
-Mã nguồn được quản lý trên GitHub. Mỗi lần đẩy mã, GitHub Actions tự chạy kiểm tra kiểu, phân tích tĩnh bằng ESLint và kiểm thử kèm đo độ phủ bằng Jest; cổng độ phủ chặn mã không đạt ngưỡng tối thiểu của phần nghiệp vụ lõi trước khi hợp nhất. Kiểm thử tải bằng Grafana k6 và đo giao diện bằng Lighthouse chạy riêng theo đợt vì tốn thời gian.
+Mã nguồn được quản lý trên GitHub. Mỗi lần đẩy mã, GitHub Actions chạy lần lượt: kiểm tra tệp hợp đồng OpenAPI, sinh kiểu TypeScript từ hợp đồng, phân tích tĩnh bằng ESLint, kiểm tra kiểu, kiểm thử Jest kèm đo độ phủ và build. Cổng độ phủ áp cho toàn bộ máy chủ nghiệp vụ, chặn hợp nhất khi độ phủ dưới 88\% câu lệnh, 70\% nhánh, 90\% hàm hoặc 89\% dòng. Ba job chạy song song với job chính: áp migration và nạp dữ liệu mẫu hai lần liên tiếp lên PostgreSQL (lần hai phải chạy lại được) rồi chạy các ca kiểm thử cần cơ sở dữ liệu thật; chạy Playwright trên giao diện (không chặn hợp nhất); phân tích tĩnh và pytest cho dịch vụ AI. Kiểm thử tải bằng Grafana k6 và đo giao diện bằng Lighthouse chạy riêng theo đợt vì tốn thời gian.
 
-Công nghệ dùng khi hiện thực bám đúng các lựa chọn tại mục~\ref{sec:giaiphapcongnghe}:
+Công nghệ dùng khi hiện thực bám các lựa chọn tại mục~\ref{sec:giaiphapcongnghe}:
 \begin{itemize}
-    \item \textbf{Kho mã:} một monorepo quản lý bằng pnpm workspaces và Turborepo, gồm ứng dụng mua hàng, ứng dụng nội bộ, máy chủ nghiệp vụ và các gói dùng chung (kiểu dữ liệu TypeScript, thư viện thành phần giao diện).
-    \item \textbf{Giao diện:} ứng dụng mua hàng bằng Next.js, đóng gói dạng PWA; ứng dụng nội bộ bằng React, Vite và Refine.
-    \item \textbf{Máy chủ nghiệp vụ:} NestJS trên Node.js và TypeScript; truy cập dữ liệu qua Prisma, riêng khóa dòng tồn viết bằng SQL thô.
-    \item \textbf{Dữ liệu:} PostgreSQL kèm các tiện ích pgvector, \texttt{unaccent}, \texttt{pg\_trgm}; bus sự kiện chạy trong tiến trình; Redis (hàng đợi sự kiện, cache) và MinIO (lưu tệp) \emph{chỉ thiết kế}.
-    \item \textbf{Dịch vụ AI:} Python với FastAPI; mô hình nhúng BGE-M3; thư viện dự báo chuỗi thời gian cho SARIMA, Prophet.
-    \item \textbf{Bên thứ ba:} cổng thanh toán và hóa đơn điện tử ở dạng bản giả lập đặt sau giao diện tích hợp; email qua SMTP. Kết nối VNPay, Giao Hàng Nhanh ở môi trường thử nghiệm và dịch vụ đẩy của trình duyệt (Web Push) \emph{(chỉ thiết kế)}.
+    \item \textbf{Kho mã:} một monorepo quản lý bằng pnpm workspaces và Turborepo, chạy trên Node.js 22 và TypeScript 5.9.
+    \item \textbf{Giao diện:} ứng dụng mua hàng bằng Next.js 16 và React 19, đóng gói dạng PWA; ứng dụng nội bộ bằng React 19, Vite 8 và Refine 5.
+    \item \textbf{Máy chủ nghiệp vụ:} NestJS 11; truy cập dữ liệu qua Prisma 7, riêng khóa dòng tồn viết bằng SQL thô.
+    \item \textbf{Dữ liệu:} PostgreSQL 17; migration đã tạo sẵn các tiện ích \texttt{vector}, \texttt{unaccent}, \texttt{pg\_trgm}, nhưng chỉ mục vector và tìm kiếm toàn văn trên cơ sở dữ liệu \emph{chỉ thiết kế}. Lớp lưu trữ có hai bản thay nhau bằng cấu hình: bản trong bộ nhớ (mặc định cho chạy thử và kiểm thử) và bản PostgreSQL. Sáu mô-đun đã có bản PostgreSQL (tài khoản, nhà cung cấp, danh mục, tồn kho, thanh toán, tệp); giỏ, đơn lẻ, đơn sỉ, hàng đợi kiểm duyệt và cấu hình vẫn ở bộ nhớ. Bus sự kiện chạy trong tiến trình; Redis và MinIO \emph{chỉ thiết kế}.
+    \item \textbf{Dịch vụ AI:} Python 3.11 với FastAPI và sentence-transformers cho mô hình nhúng BGE-M3; SARIMA, Prophet, LightGBM chạy offline cho dự báo giá.
+    \item \textbf{Bên thứ ba:} cổng thanh toán và hóa đơn điện tử ở dạng bản giả lập đặt sau giao diện tích hợp; email qua SMTP. Kết nối VNPay thật và GHN \emph{chỉ thiết kế}; thông báo đẩy Web Push là \emph{hướng phát triển}.
 \end{itemize}
 
-% TODO: ghi phiên bản cụ thể của từng thành phần khi dựng xong môi trường; ngưỡng cổng chất lượng đã đặt.
+\subsection{Cấu trúc mã nguồn}
+\label{sec:cautrucma}
 
-\subsection{Kiến trúc triển khai}
+Toàn bộ mã nằm trong một kho, chia thành sáu ứng dụng và hai gói dùng chung theo cây thư mục dưới đây. Gói hợp đồng là điểm nối giữa các ứng dụng: máy chủ nghiệp vụ đọc tệp OpenAPI trong gói này để kiểm dữ liệu vào, ra và để phân quyền, còn hai ứng dụng giao diện dùng kiểu TypeScript sinh từ cùng tệp. Nhờ vậy một thay đổi API chỉ sửa ở một chỗ, và giao diện còn dùng kiểu cũ sẽ lỗi ngay khi build. Trong máy chủ nghiệp vụ, mỗi mô-đun ở Hình~\ref{fig:c4-module} là một thư mục riêng; lời gọi ra ngoài nằm ở thư mục tích hợp để thay bản giả lập bằng bản thật mà không sửa mô-đun gọi.
+
+\begin{lstlisting}[numbers=none,escapeinside={(*}{*)}]
+farmery/
+|-- apps/
+|   |-- shop/                 (*\rmfamily Ứng dụng mua hàng (Next.js, PWA)*)
+|   |   `-- src/              (*\rmfamily trang theo khu, thành phần giao diện, lời gọi API*)
+|   |-- admin/                (*\rmfamily Ứng dụng nội bộ (React, Vite, Refine)*)
+|   |   `-- src/              (*\rmfamily màn hình theo vai trò, đăng nhập, lời gọi API*)
+|   |-- api/                  (*\rmfamily Máy chủ nghiệp vụ (NestJS)*)
+|   |   |-- src/core/         (*\rmfamily xác thực, kiểm hợp đồng, lỗi chung, bus sự kiện*)
+|   |   |-- src/modules/      (*\rmfamily 13 mô-đun nghiệp vụ, mỗi mô-đun một thư mục*)
+|   |   |-- src/integrations/ (*\rmfamily thanh toán giả lập, gửi mã, gọi dịch vụ AI*)
+|   |   |-- src/system/       (*\rmfamily kiểm tra sống, đặt lại dữ liệu chạy thử*)
+|   |   |-- prisma/           (*\rmfamily lược đồ, migration, dữ liệu mẫu*)
+|   |   `-- test/             (*\rmfamily kiểm thử tích hợp, hộp đen, bộ đo AI*)
+|   |-- ai/                   (*\rmfamily Dịch vụ AI (Python, FastAPI)*)
+|   |   |-- app/              (*\rmfamily dịch vụ nhúng BGE-M3*)
+|   |   |-- forecast/         (*\rmfamily dự báo giá chạy offline*)
+|   |   `-- tests/            (*\rmfamily pytest*)
+|   |-- e2e/                  (*\rmfamily Playwright (tests/), Lighthouse (lighthouse/)*)
+|   `-- perf/                 (*\rmfamily kịch bản k6 (scenarios/)*)
+|-- packages/
+|   |-- contract/             (*\rmfamily hợp đồng OpenAPI và kiểu TypeScript sinh từ đó*)
+|   `-- mock-data/            (*\rmfamily dữ liệu mẫu dùng chung*)
+|-- docker/                   (*\rmfamily cấu hình máy chủ web cho ứng dụng nội bộ*)
+`-- Dockerfile, docker-compose*.yml
+\end{lstlisting}
+
+\subsection{Đóng gói và chạy hệ thống}
 \label{sec:trienkhai}
-% TODO: mô tả hạ tầng triển khai thực tế (server/cloud, container hóa nếu có), đối chiếu với kiến trúc thiết kế tại mục~\ref{sec:kientruc}.
+
+Hệ thống chạy bằng Docker theo đúng các container ở Hình~\ref{fig:c4-container} (mục~\ref{sec:kientruc}). Một Dockerfile đa tầng dùng chung cho ba ứng dụng Node.js: tầng cài thư viện chỉ chép tệp khai báo gói nên được dùng lại khi chỉ sửa mã; ba tầng build riêng cho từng ứng dụng; image chạy chỉ giữ kết quả build (máy chủ nghiệp vụ chạy dưới tài khoản không đặc quyền, ứng dụng mua hàng dùng bản đóng gói độc lập của Next.js, ứng dụng nội bộ là tệp tĩnh do nginx phục vụ). Một tầng phụ áp migration và nạp dữ liệu mẫu rồi thoát. Dịch vụ AI có Dockerfile riêng trên Python 3.11, dùng PyTorch bản CPU cho image nhỏ.
+
+Docker Compose ghép container theo ba tệp. Tệp chính chạy ba ứng dụng ở chế độ chạy thử, lưu trữ trong bộ nhớ. Tệp ghép PostgreSQL thêm container PostgreSQL 17 kèm pgvector và bước migration, máy chủ nghiệp vụ chuyển sang lưu trữ PostgreSQL và chỉ khởi động sau khi migration xong. Tệp ghép dịch vụ AI chỉ mở dịch vụ trong mạng nội bộ của Compose, máy chủ nghiệp vụ gọi kèm mã bí mật dùng chung; mặc định dịch vụ trả vector giả cho nhẹ, bật BGE-M3 thật thì mô hình được tải một lần vào ổ dữ liệu riêng. Container phụ thuộc chỉ khởi động khi container nó cần đã qua kiểm tra tình trạng. Đây là bản chạy trên một máy, dùng cho trình diễn và các lần đo ở Chương~\ref{chap:danhgia}; hệ thống chưa được đưa lên máy chủ công khai.
 
 \subsection{Hiện thực các mô-đun chính}
 \label{sec:hienthucmodule}
 
-Dựa trên kiến trúc và thiết kế chi tiết đã đề xuất tại Chương~\ref{chap:phantich}, hệ thống Farmery được hiện thực hóa trên máy chủ nghiệp vụ NestJS gồm 13 mô-đun (Hình~\ref{fig:c4-module}); mục này mô tả các mô-đun trọng tâm. Các mô-đun giao tiếp qua bus sự kiện nội bộ và ràng buộc dữ liệu chặt chẽ theo hợp đồng giao diện OpenAPI.
+Máy chủ nghiệp vụ gồm 13 mô-đun (Hình~\ref{fig:c4-module}); mục này mô tả các mô-đun trọng tâm. Các mô-đun giao tiếp qua bus sự kiện nội bộ, và mọi dữ liệu vào, ra API được kiểm theo hợp đồng OpenAPI (mục~\ref{sec:thietkeapi}).
 
-\subsubsection*{Mô-đun xác thực \& quản lý tài khoản}
-Mô-đun tài khoản (\texttt{identity}) đảm nhiệm vai trò định danh, cấp phát quyền hạn và bảo vệ an toàn giao dịch cho toàn bộ các tác nhân trong hệ thống:
-\begin{itemize}
-    \item \textbf{Xác thực không mật khẩu (Passwordless Authentication):} Người dùng đăng nhập thông qua mã xác thực một lần (OTP) 6 chữ số gửi trực tiếp qua email. Nhằm ngăn chặn lộ lọt thông tin, máy chủ chỉ lưu trữ giá trị băm HMAC của mã OTP trong bộ nhớ tạm thời với thời gian sống (TTL) 10 phút, giới hạn tối đa 5 lần thử sai và áp dụng cơ chế điều tiết tần suất gửi mã (\emph{rate limiting}) để chống tấn công vét cạn.
-    \item \textbf{Phân quyền dựa trên vai trò (RBAC):} Hệ thống có chín vai trò: ba vai trò người dùng bên ngoài là khách lẻ (\texttt{buyer\_retail}), khách sỉ (\texttt{buyer\_wholesale}), nhà cung cấp (\texttt{seller}), và sáu vai trò nội bộ là kiểm duyệt viên (\texttt{staff\_moderation}), nhân viên vận hành (\texttt{staff\_operations}), nhân viên thu mua (\texttt{staff\_sourcing}), nhân viên kho (\texttt{staff\_warehouse}), nhân viên hỗ trợ vùng (\texttt{staff\_support}) và quản trị viên hệ thống (\texttt{platform\_owner}). Quyền hạn được đóng gói trong mã thông báo JWT ký điện tử, được chặn và kiểm tra tự động tại tầng cổng bảo vệ (\texttt{AuthGuard}).
-\end{itemize}
+\subsubsection*{Mô-đun tài khoản}
+Người dùng đăng nhập không cần mật khẩu: hệ thống gửi mã dùng một lần (OTP) 6 chữ số qua email. Máy chủ chỉ giữ giá trị băm HMAC của mã, mã sống 10 phút, nhập sai 5 lần thì mã bị hủy, và số lần gửi mã bị giới hạn theo thời gian để chống dò mã. Nhân sự nội bộ đăng nhập thêm mã TOTP từ ứng dụng xác thực (NFR3.6): khóa bí mật TOTP lưu dạng mã hóa, mỗi mã chỉ được dùng một lần. Hệ thống có chín vai trò: ba vai trò bên ngoài (khách lẻ, khách sỉ, nhà cung cấp) và sáu vai trò nội bộ (kiểm duyệt viên, nhân viên vận hành, nhân viên thu mua, nhân viên kho, nhân viên hỗ trợ vùng, quản trị viên). Vai trò được ghi trong mã truy cập JWT và được kiểm ở một cổng bảo vệ chung trước mọi thao tác (mục~\ref{subsec:api-xacthuc}). TOTP tùy chọn cho khách và nhà cung cấp (FR1.7) cùng bước xác thực nâng khi thanh toán (FR7.5) đang được hoàn thiện theo thiết kế ở mục~\ref{subsec:api-xacthuc}.
 
-\subsubsection*{Mô-đun sản phẩm \& truy xuất nguồn gốc (QR)}
-Mô-đun danh mục và nguồn cung (\texttt{catalog}) là hạt nhân đảm bảo tính minh bạch xuất xứ nông sản từ nông trại đến người tiêu dùng:
-\begin{itemize}
-    \item \textbf{Quản lý lô hàng và nhật ký canh tác:} Nhà cung cấp khai báo lô hàng gắn liền với vùng trồng và thời vụ cụ thể. Hệ thống hỗ trợ sản lượng lô dưới dạng số thập phân (ví dụ 0,5~kg đối với các loại nông sản giá trị cao như nấm linh chi, dâu tây giống VIP), chuẩn hóa toàn bộ mốc thời gian theo giờ Việt Nam (\texttt{Asia/Ho\_Chi\_Minh}). Đồng thời, API thực hiện kiểm tra chặt chẽ quyền sở hữu, đảm bảo nhà cung cấp chỉ được phép tạo lô hàng cho các sản phẩm đã được phê duyệt của chính đơn vị mình.
-    \item \textbf{Nhật ký canh tác bất biến và cơ chế đính chính:} Nhằm chống gian lận dữ liệu nông nghiệp, các dòng nhật ký canh tác được tổ chức theo mô hình chỉ thêm (\emph{append-only}). Khi cần sửa đổi thông tin sai sót, nhà cung cấp thực hiện đính chính bằng cách tạo một bản ghi mới liên kết tường minh qua trường \texttt{supersedesId}; hệ thống tự động ẩn dòng cũ, hiển thị dòng đính chính mới nhất và ngăn chặn việc đính chính nhiều lần trên cùng một dòng nhật ký gốc.
-    \item \textbf{Lưu nháp khi mất kết nối và mẫu theo loại cây trồng:} Giao diện khu nhà cung cấp tích hợp cơ chế tự động sao lưu bản thảo nhật ký vào bộ nhớ cục bộ trình duyệt (\texttt{localStorage}) khi mất kết nối mạng, giúp nông dân không mất dữ liệu đang gõ khi thao tác ngoài đồng ruộng; bản nháp chỉ khôi phục khi mở lại biểu mẫu, không tự gửi khi có mạng (hàng đợi ngoại tuyến chỉ thiết kế). Ngoài ra, biểu mẫu gợi ý sẵn các mẫu thao tác canh tác chuẩn VietGAP chuyên biệt cho từng nhóm cây trồng: Nấm, Rau ăn lá, Cây ăn trái, Dâu tây và Cà phê/Trà.
-    \item \textbf{Tem QR động và trang truy xuất nguồn gốc:} Sau khi lô hàng được kiểm duyệt viên phê duyệt, hệ thống kích hoạt mã QR định danh duy nhất dẫn tới trang truy xuất công khai (\texttt{/truy-xuat/[ma]}). Giao diện cung cấp bố cục in ấn chuyên dụng (\texttt{\#tem-qr-print}) tối ưu cho máy in nhiệt dán tem nhãn bao bì và tính năng xuất tệp ảnh QR độ phân giải cao phục vụ truyền thông, chia sẻ.
-    \item \textbf{Hồ sơ nhà cung cấp công khai:} Xây dựng trang hồ sơ định danh điện tử của từng nhà cung cấp (\texttt{/ho-so-nha-cung-cap/[id]}), liên kết trực tiếp từ thông tin vùng trồng ở trang chi tiết sản phẩm, công khai đầy đủ chứng nhận chất lượng (VietGAP, GlobalGAP, OCOP) đã được cơ quan chức năng hậu kiểm.
-\end{itemize}
+\subsubsection*{Mô-đun danh mục, lô hàng và truy xuất nguồn gốc}
+Nhà cung cấp khai lô gắn với vùng trồng và thời vụ, sản lượng nhận số thập phân (ví dụ 0,5~kg nấm linh chi), và chỉ tạo được lô cho sản phẩm đã duyệt của chính mình. Nhật ký canh tác chỉ thêm, không sửa: muốn sửa sai, nhà cung cấp tạo bản đính chính trỏ về dòng cũ, hệ thống ẩn dòng cũ và không cho đính chính lần hai trên cùng một dòng (NFR9.1). Biểu mẫu nhật ký gợi ý sẵn thao tác theo VietGAP cho năm nhóm cây (nấm, rau ăn lá, cây ăn trái, dâu tây, cà phê và trà) và tự lưu bản nháp trên máy khi mất kết nối để nông dân không mất phần đang gõ ngoài ruộng; hàng đợi tự gửi khi có mạng \emph{chỉ thiết kế}. Lô được kiểm duyệt viên duyệt thì có mã QR riêng dẫn tới trang truy xuất công khai, trang có bố cục in cho máy in tem nhiệt. Trang hồ sơ nhà cung cấp công khai hiển thị các chứng nhận (VietGAP, GlobalGAP, OCOP) đã được kiểm duyệt.
 
-\subsubsection*{Mô-đun bán lẻ (B2C)}
-Mô-đun bán lẻ (\texttt{retail}) phục vụ luồng mua sắm của khách hàng cá nhân với cam kết nông sản tươi ngon giao nhanh:
-\begin{itemize}
-    \item \textbf{Khung mua hàng thông minh:} Tự động phân loại quy cách đóng gói, cho phép nhập số lượng lẻ đối với nông sản bán theo khối lượng (kg) và bắt buộc số nguyên đối với hàng đóng khay/hộp.
-    \item \textbf{Khóa dòng tồn và cơ chế chống bán vượt (Anti-overselling):} Để triệt tiêu tình trạng nhiều khách hàng cùng tranh chấp phần tồn kho cuối cùng của một lô hàng tươi sống, hệ thống tuần tự hóa mọi thao tác giữ chỗ trên cùng dòng tồn. Khi mô-đun tồn kho chạy trên PostgreSQL, mỗi thao tác giữ chỗ, nhả, trừ tồn và hoàn tồn là một giao dịch dùng khóa dòng bi quan (\emph{pessimistic locking}) bằng câu lệnh SQL thô \texttt{SELECT ... FOR UPDATE} trên bảng dòng tồn, khóa theo thứ tự mã dòng để hai đơn nhiều dòng không khóa chéo nhau; ràng buộc \texttt{CHECK} ở tầng cơ sở dữ liệu không cho tồn âm hay giữ chỗ vượt tồn là chốt chặn cuối. Ở cấu hình mặc định lưu trữ bộ nhớ, thao tác tương đương chạy tuần tự bằng hàng đợi theo khóa trong tiến trình (\texttt{KeyedMutex}). Hiện chỉ mô-đun tồn kho có bản PostgreSQL cho phần bán lẻ (chọn bằng biến cấu hình riêng); giỏ hàng và đơn hàng vẫn ở bộ nhớ. Phần hàng được tạm giữ chỗ trong vòng 15 phút để khách hoàn tất thanh toán; quá thời hạn, hệ thống tự động giải phóng tồn kho về trạng thái khả dụng.
-    \item \textbf{Thanh toán và COD có điều kiện:} Hỗ trợ thanh toán điện tử qua cổng giả lập và phương thức trả tiền khi nhận hàng (COD). Nhằm bảo vệ quyền lợi của nông dân và nền tảng trước nguy cơ hủy đơn ảo, hệ thống tự động kiểm tra lịch sử từ chối nhận hàng để từ chối hình thức COD đối với các tài khoản từng vi phạm.
-\end{itemize}
+\subsubsection*{Mô-đun bán lẻ và tồn kho}
+Khung mua hàng phân biệt quy cách: hàng bán theo khối lượng nhận số lượng lẻ, hàng đóng khay, hộp chỉ nhận số nguyên. Khi đặt đơn, mô-đun tồn kho lấy hàng theo lô có hạn dùng gần nhất trước (FEFO) và tách đơn thành nhiều dòng khi một lô không đủ. Để nhiều khách cùng tranh phần hàng cuối của một lô không làm bán vượt tồn, mọi thao tác giữ chỗ, nhả, trừ tồn và hoàn tồn trên cùng một dòng tồn được tuần tự hóa: trên PostgreSQL mỗi thao tác là một giao dịch khóa dòng tồn bằng \texttt{SELECT ... FOR UPDATE} (Đoạn mã~\ref{lst:khoadongton}), ràng buộc \texttt{CHECK} không cho tồn âm hay giữ chỗ vượt tồn là chốt chặn cuối; ở bản lưu trữ trong bộ nhớ, thao tác tương đương chạy tuần tự qua hàng đợi theo khóa trong tiến trình. Hàng được giữ chỗ 15 phút để khách thanh toán; quá hạn, đơn tự hủy và tồn được nhả. Ngoài thanh toán qua cổng giả lập, khách chọn được trả tiền khi nhận hàng (COD) nếu đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng.
 
-\subsubsection*{Mô-đun đánh giá \& uy tín}
-Mô-đun đánh giá (\texttt{engagement}) thiết lập cơ chế đánh giá của người mua, tổng hợp thành điểm uy tín của nhà cung cấp; phản hồi công khai của Farmery dưới đánh giá chỉ thiết kế:
-\begin{itemize}
-    \item \textbf{Thu thập đánh giá gắn với đơn hàng thực tế:} Chỉ những tài khoản đã nhận hàng thành công mới được quyền gửi đánh giá sao và nhận xét chi tiết kèm hình ảnh cho từng sản phẩm của lô hàng tương ứng.
-    \item \textbf{Kiểm duyệt và tính điểm uy tín tổng hợp:} Đánh giá phải trải qua hàng đợi kiểm duyệt tự động kết hợp thủ công để loại trừ ngôn từ vi phạm tiêu chuẩn cộng đồng. Điểm uy tín của nhà cung cấp chuẩn hóa về thang 0--100, tính tự động bằng trung bình có trọng số của các đánh giá hợp lệ trong 6 tháng gần nhất, đánh giá gần đây và đơn giá trị lớn có trọng số cao hơn (mục~\ref{subsec:danhgianghiepvu}).
-\end{itemize}
+\subsubsection*{Mô-đun bán sỉ}
+Luồng bán sỉ đi theo đúng năm bước của FR6 và Hình~\ref{fig:seq-hop-dong-si}, mỗi bước chỉ chạy được từ trạng thái liền trước, gọi sai bước trả lỗi 422:
+\begin{enumerate}
+    \item \textbf{Báo giá một vòng:} khách sỉ gửi yêu cầu báo giá; hệ thống tính đơn giá theo bậc ứng với số lượng và kiểm lượng tối thiểu (MOQ). Nhà cung cấp phản hồi đúng một lần (đơn giá, số lượng đáp ứng, ngày giao); khách sỉ chấp nhận hoặc từ chối, từ chối thì yêu cầu đóng.
+    \item \textbf{Ký hợp đồng bằng OTP:} khi khách sỉ chấp nhận, hệ thống sinh hợp đồng một lần từ mẫu chuẩn (ví dụ mã HD-2026-8002) kèm mã băm SHA-256 của nội dung thỏa thuận để chống sửa đổi; khách sỉ nhập mã OTP gửi qua email để xác nhận giao kết, hệ thống lưu thời điểm giao kết.
+    \item \textbf{Thanh toán toàn bộ:} ngay sau khi ký, khách sỉ thanh toán toàn bộ giá trị hợp đồng qua cổng thanh toán giả lập; cổng từ chối thì đơn giữ nguyên trạng thái và thử lại được. Bước xác thực nâng (FR7.5, đang hoàn thiện) nằm ngay trước thao tác này.
+    \item \textbf{Chờ giao:} thanh toán thành công tạo đơn sỉ với lịch giao một đợt theo ngày đã ký, trạng thái chờ giao.
+    \item \textbf{Giao một đợt:} nhà cung cấp xuất hàng (tự giao hoặc thuê đơn vị vận chuyển), khách sỉ xác nhận đã nhận kèm số lượng từ chối nếu có; đơn hoàn tất và hệ thống ghi đối soát hoa hồng cho nhà cung cấp (FR7.4).
+\end{enumerate}
+Thương lượng nhiều vòng, nhiều phiên bản hợp đồng, giao nhiều đợt, ký quỹ và khấu trừ thuế thay đã bỏ khỏi phạm vi; ký quỹ không còn cần vì tiền được thanh toán đủ trước khi giao, không có khoản nào phải giữ theo mốc giao.
 
-\subsubsection*{Mô-đun bán sỉ (B2B)}
-Mô-đun bán sỉ (\texttt{wholesale}) tối ưu hóa quy trình phân phối sản lượng lớn giữa nông hộ/hợp tác xã và các doanh nghiệp thu mua:
-\begin{itemize}
-    \item \textbf{Bảng giá sỉ theo bậc (Tiered Pricing):} Nhà cung cấp thiết lập các bậc giá tương ứng với ngưỡng sản lượng tối thiểu (MOQ) và thời gian chuẩn bị hàng. Khung mua hàng phía người mua tự động nhận diện sản lượng đặt để áp dụng mức đơn giá chiết khấu tối ưu nhất.
-    \item \textbf{Thương lượng một vòng phản hồi giá (Single-round RFQ):} Nhằm đơn giản hóa thủ tục và giảm thiểu độ trễ giao dịch nông sản tươi, hệ thống quy định cơ chế thương lượng rút gọn duy nhất một vòng. Doanh nghiệp mua gửi yêu cầu báo giá (RFQ) $\rightarrow$ Nhà cung cấp gửi lại báo giá phản hồi duy nhất một lượt (chốt đơn giá, sản lượng đáp ứng và ngày giao cam kết) $\rightarrow$ Doanh nghiệp mua đưa ra quyết định cuối cùng: chấp nhận hoặc từ chối để đóng yêu cầu.
-    \item \textbf{Hợp đồng điện tử mẫu kèm mã băm SHA-256:} Khi bên mua chấp thuận mức giá phản hồi, hệ thống lập tức tự sinh một hợp đồng mua bán nông sản sỉ mẫu chuẩn (\texttt{Contract}) với mã số duy nhất (ví dụ \texttt{HD-2026-8002}). Văn bản hợp đồng được băm bằng thuật toán SHA-256 (\texttt{documentHash}) lưu trữ đồng hành để bảo đảm tính toàn vẹn và chống chối bỏ nội dung thỏa thuận.
-    \item \textbf{Xác nhận giao kết qua OTP và thanh toán giả lập:} Đại diện doanh nghiệp mua ký xác nhận giao kết hợp đồng thông qua mã OTP gửi về email định danh. Sau khi hợp đồng được giao kết (\texttt{concluded}), hệ thống chuyển sang bước thanh toán sỉ thông qua dịch vụ thanh toán \texttt{PaymentService} (sử dụng cổng thanh toán giả lập \texttt{DemoPaymentGateway}) và thiết lập lịch trình giao hàng một đợt (\texttt{single\_batch}) theo ngày đã ký; theo thiết kế, nhà cung cấp tự giao hoặc thuê đơn vị vận chuyển giao thẳng cho khách sỉ.
-\end{itemize}
-
-\subsubsection*{Mô-đun quản lý tồn kho \& vận chuyển/khiếu nại}
-Mô-đun kho vận (\texttt{inventory} \& \texttt{fulfillment}) đảm bảo tính liên tục của chuỗi giao đơn bán lẻ ba chặng:
-\begin{itemize}
-    \item \textbf{Quản lý tồn kho theo lô (FEFO):} Toàn bộ hàng hóa nhập kho được quản lý định danh theo từng lô thu hoạch. Thuật toán xuất kho ưu tiên lô có hạn sử dụng gần nhất xuất trước (\emph{First Expired, First Out}) nhằm giảm thiểu tỷ lệ hao hụt nông sản.
-    \item \textbf{Quản lý đơn thu mua phía nhà cung cấp (FR13.1):} Giao diện khu nhà cung cấp cho phép theo dõi các đơn thu mua từ nền tảng, hiển thị tách biệt sản lượng theo từng quy cách đóng gói (không cộng gộp lẫn lộn giữa kg và hộp) và giám sát tỷ lệ nghiệm thu nhập kho thực tế của nhân viên kiểm hàng.
-    \item \textbf{Điều phối vận chuyển ba chặng:} Chặng~1 nhà cung cấp tự đưa hàng về kho sơ chế tại vùng trồng; Chặng~2 nhân viên kho lập chuyến trung chuyển xe lạnh Lâm Đồng--TP.HCM từ danh sách đơn sau giờ chốt và cập nhật trạng thái chuyến; Chặng~3 giao nội thành theo khung giờ khách chọn, do nhân viên vận hành chuyển trạng thái trên hệ thống (kết nối vận đơn 3PL chỉ thiết kế).
-\end{itemize}
-
-\subsubsection*{Mô-đun vận hành}
-Mô-đun vận hành (\texttt{operations}) cung cấp công cụ vận hành toàn diện cho nhân sự nội bộ thông qua ứng dụng web chuyên biệt:
-\begin{itemize}
-    \item \textbf{Hàng đợi kiểm duyệt đa cấp:} Kiểm duyệt viên tiếp nhận và phê duyệt hồ sơ năng lực nhà cung cấp, bản quét chứng nhận an toàn thực phẩm, mẫu đăng ký sản phẩm mới và hồ sơ lô hàng trước khi cấp quyền lưu hành mã QR.
-    \item \textbf{Giám sát nghiệp vụ và xử lý vi phạm:} Cung cấp bảng giám sát tồn kho và giao hàng (lô sắp hết hạn, chuyến trung chuyển trong ngày, đơn trễ --- FR10.5), chức năng thu hồi lô khi phát hiện vấn đề an toàn thực phẩm và công cụ tạm khóa tài khoản khi có dấu hiệu gian lận. Báo cáo thống kê tổng quan (FR10.4) chỉ thiết kế.
-\end{itemize}
+\subsubsection*{Mô-đun vận hành và giao hàng}
+Ứng dụng nội bộ cung cấp cho nhân sự các màn hình theo vai trò. Kiểm duyệt viên xử lý hàng đợi duyệt hồ sơ nhà cung cấp, chứng nhận, sản phẩm và lô hàng, có đánh dấu việc quá hạn và gần hạn; lô chỉ có mã QR sau khi được duyệt. Đơn lẻ đi qua tám bước trên dòng thời gian; giao ba chặng không gọi đơn vị vận chuyển mà do nhân viên kho chuyển các bước phía kho (đóng gói, lên chuyến trung chuyển) và nhân viên vận hành chuyển các bước còn lại tới khi giao xong; tạo vận đơn GHN \emph{chỉ thiết kế}. Nhân viên kho và vận hành xem được dòng tồn cùng sổ nhập xuất của từng dòng; quản trị viên đổi cấu hình nền tảng như giờ chốt đơn và khung giờ giao. Báo cáo thống kê (FR10.4) là \emph{hướng phát triển}. Bảng giám sát tồn và giao hàng (FR10.5), thu hồi lô (FR13.6), cũng như ba mô-đun đánh giá và uy tín (FR5.5), thu mua (FR13.1--FR13.2) và đổi trả (FR8.3) mới có khung mô-đun hoặc màn hình trên dữ liệu mẫu, chưa có nghiệp vụ phía máy chủ.
 
 \subsubsection*{Mô-đun AI}
 \label{sec:hienthucAI}
-Mô-đun trí tuệ nhân tạo được xây dựng dưới dạng dịch vụ vi mô độc lập bằng Python (FastAPI), tích hợp sâu vào hệ thống qua các cổng API:
+Dịch vụ AI là một dịch vụ Python (FastAPI) riêng, chỉ nhận lời gọi từ máy chủ nghiệp vụ trong mạng nội bộ kèm mã bí mật:
 \begin{itemize}
-    \item \textbf{Tìm kiếm thông minh và gợi ý tự động (Search Suggestion):} Hệ thống phân tích cú pháp câu truy vấn người dùng trong thời gian thực, tự động bóc tách từ khóa sản phẩm khỏi các điều kiện lọc (chứng nhận VietGAP/hữu cơ, khoảng giá bán lẻ, vùng trồng Đà Lạt/Đơn Dương). Bộ gợi ý xử lý trơn tru các trường hợp gõ tiếng Việt không dấu, viết dính từ và sai lỗi chính tả phổ biến.
-    \item \textbf{Tìm kiếm ngữ nghĩa lai ghép (Hybrid Search):} Dịch vụ AI (\texttt{apps/ai}, FastAPI) chỉ nghe địa chỉ nội bộ, nhận lời gọi kèm token và trả vector BGE-M3 1024 chiều đã chuẩn hóa L2 cho tối đa 64 câu mỗi lần (\texttt{POST /embed}); API nghiệp vụ gọi qua lớp \texttt{EmbeddingProvider} với thời gian chờ 2 giây. Vector của sản phẩm công khai (tên, danh mục, vùng trồng, chứng nhận, mô tả) được dựng ở nền khi khởi động và nhúng lại khi nhận sự kiện \texttt{ProductChanged}; chỉ mục hiện nằm trong bộ nhớ của API, chuyển sang \texttt{pgvector} khi lớp lưu trữ danh mục dùng PostgreSQL. Khi tìm, câu truy vấn được nhúng (có bộ nhớ đệm 500 câu), lấy tối đa 50 sản phẩm có cosine từ 0,45 trở lên, trộn với kết quả từ điển khái niệm (trọng số 0,5) rồi hợp nhất với kết quả tìm từ khóa bằng giải thuật dung hợp thứ hạng tương hỗ RRF (\emph{Reciprocal Rank Fusion}): hiểu được ý định trừu tượng của người mua (ví dụ \lq\lq rau ăn lẩu\rq\rq, \lq\lq hoa quả làm quà biếu\rq\rq) mà vẫn giữ độ chính xác của tên sản phẩm riêng biệt. Chỉ mục chưa dựng xong hoặc dịch vụ AI không phản hồi thì nhánh ngữ nghĩa lùi về từ điển khái niệm, người dùng không nhận lỗi 5xx.
-    \item \textbf{Sản phẩm tương tự (FR12.1):} Trang chi tiết lấy tối đa 5 sản phẩm có vector gần sản phẩm đang xem nhất (cosine từ 0,5 trở lên), loại sản phẩm hết hàng; thiếu thì bù bằng sản phẩm cùng danh mục, chưa có vector thì chỉ lấy cùng danh mục.
-    \item \textbf{Dự báo biến động giá nông sản:} Chuỗi huấn luyện lấy từ giá nhà sản xuất theo tháng của FAOSTAT cho Việt Nam \parencite{faostat_producerprices}, chuẩn hóa thành bảng (CSV) theo tháng và mặt hàng; bản tin giá tuần của Trung tâm Khuyến nông Lâm Đồng \parencite{khuyennong_lamdong_gia} chỉ được dùng làm bằng chứng giá trong nước vì mới có vài tuần liên tục. Bốn mô hình (seasonal naive làm mốc, SARIMA, Prophet, LightGBM) chạy offline, được kiểm tra ngược theo thời gian (16 lần dự báo 3 tháng, huấn luyện lại ở mỗi lần), đo MAPE, MASE và độ phủ khoảng tin cậy 80\% trên bốn mặt hàng khớp sản phẩm của nền tảng, rồi chọn mô hình có MAPE thấp nhất cho từng mặt hàng; kết quả ghi ra tệp \texttt{forecasts.json}. Hiển thị cho nhân viên thu mua khi lập đơn và đặt giá (FR12.2) chỉ thiết kế nên bản hiện thực chưa có màn hình.
+    \item \textbf{Phân tích câu tìm:} hệ thống tách từ khóa sản phẩm khỏi các cụm điều kiện (chứng nhận VietGAP, hữu cơ, khoảng giá, vùng trồng như Đà Lạt, Đơn Dương), chấp nhận gõ không dấu, viết liền và lỗi chính tả phổ biến.
+    \item \textbf{Tìm kiếm lai (FR12.3):} dịch vụ AI trả vector BGE-M3 cho tên, danh mục, vùng trồng, chứng nhận và mô tả của sản phẩm công khai; máy chủ nghiệp vụ dựng chỉ mục vector trong bộ nhớ lúc khởi động và nhúng lại khi sản phẩm đổi (chỉ mục pgvector \emph{chỉ thiết kế}). Khi tìm, nhánh từ khóa khớp theo từng từ và nhánh ngữ nghĩa chạy song song. Nhánh ngữ nghĩa lấy sản phẩm có cosine với câu tìm từ 0,45 trở lên, trộn với kết quả từ điển khái niệm (trọng số 0,5); hai nhánh được hợp nhất bằng RRF (Đoạn mã~\ref{lst:rrf}). Nhờ vậy câu trừu tượng như \lq\lq rau ăn lẩu\rq\rq{} vẫn ra sản phẩm phù hợp mà tên sản phẩm cụ thể vẫn đứng đầu. Khi chỉ mục chưa dựng xong hoặc dịch vụ AI không phản hồi, nhánh ngữ nghĩa lùi về từ điển khái niệm, người dùng không nhận lỗi.
+    \item \textbf{Từ điển tự bổ sung (FR12.4):} đang hoàn thiện theo thiết kế ở mục~\ref{subsec:ai-tudien}; từ điển được bổ sung là chính từ điển khái niệm của nhánh ngữ nghĩa nên không đổi cách hợp nhất ở trên, và khi tắt công tắc, tìm kiếm quay về từ điển gốc.
+    \item \textbf{Sản phẩm tương tự (FR12.1):} trang chi tiết lấy tối đa 5 sản phẩm có vector gần sản phẩm đang xem nhất (cosine từ 0,5 trở lên), bỏ sản phẩm hết hàng; thiếu thì bù bằng sản phẩm cùng danh mục.
+    \item \textbf{Dự báo giá:} chuỗi huấn luyện lấy từ giá nhà sản xuất theo tháng của FAOSTAT cho Việt Nam \parencite{faostat_producerprices}; bản tin giá tuần của Trung tâm Khuyến nông Lâm Đồng \parencite{khuyennong_lamdong_gia} chỉ dùng làm bằng chứng giá trong nước vì mới có vài tuần liên tục. Bốn mô hình (seasonal naive làm mốc, SARIMA, Prophet, LightGBM) chạy offline trên bốn mặt hàng khớp sản phẩm của nền tảng; cách chia tập và kiểm tra ngược ở mục~\ref{subsec:ai-chiatap}, kết quả ở Chương~\ref{chap:danhgia}. Hiển thị dự báo cho nhân viên thu mua (FR12.2) \emph{chỉ thiết kế}.
 \end{itemize}
 
 \subsection{Giải thuật và đoạn code quan trọng}
 \label{sec:giaithuat}
-% TODO: trích các đoạn code/giải thuật tiêu biểu (vd sinh mã QR, tính giá bậc theo MOQ, middleware RBAC) kèm giải thích ngắn gọn.
 
+Hai đoạn mã dưới đây lấy từ mã nguồn thật, rút gọn phần ghi sổ và kiểm tra đầu vào.
 
-\section{Giao diện, API và kiểm thử}
+\textbf{Khóa dòng tồn chống bán vượt.} Đoạn mã~\ref{lst:khoadongton} là thao tác giữ chỗ trên PostgreSQL. Toàn bộ chạy trong một giao dịch. Dòng 4--5 dùng khóa tư vấn theo mã đơn rồi kiểm đơn chưa từng giữ chỗ, để hai yêu cầu giữ chỗ cho cùng một đơn (khách bấm hai lần) không chạy chồng. Dòng 6--7 đọc và khóa mọi dòng tồn của các tin bán trong đơn; giao dịch khác muốn đụng vào các dòng này phải chờ tới khi giao dịch hiện tại kết thúc, nên phép tính số còn lại ở dòng 8 luôn dựa trên số liệu mới nhất. Khóa theo thứ tự mã dòng giúp hai đơn cùng chứa hai tin bán A và B không bao giờ khóa chéo nhau (đơn này giữ A chờ B, đơn kia giữ B chờ A). Hàm lập kế hoạch chia số lượng theo FEFO và ném lỗi 409 khi không đủ hàng, khiến cả giao dịch bị hủy; đủ hàng thì dòng 9--13 ghi số giữ chỗ, sổ nhập xuất và bản ghi giữ chỗ trước khi giao dịch xác nhận.
 
-\subsection{Thiết kế API và giao diện}
-% TODO: danh sách endpoint chính theo nhóm FR (phương thức, đường dẫn, quyền RBAC, dữ liệu vào, ra), tài liệu hóa theo OpenAPI (NFR5.2); wireframe hoặc ảnh chụp các màn hình chính, lưu ý nguyên tắc tối giản cho nhóm nông dân và hợp tác xã (NFR6).
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,upquote=true,escapeinside={(*}{*)},caption={Giữ chỗ trên dòng tồn trong một giao dịch (rút gọn)},label={lst:khoadongton}]
+async reserve(ref: string, lines: StockLine[], now: string): Promise<Allocation[]> {
+  // (*\rmfamily ... đổi mã đơn, mã tin bán, thời điểm sang kiểu của CSDL (sourceId, listingIds, at)*)
+  return this.prisma.$transaction(async (tx) => {
+    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${"inventory.reserve:" + ref}, 0))`);
+    if ((await tx.reservation.count({ where: { sourceType: SOURCE, sourceId } })) > 0) throw duplicateReservation(ref);
+    const rows = await tx.$queryRaw<HoldingRow[]>(Prisma.sql`
+      SELECT * FROM inventory.stock_holdings WHERE listing_id IN (${Prisma.join(listingIds)}) ORDER BY id FOR UPDATE`);
+    const { plan, changed } = planReserve(rows.map(fromRow), lines);
+    for (const h of changed) {
+      await tx.stockHolding.update({ where: { id: BigInt(h.id) }, data: { qtyReserved: h.qtyReserved, updatedAt: at } });
+    }
+    await tx.stockMovement.createMany({ data: /* (*\rmfamily mỗi phần giữ chỗ một dòng sổ nhập xuất*) */ });
+    await tx.reservation.createMany({ data: /* (*\rmfamily mỗi phần giữ chỗ một bản ghi giữ chỗ*) */ });
+    return plan;
+  }, TX);
+}
+\end{lstlisting}
 
-\subsection{Thiết kế và kết quả kiểm thử}
+\textbf{Hợp nhất kết quả tìm kiếm bằng RRF.} Hai nhánh từ khóa và ngữ nghĩa cho điểm theo thang khác nhau (điểm khớp chữ và cosine), nên không cộng trực tiếp được. RRF \parencite{cormack2009rrf} chỉ dùng thứ hạng: mỗi sản phẩm nhận tổng $\sum w/(k+\text{hạng})$ qua các danh sách có nó, với $k = 60$ như trong bài gốc (Đoạn mã~\ref{lst:rrf}, dòng 1--12). Sản phẩm cùng điểm trong một danh sách được cùng hạng (dòng 7). Ở lời gọi (dòng 14--18), khớp từ khóa mạnh (ở tên, danh mục) có trọng số 1, khớp chỉ ở mô tả có trọng số 0,5; nhánh ngữ nghĩa có trọng số 1. Bản thân nhánh ngữ nghĩa cũng dùng cùng hàm này để trộn kết quả vector với kết quả từ điển khái niệm.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,upquote=true,escapeinside={(*}{*)},caption={Hợp nhất xếp hạng bằng RRF có trọng số (rút gọn)},label={lst:rrf}]
+export const RRF_K = 60;
+export function fuseRrf(lists: RankedList[], k = RRF_K): string[] {
+  const total = new Map<string, number>();
+  for (const { hits, weight } of lists) {
+    let rank = 0;
+    hits.forEach((hit, i) => {
+      if (i === 0 || hit.score !== hits[i - 1]!.score) rank = i + 1;
+      total.set(hit.productId, (total.get(hit.productId) ?? 0) + weight(hit) / (k + rank));
+    });
+  }
+  return [...total.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+}
+// (*\rmfamily Khi tìm: hai nhánh chạy song song rồi hợp nhất*)
+const [keywordHits, semanticHits] = await Promise.all([this.keyword.rank(q), this.semantic.rank(q)]);
+const ids = fuseRrf([
+  { hits: keywordHits, weight: (h) => (h.score >= 70 ? 1 : 0.5) },
+  { hits: semanticHits, weight: () => 1 },
+]);
+\end{lstlisting}
+
+\section{Thiết kế API và kiểm thử}
+
+\subsection{Thiết kế API}
+\label{sec:thietkeapi}
+
+API theo kiểu REST trên HTTP, dữ liệu JSON. Mọi đường dẫn nằm dưới tiền tố \texttt{/api}; thao tác của ứng dụng nội bộ nằm dưới \texttt{/api/admin} để tách hẳn vùng quyền cao. Tài nguyên đặt tên bằng danh từ số nhiều (\texttt{/orders}, \texttt{/seller/batches}); hành động nghiệp vụ không gói được vào thêm, sửa, xóa viết thành đường dẫn con dạng động từ, gọi bằng POST (\texttt{/orders/\{id\}/pay}, \texttt{/orders/\{id\}/cancel}). API được thiết kế theo hướng hợp đồng trước: một tệp OpenAPI 3.1 gồm 51 đường dẫn, 60 thao tác là nguồn duy nhất (NFR5.2). Máy chủ kiểm dữ liệu vào theo tệp này trước khi tới mã nghiệp vụ, đọc danh sách vai trò khai ở từng thao tác để phân quyền; thao tác có trong hợp đồng mà chưa hiện thực trả 501 thay vì 404 để phân biệt với đường dẫn sai.
+
+Một số quy ước chung áp cho mọi thao tác:
+\begin{itemize}
+    \item \textbf{Kiểu dữ liệu:} mã định danh là chuỗi chữ số (cơ sở dữ liệu dùng số nguyên 64 bit, trả chuỗi để JavaScript không tràn số); tiền là số nguyên VND; thời gian theo ISO-8601. Trang công khai tra theo mã truy xuất, không lộ mã nội bộ.
+    \item \textbf{Phân trang theo con trỏ:} danh sách trả các phần tử kèm con trỏ trang sau (rỗng khi hết), mỗi trang 1--100 phần tử, mặc định 20. Con trỏ do máy chủ phát, giá trị tự đặt bị từ chối. Danh sách đơn được chèn mới liên tục nên phân trang theo số trang dễ lặp hoặc sót phần tử; con trỏ tránh được việc này.
+    \item \textbf{Chống gửi trùng:} thao tác tạo mới nhận khóa chống trùng (\texttt{Idempotency-Key}); gửi lại cùng khóa trả lại kết quả cũ. Khóa bắt buộc khi đặt đơn.
+    \item \textbf{Định dạng lỗi chung:} mọi lỗi trả về dạng \texttt{application/problem+json} theo RFC~9457 \parencite{rfc9457}, gồm mã trạng thái, tiêu đề, một mã lỗi máy đọc được (ví dụ \texttt{STOCK\_CONFLICT}), mô tả cho người đọc và mã yêu cầu để tra nhật ký; lỗi kiểm dữ liệu kèm danh sách trường sai. Lỗi 5xx không trả chi tiết nội bộ.
+\end{itemize}
+
+Bảng~\ref{tab:api-nhom} gom các thao tác theo miền nghiệp vụ, mỗi nhóm nêu vài đường dẫn tiêu biểu (bỏ tiền tố \texttt{/api}) và vai trò được gọi. Bảng~\ref{tab:api-maloi} ghi cách dùng mã trạng thái HTTP.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.60cm} L{7.70cm} L{4.55cm}}
+\caption{Nhóm thao tác API theo miền nghiệp vụ}
+\label{tab:api-nhom} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Nhóm} & \textbf{Đường dẫn tiêu biểu} & \textbf{Vai trò được gọi} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Nhóm} & \textbf{Đường dẫn tiêu biểu} & \textbf{Vai trò được gọi} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Công khai (FR2, FR4) & \texttt{GET /categories}, \texttt{/products}, \texttt{/products/\{id\}}, \texttt{/search/suggest}, \texttt{/suppliers/\{id\}}, \texttt{/public/trace/\{traceCode\}} & Không cần đăng nhập \\
+Xác thực (FR1) & \texttt{POST /auth/otp}, \texttt{/auth/login}, \texttt{/auth/register}, \texttt{/auth/totp/setup}; \texttt{GET /me} & Công khai; \texttt{/me} cần đăng nhập \\
+Mua lẻ (FR5, FR7) & \texttt{/me/addresses}, \texttt{/cart}, \texttt{/cart/items/\{listingId\}}, \texttt{POST /checkout/quote}, \texttt{/orders}, \texttt{/orders/\{id\}/pay}, \texttt{/orders/\{id\}/cancel} & Khách lẻ \\
+Nhà cung cấp (FR2--FR4) & \texttt{/seller/products}, \texttt{/seller/batches}, \texttt{/seller/batches/\{id\}/logs}, \texttt{/seller/certifications} & Nhà cung cấp \\
+Bán sỉ (FR6) & \texttt{/wholesale/quote-requests}, \texttt{.../\{id\}/respond}, \texttt{.../\{id\}/request-otp}, \texttt{.../\{id\}/confirm-otp}, \texttt{.../\{id\}/pay}, \texttt{.../\{id\}/deliver}; \texttt{/seller/quote-requests/\{id\}/quote}, \texttt{/wholesale/quote-requests/\{id\}/ship} & Khách sỉ; báo giá và xuất hàng: nhà cung cấp \\
+Kiểm duyệt (FR10.1) & \texttt{/admin/review-tasks}, \texttt{.../\{id\}/approve}, \texttt{.../\{id\}/reject} & Kiểm duyệt viên \\
+Vận hành, kho (FR8.1, FR13.3) & \texttt{/admin/orders}, \texttt{/admin/orders/\{id\}/advance}, \texttt{/admin/inventory/holdings}, \texttt{.../\{id\}/movements} & Nhân viên vận hành, nhân viên kho \\
+Cấu hình (FR10.6) & \texttt{GET}, \texttt{PUT /admin/settings} & Đọc: quản trị viên, nhân viên vận hành; ghi: quản trị viên \\
+Tệp & \texttt{POST /media/presigned}, \texttt{/media/confirm} & Người đã đăng nhập \\
+Hệ thống & \texttt{GET /health}; \texttt{POST /dev/reset} (chỉ ở chế độ chạy thử) & Công khai \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{1.40cm} L{13.45cm}}
+\caption{Cách dùng mã trạng thái HTTP}
+\label{tab:api-maloi} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mã} & \textbf{Khi nào trả} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mã} & \textbf{Khi nào trả} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+200, 201 & Thành công; 201 khi tạo tài nguyên mới \\
+400 & Dữ liệu sai hợp đồng (sai kiểu, sai định dạng, thiếu trường), JSON hỏng, con trỏ phân trang tự đặt \\
+401 & Thiếu hoặc sai mã truy cập (kèm header \texttt{WWW-Authenticate}); OTP hoặc TOTP sai, hết hạn \\
+403 & Đã đăng nhập nhưng vai trò không được gọi thao tác, hoặc tài nguyên thuộc nhà cung cấp khác \\
+404 & Không tồn tại; đơn của khách khác cũng trả 404 để không lộ việc đơn đó tồn tại \\
+409 & Xung đột với trạng thái hiện tại: không đủ tồn khi giữ chỗ, cổng thanh toán từ chối, thanh toán lần hai \\
+422 & Đúng định dạng nhưng vi phạm quy tắc nghiệp vụ: vượt tồn trong giỏ, COD không đủ điều kiện, khung giờ đã qua giờ chốt, gọi sai bước của luồng sỉ \\
+429 & Vượt giới hạn tần suất, kèm header \texttt{Retry-After} \\
+501 & Thao tác có trong hợp đồng nhưng chưa hiện thực \\
+\end{longtable}
+\endgroup
+
+\subsubsection{Xác thực và phân quyền}
+\label{subsec:api-xacthuc}
+
+Đăng nhập gồm hai lời gọi: gửi email để nhận mã OTP, rồi gửi mã (kèm mã TOTP với nhân sự nội bộ) để nhận mã truy cập JWT \parencite{rfc7519}. Mã truy cập ký bằng khóa bí mật của máy chủ, chứa mã tài khoản và danh sách vai trò, hết hạn sau 8 giờ; thuật toán ký, bên phát và bên nhận được cố định khi kiểm nên máy chủ không nhận token không ký hay token của hệ thống khác. Giao diện gửi mã truy cập trong header \texttt{Authorization}. Trước mọi thao tác, cổng bảo vệ chung đọc khai báo của thao tác trong hợp đồng: thao tác công khai thì cho qua; còn lại kiểm chữ ký và hạn của token (sai thì 401), rồi so vai trò trong token với danh sách vai trò được gọi (không khớp thì 403). Quyền trên từng bản ghi, như lô của nhà cung cấp khác hay đơn của khách khác, được kiểm thêm trong mô-đun. Máy chủ không giữ phiên đăng nhập nên chạy được nhiều bản sao; đổi lại, mã truy cập không thu hồi được trước hạn, nên hạn được giữ ở mức một ca làm việc.
+
+Bước xác thực nâng khi thanh toán (FR7.5, NFR3.7) đang được hoàn thiện theo thiết kế dưới đây; phương thức xác thực đã chọn ở mục~\ref{subsec:giaiphap-xacthuc}. Thiết kế đi theo cách của RFC~9470 \parencite{rfc9470}: máy chủ, không phải giao diện, quyết định khi nào cần xác thực lại, nên gọi thẳng API cũng không bỏ qua được bước này.
+\begin{enumerate}
+    \item Khách gọi thanh toán một đơn lẻ có giá trị từ ngưỡng cấu hình (mặc định 2.000.000~đ) hoặc bất kỳ đơn sỉ nào mà chưa kèm kết quả xác thực nâng hợp lệ: máy chủ từ chối bằng lỗi có mã riêng báo cần xác thực nâng (dự kiến 401 như RFC~9470); thanh toán chưa diễn ra, phần giữ chỗ giữ nguyên.
+    \item Giao diện gọi thao tác xin xác thực nâng cho đơn đó (dự kiến là một đường dẫn con của đơn). Máy chủ gửi OTP qua email, hoặc yêu cầu mã TOTP nếu tài khoản đã bật (FR1.7).
+    \item Người dùng nhập mã; mã đúng thì máy chủ cấp một kết quả xác thực ngắn hạn gắn với tài khoản, phiên đăng nhập và mã đơn.
+    \item Giao diện gọi lại thanh toán kèm kết quả đó. Máy chủ kiểm đúng đơn, đúng phiên, chưa dùng, chưa hết hạn, và đánh dấu đã dùng trong cùng giao dịch với thanh toán, nên một kết quả không dùng được cho đơn khác hay dùng lần hai.
+\end{enumerate}
+% SO-DO: thời hạn của kết quả xác thực nâng và mã lỗi cụ thể theo bản cài đặt
+Bước này dùng lại giới hạn số lần nhập sai và tần suất gửi mã của OTP đăng nhập, và có công tắc tắt để luồng thanh toán trở về như trước. Với TOTP tùy chọn (FR1.7), khách và nhà cung cấp bật bằng cách quét mã QR như luồng thiết lập TOTP sẵn có của nhân sự nội bộ; từ khi bật, đăng nhập cũng cần thêm mã TOTP.
+
+\subsection{Thiết kế và tổ chức kiểm thử}
 \label{sec:kichbankiemthu}
 \label{sec:ketquachucnang}
-Bộ test case gồm 69 ca chia theo nhóm yêu cầu: tài khoản, danh mục và tìm kiếm, lô hàng và truy xuất, bán lẻ, vận hành và kho, bán sỉ, ba tính năng AI, sự kiện giữa các mô-đun, và phi chức năng (bảo mật, hiệu năng, giao diện). Mỗi ca ghi yêu cầu được kiểm, điều kiện và dữ liệu vào, kết quả mong đợi, cách chạy và trạng thái; bảng đầy đủ ở Phụ lục~H (Bảng~\ref{tab:testcase}). Hầu hết ca là ca tự động đã có sẵn trong các bộ Jest (máy chủ), hộp đen, Playwright (giao diện), k6 (hiệu năng) và pytest (dịch vụ AI); ca thủ công dành cho điện thoại thật, bố cục và thử với nhóm nhà cung cấp. Theo lần chạy CI ngày 27/11 và số đo ở Chương~\ref{chap:danhgia}, có 62 ca đạt (ca k6 trên PostgreSQL mới đo ở chế độ hỗn hợp, chỉ tồn kho chạy trên PostgreSQL), 3 ca hộp đen có mã nhưng chưa chạy lại và 4 ca thủ công chưa chạy. Chưa có ca cho các phần còn đang làm hoặc mới có thiết kế (thu mua và nhập kho, giao hàng ba chặng, đổi trả và hoàn tiền, đánh giá và uy tín, thông báo web, điều khoản dịch vụ).
 
-% TODO: kết quả thực thi toàn bộ bộ test case sau khi đóng băng tính năng (đạt hoặc không đạt, lỗi phát hiện và cách khắc phục), cập nhật cột trạng thái ở Phụ lục~H.
+Kiểm thử được tổ chức theo năm mức; mức dưới chạy nhanh, chạy ở mọi lần đẩy mã, mức trên sát người dùng hơn và chạy theo đợt:
+\begin{itemize}
+    \item \textbf{Đơn vị:} dùng cho dịch vụ AI (pytest, 14 ca cho dịch vụ nhúng và cách chia tập dự báo). Máy chủ nghiệp vụ không viết kiểm thử đơn vị cho từng lớp mà kiểm nghiệp vụ qua API, vì lỗi đáng ngại nhất nằm ở chỗ các phần ghép với nhau (phân quyền, hợp đồng, sự kiện giữa mô-đun); đổi lại, khi một ca hỏng phải lần thêm mới biết lớp nào sai.
+    \item \textbf{Tích hợp mức API (Jest):} mỗi bộ dựng nguyên ứng dụng NestJS trong tiến trình, gọi qua HTTP thật, đi qua bộ kiểm hợp đồng, cổng phân quyền và bộ định dạng lỗi; cổng thanh toán, việc gửi mã và dịch vụ nhúng được thay bằng bản giả ép được lỗi, chậm, mất kết nối. Có 180 ca trong 17 tệp: 161 ca chạy trên lưu trữ bộ nhớ ở mọi lần đẩy mã, 19 ca cần PostgreSQL hoặc dịch vụ AI thật nên chạy ở job PostgreSQL hoặc khi đo AI. Lượt chạy lại ngày 04/12 trên máy không có cơ sở dữ liệu cho 161 ca đạt, 19 ca được bỏ qua đúng thiết kế.
+    \item \textbf{Hộp đen:} chạy trên bản build như môi trường thật: token sai, header bảo mật, hành trình mua hàng, dữ liệu vào ngẫu nhiên.
+    \item \textbf{Đầu--cuối (Playwright):} kịch bản trên giao diện thật trong trình duyệt, tự khởi động máy chủ nghiệp vụ và hai ứng dụng giao diện.
+    \item \textbf{Tải và giao diện:} k6 cho kịch bản duyệt, tìm ở nhiều mức người dùng đồng thời và kịch bản tranh phần tồn cuối; Lighthouse trên bản build ở chế độ điện thoại và máy tính. Bộ đo AI chạy riêng theo cách chia tập ở mục~\ref{subsec:ai-chiatap}.
+\end{itemize}
+Kết quả của kiểm thử đầu--cuối, tải, giao diện và bộ đo AI trình bày ở Chương~\ref{chap:danhgia}.
+
+Ca kiểm thử được thiết kế bằng bốn kỹ thuật hộp đen \parencite{myers2011art,iso29119-4}, chọn theo bản chất của từng yêu cầu:
+\begin{itemize}
+    \item \textbf{Phân vùng tương đương} cho đầu vào chia được thành nhóm xử lý giống nhau: vai trò được phép và không được phép (TC-22, TC-57), sản phẩm có và không bán sỉ (TC-41); mỗi nhóm lấy một giá trị đại diện.
+    \item \textbf{Giá trị biên} cho mọi ngưỡng số: đơn ngay dưới và đúng 300.000~đ cho miễn cước (TC-25), lần nhập sai thứ 5 của OTP (TC-03), địa chỉ thứ 21 (TC-06), đơn 1.999.999~đ và 2.000.000~đ cho bước xác thực nâng (TC-70).
+    \item \textbf{Bảng quyết định} khi kết quả phụ thuộc nhiều điều kiện cùng lúc: COD theo giá trị đơn và lịch sử từ chối nhận hàng (TC-26); bước xác thực nâng theo loại đơn, giá trị đơn và việc đã bật TOTP (TC-70, TC-71).
+    \item \textbf{Chuyển trạng thái} cho đối tượng có vòng đời: đơn lẻ qua tám bước và hủy ở từng trạng thái (TC-34, TC-37), đơn sỉ từ báo giá tới giao một đợt kèm các lần gọi sai bước (TC-42), lô hàng từ chờ duyệt tới duyệt hoặc từ chối (TC-20). Mỗi chuyển hợp lệ có một ca, các chuyển không hợp lệ quan trọng có ca riêng.
+\end{itemize}
+Ngoài bốn kỹ thuật trên, hai yêu cầu khó nhất có ca riêng cho tình huống đồng thời: nhiều khách cùng tranh phần tồn cuối (TC-31, TC-64) và gửi trùng đơn song song (TC-32).
+
+Bộ test case ở Phụ lục~H (Bảng~\ref{tab:testcase}) gồm 78 ca chia theo nhóm yêu cầu. Truy vết đi theo hai chiều: mỗi ca ghi mã FR, NFR được kiểm, ngưỡng của ca phi chức năng lấy đúng từ Bảng~\ref{tab:nguongNFR}; cột cách chạy chỉ ra bộ kiểm thử tự động chứa ca, mà tên ca trong mã là câu mô tả hành vi bằng tiếng Việt, nên từ một ca hỏng trong CI lần được về yêu cầu và ngược lại. Một yêu cầu thường có nhiều ca (ca đúng, ca sai, ca biên); yêu cầu chưa hiện thực chưa có ca, danh sách nêu ở đầu Phụ lục~H. Các ca cho TOTP tùy chọn, bước xác thực nâng và từ điển tự bổ sung đã được thiết kế và sẽ chạy khi hai chức năng này hoàn thiện. Trạng thái từng ca ghi ở Phụ lục~H; bảng tổng hợp đạt, không đạt theo yêu cầu ở Chương~\ref{chap:danhgia}.
