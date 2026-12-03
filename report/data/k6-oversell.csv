@@ -1,0 +1,4 @@
+run,k6Exit,accepted,rejectedStockConflict,unexpectedStatus,oversellViolations,reservedMatchesAccepted,ordersP95Ms
+1,0,180,2320,0,0,1,399.89
+2,0,184,2316,0,0,1,372.47
+3,0,197,2303,0,0,1,382.33

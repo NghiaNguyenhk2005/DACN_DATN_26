@@ -1,0 +1,4 @@
+Máy dùng chung: trong lúc đo có tiến trình khác chạy song song (biên dịch LaTeX của phiên khác, các container Docker của dự án khác); số đo chịu nhiễu nền, nhất là lượt 100 VU số 2 (p95 1112 ms, gấp ~5 lần hai lượt còn lại).
+Lượt 25 VU số 1 đo lại lúc 23:39 vì lần đầu bị một tiến trình k6 sót từ lần chạy hỏng trước chạy chồng; số cũ bỏ.
+Không tăng quá 200 VU: tới 200 VU vẫn đạt ngưỡng (p95 < 2 s, lỗi 0%) nhưng p95 đã gần 1 s và CPU máy khoảng 60% (đo bằng Win32_Processor.LoadPercentage giữa lượt).
+Dịch vụ AI (apps/ai) tắt trong suốt phần đo tải.
