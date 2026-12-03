@@ -31,7 +31,8 @@
       ],
       "env": [
         "NEXT_PUBLIC_*",
-        "VITE_*"
+        "VITE_*",
+        "NEXT_OUTPUT"
       ],
       "outputs": [
         "dist/**",

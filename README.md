@@ -148,6 +148,26 @@ Test e2e trên trình duyệt (Playwright, `apps/e2e`): lần đầu cài trình
 Viết endpoint cho API: xem [`apps/api/README.md`](apps/api/README.md) (khuôn theo mô-đun mẫu `catalog`, quy tắc, mã lỗi).
 Prototype là nền của MVP, không phải bản làm thử: xem `MVP.md` mục 6.
 
+### Chạy bằng Docker
+
+Để xem hoặc demo bản build mà không cần cài Node, chỉ cần Docker Desktop. Code sửa xong phải build lại; dev hằng ngày
+vẫn dùng `pnpm dev`. Cùng cổng với `pnpm dev` (3000, 5173, 4000), nên tắt bên này trước khi bật bên kia.
+
+| Việc | Lệnh pnpm | Lệnh Docker tương đương (máy không có pnpm) |
+|---|---|---|
+| Bật web, dữ liệu trong bộ nhớ | `pnpm docker:up` | `docker compose up --build -d api shop admin` |
+| Bật web + PostgreSQL (tự migrate, seed) | `pnpm docker:up:pg` | `docker compose -f docker-compose.yml -f docker-compose.pg.yml up --build -d api shop admin` |
+| Bật web + dịch vụ AI | `pnpm docker:up:ai` | `docker compose -f docker-compose.yml -f docker-compose.ai.yml up --build -d api shop admin` |
+| Xem log | | `docker compose logs -f api` |
+| Tắt | `pnpm docker:down` | `docker compose -f docker-compose.yml -f docker-compose.pg.yml -f docker-compose.ai.yml down` |
+
+- Bản Docker chạy `DEMO_MODE` (OTP trả `devCode`, có `/api/dev/reset`) với khóa JWT mặc định công khai: chỉ để demo.
+- Kết hợp được: thêm cả `-f docker-compose.pg.yml -f docker-compose.ai.yml`.
+- Dịch vụ AI mặc định dùng `AI_EMBEDDER=fake` (vector băm, nhẹ). Đặt `AI_EMBEDDER=real` trước lệnh để nạp BGE-M3: lần
+  đầu tải khoảng 2,2 GB vào volume `farmery-ai-models`, cần Docker được cấp ≥ ~3 GB RAM trống.
+- Đổi địa chỉ API mà trình duyệt gọi: sửa build arg `NEXT_PUBLIC_API_URL` (shop) và `VITE_API_URL` (admin) trong
+  `docker-compose.yml` rồi build lại. Hai biến này được gắn cứng vào bản build.
+
 ## Quy trình git
 
 - `main` chỉ nhận gộp từ `develop` ở các mốc; `develop` là nhánh tích hợp.
