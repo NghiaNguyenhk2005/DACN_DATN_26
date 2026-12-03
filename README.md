@@ -18,7 +18,7 @@ cho doanh nghiệp) và **bán lẻ** (Farmery thu mua rồi bán lại cho ngư
 
 ## Phạm vi
 
-Báo cáo thiết kế đủ cả hai luồng. Bản nộp cuối kỳ (31/12/2026) hiện thực theo ba mức:
+Báo cáo thiết kế đủ cả hai luồng. Bản nộp cuối kỳ (nộp báo cáo trước 21/12/2026, bảo vệ 06/01/2027) hiện thực theo ba mức:
 
 - **Trục bán lẻ đầu–cuối, làm sâu:** tìm kiếm (có tìm theo ngữ nghĩa), sản phẩm tương tự, giỏ hàng, đặt hàng có giữ
   chỗ tồn, thanh toán, theo dõi đơn, giao ba chặng, đổi trả – hoàn tiền, đánh giá, thông báo, truy xuất QR.

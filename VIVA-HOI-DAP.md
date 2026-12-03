@@ -143,7 +143,7 @@ Soạn 2026-10-28, bổ trợ cho `VIVA-TOMTAT.md` (đọc file đó trước). 
 **Q17. Nếu không kịp, cắt cái gì?**
 - **Ý chính: cắt theo thứ tự đã định, không cắt trục bán lẻ.**
 - Thứ tự (`kehoach.tex`, `MVP.md` §6): mục để sau (MVP.md gọi là "để sau MVP", báo cáo gọi là "để sau prototype") trước, rồi dự báo giá, rồi trao đổi theo đơn.
-- Kế hoạch: 14 tuần, 2 giai đoạn; GĐ1 tới 15/10, GĐ2 tới 31/12/2026.
+- Kế hoạch: 13 tuần, 2 giai đoạn; GĐ1 tới 15/10, GĐ2 tới nộp báo cáo trước 21/12/2026; sau nộp làm tiếp tới bảo vệ 06/01/2027.
 - Cẩn thận: hiện trạng 28/10 trễ so với kế hoạch tuần 5-7 (Prisma, tồn kho); chuẩn bị sẵn câu giải thích.
 
 **Q18. Có thử với nông dân thật chưa?**
@@ -913,7 +913,7 @@ Dùng khi hội đồng hỏi: "Ngoài giải pháp này còn giải pháp nào 
 | # | Bài toán cần quyết | Đã chọn | Phương án khác đã cân nhắc | Vì sao chọn | Vì sao bỏ | Nguồn |
 |---|---|---|---|---|---|---|
 | 39 | Cắt phạm vi khi thêm luồng 1P | Nguyên tắc: cái gì không đánh giá được bằng số trong điều kiện đồ án thì không đưa vào phạm vi; hiện thực trục bán lẻ đầu-cuối + QR; sỉ tối giản (RFQ, hợp đồng xác nhận OTP, giao một đợt) | Giữ đầy đủ: phân quyền nội bộ tài khoản doanh nghiệp, công nợ B2B, mô-đun AI phát hiện gian lận, trợ lý ảo, ký quỹ, giao nhiều đợt | Mọi thứ còn lại đều kiểm chứng được: đổi bề rộng lấy khả năng bảo vệ; đồ án chuyên ngành có giới hạn thời gian | Chuyển xuống Chương 8 hoặc chỉ thiết kế. Chi tiết xem DEC | DEC "Cắt phạm vi..." 2026-09-23; "Phiên 2026-10-07 - 2026-10-08" mục Phạm vi (#1); "Bỏ mô-đun trợ lý ảo..." |
-| 40 | Thứ tự ưu tiên khi thiếu thời gian | MoSCoW (Phụ lục M), xếp mô-đun khó nhất (chống bán vượt) vào tuần 6-7; kế hoạch hai giai đoạn theo hai mốc nộp 15/10 và 31/12 | Không có phương án thay thế được nêu | Giảm rủi ro tiến độ; tuần 14 không có dự phòng | Báo cáo không so sánh với Scrum, Kanban, thác nước: xem M.14 | DEC "Kế hoạch thực hiện viết lại theo hai giai đoạn..." 2026-09-23; Phụ lục M |
+| 40 | Thứ tự ưu tiên khi thiếu thời gian | MoSCoW (Phụ lục M), xếp mô-đun khó nhất (chống bán vượt) vào tuần 6-7; kế hoạch hai giai đoạn theo hai mốc nộp 15/10 và trước 21/12 (đổi từ 31/12 ngày 03/12) | Không có phương án thay thế được nêu | Giảm rủi ro tiến độ; tuần 14 không có dự phòng | Báo cáo không so sánh với Scrum, Kanban, thác nước: xem M.14 | DEC "Kế hoạch thực hiện viết lại theo hai giai đoạn..." 2026-09-23; Phụ lục M |
 
 **Nếu hội đồng hỏi: trả lời 20 giây.** "Nhóm đặt nguyên tắc: không đo được bằng số trong điều kiện đồ án thì không đưa vào phạm vi. Vì vậy cắt phân quyền nội bộ doanh nghiệp, công nợ B2B, AI phát hiện gian lận và trợ lý ảo; chỉ giữ trục bán lẻ đầu-cuối và sỉ tối giản, phần còn lại thiết kế hoặc để Chương 8."
 

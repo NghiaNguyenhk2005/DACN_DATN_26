@@ -538,6 +538,8 @@ kỳ. Ghi rõ tuần 14 không có dự phòng nên chậm trễ phải xử lý
 sinh.
 **Sửa đồng bộ:** mục Phạm vi thời gian và mục Cấu trúc báo cáo ở Chương 1 trước
 đây đều nhắc "kế hoạch mười lăm tuần", nay đổi theo hai mốc ngày thật.
+**SỬA 2026-12-03:** mốc cuối kỳ 31/12/2026 không còn đúng; báo cáo nộp trước 21/12/2026, bảo vệ 06/01/2027 — xem mục
+"Mốc nộp báo cáo dời lên trước 21/12/2026..." ngày 2026-12-03.
 
 ### Lập luận blockchain: bỏ căn cứ chi phí, chuyển sang căn cứ rào cản người dùng — 2026-09-24
 **Bối cảnh:** Nhánh của thành viên khác đưa vào `chapters/_incoming/` một bản mở
@@ -1496,6 +1498,8 @@ LightGBM thắng seasonal naive ở cả bốn mặt hàng.
 `report/schema.dbml`; kèm 10 ERD theo miền, Phụ lục D còn 20 trang, tổng PDF 160 trang. Đã xóa ảnh và HTML của các hình không còn dùng
 (8 sơ đồ hoạt động, 5 use case chi tiết, 3 cụm BMC, luồng đơn lẻ, OCOP, 2 tuần tự phụ).
 **SỬA 2026-11-24:** Phụ lục V (danh mục sự kiện) được giữ lại thành **Phụ lục G**: `apps/api/test/events.e2e-spec.ts` đọc `report/backmatter/phuluc-sukien.tex` để kiểm 17 tên sự kiện trong mã khớp báo cáo, nên xóa file làm CI đỏ. Phụ lục nay là A–G; nội dung đã sửa từ "phát vào Redis" thành bus sự kiện trong tiến trình.
+**SỬA 2026-12-03:** giới hạn báo cáo nâng lên tối đa 150 trang phần thân (không tính phụ lục); mục tiêu "thân khoảng 75
+trang" ở trên không còn là ràng buộc — xem mục ngày 2026-12-03.
 
 
 SỬA 24/11 (mục "Dự báo giá theo tháng..."): "8 trên 30 sản phẩm" sai vì mới đếm 30 sản phẩm đầu của dữ liệu mẫu; thực tế dữ liệu mẫu có 39 sản phẩm
@@ -1547,3 +1551,19 @@ và điền Ch.7. Ch.6 mục "Khóa dòng tồn" đã sửa từ "áp dụng FOR
 **Bối cảnh:** NFR1.2 và NFR4.1 chỉ cần tồn kho có khóa dòng thật; chuyển cả retail và catalog không kịp mốc đóng băng 15/12. Plan làm giàu `HoldingRecord` từ catalog bị bỏ vì `CatalogModule` đã import `InventoryModule` (vòng phụ thuộc), nên chụp thông tin lô vào chính dòng tồn.
 **Đánh đổi:** thông tin lô lặp ở dòng tồn (bất biến sau khi duyệt lô, riêng tên sản phẩm có thể lệch nếu đổi sau). Giữ chỗ (PostgreSQL) và ghi đơn (bộ nhớ) chưa chung giao dịch. Cần thêm một `ci-pg` bước chạy bài kiểm tích hợp `inventory-pg`.
 Kết quả (máy Nghĩa, PostgreSQL 17 trong Docker, 3 lượt, API mới mỗi lượt): oversell 188/197/186 đơn nhận, 0 bán vượt trong 150 vòng × 50 yêu cầu; browse p95 luồng duyệt 125–372 ms, lỗi 0%; truy vấn chậm nhất là câu `FOR UPDATE` theo tin bán (trung bình 13,5–25,7 ms, phần lớn là đợi khóa). Bỏ `FOR UPDATE` thì bài kiểm đỏ (tổng giữ chỗ 58/75/77 trên tồn 8).
+
+### Mốc nộp báo cáo dời lên trước 21/12/2026, bảo vệ 06/01/2027; thân báo cáo tối đa 150 trang — 2026-12-03
+**Quyết định (theo thông báo mới, user báo 03/12):**
+- Báo cáo hoàn thiện và nộp **trước 21/12/2026** (hạn thực tế 20/12), thay mốc cuối kỳ 31/12/2026.
+- Bảo vệ lúc **7h30 ngày 06/01/2027**. Sau khi nộp báo cáo vẫn được làm tiếp phần hiện thực tới ngày bảo vệ.
+- Giới hạn độ dài: **tối đa 150 trang phần thân** Ch.1–8, không tính phụ lục.
+- `kehoach.tex`: tuần 12 (11–17/12) gộp kiểm thử với thử khả dụng và đo đánh giá (Ch.7, trước ở tuần 13); tuần 13
+  rút còn 18–20/12 cho Ch.8, rà soát, nộp; bỏ tuần 14 cũ. Thêm dải "Sau mốc nộp báo cáo" (21/12–5/1: làm tiếp hiện
+  thực, slide, diễn tập) và dòng bảo vệ 6/1; thêm một ý rủi ro tiến độ về mốc nộp sớm. Ch.1 mục phạm vi thời gian sửa theo.
+**Bối cảnh:** mốc mới sớm hơn kế hoạch 10 ngày; phần thử khả dụng, đo đánh giá và viết Ch.8 vốn xếp trong 18–31/12.
+Mốc đóng băng nội dung nội bộ 15/12 (plan phân công) giữ nguyên, 16–20/12 thành đệm.
+**Đánh đổi:** báo cáo chỉ mô tả cái đã chạy lúc nộp; phần code làm thêm sau 21/12 chỉ xuất hiện trong demo, nên khi bảo
+vệ phải nói rõ phần nào có sau bản nộp. Giới hạn 150 trang thân rộng hơn nhiều so với hiện tại (khoảng 78 trang), không
+cần cắt thêm vì độ dài.
+**Sửa đồng bộ:** `README.md` (mốc "Bản nộp cuối kỳ"), `INDEX.md` (mô tả `kehoach.tex`), `VIVA-HOI-DAP.md`, `VIVA-TOMTAT.md`
+(kế hoạch, bảng tổng hợp).
