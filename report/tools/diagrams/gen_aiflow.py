@@ -49,8 +49,8 @@ ROWS = [
         'Kết quả lệch, ít kết quả → chỉnh ngưỡng cosine, trọng số hợp nhất']),
     ('Sản phẩm tương tự (FR12.1)', [
         'Sản phẩm đang xem; vector dùng chung với tìm kiếm; tập gán nhãn tay',
-        'Cùng văn bản nhúng với tìm kiếm; lọc còn hàng, bỏ chính sản phẩm đang xem',
-        'Láng giềng gần nhất theo cosine; thiếu thì bù cùng danh mục',
+        'Cùng văn bản nhúng với tìm kiếm (tên, danh mục, vùng trồng, chứng nhận, mô tả)',
+        'Láng giềng gần nhất theo cosine; bỏ chính nó, lọc còn hàng; thiếu thì bù cùng danh mục',
         'Tối đa 5 sản phẩm ở trang chi tiết sản phẩm',
         'Nhãn gán tay theo từng sản phẩm; kết quả đo Precision@k'], [
         'Cặp gợi ý sai → sửa nhãn, bổ sung tập gán nhãn',
@@ -144,12 +144,12 @@ class Flow:
         self.s.box(x, cy - h / 2, w, h, lines, fill=fill, stroke=stroke, sw=2.4)
         return dict(l=x, r=x + w, t=cy - h / 2, b=cy + h / 2, cx=x + w / 2, cy=cy)
 
-    def diamond(self, c, cy, txt, h=190):
+    def diamond(self, c, cy, txt, h=230):
         x, w = self.col(c), self.CW
         fill, stroke = DEC
         self.s.add('<polygon points="%g,%g %g,%g %g,%g %g,%g" fill="%s" stroke="%s" stroke-width="2.4"/>'
                    % (x + w / 2, cy - h / 2, x + w, cy, x + w / 2, cy + h / 2, x, cy, fill, stroke))
-        tw = w * 0.62
+        tw = w * 0.5
         th = text_h(txt, tw, pad=0)
         self.s.block(x + (w - tw) / 2, cy - th / 2 - 4, tw, [(txt, FS, 600, INK, False)], pad=0, gap=0)
         return dict(l=x, r=x + w, t=cy - h / 2, b=cy + h / 2, cx=x + w / 2, cy=cy)
@@ -166,7 +166,7 @@ def similar_flow():
     yA, yB = 120, 380
     ym = (yA + yB) / 2
     start = f.box(0, ym, 'Khách mở trang chi tiết của một sản phẩm', COMMON)
-    dec = f.diamond(1, ym, 'Sản phẩm đã có vector trong chỉ mục?')
+    dec = f.diamond(1, ym, 'Sản phẩm đã có vector trong chỉ mục?', h=215)
     a1 = f.box(2, yA, 'Lấy láng giềng theo cosine, từ ngưỡng 0,5 trở lên, xếp từ gần nhất', AI, bold='Có AI')
     a2 = f.box(3, yA, 'Bỏ chính sản phẩm đang xem, lọc còn hàng, lấy tối đa 5', AI)
     b1 = f.box(2, yB, 'Lấy sản phẩm đã duyệt cùng danh mục lá, theo thứ tự lưu', NOAI, bold='Không có AI')
@@ -174,9 +174,9 @@ def similar_flow():
     out = f.box(4, ym, 'Tối đa 5 thẻ sản phẩm tương tự ở trang chi tiết', COMMON)
     f.arrow([(start['r'] + 2, ym), (dec['l'] - 3, ym)])
     f.arrow([(dec['cx'], dec['t']), (dec['cx'], yA), (a1['l'] - 3, yA)], AI[1])
-    f.tag(dec['cx'] + 10, dec['t'] - 12, 'có', AI[1])
+    f.tag(dec['cx'] + 24, yA - 10, 'có', AI[1])
     f.arrow([(dec['cx'], dec['b']), (dec['cx'], yB), (b1['l'] - 3, yB)], NOAI[1])
-    f.tag(dec['cx'] + 10, dec['b'] + 30, 'không', NOAI[1])
+    f.tag(dec['cx'] + 24, yB - 10, 'không', NOAI[1])
     f.arrow([(a1['r'] + 2, yA), (a2['l'] - 3, yA)], AI[1])
     f.arrow([(b1['r'] + 2, yB), (b2['l'] - 3, yB)], NOAI[1])
     f.arrow([(a2['r'] + 2, yA), (out['cx'], yA), (out['cx'], out['t'] - 3)], AI[1])
@@ -199,7 +199,7 @@ def search_flow():
     start = f.box(0, ym, 'Câu tìm của khách: chữ thường, tách từ; bỏ dấu khi khách gõ không dấu', COMMON)
     kw = f.box(1, yK, 'Khớp theo từ ở tên, rồi danh mục, rồi mô tả; chỉ giữ tầng tốt nhất có kết quả', COMMON,
                span=2, bold='Nhánh từ khóa')
-    dec = f.diamond(1, yA, 'Chỉ mục vector sẵn sàng, dịch vụ AI phản hồi?', h=200)
+    dec = f.diamond(1, yA, 'Chỉ mục vector sẵn sàng, dịch vụ AI phản hồi?', h=250)
     a = f.box(2, yA, 'BGE-M3 nhúng câu tìm, lấy sản phẩm có cosine từ 0,45; trộn từ điển khái niệm với nửa trọng số',
               AI, bold='Ngữ nghĩa, có AI')
     b = f.box(2, yB, 'Chỉ dùng từ điển khái niệm: câu chứa khóa → sản phẩm thuộc danh mục, tên, chứng nhận đã gán',
