@@ -1,0 +1,163 @@
+\subsection{Thiết kế cơ sở dữ liệu}
+\label{sec:csdl}
+
+\label{subsec:dacta-csdl}
+Cơ sở dữ liệu được thiết kế theo bốn bước: xác định yêu cầu dữ liệu, mô tả các thực thể theo miền, vẽ lược đồ thực thể -- liên kết mở rộng (EERD) cho từng miền, rồi ánh xạ EERD sang lược đồ quan hệ theo các quy tắc chuẩn \parencite{elmasri2016fundamentals}. Kết quả là một cơ sở dữ liệu PostgreSQL gồm 13 schema trùng tên và ranh giới với 13 mô-đun (Bảng~\ref{tab:module-io}), tổng 65 bảng, 572 cột, 48 khóa ngoại. Mỗi mô-đun sở hữu đúng một schema và tham chiếu sang schema khác bằng định danh, không tạo khóa ngoại xuyên schema (RB3, mục~\ref{sec:kientruc}). Mục này trình bày đầy đủ 19 bảng của trục bán lẻ; 46 bảng còn lại có mục đích, cột khóa và sơ đồ ERD theo schema ở Phụ lục~\ref{apdx:tudien}, lược đồ quan hệ của cả 65 bảng ở Phụ lục~\ref{apdx:quanhe}. Bảng cột trong mục này được một script kiểm khớp với tệp lược đồ của dự án; phụ lục từ điển dữ liệu và hình ERD sinh trực tiếp từ tệp đó, còn bố cục và tỷ số lực lượng của các hình EERD được đặt tay theo cùng tệp lược đồ.
+
+\subsubsection{Yêu cầu dữ liệu}
+
+Yêu cầu dữ liệu đã được xác định theo vai người dùng ở mục~\ref{subsec:yeucaudulieu} (Bảng~\ref{tab:dulieu-vai}): mỗi vai cần hệ thống ghi lại gì và tra cứu lại gì để làm xong việc của mình. Từ bảng đó, thiết kế giữ ba ràng buộc chung. \emph{Nhất quán giao dịch}: giữ chỗ, trừ và nhả tồn đi cùng thay đổi trạng thái đơn trong một giao dịch, tồn khả dụng không âm. \emph{Bất biến}: nhật ký canh tác, chứng nhận đã duyệt, sổ nhập xuất và nhật ký thao tác chỉ thêm bản ghi mới, bản đính chính trỏ về bản cũ. \emph{Truy được nguồn gốc}: mỗi dòng của đơn lẻ giữ định danh dòng tồn và lô đã xuất, nên từ một đơn truy ngược được về lô, nhật ký canh tác và nhà cung cấp, và khi thu hồi lô thì liệt kê được các đơn đã bán.
+
+\subsubsection{Mô tả dữ liệu}
+
+Bảng~\ref{tab:csdl-mien} tóm tắt các thực thể chính theo miền, mỗi miền ứng với một hoặc vài schema. Tài khoản là thực thể dùng chung: một người có thể giữ nhiều vai trò, và vai trò quyết định họ có thêm hồ sơ nhà cung cấp hay hồ sơ doanh nghiệp. Hàng hóa đi theo chuỗi \emph{sản phẩm $\rightarrow$ lô $\rightarrow$ dòng tồn $\rightarrow$ dòng đơn}, trong đó lô là đơn vị truy xuất nguồn gốc và dòng tồn là đơn vị giữ chỗ, trừ tồn.
+
+\begingroup
+\tblsetup\tblzebra\footnotesize\setstretch{1}
+\begin{longtable}{L{2.60cm} L{6.10cm} L{6.10cm}}
+\caption{Các thực thể chính theo miền}
+\label{tab:csdl-mien} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Miền (schema)} & \textbf{Thực thể chính} & \textbf{Đặc điểm dữ liệu} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Miền (schema)} & \textbf{Thực thể chính} & \textbf{Đặc điểm dữ liệu} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Tài khoản (\texttt{identity}) & Tài khoản, vai trò, địa chỉ, mã OTP; hồ sơ doanh nghiệp mua sỉ, giấy tờ eKYC, lần đồng ý chính sách, yêu cầu về dữ liệu cá nhân (đã thiết kế, chưa hiện thực) & Một tài khoản nhiều vai trò; khóa TOTP và ảnh giấy tờ lưu dạng mã hóa hoặc riêng tư \\
+Nhà cung cấp (\texttt{supplier}) & Hồ sơ nhà cung cấp, chứng nhận chất lượng, phân công nhân viên hỗ trợ vùng & Chứng nhận có hạn hiệu lực; bản đã duyệt chỉ đính chính bằng bản mới \\
+Danh mục và truy xuất (\texttt{catalog}) & Cây danh mục, sản phẩm, lô hàng kèm mã QR, nhật ký canh tác, vector sản phẩm & Lô là đơn vị truy xuất; nhật ký đã công khai không sửa trực tiếp \\
+Tồn kho (\texttt{inventory}) & Dòng tồn, bút toán nhập xuất, giữ chỗ, thu hồi lô; lượt đóng gói (đã thiết kế, chưa hiện thực) & Dòng tồn theo lô, chủ sở hữu và nơi chứa; mọi thay đổi số tồn có một bút toán \\
+Thu mua (\texttt{procurement}) & Chào giá, đơn thu mua, phiếu nghiệm thu, kết quả dự báo giá (đã thiết kế, chưa hiện thực) & Phần nghiệm thu đạt chuyển sang dòng tồn của Farmery \\
+Đơn bán lẻ (\texttt{retail}) & Tin bán lẻ, giỏ hàng, đơn, dòng đơn, mốc trạng thái; mã giảm giá (hướng phát triển) & Dòng đơn chụp tên và giá lúc mua; đơn trả trước có hạn giữ chỗ \\
+Đơn sỉ (\texttt{wholesale}) & Bậc giá sỉ, yêu cầu báo giá, báo giá, hợp đồng (một phiên bản), xác nhận giao kết, đơn sỉ & Hợp đồng lưu mã băm văn bản; mỗi bên xác nhận bằng OTP \\
+Thanh toán (\texttt{payment}) & Giao dịch thanh toán, hoàn tiền, hóa đơn, đối soát hoa hồng; chi trả nhà cung cấp (đã thiết kế, chưa hiện thực) & Chỉ lưu trạng thái và mã đối soát, không lưu thông tin thẻ \\
+Giao hàng, sau bán (\texttt{fulfillment}, \texttt{engagement}) & Chuyến trung chuyển, vận đơn, sự kiện vận đơn, khiếu nại, đánh giá; điểm uy tín (đã thiết kế, chưa hiện thực) & Khiếu nại có hạn theo nhóm hàng; mỗi dòng đơn một đánh giá \\
+Vận hành, thông báo, tệp (\texttt{operations}, \texttt{notification}, \texttt{media}) & Cấu hình, hàng đợi duyệt; hồ sơ vi phạm, cảnh báo luật ngưỡng, nhật ký thao tác (đã thiết kế, chưa hiện thực); thông báo; tệp & Cấu hình và nhật ký thao tác dùng chung cho mọi mô-đun \\
+Tìm kiếm (\texttt{catalog}, sẽ hoàn thiện) & Nhật ký truy vấn ẩn danh, khái niệm từ điển đề xuất & Thiết kế ở mục~\ref{subsec:csdl-moi} \\
+\end{longtable}
+\endgroup
+
+Hình~\ref{fig:erd-tong-quan} cho thấy mức phụ thuộc giữa các schema: mỗi hàng là schema có cột tham chiếu, mỗi cột là schema được tham chiếu, số trong ô là số cột tham chiếu xuyên schema (\texttt{identity} và \texttt{media} không đưa vào cột vì gần như mọi schema đều tham chiếu). Phụ thuộc chảy một chiều từ giao dịch và sau bán về nguồn cung; ngoại lệ duy nhất là dòng tồn giữ định danh tin bán lẻ để gom dòng tồn theo tin khi giữ chỗ.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.45\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/erd-tong-quan.png}
+\end{adjustbox}
+\caption{Ma trận phụ thuộc giữa các schema (số ô là số cột tham chiếu xuyên schema)}
+\label{fig:erd-tong-quan}
+\end{figure}
+
+\subsubsection{Lược đồ EERD theo miền}
+\label{subsec:eerd}
+
+Hình~\ref{fig:eerd-tai-khoan} và các Hình~\ref{fig:eerd-ton-kho}, \ref{fig:eerd-ban-le}, \ref{fig:eerd-danh-muc}, \ref{fig:eerd-ban-si} (Phụ lục~D, đặt ở đó để thân chương gọn) vẽ EERD theo ký hiệu của \textcite{elmasri2016fundamentals}: thực thể là hình chữ nhật, thực thể yếu khung đôi, quan hệ hình thoi, quan hệ xác định hình thoi đôi, nét đôi là tham gia toàn phần, số trên đường nối là tỷ số lực lượng. Mỗi thực thể ghi tên bảng tương ứng và vài thuộc tính tiêu biểu; thuộc tính đầy đủ ở các bảng của mục~\ref{subsec:csdl-bang} và Phụ lục~\ref{apdx:tudien}. Thực thể nền xám thuộc hình khác, được vẽ lại để thấy chỗ nối giữa các miền.
+
+Chuyên biệt hóa chỉ được vẽ ở chỗ dữ liệu thật sự có phân lớp:
+\begin{itemize}
+    \item \emph{Tài khoản} (Hình~\ref{fig:eerd-tai-khoan}) chuyên biệt hóa thành khách lẻ, khách sỉ, nhà cung cấp và nhân viên theo thuộc tính vai trò. Phân lớp \emph{chồng lấn} (o) vì một người có thể vừa mua lẻ vừa bán, và \emph{toàn phần} vì tài khoản nào cũng có ít nhất một vai trò. Chỉ khách sỉ và nhà cung cấp có thuộc tính riêng (mã số thuế, vùng trồng\ldots); khách lẻ và nhân viên chỉ khác nhau ở tập quyền.
+    \item \emph{Dòng tồn} (Hình~\ref{fig:eerd-ton-kho}) chuyên biệt hóa \emph{rời nhau} (d), toàn phần, theo chủ sở hữu: hàng của nhà cung cấp gửi bán hoặc hàng Farmery đã thu mua. Hai lớp con khác nhau ở quy tắc nghiệp vụ (chỉ hàng của Farmery được đóng gói và bán lẻ) hơn là ở thuộc tính.
+    \item \emph{Đơn cần thanh toán} (Hình~\ref{fig:eerd-ban-le}) là một \emph{kiểu hợp} ($\cup$): giao dịch thanh toán trả cho một đơn lẻ hoặc một đơn sỉ, hai thực thể không có lớp cha chung.
+\end{itemize}
+Thực thể yếu xuất hiện ở vector sản phẩm (tồn tại theo sản phẩm, quan hệ một -- một) và xác nhận giao kết (khóa riêng phần là bên xác nhận; ràng buộc nghiệp vụ là mỗi hợp đồng có đúng hai lần xác nhận, của bên mua và bên bán). Quan hệ nhiều -- nhiều duy nhất của trục bán lẻ là giỏ hàng chứa tin bán, mang thuộc tính số lượng. Ở Hình~\ref{fig:eerd-danh-muc}, danh mục và nhật ký canh tác có quan hệ đệ quy: danh mục cha -- con, bản đính chính trỏ về bản cũ. Thực thể vẽ nét đứt là dữ liệu của hai chức năng sẽ hoàn thiện, thiết kế ở mục~\ref{subsec:csdl-moi}.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{image/comparison/eerd-tai-khoan.png}
+\caption{EERD miền tài khoản (schema \texttt{identity}, \texttt{supplier}): chuyên biệt hóa chồng lấn theo vai trò}
+\label{fig:eerd-tai-khoan}
+\end{figure}
+
+\subsubsection{Ánh xạ EERD sang lược đồ quan hệ}
+\label{subsec:anhxa}
+
+Lược đồ quan hệ được suy ra từ EERD theo các bước ánh xạ của \textcite{elmasri2016fundamentals}, điều chỉnh cho ràng buộc RB3:
+\begin{itemize}
+    \item \textbf{Thực thể mạnh:} mỗi thực thể thành một bảng, khóa chính là cột \texttt{id} kiểu \texttt{bigint} tự tăng thay cho khóa tự nhiên; khóa tự nhiên (mã đơn, mã lô, mã QR, mã số thuế) giữ ràng buộc \texttt{UNIQUE}.
+    \item \textbf{Thực thể yếu:} bảng có khóa chính ghép từ khóa của thực thể chủ và khóa riêng phần, ví dụ \texttt{contract\_confirmations}(\underline{contract\_id}, \underline{party}). Thực thể yếu một -- một dùng luôn khóa của chủ làm khóa chính, như bảng \texttt{product\_\allowbreak{}embeddings} có khóa chính là \underline{\texttt{product\_id}}.
+    \item \textbf{Quan hệ 1 -- N:} khóa ngoại đặt ở bảng phía N, \texttt{NOT NULL} khi phía N tham gia toàn phần, ví dụ \texttt{order\_items.order\_id}.
+    \item \textbf{Quan hệ 1 -- 1:} khóa ngoại kèm \texttt{UNIQUE} ở phía tham gia toàn phần, ví dụ mỗi đơn một vận đơn (\texttt{shipments.order\_id}).
+    \item \textbf{Quan hệ N -- N:} bảng nối có khóa chính ghép từ hai khóa ngoại cùng thuộc tính của quan hệ, ví dụ \texttt{cart\_items}(\underline{cart\_id}, \underline{listing\_id}, quantity).
+    \item \textbf{Thuộc tính đa trị:} bảng riêng, như vai trò thành \texttt{user\_roles}(\underline{user\_id}, \underline{role}); danh sách định danh tệp ảnh lưu thành cột mảng (8 cột) vì chỉ đọc cả danh sách, không truy vấn từng phần tử.
+    \item \textbf{Chuyên biệt hóa:} chọn phương án theo việc lớp con có thuộc tính riêng hay không. Tài khoản dùng phương án ``bảng lớp cha cộng bảng lớp con'' cho khách sỉ và nhà cung cấp (bảng con có \texttt{id} riêng và cột tham chiếu tài khoản mang \texttt{UNIQUE}), còn khách lẻ và nhân viên không có bảng con, nhận diện qua bảng vai trò. Dòng tồn dùng phương án ``một bảng với thuộc tính phân loại'' \texttt{owner\_type}, vì hai lớp con chỉ khác một cột \texttt{owner\_supplier\_id}; ràng buộc cột này bắt buộc khi \texttt{owner\_type} là nhà cung cấp do tầng ứng dụng kiểm.
+    \item \textbf{Kiểu hợp:} thay cho khóa đại diện chung, bảng phía N giữ cặp (\texttt{source\_type}, \texttt{source\_id}) cho biết bản ghi nguồn thuộc bảng nào. Cách này dùng ở thanh toán, bút toán nhập xuất và giữ chỗ; cặp cột của thanh toán mang \texttt{UNIQUE} để mỗi đơn chỉ có một giao dịch.
+    \item \textbf{Tham chiếu xuyên schema (92 cột):} chỉ lưu định danh, không tạo khóa ngoại vật lý; toàn vẹn tham chiếu do mô-đun sở hữu bảng đích bảo đảm qua giao diện công khai và sự kiện.
+    \item \textbf{Miền giá trị:} trạng thái và loại lưu bằng 41 kiểu liệt kê; ràng buộc giữa nhiều cột dùng \texttt{CHECK}, như $0 \le$ \texttt{qty\_reserved} $\le$ \texttt{qty\_on\_hand} ở dòng tồn, để cơ sở dữ liệu tự từ chối giao dịch làm bán vượt \parencite{postgresql16constraints}.
+\end{itemize}
+Chỉ mục chọn theo truy vấn thực tế: khóa chính và ràng buộc duy nhất luôn có B-tree, tìm kiếm có GIN, vector có HNSW; PostgreSQL không tự tạo chỉ mục cho khóa ngoại nên các khóa ngoại hay nối được liệt kê thành chỉ mục đề xuất, chỉ thêm sau khi kiểm bằng \texttt{EXPLAIN} trên dữ liệu đủ lớn (danh sách đầy đủ ở mục I.2 của Phụ lục~\ref{apdx:quanhe}).
+
+\subsubsection{Bảng của trục bán lẻ}
+\label{subsec:csdl-bang}
+
+Lược đồ quan hệ đầy đủ của 19 bảng trên đường đi từ tài khoản và sản phẩm tới đơn đã thanh toán và vận đơn, gồm cột, kiểu, ràng buộc, chỉ mục và ý nghĩa của từng cột, được trình bày ở Bảng~\ref{tab:csdl-truc} (Phụ lục~D); bảng này được kiểm khớp tự động với tệp lược đồ của dự án. Phần dưới đây chỉ nêu các ràng buộc quyết định tính đúng của trục bán lẻ.
+
+Hai ràng buộc trong lược đồ trục bán lẻ gánh phần lớn tính đúng của trục bán lẻ. Ràng buộc \texttt{CHECK} trên dòng tồn làm mọi giao dịch đẩy số giữ chỗ vượt số tồn bị cơ sở dữ liệu từ chối, kể cả khi tầng ứng dụng có lỗi; cùng với khóa dòng khi giữ chỗ, đây là chốt chống bán vượt. Ràng buộc duy nhất trên cặp nguồn của thanh toán làm kết quả từ cổng thanh toán gửi lặp không tạo hai giao dịch cho một đơn.
+
+\subsubsection{Dữ liệu cho hai chức năng sẽ hoàn thiện}
+\label{subsec:csdl-moi}
+
+Bước xác thực nâng khi thanh toán (FR7.5) và từ điển tìm kiếm tự bổ sung (FR12.4) thuộc phần sẽ hoàn thiện trước buổi bảo vệ theo kế hoạch; ba bảng dưới đây là thiết kế, chưa có trong lược đồ hiện tại. Cấu hình của hai chức năng (ngưỡng tiền phải xác thực nâng, công tắc tắt từ điển, danh sách chặn, ngưỡng cosine, hạn mức mỗi ngày) đặt trong bảng cấu hình \texttt{operations.platform\_settings}; cảnh báo bất thường của từ điển ghi vào \texttt{operations.threshold\_alerts}; thao tác của quản trị viên ghi vào \texttt{operations.staff\_audit\_logs}, nên không cần thêm bảng cho các phần này.
+
+\begingroup
+\tblsetup\scriptsize\setstretch{1}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.05}
+\newcommand{\tbhead}[2]{\rowcolor{tblheadbg}\multicolumn{5}{L{15.2cm}}{\textbf{\texttt{#1}} --- #2} \\}
+\begin{longtable}{L{3.40cm} L{2.75cm} L{3.00cm} L{0.75cm} L{5.00cm}}
+\caption{Thiết kế bảng cho bước xác thực nâng và từ điển tìm kiếm tự bổ sung (sẽ hoàn thiện)}
+\label{tab:csdl-moi} \\
+\toprule
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Chỉ mục} & \textbf{Mô tả} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Chỉ mục} & \textbf{Mô tả} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tbhead{identity.step\_up\_tokens}{kết quả bước xác thực nâng, dùng một lần (NFR3.7)}
+\texttt{id} & bigint & PK & PK & Định danh \\
+\texttt{user\_id} & bigint & FK$\rightarrow$users, NN & đx & Người mua đã xác thực; chỉ mục ghép cùng hai cột đơn, chỉ trên dòng chưa dùng \\
+\texttt{session\_ref} & varchar & NN & -- & Mã băm định danh phiên đăng nhập; phiên khác không dùng được \\
+\texttt{subject\_type} & varchar & NN, CHECK & đx & Đơn lẻ hoặc đơn sỉ, cùng quy ước với thanh toán \\
+\texttt{subject\_id} & bigint & NN & đx & Định danh đơn cần thanh toán \\
+\texttt{amount} & decimal(14,2) & NN, CHECK $> 0$ & -- & Số tiền lúc xác thực; đơn đổi tổng tiền thì kết quả mất hiệu lực \\
+\texttt{method} & varchar & NN, CHECK & -- & Mã qua email hoặc TOTP \\
+\texttt{otp\_challenge\_id} & bigint & FK$\rightarrow$otp\_challenges & -- & Mã OTP email đã dùng (mục đích thao tác nhạy cảm); trống khi dùng TOTP \\
+\texttt{token\_hash} & varchar & UQ, NN & UQ & Mã băm của kết quả trao cho trình duyệt; không lưu dạng rõ \\
+\texttt{expires\_at} & timestamp & NN, CHECK & -- & Hạn dùng ngắn, cấu hình được; lớn hơn thời điểm cấp \\
+\texttt{consumed\_at} & timestamp & -- & -- & Lúc dùng; khác trống thì không dùng lại \\
+\texttt{created\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc cấp \\
+\tbhead{catalog.search\_query\_logs}{nhật ký truy vấn tìm kiếm ẩn danh}
+\texttt{id} & bigint & PK & PK & Định danh \\
+\texttt{normalized\_query} & varchar & NN & đx & Câu tìm đã chuẩn hóa (chữ thường, bỏ dấu, gộp khoảng trắng) \\
+\texttt{result\_count} & int & NN, CHECK $\ge 0$ & -- & Số kết quả trả về; căn cứ chọn câu ít kết quả \\
+\texttt{searched\_at} & timestamp & NN, DF \texttt{now()} & B & Thời điểm; dùng cho cửa sổ thời gian và xóa khi hết hạn lưu \\
+\tbhead{catalog.search\_concepts}{cặp khóa -- đích của từ điển khái niệm, kèm lịch sử đề xuất}
+\texttt{id} & bigint & PK & PK & Định danh cặp \\
+\texttt{key\_phrase} & varchar & NN, UQ ghép & UQ ghép & Khóa đã chuẩn hóa, lấy từ câu ứng viên \\
+\texttt{target\_type} & varchar & NN, CHECK, UQ ghép & UQ ghép & Loại đích: danh mục, cụm từ trong tên sản phẩm, chứng nhận \\
+\texttt{target\_value} & varchar & NN, UQ ghép & UQ ghép & Giá trị đích; ràng buộc ghép bảo đảm không trùng cặp có sẵn \\
+\texttt{status} & varchar & NN, CHECK, DF \texttt{proposed} & đx & Đề xuất, đã áp dụng, bị loại, bị chặn, đã gỡ \\
+\texttt{source} & varchar & NN, CHECK & -- & Nhóm viết tay, tự đề xuất hoặc quản trị viên thêm \\
+\texttt{confidence} & decimal(5,4) & CHECK 0..1 & -- & Độ tương đồng cosine làm căn cứ; trống với cặp viết tay \\
+\texttt{query\_count} & int & CHECK $\ge 0$ & -- & Số lần câu lặp trong cửa sổ khi đề xuất \\
+\texttt{reject\_reason} & text & -- & -- & Ràng buộc không đạt khi bị loại hoặc bị chặn \\
+\texttt{decided\_by} & bigint & $\rightarrow$identity.users & -- & Người quyết định; trống khi hệ thống tự áp dụng \\
+\texttt{created\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc đề xuất \\
+\texttt{decided\_at} & timestamp & -- & -- & Lúc áp dụng, loại hoặc gỡ \\
+\end{longtable}
+\endgroup
+
+Nhật ký truy vấn cố ý không có cột tài khoản, phiên hay địa chỉ IP, nên không truy ngược được người tìm; lần chạy bộ đo không ghi vào bảng này. Từ điển không xóa cặp đã áp dụng mà chuyển trạng thái sang ``đã gỡ'', nên lịch sử từ câu nào, độ tương đồng bao nhiêu, lúc nào vẫn còn để kiểm tra; bản tìm kiếm chỉ nạp các cặp đang ở trạng thái đã áp dụng, nhờ chỉ mục một phần trên trạng thái. Với kết quả xác thực nâng, tính dùng một lần được bảo đảm bằng một câu lệnh nguyên tử
+\begin{quote}\footnotesize\ttfamily
+UPDATE ... SET consumed\_at = now()\\
+WHERE token\_hash = \$1\\
+\hspace*{2em}AND consumed\_at IS NULL AND expires\_at > now()
+\end{quote}
+\noindent kèm điều kiện đúng người mua, đúng phiên, đúng đơn và đúng số tiền: hai yêu cầu thanh toán đồng thời dùng cùng một kết quả thì chỉ một yêu cầu cập nhật được dòng, yêu cầu kia bị từ chối. Mã OTP qua email dùng lại bảng mã OTP sẵn có với mục đích thao tác nhạy cảm, nên bước nâng không cần kênh gửi mã mới.

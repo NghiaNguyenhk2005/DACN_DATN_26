@@ -31,11 +31,11 @@ def actor(s, cx, y, name, color='#12351f'):
 
 
 def sysactor(s, cx, y, name, design=False, w=190):
-    """Tác nhân hệ thống: khung có nhãn «hệ thống»; nét đứt xám nếu chỉ thiết kế."""
+    """Tác nhân hệ thống: khung có nhãn «hệ thống»; nét đứt xám nếu chưa hiện thực."""
     st, col = (GREY, GREY) if design else ('#3d4a43', INK)
     lines = [('«hệ thống»', 22, 400, col, False), (name, 22, 700, col, False)]
     if design:
-        lines.append(('chỉ thiết kế', 22, 400, GREY, False))
+        lines.append(('chưa hiện thực', 22, 400, GREY, False))
     h = 104 if design else 84
     s.box(cx - w / 2, y, w, h, lines, fill='#f6f7f6' if design else '#e4e7e5', stroke=st, rx=8,
           dash='7 5' if design else None, pad=6)
@@ -43,7 +43,7 @@ def sysactor(s, cx, y, name, design=False, w=190):
 
 
 def uc(s, x, y, w, text, stroke, style='n'):
-    """style: n thường, b trục bán lẻ (đậm), d chỉ thiết kế (xám nét đứt)."""
+    """style: n thường, b trục bán lẻ (đậm), d chưa hiện thực (xám nét đứt)."""
     if style == 'd':
         s.rect(x, y, w, UCH, '#f6f7f6', GREY, 2.2, UCH / 2, '8 6')
         color, weight = GREY, 500
@@ -71,7 +71,7 @@ def poly(s, pts, marker=None, dash=None, color=WIRE):
 
 
 def dep(s, pts, kind, design=False):
-    """«include»/«extend»: nét đứt, đầu mũi tên mở, nhãn trên đoạn dài nhất; xám nếu chỉ thiết kế."""
+    """«include»/«extend»: nét đứt, đầu mũi tên mở, nhãn trên đoạn dài nhất; xám nếu chưa hiện thực."""
     poly(s, pts, 'open', '8 6', GREY if design else '#44524b')
     segs = list(zip(pts, pts[1:]))
     (x0, y0), (x1, y1) = max(segs, key=lambda q: abs(q[1][0] - q[0][0]) + abs(q[1][1] - q[0][1]))
@@ -85,7 +85,7 @@ def finish(s):
 
 LEG_UC = ('<span><svg width="60" height="28"><rect x="2" y="3" width="56" height="22" rx="11" fill="#fff" stroke="#c98a1a" stroke-width="3.4"/></svg>Trục bán lẻ</span>'
           '<span><svg width="60" height="28"><rect x="2" y="3" width="56" height="22" rx="11" fill="#fff" stroke="#55635c" stroke-width="2"/></svg>Use case khác</span>'
-          '<span><svg width="60" height="28"><rect x="2" y="3" width="56" height="22" rx="11" fill="#f6f7f6" stroke="#8a948f" stroke-width="2" stroke-dasharray="6 4"/></svg>Chỉ thiết kế</span>'
+          '<span><svg width="60" height="28"><rect x="2" y="3" width="56" height="22" rx="11" fill="#f6f7f6" stroke="#8a948f" stroke-width="2" stroke-dasharray="6 4"/></svg>Chưa hiện thực</span>'
           '<span><svg width="60" height="16"><line x1="2" y1="8" x2="44" y2="8" stroke="#44524b" stroke-width="2"/><path d="M44,2 L57,8 L44,14 z" fill="#fff" stroke="#44524b" stroke-width="1.6"/></svg>Tổng quát hóa (con làm được mọi việc của cha)</span>')
 LEG_DEP = ('<span><svg width="60" height="16"><line x1="2" y1="8" x2="54" y2="8" stroke="#44524b" stroke-width="2" stroke-dasharray="7 5"/><path d="M47,2 L57,8 L47,14" fill="none" stroke="#44524b" stroke-width="1.8"/></svg>'
            '«include»: luôn thực hiện; «extend»: chỉ khi thỏa điều kiện</span>')
@@ -102,10 +102,10 @@ def overview():
         ('B', 'B. Nguồn cung (FR2–FR4)',
          [('B1', 'Tìm kiếm, quét QR xem truy xuất', 'b'), ('B2', 'Đăng sản phẩm, lô, nhật ký', 'n'),
           ('B3', 'Đăng ký, xác minh, khai báo chứng nhận', 'n')],
-         [('B5', 'Hỗ trợ, nhập liệu thay nhà cung cấp', 'n')]),
+         [('B5', 'Hỗ trợ, nhập liệu thay nhà cung cấp', 'd')]),
         ('C', 'C. Giao dịch (FR5–FR7, FR12.2, FR13)',
          [('C5', 'Gửi chào giá lô, xác nhận đơn thu mua', 'n'), ('C3', 'Gửi RFQ, giao kết hợp đồng sỉ', 'n'),
-          ('C8', 'Nộp ký quỹ đơn sỉ', 'd'), ('C1', 'UC-C4 Đặt hàng, thanh toán đơn lẻ', 'b'),
+          ('C1', 'UC-C4 Đặt hàng, thanh toán đơn lẻ', 'b'),
           ('C2', 'Mua lại đơn cũ', 'b')],
          [('C9', 'Định giá bán lẻ', 'n'), ('C6', 'Lập đơn thu mua, nghiệm thu', 'n'),
           ('C7', 'Đóng gói, in tem, quản lý dòng tồn', 'n')]),
@@ -116,7 +116,7 @@ def overview():
         ('E', 'E. Vận hành (FR10)',
          [],
          [('E1', 'Thu hồi lô', 'n'), ('B4', 'UC-B4 Duyệt hồ sơ, sản phẩm và lô', 'n'),
-          ('D6', 'Kiểm duyệt đánh giá nghi vấn', 'n'), ('E2', 'Xử lý vi phạm nội dung', 'n'),
+          ('D6', 'Kiểm duyệt đánh giá nghi vấn', 'd'), ('E2', 'Xử lý vi phạm nội dung', 'd'),
           ('E3', 'Cấu hình nền tảng, tài khoản nội bộ', 'n')]),
     ]
     s = Svg(W, 1800)
@@ -140,12 +140,12 @@ def overview():
     A = {}
     A['vl'] = actor(s, ax, ymid('A1', 'B1') - 40, 'Khách vãng lai')
     A['ncc'] = actor(s, ax, ymid('B2', 'C3') - 40, 'Nhà cung cấp')
-    A['si'] = actor(s, ax, ymid('C3', 'C8') + 10, 'Khách sỉ')
+    A['si'] = actor(s, ax, ymid('C3', 'C1') - 30, 'Khách sỉ')
     A['le'] = actor(s, ax, ymid('C2', 'D2') - 10, 'Khách lẻ')
-    for a, ks in [('vl', ['A1', 'B1']), ('ncc', ['B2', 'B3', 'C5', 'C3']), ('si', ['C3', 'C8']),
+    for a, ks in [('vl', ['A1', 'B1']), ('ncc', ['B2', 'B3', 'C5', 'C3']), ('si', ['C3']),
                   ('le', ['C1', 'C2', 'D2', 'D1', 'D5'])]:
         for k in ks:
-            assoc(s, A[a]['R'], U[k]['L'], design=k == 'C8')
+            assoc(s, A[a]['R'], U[k]['L'])
     # Tổng quát hóa: khách lẻ, khách sỉ -> khách vãng lai (mỗi mũi tên một đường riêng)
     for a, gx, ty in [('si', 26, 20), ('le', 14, 52)]:
         (x0, y0), (x1, y1) = A[a]['L'], A['vl']['L']
@@ -187,7 +187,7 @@ def overview():
         ux = U[k]['R'][0] if side == 'L' else U[k]['L'][0]
         poly(s, [(ux, U[k]['y']), (cxx, U[k]['y']), (cxx, ry + dy), (rx_, ry + dy)], 'open',
              '7 5' if des else None, GREY if des else WIRE)
-        s.label((rx_ + cxx) / 2 - 8, ry + dy + (28 if dy > 0 else 0), lab, 130, size=20, pos='above',
+        s.label((rx_ + cxx) / 2 - 8, ry + dy + (28 if dy > 0 else 0), lab, 150, size=22, pos='above',
                 color=GREY if des else '#33413a')
     s.h = int(max(PB, FY1) + 16)
     leg = ''.join('<span><i class="sw" style="background:%s;border-color:%s;border-width:1.5px"></i>%s</span>'
@@ -201,7 +201,7 @@ def overview():
 # ============================== CHI TIẾT ==============================
 def detail(fname, color, mains, sides, deps, left, right, gens=(), note=''):
     """mains: [(id, chữ, kiểu)] theo hàng; sides: {id: (hàng, chữ, kiểu)};
-    deps: [(từ, tới, loại)]; left/right: [(khóa, tên, [id], hệ thống?, hàng đặt, chỉ thiết kế?)]."""
+    deps: [(từ, tới, loại)]; left/right: [(khóa, tên, [id], hệ thống?, hàng đặt, chưa hiện thực?)]."""
     MX, MW, SX, SW = 250, 420, 772, 326
     s = detail.s
     U = {}
@@ -279,17 +279,17 @@ def wholesale():
     mains = [('m0', 'Xem giá sỉ theo MOQ', 'n'), ('m1', 'Gửi yêu cầu báo giá (RFQ)', 'n'),
              ('m2', 'Nhận báo giá của nhà cung cấp', 'n'), ('m3', 'Chốt báo giá, giao kết hợp đồng', 'n'),
              ('m4', 'Theo dõi, nhận đơn sỉ một đợt', 'n'), ('m5', 'Thanh toán đơn sỉ', 'n'),
-             ('m6', 'Nộp ký quỹ', 'd'), ('m7', 'Khiếu nại đơn sỉ', 'n'), ('m8', 'Giao nhận nhiều đợt', 'd'),
+             ('m7', 'Khiếu nại đơn sỉ', 'n'),
              ('m9', 'Nộp hồ sơ doanh nghiệp (MST, GPKD)', 'n')]
     sides = {'s1': (1, 'Kiểm tra đạt MOQ', 'n'), 's4': (4, 'Xác nhận giao kết bằng OTP', 'n')}
     deps = [('m1', 's1', 'include'), ('m3', 's4', 'include')]
-    left = [('si', 'Khách sỉ', ['m%d' % i for i in range(10)], False, 3.9, False)]
+    left = [('si', 'Khách sỉ', ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm7', 'm9'], False, 3.9, False)]
     right = [('ncc', 'Nhà cung cấp', ['m2', 'm3'], False, 1.8, False),
-             ('tt', 'Cổng thanh toán', ['m5', 'm6'], True, 5.0, False),
+             ('tt', 'Cổng thanh toán', ['m5'], True, 5.0, False),
              ('ops', 'Nhân viên vận hành', ['m7'], False, 7.0, False),
              ('mod', 'Kiểm duyệt viên', ['m9'], False, 9.0, False)]
     run_detail('usecase-nguoi-mua-si.html', 10.6, PK['B'][1], mains, sides, deps, left, right,
-               note='Luồng bán sỉ 3P tối giản: một vòng báo giá (chấp nhận hoặc từ chối), giao một đợt, thanh toán thường. Nhà cung cấp là actor chính cùng khách sỉ ở bước báo giá và giao kết.')
+               note='Luồng bán sỉ 3P tối giản: một vòng báo giá (chấp nhận hoặc từ chối), giao một đợt, thanh toán toàn bộ sau khi ký; ký quỹ và giao nhiều đợt đã bỏ. Nhà cung cấp là actor chính cùng khách sỉ ở bước báo giá và giao kết.')
 
 
 def internal_supply():
@@ -306,7 +306,7 @@ def internal_supply():
     right = [('ncc', 'Nhà cung cấp', ['m2'], False, 1.9, False),
              ('pl', 'Đơn vị vận chuyển', ['m6'], True, 5.5, True)]
     run_detail('usecase-noibo-nguonhang.html', 10.6, PK['E'][1], mains, sides, deps, left, right,
-               note='Nhà cung cấp xác nhận đơn thu mua trên ứng dụng mua hàng. Chặng cuối do nhân viên vận hành chuyển bước; kết nối 3PL chỉ thiết kế.')
+               note='Nhà cung cấp xác nhận đơn thu mua trên ứng dụng mua hàng. Chặng cuối do nhân viên vận hành chuyển bước; kết nối 3PL chưa hiện thực.')
 
 
 def internal_ops():

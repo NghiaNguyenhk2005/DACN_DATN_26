@@ -1,48 +1,34 @@
-% Phụ lục F — bảng đối sánh giải pháp công nghệ, tách khỏi thân báo cáo.
-% Phần kết luận và lý do chính nằm tại mục 5.2.
+% Phụ lục F — thông số chi tiết các mô hình nhúng được đối sánh ở mục Giải pháp công nghệ (Chương 5).
 
-\section*{Phụ lục F. Đối sánh các hướng tiếp cận cho mô-đun AI}
+\section*{Phụ lục F. Thông số các phương án AI được đối sánh}
 \label{apdx:congnghe}
-\addcontentsline{toc}{section}{Phụ lục F. Đối sánh các hướng tiếp cận cho mô-đun AI}
+\addcontentsline{toc}{section}{Phụ lục F. Thông số các phương án AI được đối sánh}
 
-Bảng~\ref{tab:sosanh-ai} đối sánh các hướng tiếp cận cho từng mô-đun AI; đối sánh các
-phương án công nghệ nền và kết luận lựa chọn nằm ở Bảng~\ref{tab:congnghe}, mục~\ref{sec:giaiphapcongnghe}.
-Cột nhận xét là nhận định của nhóm dựa trên tài liệu công bố của từng phương án,
-chưa phải số liệu đo; các phương án được chọn sẽ được đo thật ở Chương~\ref{chap:danhgia}.
+Đối sánh và lý do chọn cho từng mô-đun AI nằm ở mục~\ref{subsec:giaiphap-ai}, mô hình nhúng ở mục~\ref{subsec:giaiphap-nhung}. Phụ lục này ghi thông số công bố của các mô hình nhúng để người đọc đối chiếu (Bảng~\ref{tab:thongso-nhung}); số liệu lấy từ bài báo gốc và thẻ mô hình công bố cùng mã nguồn, không phải số đo của nhóm.
 
 \begingroup
 \tblsetup\tblzebra
-\begin{longtable}{L{2.60cm} L{3.74cm} L{4.67cm} L{3.53cm}}
-\caption{Đối sánh các hướng tiếp cận cho từng mô-đun AI}
-\label{tab:sosanh-ai} \\
+\begin{longtable}{L{2.30cm} L{2.90cm} L{1.75cm} L{1.50cm} L{1.65cm} L{2.00cm} L{1.44cm}}
+\caption{Thông số công bố của các mô hình nhúng được đối sánh}
+\label{tab:thongso-nhung} \\
 \toprule
 \rowcolor{tblheadbg}
-\textbf{Mô-đun} & \textbf{Hướng tiếp cận} & \textbf{Nhận xét chính} & \textbf{Kết luận} \\
+\textbf{Mô hình} & \textbf{Nền} & \textbf{Số lớp, số chiều} & \textbf{Độ dài tối đa (token)} & \textbf{Ngôn ngữ} & \textbf{Giấy phép, chi phí} & \textbf{Nguồn} \\
 \midrule
 \endfirsthead
 \toprule
 \rowcolor{tblheadbg}
-\textbf{Mô-đun} & \textbf{Hướng tiếp cận} & \textbf{Nhận xét chính} & \textbf{Kết luận} \\
+\textbf{Mô hình} & \textbf{Nền} & \textbf{Số lớp, số chiều} & \textbf{Độ dài tối đa (token)} & \textbf{Ngôn ngữ} & \textbf{Giấy phép, chi phí} & \textbf{Nguồn} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-Mô hình nhúng văn bản & BGE-M3 & Đa ngôn ngữ có tiếng Việt, dùng được cho truy vấn ngắn lẫn mô tả dài, mã nguồn mở & \textbf{Chọn} \\
-& Multilingual-E5 & Đa ngôn ngữ, nhẹ hơn; dùng làm đối chứng khi đo nDCG@10 & Chọn làm đối chứng \\
-& SBERT huấn luyện riêng cho tiếng Việt & Tốt với tiếng Việt nhưng thường cần tách từ trước và kém với truy vấn trộn tiếng Anh & Không chọn \\
-Tìm kiếm theo ngữ nghĩa & Tìm kiếm lai: từ khóa và vector, hợp nhất theo thứ hạng & Giữ điểm mạnh của từ khóa với tên riêng; mô hình nhúng mã nguồn mở, không tốn phí gọi API & \textbf{Chọn} \\
-& Tìm theo vector thuần & Dễ bỏ sót kết quả khớp chính xác tên sản phẩm, vùng trồng & Không chọn \\
-& Mô hình ngôn ngữ lớn chuyển câu hỏi thành bộ lọc & Cần API trả phí hoặc hạ tầng chạy mô hình lớn; khó đánh giá bằng số & Không chọn \\
-& Tìm kiếm dạng hội thoại & Thực chất là trợ lý ảo, đã bỏ khỏi phạm vi & Không chọn \\
-Gợi ý sản phẩm & Collaborative filtering thuần & Không hoạt động khi chưa có lịch sử tương tác & Không chọn \\
-& Content-based filtering thuần & Chạy được ngay nhưng gợi ý đơn điệu khi dữ liệu tăng & Không chọn \\
-& Mô hình hybrid & Dùng đặc trưng nông sản khi chưa có dữ liệu, chuyển dần sang hành vi; phần hiện thực chỉ có sản phẩm tương tự theo vector & \textbf{Chọn} \\
-& Mạng nơ-ron & Đòi hỏi lượng tương tác lớn hơn nhiều so với khả năng thu thập & Không chọn \\
-Dự báo giá & Mô hình time series có mùa vụ & Phù hợp chuỗi time series ngắn nhưng có tính mùa vụ rõ; dễ giải thích & \textbf{Chọn} \\
-& Gradient boosting trên đặc trưng thời gian & Khai thác được biến ngoại sinh; dùng làm mô hình đối chứng & Chọn làm đối chứng \\
-& Mạng nơ-ron hồi quy (RNN, LSTM) & Cần lượng dữ liệu vượt xa khả năng thu thập trong đồ án & Không chọn \\
-Giám sát bất thường & Luật ngưỡng cấu hình được & Kiểm chứng được, minh bạch, không cần dữ liệu huấn luyện & \textbf{Chọn} \\
-& Unsupervised learning & Không đủ lưu lượng thật để học phân bố bình thường & Hướng phát triển \\
-& Supervised learning & Không có tập nhãn gian lận đã xác nhận để đo chất lượng & Hướng phát triển \\
+BGE-M3 & XLM-RoBERTa large, mở rộng vị trí và huấn luyện tiếp cho văn bản dài & 24 lớp, 1024 & 8192 & Hơn 100 & MIT, miễn phí & \parencite{chen2024bgem3, bgem3_card} \\
+Multilingual-E5 (cỡ lớn) & XLM-RoBERTa large & 24 lớp, 1024 & 512 & Khoảng 100 & MIT, miễn phí & \parencite{wang2024me5, me5_card} \\
+XLM-RoBERTa large (gốc) & Encoder Transformer, khoảng 550 triệu tham số & 24 lớp, 1024 & 512 & 100 & MIT, miễn phí & \parencite{conneau2020xlmr} \\
+PhoBERT large & RoBERTa huấn luyện trên khoảng 20~GB văn bản tiếng Việt & 24 lớp, 1024 & 256 & Tiếng Việt & Mã nguồn mở, miễn phí & \parencite{nguyen2020phobert} \\
+API embedding thương mại (OpenAI) & Không công bố & Không công bố; 1536 hoặc 3072 & 8191 & Đa ngôn ngữ & Trả phí theo token & \parencite{openai2024embeddings} \\
 \end{longtable}
 \endgroup
+
+Hai mô hình đối chứng dùng khi đánh giá ở Chương~\ref{chap:danhgia} là Multilingual-E5 cho mô hình nhúng (Bảng~\ref{tab:sosanh-nhung}) và LightGBM, một mô hình gradient boosting, cho dự báo giá (Bảng~\ref{tab:sosanhdubao}).

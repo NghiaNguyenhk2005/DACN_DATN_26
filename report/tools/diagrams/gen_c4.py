@@ -12,20 +12,20 @@ STAFF = ('#3d4a43', '#1f2924')
 SYSTEM = ('#1a5fa8', '#0f3d6e')
 CONT = ('#dcebf8', '#1a5fa8')
 EXT = ('#e4e7e5', '#3d4a43')        # hệ thống ngoài có trong bản hiện thực
-DES = ('#f6f7f6', '#9aa39e')        # hệ thống ngoài chỉ thiết kế
+DES = ('#f6f7f6', '#9aa39e')        # hệ thống ngoài chưa hiện thực
 INK = '#16241e'
 MUTED = '#4d5c55'
 GREY = '#7d8882'
 HOT = '#b8322a'
 ARR = '#44524b'
 
-# (tên, mô tả/công nghệ, chỉ thiết kế?, hai chiều?)
+# (tên, mô tả/công nghệ, chưa hiện thực?, hai chiều?); nhãn chưa hiện thực ở TAG: GHN đã thiết kế, còn lại hướng phát triển
 EXTS = [
-    ('Cổng thanh toán', 'Bản giả lập; VNPay chỉ thiết kế', False, True),
+    ('Cổng thanh toán', 'Bản giả lập; VNPay chưa hiện thực', False, True),
     ('Dịch vụ hóa đơn điện tử', 'Bản giả lập', False, True),
     ('Dịch vụ email', 'SMTP', False, False),
     ('Đơn vị vận chuyển nội thành', 'GHN, môi trường thử nghiệm', True, True),
-    ('Dịch vụ đẩy của trình duyệt (Web Push)', 'Hãng trình duyệt vận hành, miễn phí', True, False),
+    ('Web Push', 'Thông báo đẩy của trình duyệt', True, False),
     ('Dịch vụ SMS', 'OTP, thông báo qua tin nhắn', True, False),
     ('TraceViet', 'Truy xuất nguồn gốc quốc gia (Bộ NN&MT)', True, True),
     ('Tổ chức chứng thực chữ ký số', 'Ký số hợp đồng sỉ', True, True),
@@ -33,8 +33,10 @@ EXTS = [
     ('Facebook', 'Đăng nhập OAuth 2.0', True, True),
 ]
 
-SHORT = ['Cổng thanh toán', 'Hóa đơn điện tử', 'Email', 'Vận chuyển nội thành', 'Đẩy của trình duyệt (Web Push)',
+SHORT = ['Cổng thanh toán', 'Hóa đơn điện tử', 'Email', 'Vận chuyển nội thành', 'Web Push',
          'SMS', 'TraceViet', 'Chữ ký số', 'Google', 'Facebook']
+TAG = {n: '[Đã thiết kế]' if 'GHN' in d else '[Hướng phát triển]' for n, d, des, _ in EXTS if des}
+TAG.update({SHORT[i]: TAG[EXTS[i][0]] for i in range(len(EXTS)) if EXTS[i][2]})
 
 
 def person(s, x, y, w, h, name, desc, size=26):
@@ -45,7 +47,7 @@ def person(s, x, y, w, h, name, desc, size=26):
 def ext(s, x, y, w, h, name, desc, design, name_size=24, tag=True):
     lines = [(name, name_size, 700, GREY if design else INK, False)]
     if tag:
-        lines.append(('[Chỉ thiết kế]' if design else '[Hệ thống ngoài]', 22, 400, GREY if design else MUTED, False))
+        lines.append((TAG.get(name, '[Đã thiết kế]') if design else '[Hệ thống ngoài]', 22, 400, GREY if design else MUTED, False))
     if desc:
         lines.append((desc, 22, 400, GREY if design else INK, False))
     c = DES if design else EXT
@@ -68,9 +70,9 @@ def icon(both=False, dash=False, color=ARR, w=3):
 
 LEG_ARROWS = ('<span>%sMột chiều: chỉ gửi đi</span>' % icon() +
               '<span>%sHai chiều: có dữ liệu trả về, nhãn ghi "phần gửi; phần nhận về" theo bên gọi</span>' % icon(both=True) +
-              '<span>%sTới hệ thống chỉ thiết kế</span>' % icon(both=True, dash=True, color=GREY))
+              '<span>%sTới hệ thống chưa hiện thực</span>' % icon(both=True, dash=True, color=GREY))
 LEG_EXT = ('<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống ngoài thuộc phạm vi hiện thực</span>' % EXT +
-           '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Hệ thống ngoài chỉ thiết kế</span>' % DES)
+           '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Hệ thống ngoài đã thiết kế hoặc hướng phát triển</span>' % DES)
 LEG_PERSON = '<span><i class="sw" style="background:%s;border-color:%s;border-radius:14px"></i>Người dùng</span>' % PERSON
 
 # ======================= MỨC 1: NGỮ CẢNH =======================
@@ -122,7 +124,7 @@ for i, (n, d, des, two) in enumerate(EXTS):
     sx = SX + 30 + col * (SW_ - 60) / 4
     t = 0.36
     if i < 5:
-        ext(s, x, 10, bw, 160, n, d, des, name_size=18 if i == 4 else 24, tag=(i != 4))
+        ext(s, x, 10, bw, 160, n, d, des)
         link(s, [(sx, SY), (cx, 170)], design=des, both=two)
         s.label(cx + t * (sx - cx), 170 + t * (SY - 170), labs[i], 182, color=GREY if des else '#33413a')
     else:
@@ -133,7 +135,7 @@ for i, (n, d, des, two) in enumerate(EXTS):
 leg = ('<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống đang thiết kế</span>' % SYSTEM) + LEG_PERSON + LEG_EXT + LEG_ARROWS
 io.open(os.path.join(OUT, 'c4-ngu-canh.html'), 'w', encoding='utf-8').write(page(
     '', '', s.svg(), leg,
-    'Nhãn mũi tên của người dùng viết theo góc nhìn người dùng; nhãn mũi tên tới hệ thống ngoài viết theo góc nhìn Farmery. Cổng thanh toán và hóa đơn điện tử chạy bản giả lập đặt sau cùng giao diện tích hợp; kết nối VNPay, GHN thử nghiệm và Web Push chỉ thiết kế.'))
+    'Nhãn mũi tên của người dùng viết theo góc nhìn người dùng; nhãn mũi tên tới hệ thống ngoài viết theo góc nhìn Farmery. Cổng thanh toán và hóa đơn điện tử chạy bản giả lập đặt sau cùng giao diện tích hợp; kết nối VNPay, GHN thử nghiệm đã thiết kế, chưa hiện thực.'))
 
 # ======================= MỨC 2: CONTAINER =======================
 RHT = 186
@@ -159,11 +161,11 @@ for key, h, gap_after in [('app', RHT, 70), ('minio', RHT, 70), ('staff', RHT, 4
 CY0, CY1 = rows['app'][0], rows['ai'][0] + rows['ai'][1]
 
 cont(LX, rows['app'][0], LW, RHT, 'Ứng dụng mua hàng', 'Next.js, PWA', 'Người dùng bên ngoài; trang truy xuất dựng phía máy chủ')
-cont(LX, rows['minio'][0], LW, RHT, 'Lưu trữ tệp', 'MinIO, chuẩn S3', 'Ảnh công khai; giấy tờ riêng tư mã hóa')
+cont(LX, rows['minio'][0], LW, RHT, 'Lưu trữ tệp', 'MinIO, chuẩn S3', 'Ảnh, giấy tờ; MinIO chưa hiện thực')
 cont(LX, rows['staff'][0], LW, RHT, 'Ứng dụng nội bộ', 'React, Vite, Refine', 'Sáu vai trò nội bộ; 2FA, phiên ngắn')
-cont(LX, rows['pg'][0], LW, RHT, 'Cơ sở dữ liệu', 'PostgreSQL, pgvector', '13 schema theo mô-đun; vector sản phẩm')
-cont(LX, rows['redis'][0], LW, RHT, 'Bus sự kiện', 'Trong tiến trình', 'Redis, cache: chỉ thiết kế')
-cont(LX, rows['ai'][0], LW, RHT, 'Dịch vụ AI', 'Python, FastAPI', 'Tìm kiếm ngữ nghĩa, sản phẩm tương tự, dự báo giá')
+cont(LX, rows['pg'][0], LW, RHT, 'Cơ sở dữ liệu', 'PostgreSQL', '13 schema; pgvector chưa hiện thực')
+cont(LX, rows['redis'][0], LW, RHT, 'Bus sự kiện', 'Trong tiến trình', 'Redis, cache: chưa hiện thực')
+cont(LX, rows['ai'][0], LW, RHT, 'Dịch vụ AI', 'Python, FastAPI', 'Nhúng văn bản BGE-M3; dự báo giá chạy offline')
 
 blocks = [('Nền tảng chung:', 'identity, notification, media'), ('Nguồn cung:', 'supplier, catalog, inventory'),
           ('Giao dịch:', 'procurement, retail, wholesale, payment'), ('Sau bán:', 'fulfillment, engagement'),
@@ -191,14 +193,11 @@ link(s, [(mx, rows['app'][0] + RHT), (mx, rows['minio'][0])], both=False)
 s.label(mx + 108, rows['app'][0] + RHT + 35, 'Tải ảnh, giấy tờ', 200)
 link(s, [(mx, rows['staff'][0]), (mx, rows['minio'][0] + RHT)], both=False)
 s.label(mx + 108, rows['staff'][0] - 35, 'Tải ảnh nghiệm thu', 200)
-# Redis <-> dịch vụ AI
-link(s, [(mx, rows['redis'][0] + RHT), (mx, rows['ai'][0])])
-s.label(mx + 108, rows['ai'][0] - 40, 'ProductChanged; vector', 200)
 
 # Container bên trái <-> máy chủ nghiệp vụ, nhãn đặt trên đường
 labs = {'app': 'Gọi /api; nhận JSON [HTTPS]', 'minio': 'Cấp URL ký trước; xác nhận tệp, sinh WebP',
         'staff': 'Gọi /api/admin; nhận JSON [HTTPS]', 'pg': 'Đọc/ghi, khóa dòng tồn [SQL]',
-        'redis': 'Phát sự kiện; nhận sự kiện, cache', 'ai': 'Truy vấn, chuỗi giá; vector, dự báo'}
+        'redis': 'Phát sự kiện; nhận sự kiện, cache', 'ai': 'Văn bản, câu tìm; vector [HTTP]'}
 for key, (y0, h) in rows.items():
     yy = y0 + h / 2 + 30
     link(s, [(CX, yy), (LX + LW, yy)], both=True)
@@ -206,14 +205,14 @@ for key, (y0, h) in rows.items():
 
 # Hệ thống ngoài: mỗi hệ thống một khung, một mũi tên riêng
 ex_labs = ['Lệnh thanh toán; kết quả', 'Dữ liệu hóa đơn; số HĐ, mã tra cứu', 'Thư, OTP [SMTP]',
-           'Vận đơn; webhook trạng thái', 'Thông báo đẩy [Web Push]', 'OTP, thông báo', 'Dữ liệu lô; mã truy xuất',
+           'Vận đơn; webhook trạng thái', 'Thông báo đẩy', 'OTP, thông báo', 'Dữ liệu lô; mã truy xuất',
            'Hợp đồng; bản ký số', 'Đăng nhập; định danh', 'Đăng nhập; định danh']
 n = len(EXTS)
 eh = 100
 eg = (CY1 - CY0 - n * eh) / (n - 1)
 for i, (nm, d, des, two) in enumerate(EXTS):
     y0 = CY0 + i * (eh + eg)
-    ext(s, 1110, y0, 220, eh, SHORT[i], '', des, name_size=19 if i == 4 else 22)
+    ext(s, 1110, y0, 220, eh, SHORT[i], '', des, name_size=22)
     yy = y0 + eh / 2 + 18
     link(s, [(CX + CW_, yy), (1110, yy)], design=des, both=two)
     s.label(1008, yy, ex_labs[i], 190, color=GREY if des else '#33413a', pos='above')
@@ -229,7 +228,7 @@ io.open(os.path.join(OUT, 'c4-container.html'), 'w', encoding='utf-8').write(pag
 COLX = [232, 458, 684, 910]; CWD = 196
 MH = 190
 R = {1: 226}
-R[2] = R[1] + MH + 140
+R[2] = R[1] + MH + 116
 R[3] = R[2] + MH + 185
 R[4] = R[3] + MH + 92
 RH = {1: MH, 2: MH, 3: MH, 4: 200}
@@ -271,7 +270,7 @@ mod(0, 3, 'Đánh giá', 'engagement', 'FR5.5, FR9.2', 'Đánh giá của khách
 mod(1, 3, 'Giao hàng', 'fulfillment', 'FR8', 'Chuyến, vận đơn, đổi trả, khiếu nại', 'sau')
 mod(0, 4, 'Tài khoản', 'identity', 'FR1', 'OTP, eKYC, vai trò, đồng ý dữ liệu, 2FA', 'chung')
 mod(1, 4, 'Tệp', 'media', 'NFR1, NFR3', 'URL ký trước, kiểm tra tệp, WebP, hạn lưu', 'chung')
-mod(2, 4, 'Thông báo', 'notification', 'FR11', 'Trong web, email theo kênh đăng ký', 'chung')
+mod(2, 4, 'Thông báo', 'notification', 'FR11', 'Trong web; email gửi mã OTP', 'chung')
 
 cx = lambda c: COLX[c] + CWD / 2
 # Ba lời gọi khóa dòng tồn: mỗi mô-đun một mũi tên riêng, chạm ba điểm khác nhau của Tồn kho
@@ -294,13 +293,12 @@ LXc, LWc = 10, 148
 ext(s, LXc, R[1] - 24, LWc, 124, 'TraceViet', 'dữ liệu lô; mã truy xuất', True, name_size=22, tag=False)
 link(s, [(COLX[0], R[1] + 48), (LXc + LWc, R[1] + 48)], design=True)
 s.box(LXc, R[1] + 124, LWc, 272, [('Dịch vụ AI', 23, 700, INK, False), ('[Container: FastAPI]', 22, 400, '#1a4f86', False),
-      ('vector truy vấn, dự báo giá', 22, 400, INK, False)], fill=CONT[0], stroke=CONT[1], pad=6)
-link(s, [(COLX[0], R[2] + 60), (LXc + LWc, R[2] + 60)])                     # thu mua <-> AI
+      ('vector sản phẩm, câu tìm; dự báo giá offline', 22, 400, INK, False)], fill=CONT[0], stroke=CONT[1], pad=6)
+link(s, [(COLX[0], R[2] + 60), (LXc + LWc, R[2] + 60)], design=True)        # thu mua <-> AI: hiển thị dự báo chưa hiện thực
 link(s, [(COLX[0], R[1] + 150), (LXc + LWc, R[1] + 150)])  # catalog <-> AI
 s.box(LXc, R[3] - 18, LWc, MH + 48, [('Bus sự kiện', 23, 700, INK, False), ('[Trong tiến trình]', 22, 400, '#1a4f86', False),
-      ('Redis: chỉ thiết kế', 22, 400, INK, False)], fill=CONT[0], stroke=CONT[1])
+      ('Redis: chưa hiện thực', 22, 400, INK, False)], fill=CONT[0], stroke=CONT[1])
 link(s, [(LXc + LWc, R[3] + MH / 2), (200, R[3] + MH / 2)])                    # chạm biên máy chủ nghiệp vụ
-link(s, [(LXc + 50, R[1] + 396), (LXc + 50, R[3] - 18)])                              # Redis <-> AI
 ext(s, LXc, R[4], LWc, 96, 'Google', 'đăng nhập; định danh', True, name_size=22, tag=False)
 ext(s, LXc, R[4] + 104, LWc, 96, 'Facebook', 'đăng nhập; định danh', True, name_size=22, tag=False)
 link(s, [(COLX[0], R[4] + 47), (LXc + LWc, R[4] + 47)], design=True)
@@ -320,12 +318,12 @@ s.label(1000, yhd + 35, 'dữ liệu hóa đơn; số HĐ, mã tra cứu', 200, 
 ext(s, RX, R[3] + 70, RW, 130, 'Vận chuyển nội thành', '', True, name_size=22)
 link(s, [(COLX[1] + CWD, R[3] + 95), (RX, R[3] + 95)], design=True)
 s.label((COLX[1] + CWD + RX) / 2, R[3] + 95, 'vận đơn; webhook trạng thái', 240, pos='above', color=GREY)
-for j, (nm, des) in enumerate([('Email', False), ('Đẩy của trình duyệt (Web Push)', True), ('SMS', True)]):
+for j, (nm, des) in enumerate([('Email', False), ('Web Push', True), ('SMS', True)]):
     yy = R[4] + [0, 64, 154][j]
     hh = [56, 84, 56][j]
-    ext(s, RX, yy, RW, hh, nm, '', des, name_size=19 if j == 1 else 22, tag=False)
+    ext(s, RX, yy, RW, hh, nm, '', des, name_size=22, tag=False)
     link(s, [(COLX[2] + CWD, yy + hh // 2), (RX, yy + hh // 2)], design=des, both=False)
-    s.label((COLX[2] + CWD + RX) / 2, yy + hh // 2, ['thư, OTP [SMTP]', 'thông báo đẩy', 'OTP, thông báo'][j], 180, pos='above', color=GREY if des else '#33413a')
+    s.label((COLX[2] + CWD + RX) / 2, yy + hh // 2, ['mã OTP [SMTP]', 'thông báo đẩy', 'OTP, thông báo'][j], 180, pos='above', color=GREY if des else '#33413a')
 
 # Hàng dưới: kho tệp dưới mô-đun Tệp, CSDL nối từ biên khung 13 mô-đun
 s.box(COLX[1] - 20, YB, CWD + 40, 92, [('Lưu trữ tệp', 23, 700, INK, False), ('[Container: MinIO]', 22, 400, '#1a4f86', False)], fill=CONT[0], stroke=CONT[1])
@@ -338,13 +336,13 @@ s.label(cx(3) + 105, CF_BOT + 30, 'đọc/ghi [SQL]', 160)
 leg = ''.join('<span><i class="sw" style="background:%s;border-color:%s;border-width:1.5px"></i>%s</span>' % (BLK[k][0], BLK[k][1], t)
               for k, t in [('cung', 'Nguồn cung'), ('gd', 'Giao dịch'), ('sau', 'Sau bán'), ('chung', 'Nền tảng chung'), ('vh', 'Vận hành')]) + \
       ('<span><i class="sw" style="background:%s;border-color:%s"></i>Container</span>' % CONT) + \
-      ('<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống ngoài thuộc phạm vi hiện thực</span>' % EXT) + \
-      ('<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Hệ thống ngoài chỉ thiết kế</span>' % DES) + \
+      ('<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống ngoài đã kết nối</span>' % EXT) + \
+      ('<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Kết nối chưa hiện thực</span>' % DES) + \
       ('<span>%sGọi có khóa dòng tồn</span>' % icon(color=HOT, w=4)) + \
       ('<span>%sMột chiều</span><span>%sHai chiều</span>' % (icon(), icon(both=True)))
 io.open(os.path.join(OUT, 'c4-module.html'), 'w', encoding='utf-8').write(page(
     '', '', s.svg(), leg,
-    'Chữ đơn cách: tên schema. Mũi tên chạm biên máy chủ nghiệp vụ áp cho mọi mô-đun; dữ liệu vào, ra từng mô-đun xem bảng 13 mô-đun ở Chương 5, phụ thuộc khác đi qua sự kiện.'))
+    'Chữ đơn cách: tên schema. Mũi tên chạm biên máy chủ nghiệp vụ áp cho mọi mô-đun; phụ thuộc khác đi qua sự kiện.'))
 
 # ======================= LUỒNG ĐẦU–CUỐI MỘT ĐƠN LẺ =======================
 # (khóa, tên, schema/ghi chú, kiểu): kiểu = person | mod:<khối> | ext
@@ -416,5 +414,5 @@ leg = (LEG_PERSON + ('<span><i class="sw" style="background:%s;border-color:%s;b
        ('<span>%sSự kiện qua bus sự kiện, mỗi bên nhận một mũi tên</span>' % icon(dash=True, color='#6b4fa0')))
 io.open(os.path.join(OUT, 'luong-don-le.html'), 'w', encoding='utf-8').write(page(
     '', '', s.svg(), leg,
-    'Ngoại lệ: thanh toán thất bại hoặc quá 15 phút thì Bán lẻ hủy đơn, phát OrderCancelled, Tồn kho nhả giữ chỗ. COD đủ điều kiện bỏ qua bước 4–9. Ở bước 19, mô-đun Thanh toán gọi dịch vụ hóa đơn điện tử, là hệ thống ngoài chạy bản giả lập (hình 5.5). Kết nối VNPay, GHN qua webhook chỉ thiết kế.'))
+    'Ngoại lệ: thanh toán thất bại hoặc quá 15 phút thì Bán lẻ hủy đơn, phát OrderCancelled, Tồn kho nhả giữ chỗ. COD đủ điều kiện bỏ qua bước 4–9. Ở bước 19, mô-đun Thanh toán gọi dịch vụ hóa đơn điện tử, là hệ thống ngoài chạy bản giả lập (hình 5.5). Kết nối VNPay, GHN qua webhook đã thiết kế, chưa hiện thực.'))
 print('ok')

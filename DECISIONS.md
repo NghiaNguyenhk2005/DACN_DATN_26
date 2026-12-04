@@ -1582,3 +1582,22 @@ vệ phải nói rõ phần nào có sau bản nộp. Giới hạn 150 trang th�
 cần cắt thêm vì độ dài.
 **Sửa đồng bộ:** `README.md` (mốc "Bản nộp cuối kỳ"), `INDEX.md` (mô tả `kehoach.tex`), `VIVA-HOI-DAP.md`, `VIVA-TOMTAT.md`
 (kế hoạch, bảng tổng hợp).
+
+### Báo cáo mô tả phạm vi sẽ hoàn thiện trước buổi bảo vệ; nhãn phạm vi theo bản chất; văn phong tự nhiên — 2026-12-03
+**Quyết định (user chốt 03/12):**
+- Báo cáo nộp trước 21/12 mô tả các chức năng nhóm **sẽ hoàn thiện theo kế hoạch trước buổi bảo vệ 06/01/2027**
+  (bước xác thực nâng khi thanh toán, từ điển tìm kiếm tự bổ sung, kiểm thử tải nhiều mức, Lighthouse), không chỉ
+  phần đã chạy lúc nộp. Số đo chỉ ghi khi đã đo thật.
+- Nhãn phạm vi phải đúng bản chất: **chỉ thiết kế** khi báo cáo có thiết kế đầy đủ; **hướng phát triển** khi chỉ được
+  nhắc tới; phần **đã bỏ** thì xoá hoặc ghi rõ đã bỏ kèm lý do.
+- Văn phong: pha trộn văn xuôi giải thích + gạch đầu dòng khi liệt kê; không đưa số PR, đường dẫn file, tên hàm/biến/
+  endpoint không cần thiết; được đưa đoạn code minh họa khi giúp hiểu cơ chế.
+- Báo cáo hoàn thiện tối đa trước **thứ 7 05/12**; 06–15/12 code tiếp và cập nhật số đo.
+- Thử khả dụng với nông dân/HTX và PWA trên điện thoại thật: không tổ chức, ghi chỉ thiết kế; tải nền khi demo: video
+  quay sẵn.
+- SỬA 2026-12-03 (mục "Mốc nộp báo cáo dời lên trước 21/12/2026..."): ý "báo cáo chỉ mô tả cái đã chạy được lúc nộp"
+  được thay bằng quyết định trên.
+**Bối cảnh:** báo cáo đọc như nhật ký code (khoảng 170 tên mã trong thân); nhãn "chỉ thiết kế" (khoảng 125 lần) bị dùng
+cả cho phần chỉ nhắc tới hoặc đã bỏ.
+**Đánh đổi:** chức năng mô tả mà chưa kịp xong trước bảo vệ sẽ thành điểm yếu khi bị hỏi; phải bám điểm quyết định
+10/12 và sửa báo cáo nếu cắt.

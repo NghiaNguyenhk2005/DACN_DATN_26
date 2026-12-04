@@ -1,0 +1,112 @@
+% Phụ lục K — ảnh chụp đầu ra thật của các công cụ đo cho số liệu Chương 7; ảnh dựng bằng tools/minhchung/.
+
+\section*{Phụ lục K. Ảnh minh chứng số đo đánh giá}
+\label{apdx:minhchung}
+\addcontentsline{toc}{section}{Phụ lục K. Ảnh minh chứng số đo đánh giá}
+
+Phụ lục này lưu ảnh đầu ra của các công cụ đo dùng ở Chương~\ref{chap:danhgia}, để người đọc đối chiếu số trong bảng với đầu ra gốc. Ảnh thuộc hai loại, ghi rõ ở chú thích từng hình. Loại thứ nhất là \emph{ảnh chụp báo cáo} do chính công cụ sinh ra (báo cáo Lighthouse dựng lại từ tệp JSON của lượt đo, báo cáo HTML của Playwright) hoặc ảnh chụp đầu ra của lệnh vừa chạy lại. Loại thứ hai là \emph{đầu ra lưu lại} của lượt đo (tệp tổng kết của k6, thống kê của PostgreSQL, tệp kết quả của bộ đo AI) được in nguyên văn vào một khung kiểu cửa sổ dòng lệnh; không số nào được gõ tay hay làm tròn lại. Các đường dẫn chứa tên người dùng của máy và tên tài khoản kho mã được thay bằng nhãn trong ngoặc nhọn.
+
+\subsection*{K.1. Kiểm thử chức năng và chất lượng mã}
+
+Hình~\ref{fig:mc-playwright} là trang tổng quan của báo cáo Playwright ở lần chạy lại toàn bộ bộ kiểm thử đầu--cuối ngày 04/12/2026, là lần chạy dùng cho số liệu ở mục~\ref{sec:danhgiachucnang}: đạt 28/28 ca trong 2,6 phút, kể cả kịch bản mua hàng đầu--cuối (11,9 giây) vốn hết giờ ở lần chạy ngày 03/12. Hình~\ref{fig:mc-jest} là toàn bộ đầu ra của bộ Jest phía máy chủ khi chạy lại cùng ngày, khớp số ở mục~\ref{sec:danhgiachucnang} (17 tệp, 180 ca: 161 đạt, 19 bỏ qua), kèm tóm tắt độ phủ đều trên ngưỡng của cổng độ phủ. Hình~\ref{fig:mc-ci} là các lần chạy tích hợp liên tục gần nhất trên nhánh phát triển, trong đó lần chạy xanh gồm đủ bốn việc: kiểm tra mã và kiểm thử đơn vị, kiểm thử trên PostgreSQL, kiểm thử đầu--cuối và kiểm thử dịch vụ AI.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-playwright.png}
+\caption{Trang tổng quan báo cáo HTML của Playwright, lần chạy lại toàn bộ bộ kiểm thử đầu--cuối ngày 04/12/2026 lúc 19:23 (mở hai nhóm kịch bản lô hàng và mua hàng, các nhóm khác thu gọn); ảnh chụp báo cáo do công cụ sinh}
+\label{fig:mc-playwright}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-jest.png}
+\caption{Tổng kết Jest của máy chủ API kèm tóm tắt độ phủ, chạy không có cơ sở dữ liệu; ảnh chụp đầu ra lần chạy lại ngày 04/12/2026}
+\label{fig:mc-jest}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-ci.png}
+\caption{Năm lần chạy tích hợp liên tục gần nhất trên nhánh phát triển và chi tiết lần chạy xanh gần nhất, ảnh chụp đầu ra công cụ dòng lệnh của GitHub ngày 04/12/2026}
+\label{fig:mc-ci}
+\end{figure}
+
+\clearpage
+\subsection*{K.2. Hiệu năng và chống bán vượt phía máy chủ}
+
+Hình~\ref{fig:mc-k6-tai} là phần tổng kết k6 của lượt 200 người dùng đồng thời số 1, ứng với cột 200 người ở Bảng~\ref{tab:ketquaTai} (p95 luồng duyệt 916,66 ms nằm trong khoảng 916,7--960,7 ms của ba lượt; thông lượng 170,7 yêu cầu mỗi giây; tỷ lệ lỗi 0\%). Hình~\ref{fig:mc-k6-oversell} là lượt chống bán vượt số 1, ứng với cột Lượt 1 của Bảng~\ref{tab:ketquaOversell}: 180 đơn được nhận, 2\,320 đơn bị từ chối vì hết tồn, 0 vòng bán vượt và tồn giữ chỗ khớp tổng đơn ở cả 50 vòng. Hình~\ref{fig:mc-pg} là năm truy vấn tốn thời gian nhất của PostgreSQL sau lượt 100 người dùng số 1, cho thấy câu khóa dòng \texttt{FOR UPDATE} đứng đầu với số lần gọi bằng số đơn được tạo trong lượt.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-k6-200vu.png}
+\caption{Tổng kết k6, kịch bản duyệt và đặt đơn ở 200 người dùng đồng thời, lượt 1/3; đầu ra lưu lại của lượt đo ngày 03/12/2026}
+\label{fig:mc-k6-tai}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-k6-oversell.png}
+\caption{Tổng kết k6, kịch bản 50 người mua tranh tồn 8 đơn vị, lượt 1/3; đầu ra lưu lại của lượt đo ngày 03/12/2026}
+\label{fig:mc-k6-oversell}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-pg-top5.png}
+\caption{Năm truy vấn có tổng thời gian lớn nhất theo \texttt{pg\_stat\_statements} sau lượt 100 người dùng số 1; đầu ra lưu lại của lượt đo ngày 03/12/2026}
+\label{fig:mc-pg}
+\end{figure}
+
+\clearpage
+\subsection*{K.3. Lighthouse}
+
+Các Hình~\ref{fig:mc-lh-home} đến~\ref{fig:mc-lh-admin} minh chứng cho Bảng~\ref{tab:ketquaLighthouse}. Mỗi ảnh là phần đầu báo cáo Lighthouse (bốn vòng điểm và bảng chỉ số) do bộ sinh báo cáo của Lighthouse 13.7 dựng lại từ tệp JSON của lượt đo ngày 03/12/2026; vùng giữa có vòng điểm lớn, ảnh màn hình thu nhỏ và thang màu được cắt bỏ, đánh dấu bằng đường đứt nét. Lượt được chụp là lượt có điểm hiệu năng bằng trung vị ba lượt của trang. Bảng ở Chương~\ref{chap:danhgia} lấy trung vị riêng cho từng chỉ số nên LCP và TBT trong bảng có thể khác lượt được chụp một chút (trang chủ: LCP lượt này 2,8 giây, trung vị ba lượt 2,95 giây), còn điểm hiệu năng trùng nhau. Hình~\ref{fig:mc-lh-admin} đặt hai cấu hình của cùng trang đơn vận hành cạnh nhau để thấy chênh lệch: điểm 96 trên máy tính và 71 trên điện thoại, chủ yếu do TBT 150 ms so với 1\,190 ms.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-lh-shop-home-mobile.png}
+\caption{Lighthouse, trang chủ ứng dụng mua hàng, cấu hình điện thoại, lượt 2/3; ảnh chụp báo cáo dựng từ JSON của lượt đo ngày 03/12/2026}
+\label{fig:mc-lh-home}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-lh-shop-product-mobile.png}
+\caption{Lighthouse, trang chi tiết sản phẩm, cấu hình điện thoại, lượt 3/3; ảnh chụp báo cáo dựng từ JSON của lượt đo ngày 03/12/2026}
+\label{fig:mc-lh-product}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-lh-shop-trace-mobile.png}
+\caption{Lighthouse, trang truy xuất nguồn gốc theo mã QR, cấu hình điện thoại, lượt 2/3; ảnh chụp báo cáo dựng từ JSON của lượt đo ngày 03/12/2026}
+\label{fig:mc-lh-trace}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-lh-admin-orders.png}
+\caption{Lighthouse, trang đơn vận hành của ứng dụng nội bộ ở cấu hình máy tính (trên) và điện thoại (dưới); ảnh chụp báo cáo dựng từ JSON của lượt đo ngày 03/12/2026}
+\label{fig:mc-lh-admin}
+\end{figure}
+
+\clearpage
+\subsection*{K.4. Mô-đun AI}
+
+Hình~\ref{fig:mc-ai} in lại bảng chỉ số từ tệp kết quả mà bộ đo AI ghi ra ở lượt ngày 03/12/2026 (dịch vụ nhúng BGE-M3 thật), kèm tổng kết Jest của cùng lượt. Các giá trị giữ đủ bốn chữ số; làm tròn hai chữ số thì ra đúng các dòng của Bảng~\ref{tab:ketquaTimKiem} (ví dụ nDCG@10 của bản lai: 0,9525 ở tập dev và 0,7991 ở tập test) và Bảng~\ref{tab:ketquaTuongTu} (Precision@5 của láng giềng BGE-M3: 0,5641). Cột cuối của phần tìm kiếm là tỷ lệ câu ngoài danh mục trả rỗng, trong ngoặc là số câu ngoài danh mục.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-ai-eval.png}
+\caption{Chỉ số tìm kiếm và sản phẩm tương tự của bộ đo AI; bảng in nguyên văn từ tệp kết quả JSON của lượt đo ngày 03/12/2026, dòng tô vàng là bản chốt}
+\label{fig:mc-ai}
+\end{figure}
+
+Hình~\ref{fig:mc-dubao} là hai bảng MAPE, MASE và độ phủ khoảng 80\% trên khúc validation và khúc test, trích nguyên văn từ tệp tổng kết do script chia tập dự báo sinh ra ở lần chạy lại ngày 04/12/2026, ứng với Bảng~\ref{tab:ketquaDuBao}. Lần chạy lại cho sáu tệp kết quả giống hệt bản đã lưu khi đo cho Chương~\ref{chap:danhgia}, nên số đo dự báo tái lập được.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{image/minhchung/mc-forecast-split.png}
+\caption{MAPE (\%), MASE và độ phủ khoảng 80\% của bốn mô hình trên khúc validation và khúc test, chuỗi nối điểm gãy; ảnh chụp đầu ra lần chạy lại ngày 04/12/2026}
+\label{fig:mc-dubao}
+\end{figure}

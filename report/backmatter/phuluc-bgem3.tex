@@ -1,0 +1,42 @@
+% Phụ lục J — mô hình nhúng BGE-M3: nền XLM-RoBERTa, kiến trúc, huấn luyện, cách Farmery dùng.
+
+\section*{Phụ lục J. Mô hình nhúng BGE-M3}
+\label{apdx:bgem3}
+\addcontentsline{toc}{section}{Phụ lục J. Mô hình nhúng BGE-M3}
+
+Phụ lục này giới thiệu mô hình nhúng được chọn ở mục~\ref{subsec:giaiphap-nhung}: nền tảng, kiến trúc, cách huấn luyện ở mức khái quát và cách Farmery sử dụng. Các con số lấy từ bài báo gốc của từng mô hình.
+
+\subsection*{J.1. Nguồn gốc}
+
+BGE-M3 do \textcite{chen2024bgem3} thuộc Viện Trí tuệ nhân tạo Bắc Kinh (BAAI) và Đại học Khoa học và Công nghệ Trung Quốc công bố năm 2024, phát hành mã nguồn mở theo giấy phép MIT. Chữ ``M3'' chỉ ba tính chất mô hình nhắm tới: đa ngôn ngữ (truy hồi trên hơn 100 ngôn ngữ và giữa các ngôn ngữ với nhau), đa chức năng (một lần chạy cho ra ba kiểu biểu diễn dùng cho ba cách truy hồi) và đa độ dài (từ câu ngắn tới văn bản dài 8192 token).
+
+\subsection*{J.2. Nền tảng XLM-RoBERTa}
+
+BGE-M3 không huấn luyện từ đầu mà khởi tạo từ XLM-RoBERTa \parencite{conneau2020xlmr}, mô hình ngôn ngữ đa ngôn ngữ của Facebook AI công bố tại hội nghị ACL năm 2020. XLM-RoBERTa là một bộ mã hóa (encoder) Transformer \parencite{vaswani2017attention}: văn bản được cắt thành token bằng SentencePiece với bộ từ vựng chung khoảng 250 nghìn token cho mọi ngôn ngữ, rồi qua nhiều lớp tự chú ý để mỗi token nhận một vector ngữ cảnh. Mô hình được huấn luyện trước bằng nhiệm vụ đoán lại token bị che (masked language modeling) trên hơn 2~TB văn bản CommonCrawl đã lọc của 100 ngôn ngữ, trong đó có tiếng Việt. Bản large mà BGE-M3 dùng có 24 lớp, vector ẩn 1024 chiều, khoảng 550 triệu tham số, nhận tối đa 512 token.
+
+Một mô hình như vậy hiểu tốt ngữ cảnh từng token nhưng chưa được dạy để hai câu cùng nghĩa có vector gần nhau, vì nhiệm vụ huấn luyện chỉ là đoán token bị che. Phần việc của BGE-M3 là biến bộ mã hóa này thành mô hình nhúng dùng cho truy hồi.
+
+\subsection*{J.3. Kiến trúc và ba kiểu biểu diễn}
+
+Từ XLM-RoBERTa large, các tác giả mở rộng số vị trí tối đa lên 8192 và huấn luyện tiếp trên văn bản dài bằng phương pháp RetroMAE để mô hình làm quen với đầu vào dài. Kiến trúc vẫn là bộ mã hóa 24 lớp; với một câu hỏi $q$ hoặc một văn bản $p$, đầu ra là chuỗi vector ẩn $\mathbf{H}$, mỗi token một vector 1024 chiều. Từ cùng $\mathbf{H}$, mô hình sinh ba kiểu biểu diễn:
+\begin{itemize}
+    \item \emph{Dense} (một vector cho cả câu): lấy vector ẩn của token đặc biệt đầu câu \texttt{[CLS]} rồi chuẩn hóa, được $\mathbf{e}_q$ và $\mathbf{e}_p$ 1024 chiều. Điểm liên quan là tích vô hướng $s_{\text{dense}} = \langle \mathbf{e}_q, \mathbf{e}_p \rangle$, chính là cosine vì hai vector đã chuẩn hóa.
+    \item \emph{Sparse} hay theo từ vựng: một lớp tuyến tính kèm ReLU gán cho mỗi token $t$ một trọng số $w_t \ge 0$, token lặp lại giữ trọng số lớn nhất. Điểm là tổng tích trọng số của các token xuất hiện ở cả hai bên, $s_{\text{lex}} = \sum_{t \in q \cap p} w_{q,t}\, w_{p,t}$, tương tự cách chấm điểm của tìm kiếm từ khóa nhưng trọng số do mô hình học.
+    \item \emph{Multi-vector}: mỗi token giữ một vector đã chiếu và chuẩn hóa; điểm tính theo kiểu tương tác muộn của ColBERT \parencite{khattab2020colbert}, lấy trung bình trên các token của câu hỏi giá trị tương đồng lớn nhất với một token của văn bản, $s_{\text{mul}} = \frac{1}{N}\sum_{i=1}^{N}\max_{j} \mathbf{E}_q[i]\cdot\mathbf{E}_p[j]$.
+\end{itemize}
+Ba điểm có thể dùng riêng hoặc cộng có trọng số; dense rẻ nhất khi lưu và tra cứu, multi-vector tốn nhất vì phải lưu một vector cho mỗi token.
+
+\subsection*{J.4. Dữ liệu và cách huấn luyện}
+
+Ở mức khái quát, mô hình học qua ba nguồn dữ liệu. Thứ nhất là khoảng 1,2 tỷ cặp văn bản không gán nhãn thuộc 194 ngôn ngữ, trích từ các nguồn như Wikipedia, mC4, CC-News, xP3, S2ORC và các tập song ngữ, dùng cho giai đoạn học đối sánh trước: mô hình học kéo hai văn bản trong một cặp lại gần nhau và đẩy xa các văn bản khác trong cùng lô. Thứ hai là các tập gán nhãn cho bài toán hỏi đáp và truy hồi (như MS MARCO, Natural Questions cho tiếng Anh; Mr.~TyDi và MIRACL cho các ngôn ngữ khác) dùng để tinh chỉnh. Thứ ba là dữ liệu tổng hợp cho văn bản dài: câu hỏi được mô hình GPT-3.5 sinh từ một đoạn trong bài dài, ghép với cả bài thành một cặp.
+
+Điểm mới của cách huấn luyện là \emph{tự chưng cất tri thức} (self-knowledge distillation). Ba điểm dense, sparse và multi-vector được cộng có trọng số thành một điểm tổng hợp, thường đáng tin hơn từng điểm riêng; điểm tổng hợp này đóng vai ``thầy'', và mỗi kiểu biểu diễn ngoài việc học từ nhãn còn học bắt chước phân phối xếp hạng của thầy. Ba kiểu biểu diễn nhờ vậy nâng nhau lên mà không cần một mô hình thầy riêng.
+
+\subsection*{J.5. Cách Farmery dùng BGE-M3}
+
+Farmery chỉ dùng biểu diễn dense. Vai trò khớp theo từ đã do full-text của PostgreSQL đảm nhận, còn multi-vector đòi lưu một vector cho mỗi token của mọi sản phẩm, quá tốn so với lợi ích ở quy mô danh mục của đồ án. Mô hình chạy trong dịch vụ AI riêng, trên CPU, được nạp sẵn khi dịch vụ khởi động; dịch vụ AI không phản hồi thì tìm kiếm lùi về phần từ khóa và từ điển khái niệm thay vì báo lỗi.
+\begin{itemize}
+    \item \emph{Nhúng sản phẩm:} khi sản phẩm được duyệt để hiển thị hoặc được sửa, hệ thống ghép tên, danh mục (kèm danh mục cha), vùng trồng, chứng nhận và mô tả thành một đoạn văn bản rồi nhúng thành vector 1024 chiều. Việc nhúng chạy nền theo sự kiện thay đổi sản phẩm nên không làm chậm thao tác của người dùng; văn bản không đổi thì không nhúng lại.
+    \item \emph{Nhúng câu tìm:} mỗi câu tìm của khách được nhúng bằng cùng mô hình.
+    \item \emph{So khớp:} sản phẩm được xếp theo cosine giữa vector câu tìm và vector sản phẩm, chỉ giữ sản phẩm vượt một ngưỡng tối thiểu chọn qua bộ đánh giá; danh sách này được hợp nhất với kết quả từ khóa bằng RRF (mục~\ref{subsec:giaiphap-hopnhat}). Sản phẩm tương tự là các láng giềng gần nhất theo cosine của chính vector sản phẩm.
+\end{itemize}
