@@ -31,7 +31,7 @@ STAFF = [
     ('Kiểm duyệt', 'staff_moderation', ['Hàng đợi duyệt', 'Đánh giá nghi vấn', 'Vi phạm nội dung']),
     ('Thu mua', 'staff_sourcing', ['Chào giá lô', 'Đơn thu mua', 'Định giá bán lẻ', D + 'Dự báo giá']),
     ('Kho', 'staff_warehouse', ['Nghiệm thu', 'Tồn kho, sổ nhập xuất', 'Đóng gói, in tem', 'Chuyến trung chuyển']),
-    ('Vận hành', 'staff_operations', ['Giám sát đơn, chuyển bước giao hàng', 'Khiếu nại, đổi trả, tranh chấp',
+    ('Vận hành', 'staff_operations', ['Chuyển bước giao hàng', D + 'Giám sát tồn kho, giao hàng', 'Khiếu nại, đổi trả, tranh chấp',
                                       'Vi phạm từ đơn hàng', 'Thu hồi lô', 'Cảnh báo tìm kiếm']),
     ('Quản trị', 'platform_owner', ['Tài khoản, vai trò', 'Danh mục', 'Cấu hình, biểu phí', 'Chính sách',
                                     'Nhật ký thao tác', 'Từ điển tìm kiếm']),

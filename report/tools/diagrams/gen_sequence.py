@@ -24,7 +24,8 @@ def bg(s, x, y, text, weight):
 
 class Seq:
     """lanes: [(khóa, tên, dòng phụ, kiểu)] kiểu = person | staff | ext | des | mod:<khối>.
-    Bước: ('call'|'ret'|'evt', từ, tới, nhãn) · ('self', lane, nhãn) · ('frag', loại, [(điều kiện, [bước])])."""
+    Bước: ('call'|'ret'|'evt'|'dcall'|'dret', từ, tới, nhãn) · ('self'|'dself', lane, nhãn) ·
+    ('frag', loại, [(điều kiện, [bước])][, 'des']); tiền tố d và cờ 'des' = phần thiết kế, vẽ xám nét đứt."""
 
     def __init__(self, lanes):
         self.lanes = lanes
@@ -44,10 +45,12 @@ class Seq:
                 y = self.frag(st, y, depth)
                 continue
             self.n += 1
-            if st[0] == 'self':
+            if st[0][0] == 'd':
+                self.dsteps = True
+            if st[0] in ('self', 'dself'):
                 lines = wrap('%d. %s' % (self.n, st[2]), SW, FS)
                 h = max(len(lines) * LH + 22, 44)
-                self.items.append(('self', (st[1], '%d. %s' % (self.n, st[2])), y, h))
+                self.items.append((st[0], (st[1], '%d. %s' % (self.n, st[2])), y, h))
             else:
                 kind, a, b, lab = st
                 txt = '%d. %s' % (self.n, lab)
@@ -63,22 +66,24 @@ class Seq:
             if st[0] == 'frag':
                 for _, sub in st[2]:
                     ks |= self.lanes_in(sub)
-            elif st[0] == 'self':
+            elif st[0] in ('self', 'dself'):
                 ks.add(st[1])
             else:
                 ks |= {st[1], st[2]}
         return ks
 
     def frag(self, st, y, depth):
-        _, kind, ops = st
+        kind, ops, des = st[1], st[2], len(st) > 3
         self.kinds.add(kind)
+        if des:
+            self.dsteps = True
         ks = set()
         for _, sub in ops:
             ks |= self.lanes_in(sub)
         xs = [self.x[k] for k in ks]
         pad = 118 - depth * 14
         x0 = max(6 + depth * 10, min(xs) - pad)
-        x1 = min(W - 6 - depth * 10, max(xs) + pad + (190 if any(s[0] == 'self' for _, sub in ops for s in sub) else 0))
+        x1 = min(W - 6 - depth * 10, max(xs) + pad + (190 if any(s[0] in ('self', 'dself') for _, sub in ops for s in sub) else 0))
         top = y + 6
         y += 6
         seps = []
@@ -91,12 +96,13 @@ class Seq:
             seps.append(('guard', gy, gl))
             y = self.run(sub, y, depth + 1)
         y += 8
-        self.items.insert(0, ('frag', (kind, x0, x1, seps), top, y - top))
+        self.items.insert(0, ('frag', (kind, x0, x1, seps, des), top, y - top))
         return y + 8
 
     # ---- vẽ
     def draw(self, steps, fname, note):
         self.kinds = set()
+        self.dsteps = False
         y_end = self.run(steps, HH + 26)
         H = int(y_end + 24)
         s = Svg(W, H)
@@ -119,10 +125,13 @@ class Seq:
                   % (self.x[k], HH, self.x[k], H - 8))
         for kind, d, y, h in self.items:
             if kind == 'frag':
-                fk, x0, x1, seps = d
-                s.later.append('<rect x="%g" y="%g" width="%g" height="%g" rx="4" fill="none" stroke="#5d6a63" stroke-width="2"/>'
-                               % (x0, y, x1 - x0, h))
-                tw = len(fk) * 14 + 26
+                fk, x0, x1, seps, des = d
+                if des:
+                    s.add('<rect x="%g" y="%g" width="%g" height="%g" rx="4" fill="%s" opacity="0.75"/>' % (x0, y, x1 - x0, h, DES[0]))
+                    fk += ' · thiết kế'
+                s.later.append('<rect x="%g" y="%g" width="%g" height="%g" rx="4" fill="none" stroke="%s" stroke-width="2"%s/>'
+                               % (x0, y, x1 - x0, h, DES[1] if des else '#5d6a63', ' stroke-dasharray="12 7"' if des else ''))
+                tw = len(fk) * 12.5 + 26
                 s.add('<path d="M%g,%g h%g v20 l-10,12 h%g z" fill="#e9ecea" stroke="#5d6a63" stroke-width="2"/>'
                       % (x0, y, tw, -(tw - 10)))
                 s.text(x0 + 10, y + 24, fk, FS, 700, INK, 'start')
@@ -135,35 +144,43 @@ class Seq:
                     else:
                         s.add('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="#5d6a63" stroke-width="2" stroke-dasharray="10 6"/>'
                               % (x0, sp, x1, sp))
-            elif kind == 'self':
+            elif kind in ('self', 'dself'):
                 lane, txt = d
                 xl = self.x[lane]
+                dz = kind == 'dself'
                 ya, yb = y + 10, y + h - 8
-                s.add('<polyline points="%g,%g %g,%g %g,%g %g,%g" fill="none" stroke="%s" stroke-width="2.4" marker-end="url(#sq-f)"/>'
-                      % (xl, ya, xl + 44, ya, xl + 44, yb, xl + 4, yb, ARR))
+                s.add('<polyline points="%g,%g %g,%g %g,%g %g,%g" fill="none" stroke="%s" stroke-width="2.4"%s marker-end="url(#%s)"/>'
+                      % (xl, ya, xl + 44, ya, xl + 44, yb, xl + 4, yb, DES[1] if dz else ARR,
+                         ' stroke-dasharray="10 6"' if dz else '', 'sq-d' if dz else 'sq-f'))
                 lines = wrap(txt, SW, FS)
+                if dz:
+                    lw = max(len(ln) for ln in lines) * FS * 0.49 + 14
+                    s.add('<rect x="%g" y="%g" width="%g" height="%g" rx="4" fill="%s" stroke="%s" stroke-width="1.8" stroke-dasharray="8 5"/>'
+                          % (xl + 50, ya, lw, len(lines) * LH + 6, DES[0], DES[1]))
                 for j, ln in enumerate(lines):
-                    bg(s, xl + 52, ya + 2 + j * LH, ln, 400)
-                    s.text(xl + 56, ya + 20 + j * LH, ln, FS, 400, INK, 'start')
+                    if not dz:
+                        bg(s, xl + 52, ya + 2 + j * LH, ln, 400)
+                    s.text(xl + 56, ya + 20 + j * LH, ln, FS, 400, MUTED if dz else INK, 'start')
             else:
                 a, b, txt = d
                 xa, xb = self.x[a], self.x[b]
                 yy = y + h - 10
-                col = EVT if kind == 'evt' else (GREY if kind == 'ret' else ARR)
-                dash = ' stroke-dasharray="10 6"' if kind in ('evt', 'ret') else ''
-                mk = 'sq-o' if kind == 'ret' else ('sq-e' if kind == 'evt' else 'sq-f')
+                col = EVT if kind == 'evt' else (GREY if kind == 'ret' else (DES[1] if kind[0] == 'd' else ARR))
+                dash = ' stroke-dasharray="10 6"' if kind in ('evt', 'ret', 'dcall', 'dret') else ''
+                mk = 'sq-o' if kind in ('ret', 'dret') else ('sq-e' if kind == 'evt' else ('sq-d' if kind == 'dcall' else 'sq-f'))
                 s.add('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="2.4"%s marker-end="url(#%s)"/>'
                       % (xa, yy, xb - (4 if xb > xa else -4), yy, col, dash, mk))
                 wl = self.lab_w(a, b)
                 mid = min(max((xa + xb) / 2, wl / 2 + 4), W - wl / 2 - 4)
-                s.label(mid, yy, txt, wl, size=FS, color=EVT if kind == 'evt' else '#33413a', pos='above',
-                        italic=kind != 'call')
+                s.label(mid, yy, txt, wl, size=FS, color=EVT if kind == 'evt' else (MUTED if kind[0] == 'd' else '#33413a'),
+                        pos='above', italic=kind != 'call')
         s.add('<defs>'
               '<marker id="sq-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="%s"/></marker>'
               '<marker id="sq-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="%s"/></marker>'
               '<marker id="sq-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="%s" stroke-width="1.6"/></marker>'
-              '</defs>' % (ARR, EVT, GREY))
-        io.open(os.path.join(OUT, fname), 'w', encoding='utf-8').write(page('', '', s.svg(), legend(self.lanes, self.kinds), note))
+              '<marker id="sq-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="%s"/></marker>'
+              '</defs>' % (ARR, EVT, GREY, DES[1]))
+        io.open(os.path.join(OUT, fname), 'w', encoding='utf-8').write(page('', '', s.svg(), legend(self.lanes, self.kinds, self.dsteps), note))
         print('ok', fname, H)
 
 
@@ -178,20 +195,21 @@ def icon(color, dash=False, open_=False):
 FRAG = {'alt': 'alt: các nhánh loại trừ nhau', 'opt': 'opt: tùy chọn', 'loop': 'loop: lặp', 'par': 'par: chạy song song'}
 
 
-def legend(lanes, frags):
+def legend(lanes, frags, dsteps=False):
     kinds = {k for _, _, _, k in lanes}
     out = ('<span><i class="sw" style="background:%s;border-color:%s;border-radius:14px"></i>Người dùng, nhân sự</span>' % PERSON) + \
           ('<span><i class="sw" style="background:#fff;border-color:%s"></i>Mô-đun (màu theo khối)</span>' % BLK['gd'][1])
     if 'ext' in kinds:
         out += '<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống ngoài, dịch vụ AI</span>' % EXT
     if 'des' in kinds:
-        out += '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Hệ thống ngoài chỉ thiết kế</span>' % DES
+        out += '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Thành phần chỉ thiết kế hoặc sẽ hoàn thiện</span>' % DES
     return out + ('<span>%sGọi</span>' % icon(ARR)) + ('<span>%sTrả về</span>' % icon(GREY, True, True)) + \
         ('<span>%sSự kiện qua bus sự kiện</span>' % icon(EVT, True)) + \
+        ('<span>%sBước, khung nền xám nét đứt: thiết kế, sẽ hoàn thiện</span>' % icon(DES[1], True) if dsteps else '') + \
         ('<span>Khung %s</span>' % ' · '.join(FRAG[k] for k in ('alt', 'opt', 'loop', 'par') if k in frags) if frags else '')
 
 
-STEP_UP = 'Đơn từ 2.000.000 đ: bước xác thực nâng (sơ đồ riêng)'
+STEP_UP = 'Đơn từ 2.000.000 đ: bước xác thực nâng (thiết kế, sơ đồ riêng)'
 
 # ======================= 1. ĐẶT HÀNG VÀ THANH TOÁN ĐƠN LẺ (bản hiện thực) =======================
 Seq([('kh', 'Khách lẻ', 'ứng dụng mua hàng', 'person'), ('rt', 'Bán lẻ', 'retail', 'mod:gd'),
@@ -215,7 +233,7 @@ Seq([('kh', 'Khách lẻ', 'ứng dụng mua hàng', 'person'), ('rt', 'Bán l�
     ('frag', 'alt', [
         ('trả trước, khách thanh toán trong 15 phút', [
             ('call', 'kh', 'rt', 'Thanh toán đơn'),
-            ('self', 'rt', STEP_UP),
+            ('dself', 'rt', STEP_UP),
             ('call', 'rt', 'pm', 'Thu tiền (đơn, số tiền)'),
             ('call', 'pm', 'tt', 'Lệnh thanh toán (chờ 5 s, thử lại)'),
             ('ret', 'tt', 'pm', 'Kết quả'),
@@ -241,61 +259,61 @@ Seq([('kh', 'Khách lẻ, khách sỉ', 'ứng dụng mua hàng', 'person'), ('g
     ('call', 'kh', 'gd', 'Thanh toán đơn'),
     ('frag', 'opt', [
         ('đơn lẻ từ 2.000.000 đ, hoặc mọi đơn sỉ', [
-            ('call', 'gd', 'id', 'Yêu cầu bước nâng cho phiên và đơn này'),
+            ('dcall', 'gd', 'id', 'Yêu cầu bước nâng cho phiên và đơn này'),
             ('frag', 'alt', [
                 ('tài khoản đã bật TOTP', [
-                    ('ret', 'id', 'kh', 'Yêu cầu mã từ ứng dụng xác thực'),
+                    ('dret', 'id', 'kh', 'Yêu cầu mã từ ứng dụng xác thực'),
                 ]),
                 ('chưa bật TOTP', [
-                    ('call', 'id', 'em', 'Gửi mã dùng một lần'),
-                    ('ret', 'id', 'kh', 'Yêu cầu nhập mã vừa gửi qua email'),
+                    ('dcall', 'id', 'em', 'Gửi mã dùng một lần'),
+                    ('dret', 'id', 'kh', 'Yêu cầu nhập mã vừa gửi qua email'),
                 ]),
             ]),
-            ('call', 'kh', 'id', 'Nhập mã'),
-            ('self', 'id', 'Kiểm mã, đếm số lần sai; cấp kết quả xác thực ngắn hạn gắn phiên và đơn'),
-            ('ret', 'id', 'kh', 'Kết quả xác thực'),
-            ('call', 'kh', 'gd', 'Thanh toán đơn, kèm kết quả xác thực'),
-            ('call', 'gd', 'id', 'Kiểm: đúng phiên, đúng đơn, còn hạn, chưa dùng'),
-            ('ret', 'id', 'gd', 'Hợp lệ; đánh dấu đã dùng'),
+            ('dcall', 'kh', 'id', 'Nhập mã'),
+            ('dself', 'id', 'Kiểm mã, đếm số lần sai; cấp kết quả xác thực ngắn hạn gắn phiên và đơn'),
+            ('dret', 'id', 'kh', 'Kết quả xác thực'),
+            ('dcall', 'kh', 'gd', 'Thanh toán đơn, kèm kết quả xác thực'),
+            ('dcall', 'gd', 'id', 'Kiểm kết quả bước nâng: đúng phiên, đúng đơn, còn hạn, chưa dùng'),
+            ('dret', 'id', 'gd', 'Hợp lệ; đánh dấu đã dùng'),
         ]),
-    ]),
+    ], 'des'),
     ('call', 'gd', 'pm', 'Thu tiền (đơn, số tiền)'),
     ('ret', 'pm', 'gd', 'Kết quả thanh toán'),
     ('ret', 'gd', 'kh', 'Trạng thái đơn'),
 ], 'seq-buoc-nang.html',
-    'Kết quả xác thực sai phiên, sai đơn, hết hạn hoặc đã dùng thì giao dịch từ chối thanh toán và yêu cầu xác thực lại. Phần thu tiền giống sơ đồ đặt hàng.')
+    'Bước xác thực nâng: thiết kế, sẽ hoàn thiện. Kết quả xác thực sai phiên, sai đơn, hết hạn hoặc đã dùng thì từ chối thanh toán và yêu cầu xác thực lại. Phần thu tiền giống sơ đồ đặt hàng.')
 
 # ======================= 3. BÁN SỈ: RFQ, HỢP ĐỒNG, THANH TOÁN, GIAO MỘT ĐỢT =======================
 Seq([('ks', 'Khách sỉ', 'ứng dụng mua hàng', 'person'), ('ws', 'Bán sỉ', 'wholesale', 'mod:gd'),
      ('nc', 'Nhà cung cấp', 'ứng dụng mua hàng', 'person'), ('em', 'Dịch vụ email', 'SMTP', 'ext'),
-     ('pm', 'Thanh toán', 'payment', 'mod:gd'), ('tt', 'Cổng thanh toán', 'bản giả lập', 'ext')]).draw([
-    ('call', 'ks', 'ws', 'Gửi RFQ: sản phẩm, số lượng, ngày cần'),
-    ('self', 'ws', 'Kiểm nhận bán sỉ, MOQ theo bảng giá bậc, ngày cần'),
+     ('pm', 'Thanh toán', 'payment', 'mod:gd')]).draw([
+    ('call', 'ks', 'ws', 'Gửi RFQ: sản phẩm, lượng, ngày'),
+    ('self', 'ws', 'Kiểm MOQ theo bảng giá bậc, ngày cần'),
     ('frag', 'alt', [
         ('dưới MOQ', [
             ('ret', 'ws', 'ks', 'Từ chối, nêu lượng tối thiểu'),
         ]),
         ('đạt MOQ', [
-            ('call', 'nc', 'ws', 'Gửi báo giá một lượt: giá, số lượng, ngày giao'),
-            ('call', 'ks', 'ws', 'Chấp nhận báo giá (từ chối thì RFQ đóng)'),
-            ('self', 'ws', 'Sinh hợp đồng từ mẫu chuẩn, tính mã băm SHA-256'),
-            ('frag', 'loop', [
-                ('mỗi bên một lần: khách sỉ, rồi nhà cung cấp', [
-                    ('call', 'ks', 'ws', 'Xin mã xác nhận giao kết'),
-                    ('call', 'ws', 'em', 'Gửi mã dùng một lần'),
-                    ('call', 'ks', 'ws', 'Nhập mã'),
-                    ('self', 'ws', 'Ghi xác nhận: tài khoản, thời điểm, mã băm'),
-                ]),
-            ]),
-            ('call', 'ks', 'ws', 'Thanh toán toàn bộ giá trị hợp đồng'),
-            ('self', 'ws', 'Bước xác thực nâng (sơ đồ riêng)'),
-            ('call', 'ws', 'pm', 'Thu tiền'),
-            ('call', 'pm', 'tt', 'Lệnh thanh toán'),
-            ('ret', 'tt', 'pm', 'Kết quả'),
+            ('call', 'nc', 'ws', 'Báo giá một lượt: giá, lượng, ngày'),
+            ('call', 'ks', 'ws', 'Chấp nhận báo giá (hoặc từ chối)'),
+            ('self', 'ws', 'Sinh hợp đồng từ mẫu, băm SHA-256'),
+            ('call', 'ks', 'ws', 'Khách sỉ xin mã giao kết'),
+            ('call', 'ws', 'em', 'Gửi mã dùng một lần'),
+            ('ret', 'em', 'ks', 'Mã qua email'),
+            ('call', 'ks', 'ws', 'Nhập mã'),
+            ('self', 'ws', 'Ghi xác nhận khách sỉ (thời điểm, băm)'),
+            ('call', 'nc', 'ws', 'Nhà cung cấp xin mã giao kết'),
+            ('call', 'ws', 'em', 'Gửi mã dùng một lần'),
+            ('ret', 'em', 'nc', 'Mã qua email'),
+            ('call', 'nc', 'ws', 'Nhập mã'),
+            ('self', 'ws', 'Ghi xác nhận nhà cung cấp; đủ hai bên thì hợp đồng có hiệu lực'),
+            ('call', 'ks', 'ws', 'Thanh toán toàn bộ hợp đồng'),
+            ('dself', 'ws', 'Bước xác thực nâng (thiết kế)'),
+            ('call', 'ws', 'pm', 'Thu tiền qua cổng giả lập, như đơn lẻ'),
             ('ret', 'pm', 'ws', 'Thành công'),
             ('self', 'ws', 'Lập đơn sỉ giao một đợt, "chờ giao"'),
             ('call', 'nc', 'ws', 'Xuất kho, giao hàng'),
-            ('call', 'ks', 'ws', 'Xác nhận nhận hàng, ghi số lượng không nhận'),
+            ('call', 'ks', 'ws', 'Nhận hàng, ghi lượng không nhận'),
             ('self', 'ws', 'Hoàn tất; lập đối soát hoa hồng'),
         ]),
     ]),
@@ -347,43 +365,43 @@ Seq([('kh', 'Khách', 'ứng dụng mua hàng', 'person'), ('cs', 'Sản phẩm,
 
 # ======================= 5. VÒNG TỰ BỔ SUNG TỪ ĐIỂN (FR12.4) =======================
 Seq([('kh', 'Khách', 'ứng dụng mua hàng', 'person'), ('tk', 'Tìm kiếm', 'catalog', 'mod:cung'),
-     ('td', 'Từ điển tự bổ sung', 'catalog', 'mod:cung'), ('ai', 'Dịch vụ AI', 'BGE-M3', 'ext'),
+     ('td', 'Từ điển tự bổ sung', 'thiết kế', 'des'), ('ai', 'Dịch vụ AI', 'BGE-M3', 'ext'),
      ('op', 'Vận hành', 'operations', 'mod:vh'), ('nv', 'Vận hành, quản trị', 'ứng dụng nội bộ', 'staff')]).draw([
     ('call', 'kh', 'tk', 'Tìm kiếm'),
     ('ret', 'tk', 'kh', 'Kết quả (sơ đồ tìm kiếm lai)'),
     ('frag', 'opt', [
         ('công tắc bật, không phải lượt chạy bộ đo', [
-            ('call', 'tk', 'td', 'Ghi câu đã chuẩn hóa, số kết quả, thời điểm; không ghi tài khoản'),
+            ('dcall', 'tk', 'td', 'Ghi câu đã chuẩn hóa, số kết quả, thời điểm; không ghi tài khoản'),
         ]),
     ]),
     ('frag', 'loop', [
         ('định kỳ, hoặc quản trị viên bấm chạy ngay', [
             ('self', 'td', 'Gom câu lặp nhiều lần mà rỗng hoặc ít kết quả'),
-            ('call', 'td', 'ai', 'Nhúng các câu ứng viên'),
+            ('dcall', 'td', 'ai', 'Nhúng các câu ứng viên'),
             ('frag', 'alt', [
                 ('dịch vụ AI không phản hồi', [
-                    ('call', 'td', 'op', 'Cảnh báo: dịch vụ AI không phản hồi'),
+                    ('dcall', 'td', 'op', 'Cảnh báo: dịch vụ AI không phản hồi'),
                 ]),
                 ('có vector', [
-                    ('ret', 'ai', 'td', 'Vector câu ứng viên'),
+                    ('dret', 'ai', 'td', 'Vector câu ứng viên'),
                     ('self', 'td', 'So với vector sản phẩm: danh mục của láng giềng gần thành đề xuất'),
                     ('self', 'td', 'Kiểm ràng buộc: cosine, tần suất, hạn mức ngày, danh sách chặn, không trùng'),
                     ('frag', 'alt', [
                         ('qua đủ', [('self', 'td', 'Thêm vào từ điển, ghi lịch sử để gỡ lại được')]),
                         ('bị loại', [('self', 'td', 'Ghi đề xuất kèm lý do')]),
-                        ('vượt hạn mức ngày', [('call', 'td', 'op', 'Cảnh báo: đề xuất vượt hạn mức')]),
+                        ('vượt hạn mức ngày', [('dcall', 'td', 'op', 'Cảnh báo: đề xuất vượt hạn mức')]),
                     ]),
                 ]),
             ]),
             ('frag', 'opt', [
-                ('tỷ lệ truy vấn rỗng tăng đột biến', [('call', 'td', 'op', 'Cảnh báo bất thường')]),
+                ('tỷ lệ truy vấn rỗng tăng đột biến', [('dcall', 'td', 'op', 'Cảnh báo bất thường')]),
             ]),
         ]),
     ]),
-    ('call', 'nv', 'op', 'Xem cảnh báo, lịch sử thay đổi; gỡ khái niệm sai'),
-    ('call', 'nv', 'td', 'Quản trị viên: sửa danh sách chặn, bật hoặc tắt công tắc'),
+    ('dcall', 'nv', 'op', 'Xem cảnh báo tìm kiếm, lịch sử thay đổi; gỡ khái niệm sai'),
+    ('dcall', 'nv', 'td', 'Quản trị viên: sửa danh sách chặn, bật hoặc tắt công tắc'),
 ], 'seq-tu-dien.html',
-    'Công tắc tắt: ngừng ghi nhật ký và ngừng tự áp dụng; tìm kiếm chỉ dùng từ điển gốc. Ngưỡng và hạn mức là cấu hình của bản cài đặt.')
+    'Vòng tự bổ sung và cảnh báo: thiết kế, sẽ hoàn thiện. Công tắc tắt: ngừng ghi nhật ký và ngừng tự áp dụng; tìm kiếm chỉ dùng từ điển gốc. Ngưỡng và hạn mức là cấu hình của bản cài đặt.')
 
 # ======================= 6. KẾT NỐI THẬT VNPAY VÀ GHN (chỉ thiết kế) =======================
 Seq([('kh', 'Khách lẻ', 'ứng dụng mua hàng', 'person'), ('pm', 'Thanh toán', 'payment', 'mod:gd'),

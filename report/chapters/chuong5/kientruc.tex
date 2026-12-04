@@ -97,7 +97,7 @@ Vận hành & \texttt{operations} (FR10) & Quyết định duyệt, khóa, thu h
 \subsection{Thiết kế sitemap}
 \label{sec:sitemap}
 
-Sitemap thể hiện tổ chức trang theo cấp bậc~\cite{nngroup_sitemap}, bắc cầu giữa use case (người dùng làm được gì) và thiết kế giao diện; Hình~\ref{fig:sitemap} trình bày hai cấp đầu. Ứng dụng mua hàng có bốn khu theo luồng nghiệp vụ (công khai kèm đăng ký, đăng nhập; khách lẻ; khách sỉ; nhà cung cấp), trục bán lẻ đi trọn từ tìm kiếm, chi tiết, giỏ, thanh toán tới đơn hàng, đổi trả, đánh giá. Ứng dụng nội bộ có sáu mục theo vai trò, mỗi người chỉ thấy mục của vai trò mình. Không có trang tin nhắn chung: đổi trả xử lý ngay trên yêu cầu, còn trao đổi theo đơn (FR9.1) là \emph{hướng phát triển} nên không vẽ. Trang chỉ thiết kế vẽ xám nét đứt. Sitemap độc lập framework: khi hiện thực, mỗi khu ứng với một nhóm route có bố cục và kiểm tra đăng nhập riêng.
+Sitemap thể hiện tổ chức trang theo cấp bậc~\cite{nngroup_sitemap}, bắc cầu giữa use case (người dùng làm được gì) và thiết kế giao diện; Hình~\ref{fig:sitemap} trình bày hai cấp đầu. Ứng dụng mua hàng có bốn khu theo luồng nghiệp vụ (công khai kèm đăng ký, đăng nhập; khách lẻ; khách sỉ; nhà cung cấp), trục bán lẻ đi trọn từ tìm kiếm, chi tiết, giỏ, thanh toán tới đơn hàng, đổi trả, đánh giá. Ứng dụng nội bộ có sáu mục theo vai trò, mỗi người chỉ thấy mục của vai trò mình. Không có trang tin nhắn chung: đổi trả xử lý ngay trên yêu cầu, còn trao đổi theo đơn (FR9.1) là \emph{hướng phát triển} nên không vẽ. Trang chỉ thiết kế (dự báo giá, bảng giám sát tồn kho và giao hàng FR10.5) vẽ xám nét đứt. Sitemap độc lập framework: khi hiện thực, mỗi khu ứng với một nhóm route có bố cục và kiểm tra đăng nhập riêng.
 
 \begin{figure}[!htbp]
 \centering
@@ -111,7 +111,7 @@ Sitemap thể hiện tổ chức trang theo cấp bậc~\cite{nngroup_sitemap}, 
 \subsection{Thiết kế lược đồ tuần tự}
 \label{subsec:tuantu}
 
-Lược đồ tuần tự đi sâu hơn ở mức mô-đun: tách lời gọi khỏi giá trị trả về, vẽ nhánh loại trừ bằng khung \texttt{alt}, nhánh tùy chọn bằng \texttt{opt}, lặp bằng \texttt{loop}, chạy song song bằng \texttt{par}. Mỗi đường đời là một mô-đun của Bảng~\ref{tab:module-io}, một thành phần bên trong mô-đun, người dùng hoặc hệ thống bên ngoài; sự kiện qua bus sự kiện vẽ nét đứt màu tím, hệ thống bên ngoài chỉ thiết kế vẽ viền xám nét đứt. Sáu lược đồ được chọn: hai luồng giao dịch có nhiều mô-đun phối hợp nhất (đơn lẻ, đơn sỉ), bước xác thực nâng dùng chung cho cả hai, hai luồng tìm kiếm và kết nối thật với cổng thanh toán, đơn vị vận chuyển.
+Lược đồ tuần tự đi sâu hơn ở mức mô-đun: tách lời gọi khỏi giá trị trả về, vẽ nhánh loại trừ bằng khung \texttt{alt}, nhánh tùy chọn bằng \texttt{opt}, lặp bằng \texttt{loop}, chạy song song bằng \texttt{par}. Mỗi đường đời là một mô-đun của Bảng~\ref{tab:module-io}, một thành phần bên trong mô-đun, người dùng hoặc hệ thống bên ngoài; sự kiện qua bus sự kiện vẽ nét đứt màu tím, hệ thống, bước hay khung chỉ thiết kế hoặc sẽ hoàn thiện vẽ nền xám, viền nét đứt. Sáu lược đồ được chọn: hai luồng giao dịch có nhiều mô-đun phối hợp nhất (đơn lẻ, đơn sỉ), bước xác thực nâng dùng chung cho cả hai, hai luồng tìm kiếm và kết nối thật với cổng thanh toán, đơn vị vận chuyển.
 
 Hình~\ref{fig:seq-dat-hang} là luồng đặt hàng và thanh toán đơn lẻ. Mô-đun tồn kho giữ chỗ cả đơn hoặc không giữ gì: chọn dòng tồn theo hạn dùng gần nhất, khóa dòng rồi mới ghi giữ chỗ, nên hai đơn đến cùng lúc không bán vượt phần hàng cuối. Đơn COD đủ điều kiện được trừ tồn ngay, đơn trả trước được giữ chỗ 15 phút. Khi khách thanh toán, mô-đun thanh toán gọi cổng qua lớp tích hợp có thời gian chờ 5 giây và thử lại khi hết giờ, đồng thời ghi giao dịch theo đơn để một đơn không bị thu hai lần; chỉ khi có kết quả thành công, mô-đun bán lẻ mới đổi giữ chỗ thành trừ tồn. Quá 15 phút chưa thanh toán thì đơn tự hủy và nhả giữ chỗ. Như vậy mọi lời gọi cần kết quả ngay (giữ chỗ, thu tiền, trừ tồn) nằm trên đường xử lý của khách, còn thông báo đi qua sự kiện.
 
@@ -131,7 +131,7 @@ Hình~\ref{fig:seq-dat-hang} là luồng đặt hàng và thanh toán đơn lẻ
 \begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/seq-buoc-nang.png}
 \end{adjustbox}
-\caption{Lược đồ tuần tự bước xác thực nâng khi thanh toán}
+\caption{Lược đồ tuần tự bước xác thực nâng khi thanh toán (thiết kế, sẽ hoàn thiện)}
 \label{fig:seq-buoc-nang}
 \end{figure}
 
@@ -157,14 +157,14 @@ Hình~\ref{fig:seq-tim-kiem} bổ sung cho Hình~\ref{fig:ai-timkiem}: hình đ�
 \label{fig:seq-tim-kiem}
 \end{figure}
 
-Hình~\ref{fig:seq-tu-dien} là vòng tự bổ sung từ điển (FR12.4, mục~\ref{subsec:ai-tudien}) ở mức tương tác. Khi công tắc đang bật, mỗi lần tìm, mô-đun sản phẩm ghi câu đã chuẩn hóa và số kết quả vào nhật ký ẩn danh; lượt chạy bộ đo không được ghi. Định kỳ hoặc khi quản trị viên bấm chạy ngay, hệ thống gom các câu lặp lại mà ít kết quả, nhờ dịch vụ AI nhúng, so với vector sản phẩm để đề xuất danh mục, rồi kiểm năm ràng buộc trước khi tự thêm vào từ điển. Ba tình huống bất thường (dịch vụ AI không phản hồi, đề xuất vượt hạn mức ngày, tỷ lệ truy vấn rỗng tăng đột biến) thành cảnh báo trên bảng giám sát của nhân viên vận hành (FR10.5); quản trị viên giữ danh sách chặn và công tắc tắt.
+Hình~\ref{fig:seq-tu-dien} là vòng tự bổ sung từ điển (FR12.4, mục~\ref{subsec:ai-tudien}) ở mức tương tác. Khi công tắc đang bật, mỗi lần tìm, mô-đun sản phẩm ghi câu đã chuẩn hóa và số kết quả vào nhật ký ẩn danh; lượt chạy bộ đo không được ghi. Định kỳ hoặc khi quản trị viên bấm chạy ngay, hệ thống gom các câu lặp lại mà ít kết quả, nhờ dịch vụ AI nhúng, so với vector sản phẩm để đề xuất danh mục, rồi kiểm năm ràng buộc trước khi tự thêm vào từ điển. Ba tình huống bất thường (dịch vụ AI không phản hồi, đề xuất vượt hạn mức ngày, tỷ lệ truy vấn rỗng tăng đột biến) thành cảnh báo trên trang cảnh báo tìm kiếm của nhân viên vận hành (FR12.4); bảng giám sát tồn kho và giao hàng chung (FR10.5) chỉ thiết kế. Quản trị viên giữ danh sách chặn và công tắc tắt.
 
 \begin{figure}[!htbp]
 \centering
 \begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/seq-tu-dien.png}
 \end{adjustbox}
-\caption{Lược đồ tuần tự vòng tự bổ sung từ điển tìm kiếm}
+\caption{Lược đồ tuần tự vòng tự bổ sung từ điển tìm kiếm (thiết kế, sẽ hoàn thiện)}
 \label{fig:seq-tu-dien}
 \end{figure}
 

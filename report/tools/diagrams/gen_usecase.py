@@ -279,17 +279,17 @@ def wholesale():
     mains = [('m0', 'Xem giá sỉ theo MOQ', 'n'), ('m1', 'Gửi yêu cầu báo giá (RFQ)', 'n'),
              ('m2', 'Nhận báo giá của nhà cung cấp', 'n'), ('m3', 'Chốt báo giá, giao kết hợp đồng', 'n'),
              ('m4', 'Theo dõi, nhận đơn sỉ một đợt', 'n'), ('m5', 'Thanh toán đơn sỉ', 'n'),
-             ('m6', 'Nộp ký quỹ', 'd'), ('m7', 'Khiếu nại đơn sỉ', 'n'), ('m8', 'Giao nhận nhiều đợt', 'd'),
+             ('m7', 'Khiếu nại đơn sỉ', 'n'),
              ('m9', 'Nộp hồ sơ doanh nghiệp (MST, GPKD)', 'n')]
     sides = {'s1': (1, 'Kiểm tra đạt MOQ', 'n'), 's4': (4, 'Xác nhận giao kết bằng OTP', 'n')}
     deps = [('m1', 's1', 'include'), ('m3', 's4', 'include')]
-    left = [('si', 'Khách sỉ', ['m%d' % i for i in range(10)], False, 3.9, False)]
+    left = [('si', 'Khách sỉ', ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm7', 'm9'], False, 3.9, False)]
     right = [('ncc', 'Nhà cung cấp', ['m2', 'm3'], False, 1.8, False),
-             ('tt', 'Cổng thanh toán', ['m5', 'm6'], True, 5.0, False),
+             ('tt', 'Cổng thanh toán', ['m5'], True, 5.0, False),
              ('ops', 'Nhân viên vận hành', ['m7'], False, 7.0, False),
              ('mod', 'Kiểm duyệt viên', ['m9'], False, 9.0, False)]
     run_detail('usecase-nguoi-mua-si.html', 10.6, PK['B'][1], mains, sides, deps, left, right,
-               note='Luồng bán sỉ 3P tối giản: một vòng báo giá (chấp nhận hoặc từ chối), giao một đợt, thanh toán thường. Nhà cung cấp là actor chính cùng khách sỉ ở bước báo giá và giao kết.')
+               note='Luồng bán sỉ 3P tối giản: một vòng báo giá (chấp nhận hoặc từ chối), giao một đợt, thanh toán toàn bộ sau khi ký; ký quỹ và giao nhiều đợt đã bỏ. Nhà cung cấp là actor chính cùng khách sỉ ở bước báo giá và giao kết.')
 
 
 def internal_supply():
