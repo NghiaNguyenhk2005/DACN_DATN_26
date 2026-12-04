@@ -94,7 +94,7 @@ TC-42 & FR6.2--FR6.4, FR7.4 & Gửi yêu cầu, nhà cung cấp báo giá một 
 TC-43 & FR6.2 & Khách sỉ từ chối báo giá & Yêu cầu đóng & Jest: search-cert-wholesale & Đạt \\
 \rowcolor{tblheadbg}
 \multicolumn{6}{l}{\textbf{Ba tính năng AI và từ điển tự bổ sung (FR12)}} \\
-TC-44 & FR12.3 & Chạy 54 câu truy vấn gán nhãn tay (bộ chính 36 câu và bộ 18 câu giữ riêng), so với tìm từ khóa & nDCG@10 hơn từ khóa tối thiểu 15\%, Recall@10 không thấp hơn & Jest: ai-eval (cần dịch vụ AI thật) & Đạt \\
+TC-44 & FR12.3 & Chạy 66 câu truy vấn gán nhãn tay (bộ dev 36 câu; bộ test gồm 18 câu giữ riêng và 12 câu mở rộng), so với tìm từ khóa & nDCG@10 hơn từ khóa tối thiểu 15\%, Recall@10 không thấp hơn & Jest: ai-eval (cần dịch vụ AI thật) & Đạt \\
 TC-45 & FR12.3 & Đo thời gian tìm kiếm với câu chưa có trong bộ nhớ đệm & p95 dưới 1 giây & Jest: ai-eval & Đạt \\
 TC-46 & FR12.3 & Dịch vụ AI chưa cấu hình, lỗi từ đầu, hoặc lỗi giữa chừng & Tìm kiếm và trang sản phẩm vẫn trả 200, lùi về từ điển khái niệm & Jest: vector-search & Đạt \\
 TC-47 & FR12.3 & Sản phẩm đổi mô tả, phát \texttt{ProductChanged} & Vector được nhúng lại, không chặn bên phát & Jest: vector-search & Đạt \\
@@ -122,8 +122,8 @@ TC-59 & NFR3 & Khởi động production với khóa JWT ngắn; thiếu SMTP; C
 TC-60 & NFR3 & Token sai: cắt chữ ký, \texttt{alg: none}, ký bằng thuật toán khác, sai issuer hoặc audience & 401 kèm \texttt{WWW-Authenticate} & Hộp đen: security & Chưa chạy lại \\
 TC-61 & NFR3 & Xem header của API và cấu hình production & Chống sniff và nhúng khung, không cache, HSTS; Swagger và \texttt{/dev/reset} đóng & Hộp đen: security & Chưa chạy lại \\
 TC-62 & NFR3.1 & Khách A đọc, thanh toán, hủy đơn của khách B & 404 (không lộ đơn tồn tại) & Jest: retail-checkout; hộp đen: security & Đạt \\
-TC-63 & NFR1.1 & Tải tăng dần đến 100 người dùng đồng thời duyệt và tìm & p95 dưới 2 giây, lỗi dưới 1\%, trung vị dưới 3 giây & k6: browse & Đạt (bản bộ nhớ) \\
-TC-64 & NFR1.2, NFR4.1 & 3 lượt, mỗi lượt 50 vòng, mỗi vòng 50 người mua cùng đặt trên một dòng tồn 8 đơn vị & Số đơn nhận không vượt tồn; vượt tồn bằng 0 & k6: oversell & Đạt (bản bộ nhớ) \\
+TC-63 & NFR1.1 & Tải ở các mức 25, 50, 100 và 200 người dùng đồng thời duyệt và tìm, mỗi mức ba lượt & p95 dưới 2 giây, lỗi dưới 1\%, trung vị dưới 3 giây & k6: browse & Đạt (danh mục trong bộ nhớ, tồn kho trên PostgreSQL) \\
+TC-64 & NFR1.2, NFR4.1 & 3 lượt, mỗi lượt 50 vòng, mỗi vòng 50 người mua cùng đặt trên một dòng tồn 8 đơn vị & Số đơn nhận không vượt tồn; vượt tồn bằng 0 & k6: oversell & Đạt (tồn kho trên PostgreSQL) \\
 TC-65 & NFR1.1, NFR1.2 & Chạy lại hai kịch bản k6 với tồn kho trên PostgreSQL 17 (khóa dòng \texttt{FOR UPDATE}); danh mục, giỏ, đơn vẫn ở bộ nhớ & Đạt cùng ngưỡng của TC-63 và TC-64 & k6: browse, oversell & Đạt (hỗn hợp) \\
 TC-66 & NFR7.1 & Cổng thanh toán giả lập chậm hơn 5 giây & Hết thời gian chờ, thử lại tối đa 2 lần có giãn cách & Jest: payment-lifecycle & Đạt \\
 TC-67 & NFR7.2 & Mở các màn chính ở điện thoại, máy tính bảng, máy tính và hai trình duyệt & Không vỡ bố cục, không cuộn ngang & Thủ công & Chưa chạy \\

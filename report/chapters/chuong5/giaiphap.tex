@@ -142,8 +142,7 @@ API embedding thương mại \parencite{openai2024embeddings} & Đa ngôn ngữ,
 \end{longtable}
 \endgroup
 
-BGE-M3 được chọn vì đáp ứng đủ các tiêu chí cùng lúc: đã được huấn luyện cho bài toán truy hồi trên hơn 100 ngôn ngữ, có tiếng Việt; nhận văn bản dài nên không phải cắt mô tả sản phẩm; mã nguồn mở nên chạy cục bộ, không tốn phí và không đưa dữ liệu ra ngoài. Trên máy demo, mô hình chạy bằng CPU chiếm khoảng 2,2~GB bộ nhớ, chấp nhận được với một dịch vụ riêng. Multilingual-E5 gần nhất về chất lượng nhưng giới hạn 512 token và bắt buộc gắn tiền tố cho câu tìm và văn bản, nên được giữ làm đối chứng khi đo.
-% SO-DO: nDCG@10, Recall@10 của Multilingual-E5 trên cùng bộ câu tìm (Ch.7 nêu là đối chứng); nếu không đo thì sửa câu trên và Ch.7.
+BGE-M3 được chọn vì đáp ứng đủ các tiêu chí cùng lúc: đã được huấn luyện cho bài toán truy hồi trên hơn 100 ngôn ngữ, có tiếng Việt; nhận văn bản dài nên không phải cắt mô tả sản phẩm; mã nguồn mở nên chạy cục bộ, không tốn phí và không đưa dữ liệu ra ngoài. Trên máy demo, mô hình chạy bằng CPU chiếm khoảng 2,2~GB bộ nhớ, chấp nhận được với một dịch vụ riêng. Multilingual-E5 gần nhất về chất lượng nhưng giới hạn 512 token và bắt buộc gắn tiền tố cho câu tìm và văn bản, nên được giữ làm đối chứng khi đo. Khi đo trên cùng bộ câu, Multilingual-E5 xếp hạng nhỉnh hơn ở ngưỡng tương đồng 0,45 nhưng không chặn được câu ngoài danh mục nào, còn nâng ngưỡng để chặn thì phần vector gần như mất tác dụng (Bảng~\ref{tab:ketquaE5}).
 XLM-RoBERTa gốc chỉ là nền: chưa được huấn luyện để hai câu cùng nghĩa có vector gần nhau, nên muốn dùng phải tự tinh chỉnh, mà nhóm không có dữ liệu gán nhãn đủ lớn. API thương mại bị loại vì chi phí lặp lại theo lượt gọi và vì câu tìm của người dùng phải gửi ra dịch vụ bên ngoài. Thông số chi tiết của các mô hình ở Phụ lục~F; kiến trúc và cách huấn luyện BGE-M3 ở Phụ lục~J.
 
 % ---------------------------------------------------------------------------

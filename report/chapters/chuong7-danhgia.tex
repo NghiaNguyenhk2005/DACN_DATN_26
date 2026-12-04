@@ -123,7 +123,7 @@ p95 yêu cầu tạo đơn (ms) & 399,9 & 372,5 & 382,3 \\
 \noindent\textbf{Phân quyền và bảo mật.} Quyền của mỗi thao tác API được khai báo ngay trong đặc tả OpenAPI, và một lớp bảo vệ chung đọc đặc tả để quyết định: thao tác công khai cho qua, thao tác cần đăng nhập trả 401 khi thiếu hoặc sai token, thao tác giới hạn theo vai trả 403 khi vai trò không nằm trong danh sách, còn đường dẫn không có trong đặc tả bị từ chối. Đặc tả hiện có 60 thao tác: 13 công khai, 42 giới hạn theo vai, 5 chỉ cần đăng nhập. Vì quyền và tài liệu API cùng một nguồn, mọi thao tác máy chủ phục vụ đều có trong tài liệu OpenAPI (NFR5.2). Những gì đã kiểm bằng ca tự động:
 \begin{itemize}
     \item \textbf{Phân quyền theo vai (NFR3.1):} gọi khu nhà cung cấp không có token, sai vai trò, xem lô của người khác; khách A đọc, thanh toán, hủy đơn của khách B; người mua gọi API nội bộ (TC-22, TC-57, TC-62): đều bị chặn đúng mã.
-    \item \textbf{Xác thực (FR1.2, NFR3.5):} mã dùng một lần hết hạn sau 10 phút, dùng lại bị từ chối, sai 5 lần thì khóa; gửi mã quá số lần cho phép và gọi dồn vào khu đăng nhập bị chặn 429 (TC-02--TC-04, TC-58). Đăng nhập bằng mã một lần nên hệ thống không lưu mật khẩu; yêu cầu băm mật khẩu (NFR3.3) không phát sinh ở bản hiện thực.
+    \item \textbf{Xác thực (FR1.2, NFR3.5):} mã dùng một lần hết hạn sau 10 phút, dùng lại bị từ chối, mỗi mã sai 5 lần thì hủy, sai 10 lần trong 15 phút thì tạm khóa đăng nhập bằng email đó; gửi mã quá số lần cho phép và gọi dồn vào khu đăng nhập bị chặn 429 (TC-02--TC-04, TC-58). Đăng nhập bằng mã một lần nên hệ thống không lưu mật khẩu; yêu cầu băm mật khẩu (NFR3.3) không phát sinh ở bản hiện thực.
     \item \textbf{Cấu hình:} máy chủ từ chối khởi động ở chế độ production với khóa ký token yếu, thiếu cấu hình gửi thư hoặc CORS mở cho mọi nguồn (TC-59).
     \item \textbf{Khóa dòng:} tranh chấp tồn ở trên (NFR4.1).
 \end{itemize}
@@ -371,7 +371,7 @@ NFR2.2 & Máy chủ không giữ phiên trong bộ nhớ & Chỉ thiết kế \\
 NFR3.1 & Sai vai trò trả 403, truy cập dữ liệu người khác bị chặn (TC-22, TC-57, TC-62); bộ hộp đen chưa chạy lại & Đạt \\
 NFR3.2 & Khóa TOTP lưu mã hóa; dữ liệu định danh eKYC chưa lưu ở bản hiện thực & Chưa đo \\
 NFR3.3 & Đăng nhập bằng mã một lần, không lưu mật khẩu & Không phát sinh \\
-NFR3.5 & Khóa sau 5 lần sai, giới hạn gửi mã và gọi khu đăng nhập (TC-03, TC-04, TC-58) & Đạt \\
+NFR3.5 & Hủy mã sau 5 lần sai, tạm khóa sau 10 lần sai trong 15 phút, giới hạn gửi mã và gọi khu đăng nhập (TC-03, TC-04, TC-58) & Đạt \\
 NFR3.6 & Có mã, ca thủ công TC-07 chưa chạy & Chưa đo \\
 NFR3.7 & Sẽ hoàn thiện trước bảo vệ & Chưa đo \\
 NFR4.2 & Chưa thử khôi phục từ bản sao lưu & Chưa đo \\

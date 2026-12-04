@@ -85,7 +85,7 @@ Mười quy trình dưới đây ghi tác nhân, điều kiện chuyển bước
 \begin{itemize}
     \item \emph{Luồng chính:} nhà cung cấp đăng ký, nhập định danh (CCCD, hoặc mã số thuế với hợp tác xã), thông tin trang trại và loại người bán cho nghĩa vụ thuế (FR2.4); xác thực OTP qua email; làm eKYC bằng ảnh giấy tờ và chân dung (FR1.4); tải chứng nhận VietGAP, GlobalGAP, hữu cơ, OCOP, HACCP kèm mã số, cơ quan cấp, ngày hết hạn.
     \item \emph{Kiểm duyệt ba tầng:} hệ thống kiểm định dạng mã vùng trồng; kiểm duyệt viên đối chiếu mã với cổng công bố của Bộ Nông nghiệp và Môi trường; giấy chứng nhận được duyệt hồ sơ thủ công. eKYC đạt thì tài khoản ``Đã xác thực'' và được đăng bán; không đạt thì nhận lý do và hướng dẫn bổ sung.
-    \item \emph{Quy tắc, ngoại lệ:} nhập sai OTP quá 5 lần thì khóa 30 phút; chứng nhận hết hạn thì nhãn trên sản phẩm bị ẩn (sản phẩm không bị gỡ); chứng nhận giả thì khóa vĩnh viễn, không đăng ký lại bằng cùng định danh.
+    \item \emph{Quy tắc, ngoại lệ:} mỗi mã OTP chỉ được nhập sai 5 lần, sau đó phải xin mã mới; sai tổng cộng 10 lần trong 15 phút với cùng một email thì đăng nhập bằng email đó bị tạm khóa tới khi hết khoảng 15 phút; chứng nhận hết hạn thì nhãn trên sản phẩm bị ẩn (sản phẩm không bị gỡ); chứng nhận giả thì khóa vĩnh viễn, không đăng ký lại bằng cùng định danh.
 \end{itemize}
 
 \noindent\textbf{2. Đăng và kiểm duyệt sản phẩm, sinh mã QR.}

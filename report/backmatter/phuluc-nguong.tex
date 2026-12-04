@@ -57,8 +57,8 @@ Rà soát cơ sở dữ liệu xác nhận không có trường dữ liệu đ�
 Bcrypt với hệ số chi phí (cost factor) tối thiểu 10, hoặc Argon2id với tham số khuyến nghị tương đương. &
 Cân bằng giữa hai nhu cầu đối lập của cùng một nhóm người dùng: nhà cung cấp đăng nhập trên thiết bị yếu nên không chịu được thời gian băm quá lâu, nhưng cũng chính họ là nhóm dễ đặt mật khẩu đơn giản nhất nên cần chi phí băm đủ lớn để cản trở tấn công dò mật khẩu ngoại tuyến. Cost factor 10 là mức khuyến nghị phổ biến đáp ứng được cả hai. \\
 \textbf{NFR3.5} &
-Khóa tạm thời tài khoản trong 30 phút sau tối đa 5 lần đăng nhập/xác thực sai liên tiếp. &
-Thống nhất với ngưỡng đã áp dụng cho luồng xác thực OTP tại mục~\ref{sec:quytrinhnghiepvu} (Đăng ký và xác thực nhà cung cấp), vừa hạn chế dò mật khẩu tự động vừa không gây phiền hà cho người dùng nhập nhầm. \\
+Giới hạn nhập sai mã xác thực: mỗi mã OTP chỉ được nhập sai 5 lần, sau đó phải xin mã mới; sai tổng cộng 10 lần trong 15 phút với cùng một email thì đăng nhập bằng email đó bị tạm khóa tới khi hết khoảng 15 phút. &
+Thống nhất với ngưỡng đã áp dụng cho luồng xác thực OTP tại mục~\ref{sec:quytrinhnghiepvu} (Đăng ký và xác thực nhà cung cấp), vừa hạn chế dò mã tự động vừa không gây phiền hà cho người dùng nhập nhầm. \\
 \textbf{NFR4.1} &
 0 trường hợp sai lệch số liệu tồn kho/số dư phát hiện được qua kiểm thử giao dịch đồng thời (liên hệ NFR1.2). &
 Đây là yêu cầu toàn vẹn dữ liệu tài chính/tồn kho, không tồn tại mức ``sai số nhỏ chấp nhận được''. \\
@@ -138,14 +138,14 @@ Chưa có truy vấn của người dùng thật nên không đặt ngưỡng hi
 \endhead
 \bottomrule
 \endfoot
-\multirow{3}{=}{Tìm kiếm ngữ nghĩa} & nDCG@10 hơn từ khóa (chất lượng) & dưới 15\% & từ 15\% & từ 30\% & +42\% (bộ độc lập), +61\% (bộ chính): \textbf{Tốt} \\
+\multirow{3}{=}{Tìm kiếm ngữ nghĩa} & nDCG@10 hơn từ khóa (chất lượng) & dưới 15\% & từ 15\% & từ 30\% & +62\% (dev), +111\% (test): \textbf{Tốt} \\
  & p95 của truy vấn tìm kiếm (hiệu năng) & từ 1 s & dưới 1 s & dưới 300 ms & 173 ms: \textbf{Tốt} \\
- & Câu ngoài danh mục trả rỗng (độ phủ) & kém bản không vector & không kém bản không vector & từ 90\% & 5 trên 8 câu: \textbf{Đạt} \\
-\multirow{3}{=}{Sản phẩm tương tự} & Precision@5 (chất lượng) & dưới 0,6 & từ 0,6 & từ 0,8 & 0,65: \textbf{Đạt} \\
+ & Câu ngoài danh mục trả rỗng (độ phủ) & kém bản không vector & không kém bản không vector & từ 90\% & 3/3 (dev), 2/5 (test): \textbf{Đạt} \\
+\multirow{3}{=}{Sản phẩm tương tự} & Precision@5 (chất lượng) & dưới 0,6 & từ 0,6 & từ 0,8 & 0,56 (trần 0,85): \textbf{Chưa đạt} \\
  & Sản phẩm nhận đủ 5 gợi ý (độ phủ) & dưới 80\% & từ 80\% & 100\% & 100\%: \textbf{Tốt} \\
  & Gợi ý còn hàng (độ bền) & dưới 95\% & từ 95\% & 100\% & 100\%: \textbf{Tốt} \\
-\multirow{3}{=}{Dự báo giá} & MAPE của mô hình tốt nhất (chất lượng) & từ 20\% & dưới 20\% & dưới 10\% & 1,8--3,6\% (chuỗi nối), 3,6--9,7\% (chuỗi thô): \textbf{Tốt} \\
- & MASE so với seasonal naive (so với mốc) & từ 1 & dưới 1 & dưới 0,5 & 0,22--0,44 (chuỗi nối): \textbf{Tốt}; nấm trên chuỗi thô 1,28: \textbf{Chưa đạt} \\
- & Độ phủ khoảng 80\% (độ bền) & ngoài 60--95\% & 60--70\% hoặc 90--95\% & 70--90\% & chè 94\%, khoai tây 94\% (\textbf{Đạt}); cà phê 85\% (\textbf{Tốt}); nấm 48\% (\textbf{Chưa đạt}) \\
+\multirow{3}{=}{Dự báo giá} & MAPE của mô hình tốt nhất (chất lượng) & từ 20\% & dưới 20\% & dưới 10\% & 1,06--3,35\% (tập test): \textbf{Tốt} \\
+ & MASE so với seasonal naive (so với mốc) & từ 1 & dưới 1 & dưới 0,5 & 0,19--0,46 (tập test): \textbf{Tốt} \\
+ & Độ phủ khoảng 80\% (độ bền) & ngoài 60--95\% & 60--70\% hoặc 90--95\% & 70--90\% & cà phê 83\% (\textbf{Tốt}); chè, khoai tây 100\%, khoảng quá rộng (\textbf{Chưa đạt}); nấm 42\% (\textbf{Chưa đạt}) \\
 \end{longtable}
 \endgroup
