@@ -12,7 +12,7 @@ GREY = '#8a948f'
 FB = '#6b4fa0'          # màu vòng phản hồi
 W = 1340                 # bằng bề rộng khung .stage nên tỉ lệ ~1: chữ 23 ≈ 7,3pt khi in
 FS = 23                  # cỡ chữ nội dung
-D = '*'                  # tiền tố đánh dấu ô / mũi tên chỉ thiết kế
+D = '*'                  # tiền tố đánh dấu ô / mũi tên chưa hiện thực
 
 
 def text_h(txt, w, size=FS, weight=400, pad=14):
@@ -60,9 +60,9 @@ ROWS = [
         'Giá nhà sản xuất theo tháng của FAOSTAT, bốn mặt hàng',
         'Nối chuỗi tại điểm gãy giá; chia train, validation, test theo thời gian',
         'SARIMA, Prophet, LightGBM so với seasonal naive; chạy lại theo lô',
-        D + 'Giá dự báo kèm khoảng 80% cho nhân viên thu mua (chỉ thiết kế); hiện xuất tệp kết quả',
+        D + 'Giá dự báo kèm khoảng 80% cho nhân viên thu mua (chưa hiện thực); hiện xuất tệp kết quả',
         'Sai số trên khúc validation sau mỗi lần chạy lại'], [
-        D + 'Giá thu mua thực tế → nối vào chuỗi (chỉ thiết kế)',
+        D + 'Giá thu mua thực tế → nối vào chuỗi (chưa hiện thực)',
         'Sai số tăng vọt → kiểm tra điểm gãy, cách nối chuỗi',
         'MAPE validation xấu đi → chọn lại bậc, tham số, mô hình']),
 ]
@@ -112,7 +112,7 @@ def ai_flow():
                     anchor='start', pad=4, gap=0)
         y = yl + 26
     s.h = int(y - 8)
-    legend = (sw('#fff', '#1a5fa8', 'Có trong hệ thống') + sw('#f6f7f6', GREY, 'Chỉ thiết kế', True)
+    legend = (sw('#fff', '#1a5fa8', 'Có trong hệ thống') + sw('#f6f7f6', GREY, 'Chưa hiện thực', True)
               + '<span><i class="ln" style="border-color:%s"></i>Phản hồi quay về bước 1, 2, 3: tín hiệu → điều chỉnh</span>' % FB)
     write('ai-luong-du-lieu.html', s.svg(), legend)
 

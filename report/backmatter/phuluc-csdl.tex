@@ -4,12 +4,12 @@
 \label{apdx:tudien}
 \addcontentsline{toc}{section}{Phụ lục D. Từ điển dữ liệu và sơ đồ ERD}
 
-Cơ sở dữ liệu gồm 65 bảng, 565 cột, chia thành 13 schema trùng tên và ranh giới với 13 mô-đun tại Bảng~\ref{tab:module-io}; sơ đồ quan hệ ở Hình~\ref{fig:erd-tong-quan} và các hình ERD theo miền cuối phụ lục này. Các Bảng~\ref{tab:db-identity} đến~\ref{tab:db-operations} ghi, với mỗi bảng, mục đích, số cột và các cột khóa. Danh sách đầy đủ từng cột (kiểu, ràng buộc, giá trị hợp lệ) nằm trong tệp lược đồ của dự án, nguồn sinh duy nhất của bảng này và các hình ERD nên luôn khớp nhau. Quy ước cột cuối:
+Cơ sở dữ liệu gồm 65 bảng, 572 cột, chia thành 13 schema trùng tên và ranh giới với 13 mô-đun tại Bảng~\ref{tab:module-io}; sơ đồ quan hệ ở Hình~\ref{fig:erd-tong-quan} và các hình ERD theo miền cuối phụ lục này. Các Bảng~\ref{tab:db-identity} đến~\ref{tab:db-operations} ghi, với mỗi bảng, mục đích, số cột và các cột khóa. Danh sách đầy đủ từng cột (kiểu, ràng buộc, giá trị hợp lệ) nằm trong tệp lược đồ của dự án, nguồn sinh duy nhất của bảng này và các hình ERD nên luôn khớp nhau. Quy ước cột cuối:
 \begin{itemize}
     \item \textbf{PK} --- khóa chính; \textbf{FK $\to$ bảng} --- khóa ngoại tới bảng trong cùng schema (48 khóa ngoại);
     \item \textbf{$\to$ schema.bảng} --- tham chiếu sang schema khác bằng định danh, không tạo khóa ngoại vật lý, theo ràng buộc RB3 tại mục~\ref{sec:kientruc}; tính nhất quán do mô-đun sở hữu bảng đích bảo đảm qua giao diện công khai và sự kiện.
 \end{itemize}
-Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải đổi cấu trúc khi mở rộng, nhưng bản hiện thực không ghi dữ liệu vào.
+Bảng có ghi chú \emph{đã thiết kế, chưa hiện thực}, \emph{hướng phát triển} hoặc \emph{đã bỏ} có trong lược đồ để không phải đổi cấu trúc khi mở rộng, nhưng bản hiện thực không ghi dữ liệu vào.
 
 \paragraph*{Khối Nền tảng chung}
 
@@ -30,14 +30,14 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \endhead
 \bottomrule
 \endfoot
-\texttt{users} & Tài khoản dùng chung cho mọi nhóm người dùng; vai trò nằm ở user\_roles & 13 & PK \texttt{id} \\
+\texttt{users} & Tài khoản dùng chung cho mọi nhóm người dùng; vai trò nằm ở user\_roles & 14 & PK \texttt{id} \\
 \texttt{user\_\allowbreak{}roles} & Một tài khoản có thể giữ nhiều vai trò; mỗi vai trò là một tập quyền độc lập (NFR2.1) & 5 & PK \texttt{user\_\allowbreak{}id}; PK \texttt{role}; \texttt{granted\_\allowbreak{}by} FK $\to$ \texttt{users} \\
 \texttt{otp\_\allowbreak{}challenges} & Mã OTP dùng một lần (FR1.2), cả cho xác nhận giao kết hợp đồng sỉ (FR6.3) & 8 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} FK $\to$ \texttt{users} \\
 \texttt{addresses} & Sổ địa chỉ giao nhận (FR1.5) & 9 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} FK $\to$ \texttt{users} \\
-\texttt{businesses} & Hồ sơ doanh nghiệp mua sỉ — khách sỉ (FR1.3) & 8 & PK \texttt{id}; \texttt{owner\_\allowbreak{}user\_\allowbreak{}id} FK $\to$ \texttt{users}; \texttt{license\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{verified\_\allowbreak{}by} FK $\to$ \texttt{users} \\
-\texttt{ekyc\_\allowbreak{}documents} & Giấy tờ eKYC của nhà cung cấp (FR1.4); không lưu số giấy tờ dạng rõ & 10 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} FK $\to$ \texttt{users}; \texttt{front\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{back\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{selfie\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{reviewed\_\allowbreak{}by} FK $\to$ \texttt{users} \\
-\texttt{consent\_\allowbreak{}records} & Mỗi lần đồng ý điều khoản và chính sách bảo mật; chỉ thêm, không sửa (FR1.6, NFR8.2) & 6 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} FK $\to$ \texttt{users} \\
-\texttt{data\_\allowbreak{}requests} & Yêu cầu xem, tải về, sửa, xóa dữ liệu cá nhân (FR1.6) & 9 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} FK $\to$ \texttt{users}; \texttt{handled\_\allowbreak{}by} FK $\to$ \texttt{users} \\
+\texttt{businesses} & Hồ sơ doanh nghiệp mua sỉ — khách sỉ (FR1.3); đăng ký và duyệt: đã thiết kế, chưa hiện thực & 8 & PK \texttt{id}; \texttt{owner\_\allowbreak{}user\_\allowbreak{}id} FK $\to$ \texttt{users}; \texttt{license\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{verified\_\allowbreak{}by} FK $\to$ \texttt{users} \\
+\texttt{ekyc\_\allowbreak{}documents} & Giấy tờ eKYC của nhà cung cấp (FR1.4); không lưu số giấy tờ dạng rõ; đã thiết kế, chưa hiện thực & 10 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} FK $\to$ \texttt{users}; \texttt{front\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{back\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{selfie\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{reviewed\_\allowbreak{}by} FK $\to$ \texttt{users} \\
+\texttt{consent\_\allowbreak{}records} & Mỗi lần đồng ý điều khoản và chính sách bảo mật; chỉ thêm, không sửa (FR1.6, NFR8.2); đã thiết kế, chưa hiện thực & 6 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} FK $\to$ \texttt{users} \\
+\texttt{data\_\allowbreak{}requests} & Yêu cầu xem, tải về, sửa, xóa dữ liệu cá nhân (FR1.6); đã thiết kế, chưa hiện thực & 9 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} FK $\to$ \texttt{users}; \texttt{handled\_\allowbreak{}by} FK $\to$ \texttt{users} \\
 \end{longtable}
 \endgroup
 
@@ -59,7 +59,7 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \bottomrule
 \endfoot
 \texttt{notifications} & Thông báo trên giao diện; bản gửi qua kênh khác ghi ở deliveries & 8 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users} \\
-\texttt{deliveries} & Mỗi lần gửi qua email (FR11.1); kênh đẩy, SMS: hướng phát triển & 6 & PK \texttt{id}; \texttt{notification\_\allowbreak{}id} FK $\to$ \texttt{notifications} \\
+\texttt{deliveries} & Mỗi lần gửi qua kênh ngoài giao diện (FR11.1); email theo trạng thái, kênh đẩy, SMS: hướng phát triển & 6 & PK \texttt{id}; \texttt{notification\_\allowbreak{}id} FK $\to$ \texttt{notifications} \\
 \texttt{preferences} & Kênh người dùng chọn cho từng nhóm thông báo & 4 & PK \texttt{user\_\allowbreak{}id}; PK \texttt{event\_\allowbreak{}group}; PK \texttt{channel} \\
 \texttt{push\_\allowbreak{}subscriptions} & Đăng ký nhận thông báo đẩy (Web Push, địa chỉ nhận tin và khóa) của từng trình duyệt (FR11.1, Web Push là hướng phát triển) & 8 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users} \\
 \end{longtable}
@@ -129,10 +129,10 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \bottomrule
 \endfoot
 \texttt{categories} & Cây danh mục nông sản đóng, do quản trị viên hệ thống định nghĩa (FR10.6) & 7 & PK \texttt{id}; \texttt{parent\_\allowbreak{}id} FK $\to$ \texttt{categories} \\
-\texttt{products} & Sản phẩm do nhà cung cấp đăng (FR4.1); đổi giá trên 20\% thì chờ duyệt lại & 15 & PK \texttt{id}; \texttt{supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers}; \texttt{category\_\allowbreak{}id} FK $\to$ \texttt{categories}; \texttt{image\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{reviewed\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
+\texttt{products} & Sản phẩm do nhà cung cấp đăng (FR4.1); duyệt lại khi đổi giá trên 20\%: đã thiết kế, chưa hiện thực & 15 & PK \texttt{id}; \texttt{supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers}; \texttt{category\_\allowbreak{}id} FK $\to$ \texttt{categories}; \texttt{image\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{reviewed\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{batches} & Lô hàng — đơn vị truy xuất nguồn gốc & 11 & PK \texttt{id}; \texttt{product\_\allowbreak{}id} FK $\to$ \texttt{products}; \texttt{approved\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{farming\_\allowbreak{}logs} & Nhật ký canh tác theo lô (FR4.2) & 10 & PK \texttt{id}; \texttt{batch\_\allowbreak{}id} FK $\to$ \texttt{batches}; \texttt{image\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{supersedes\_\allowbreak{}id} FK $\to$ \texttt{farming\_\allowbreak{}logs}; \texttt{entered\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
-\texttt{product\_\allowbreak{}embeddings} & Ghi khi nhận sự kiện ProductEmbedded; dùng cho tìm kiếm ngữ nghĩa (FR12.3) và sản phẩm tương tự (FR12.1) & 4 & PK \texttt{product\_\allowbreak{}id} \\
+\texttt{product\_\allowbreak{}embeddings} & Vector mô tả sản phẩm cho tìm kiếm ngữ nghĩa (FR12.3) và sản phẩm tương tự (FR12.1); bản hiện thực giữ vector trong bộ nhớ, lưu bằng pgvector: đã thiết kế, chưa hiện thực & 4 & PK \texttt{product\_\allowbreak{}id} \\
 \end{longtable}
 \endgroup
 
@@ -153,10 +153,10 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \endhead
 \bottomrule
 \endfoot
-\texttt{stock\_\allowbreak{}holdings} & Dòng tồn: hàng của một lô theo chủ sở hữu và nơi chứa (FR13.3) & 11 & PK \texttt{id}; \texttt{batch\_\allowbreak{}id} $\to$ \texttt{catalog.batches}; \texttt{owner\_\allowbreak{}supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers} \\
+\texttt{stock\_\allowbreak{}holdings} & Dòng tồn: hàng của một lô theo chủ sở hữu và nơi chứa (FR13.3) & 17 & PK \texttt{id}; \texttt{batch\_\allowbreak{}id} $\to$ \texttt{catalog.batches}; \texttt{product\_\allowbreak{}id} $\to$ \texttt{catalog.products}; \texttt{listing\_\allowbreak{}id} $\to$ \texttt{retail.listings}; \texttt{owner\_\allowbreak{}supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers} \\
 \texttt{stock\_\allowbreak{}movements} & Sổ nhập xuất; chỉ thêm, không sửa; mọi thay đổi số tồn phải có một dòng ở đây (FR13.3) & 10 & PK \texttt{id}; \texttt{holding\_\allowbreak{}id} FK $\to$ \texttt{stock\_\allowbreak{}holdings}; \texttt{counter\_\allowbreak{}holding\_\allowbreak{}id} FK $\to$ \texttt{stock\_\allowbreak{}holdings}; \texttt{performed\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{reservations} & Giữ chỗ trên dòng tồn; consumed khi trừ tồn, released khi hủy (FR4.3) & 8 & PK \texttt{id}; \texttt{holding\_\allowbreak{}id} FK $\to$ \texttt{stock\_\allowbreak{}holdings} \\
-\texttt{packing\_\allowbreak{}runs} & Đóng gói một bước (FR13.4); sinh hai dòng packing trong sổ nhập xuất & 9 & PK \texttt{id}; \texttt{source\_\allowbreak{}holding\_\allowbreak{}id} FK $\to$ \texttt{stock\_\allowbreak{}holdings}; \texttt{output\_\allowbreak{}holding\_\allowbreak{}id} FK $\to$ \texttt{stock\_\allowbreak{}holdings}; \texttt{packed\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
+\texttt{packing\_\allowbreak{}runs} & Đóng gói một bước (FR13.4); sinh hai dòng packing trong sổ nhập xuất; đã thiết kế, chưa hiện thực & 9 & PK \texttt{id}; \texttt{source\_\allowbreak{}holding\_\allowbreak{}id} FK $\to$ \texttt{stock\_\allowbreak{}holdings}; \texttt{output\_\allowbreak{}holding\_\allowbreak{}id} FK $\to$ \texttt{stock\_\allowbreak{}holdings}; \texttt{packed\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{batch\_\allowbreak{}recalls} & Thu hồi lô (FR13.6); phát sự kiện BatchRecalled & 7 & PK \texttt{id}; \texttt{batch\_\allowbreak{}id} $\to$ \texttt{catalog.batches}; \texttt{initiated\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \end{longtable}
 \endgroup
@@ -183,7 +183,7 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \texttt{supplier\_\allowbreak{}offers} & Chào giá lô sắp thu hoạch & 8 & PK \texttt{id}; \texttt{supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers}; \texttt{batch\_\allowbreak{}id} $\to$ \texttt{catalog.batches} \\
 \texttt{purchase\_\allowbreak{}orders} & Đơn thu mua; chỉ có hiệu lực khi nhà cung cấp xác nhận (FR13.1) & 12 & PK \texttt{id}; \texttt{offer\_\allowbreak{}id} FK $\to$ \texttt{supplier\_\allowbreak{}offers}; \texttt{supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers}; \texttt{batch\_\allowbreak{}id} $\to$ \texttt{catalog.batches}; \texttt{created\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{goods\_\allowbreak{}receipts} & Nghiệm thu tại kho sơ chế (FR13.2); phát ProcurementReceived & 12 & PK \texttt{id}; \texttt{purchase\_\allowbreak{}order\_\allowbreak{}id} FK $\to$ \texttt{purchase\_\allowbreak{}orders}; \texttt{image\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{target\_\allowbreak{}holding\_\allowbreak{}id} $\to$ \texttt{inventory.stock\_\allowbreak{}holdings}; \texttt{inspected\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
-\texttt{price\_\allowbreak{}forecasts} & Kết quả dự báo giá để hiển thị ở màn hình lập đơn thu mua; bản hiện thực chạy dự báo offline, không ghi bảng này (FR12.2, chỉ thiết kế) & 9 & PK \texttt{id}; \texttt{category\_\allowbreak{}id} $\to$ \texttt{catalog.categories} \\
+\texttt{price\_\allowbreak{}forecasts} & Kết quả dự báo giá để hiển thị ở màn hình lập đơn thu mua; bản hiện thực chạy dự báo offline, không ghi bảng này (FR12.2, đã thiết kế, chưa hiện thực) & 9 & PK \texttt{id}; \texttt{category\_\allowbreak{}id} $\to$ \texttt{catalog.categories} \\
 \end{longtable}
 \endgroup
 
@@ -205,13 +205,13 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \bottomrule
 \endfoot
 \texttt{listings} & Tin bán lẻ trên gian hàng của Farmery — bên bán duy nhất ở luồng này (FR5.1) & 7 & PK \texttt{id}; \texttt{product\_\allowbreak{}id} $\to$ \texttt{catalog.products}; \texttt{priced\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
-\texttt{vouchers} & Mã giảm giá của gian hàng bán lẻ (FR5.3) & 9 & PK \texttt{id} \\
+\texttt{vouchers} & Mã giảm giá của gian hàng bán lẻ (FR5.3); hướng phát triển & 9 & PK \texttt{id} \\
 \texttt{carts} &  & 3 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users} \\
 \texttt{cart\_\allowbreak{}items} & FR5.1; mua lại tạo các dòng này từ đơn cũ (FR5.6) & 3 & PK \texttt{cart\_\allowbreak{}id}; PK \texttt{listing\_\allowbreak{}id} \\
 \texttt{orders} & Đơn lẻ; COD chỉ mở khi dưới ngưỡng và tài khoản chưa có cod\_refused\_at (FR7.1) & 19 & PK \texttt{id}; \texttt{buyer\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{voucher\_\allowbreak{}id} FK $\to$ \texttt{vouchers}; \texttt{reorder\_\allowbreak{}of} FK $\to$ \texttt{orders} \\
 \texttt{order\_\allowbreak{}items} &  & 9 & PK \texttt{id}; \texttt{order\_\allowbreak{}id} FK $\to$ \texttt{orders}; \texttt{listing\_\allowbreak{}id} FK $\to$ \texttt{listings}; \texttt{holding\_\allowbreak{}id} $\to$ \texttt{inventory.stock\_\allowbreak{}holdings}; \texttt{batch\_\allowbreak{}id} $\to$ \texttt{catalog.batches} \\
 \texttt{order\_\allowbreak{}status\_\allowbreak{}events} & Mốc trên dòng thời gian tám trạng thái (FR5.4); mỗi mốc phát một thông báo & 7 & PK \texttt{id}; \texttt{order\_\allowbreak{}id} FK $\to$ \texttt{orders}; \texttt{actor\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users} \\
-\texttt{restock\_\allowbreak{}subscriptions} & Đăng ký báo có hàng trở lại, báo vào mùa (FR5.7, chỉ thiết kế) & 6 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{product\_\allowbreak{}id} $\to$ \texttt{catalog.products} \\
+\texttt{restock\_\allowbreak{}subscriptions} & Đăng ký báo có hàng trở lại, báo vào mùa (FR5.7, hướng phát triển) & 6 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{product\_\allowbreak{}id} $\to$ \texttt{catalog.products} \\
 \end{longtable}
 \endgroup
 
@@ -237,7 +237,7 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \texttt{rfq\_\allowbreak{}messages} & Báo giá phản hồi RFQ, một vòng (FR6.2); thương lượng nhiều vòng đã bỏ khỏi phạm vi & 10 & PK \texttt{id}; \texttt{rfq\_\allowbreak{}id} FK $\to$ \texttt{rfqs}; \texttt{sender\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{attachment\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files} \\
 \texttt{contracts} & Hợp đồng sinh một lần từ mẫu chuẩn khi bên mua chấp nhận báo giá (FR6.3) & 10 & PK \texttt{id}; \texttt{rfq\_\allowbreak{}id} FK $\to$ \texttt{rfqs} \\
 \texttt{contract\_\allowbreak{}versions} & Bản hiện thực sinh một phiên bản kèm mã băm; sửa thành nhiều phiên bản đã bỏ khỏi phạm vi & 6 & PK \texttt{contract\_\allowbreak{}id}; PK \texttt{version}; \texttt{document\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{created\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
-\texttt{contract\_\allowbreak{}confirmations} & Xác nhận giao kết bằng mã dùng một lần; ký số chỉ thiết kế & 7 & PK \texttt{contract\_\allowbreak{}id}; PK \texttt{party}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{otp\_\allowbreak{}challenge\_\allowbreak{}id} $\to$ \texttt{identity.otp\_\allowbreak{}challenges} \\
+\texttt{contract\_\allowbreak{}confirmations} & Xác nhận giao kết bằng mã dùng một lần; ký số: hướng phát triển & 7 & PK \texttt{contract\_\allowbreak{}id}; PK \texttt{party}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{otp\_\allowbreak{}challenge\_\allowbreak{}id} $\to$ \texttt{identity.otp\_\allowbreak{}challenges} \\
 \texttt{wholesale\_\allowbreak{}orders} & Đơn sỉ giao một đợt theo hợp đồng & 7 & PK \texttt{id}; \texttt{contract\_\allowbreak{}id} FK $\to$ \texttt{contracts}; \texttt{holding\_\allowbreak{}id} $\to$ \texttt{inventory.stock\_\allowbreak{}holdings} \\
 \end{longtable}
 \endgroup
@@ -263,7 +263,7 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \texttt{refunds} & Hoàn tiền qua cổng theo quyết định xử lý khiếu nại (FR7.1); phát Refunded & 8 & PK \texttt{id}; \texttt{payment\_\allowbreak{}id} FK $\to$ \texttt{payments}; \texttt{return\_\allowbreak{}request\_\allowbreak{}id} $\to$ \texttt{fulfillment.return\_\allowbreak{}requests}; \texttt{requested\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{invoices} & Hóa đơn điện tử (FR7.2), phát hành khi đơn lẻ hoàn tất & 13 & PK \texttt{id}; \texttt{pdf\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files} \\
 \texttt{commission\_\allowbreak{}settlements} & Đối soát hoa hồng đơn sỉ (FR7.4); trang đối soát của nhà cung cấp đọc từ đây & 10 & PK \texttt{id}; \texttt{wholesale\_\allowbreak{}order\_\allowbreak{}id} $\to$ \texttt{wholesale.wholesale\_\allowbreak{}orders}; \texttt{supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers}; \texttt{service\_\allowbreak{}invoice\_\allowbreak{}id} FK $\to$ \texttt{invoices} \\
-\texttt{supplier\_\allowbreak{}payouts} & Chi trả cho nhà cung cấp sau nghiệm thu thu mua, không chờ hàng bán được & 7 & PK \texttt{id}; \texttt{purchase\_\allowbreak{}order\_\allowbreak{}id} $\to$ \texttt{procurement.purchase\_\allowbreak{}orders}; \texttt{supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers} \\
+\texttt{supplier\_\allowbreak{}payouts} & Chi trả cho nhà cung cấp sau nghiệm thu thu mua, không chờ hàng bán được; đã thiết kế, chưa hiện thực & 7 & PK \texttt{id}; \texttt{purchase\_\allowbreak{}order\_\allowbreak{}id} $\to$ \texttt{procurement.purchase\_\allowbreak{}orders}; \texttt{supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers} \\
 \end{longtable}
 \endgroup
 
@@ -289,9 +289,9 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \texttt{transfer\_\allowbreak{}trips} & Chuyến trung chuyển xe lạnh Lâm Đồng--TP.HCM — chặng giữa (FR8.1) & 9 & PK \texttt{id}; \texttt{created\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{trip\_\allowbreak{}orders} & Danh sách đơn của chuyến (manifest), lập sau giờ chốt đơn & 3 & PK \texttt{trip\_\allowbreak{}id}; PK \texttt{order\_\allowbreak{}id} \\
 \texttt{shipments} & Vận đơn chặng cuối; phát ShipmentStatusChanged & 11 & PK \texttt{id}; \texttt{order\_\allowbreak{}id} $\to$ \texttt{retail.orders}; \texttt{trip\_\allowbreak{}id} FK $\to$ \texttt{transfer\_\allowbreak{}trips} \\
-\texttt{shipment\_\allowbreak{}events} & Lịch sử trạng thái chặng cuối do nhân viên vận hành chuyển bước; 3PL đẩy về qua webhook chỉ thiết kế & 7 & PK \texttt{id}; \texttt{shipment\_\allowbreak{}id} FK $\to$ \texttt{shipments} \\
+\texttt{shipment\_\allowbreak{}events} & Lịch sử trạng thái chặng cuối do nhân viên vận hành chuyển bước; 3PL đẩy về qua webhook: đã thiết kế, chưa hiện thực & 7 & PK \texttt{id}; \texttt{shipment\_\allowbreak{}id} FK $\to$ \texttt{shipments} \\
 \texttt{return\_\allowbreak{}requests} & Yêu cầu đổi trả, hoàn tiền, khiếu nại đơn lẻ (FR8.3); phát CaseResolved & 19 & PK \texttt{id}; \texttt{order\_\allowbreak{}id} $\to$ \texttt{retail.orders}; \texttt{buyer\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{evidence\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{handled\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
-\texttt{messages} & Trao đổi bất đồng bộ gắn với đơn hoặc yêu cầu đổi trả; không có nhắn tin tự do (FR9.1, chỉ thiết kế) & 8 & PK \texttt{id}; \texttt{order\_\allowbreak{}id} $\to$ \texttt{retail.orders}; \texttt{return\_\allowbreak{}request\_\allowbreak{}id} FK $\to$ \texttt{return\_\allowbreak{}requests}; \texttt{sender\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{attachment\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files} \\
+\texttt{messages} & Trao đổi bất đồng bộ gắn với đơn hoặc yêu cầu đổi trả; không có nhắn tin tự do (FR9.1, hướng phát triển) & 8 & PK \texttt{id}; \texttt{order\_\allowbreak{}id} $\to$ \texttt{retail.orders}; \texttt{return\_\allowbreak{}request\_\allowbreak{}id} FK $\to$ \texttt{return\_\allowbreak{}requests}; \texttt{sender\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{attachment\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files} \\
 \end{longtable}
 \endgroup
 
@@ -313,9 +313,9 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \bottomrule
 \endfoot
 \texttt{reviews} & Đánh giá sau đơn hoàn tất (FR5.5); phát ReviewPosted & 13 & PK \texttt{id}; \texttt{order\_\allowbreak{}id} $\to$ \texttt{retail.orders}; \texttt{order\_\allowbreak{}item\_\allowbreak{}id} $\to$ \texttt{retail.order\_\allowbreak{}items}; \texttt{product\_\allowbreak{}id} $\to$ \texttt{catalog.products}; \texttt{supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers}; \texttt{buyer\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{image\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{moderated\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
-\texttt{review\_\allowbreak{}replies} & Farmery phản hồi công khai một lần dưới mỗi đánh giá (FR5.5, chỉ thiết kế) & 4 & PK \texttt{review\_\allowbreak{}id}; \texttt{responder\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users} \\
-\texttt{supplier\_\allowbreak{}reputation} & Điểm uy tín tính lại sau mỗi đánh giá hợp lệ; từ 80 được hậu kiểm nhanh & 4 & PK \texttt{supplier\_\allowbreak{}id} \\
-\texttt{wishlist\_\allowbreak{}items} & Danh sách yêu thích (FR9.2, chỉ thiết kế) & 3 & PK \texttt{user\_\allowbreak{}id}; PK \texttt{product\_\allowbreak{}id} \\
+\texttt{review\_\allowbreak{}replies} & Farmery phản hồi công khai một lần dưới mỗi đánh giá (FR5.5, hướng phát triển) & 4 & PK \texttt{review\_\allowbreak{}id}; \texttt{responder\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users} \\
+\texttt{supplier\_\allowbreak{}reputation} & Điểm uy tín tính lại sau mỗi đánh giá hợp lệ; từ 80 được hậu kiểm nhanh; đã thiết kế, chưa hiện thực & 4 & PK \texttt{supplier\_\allowbreak{}id} \\
+\texttt{wishlist\_\allowbreak{}items} & Danh sách yêu thích (FR9.2, hướng phát triển) & 3 & PK \texttt{user\_\allowbreak{}id}; PK \texttt{product\_\allowbreak{}id} \\
 \end{longtable}
 \endgroup
 
@@ -338,11 +338,11 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \endhead
 \bottomrule
 \endfoot
-\texttt{platform\_\allowbreak{}settings} & Cấu hình nền tảng (FR10.6); mọi lần đổi ghi vào staff\_audit\_logs & 5 & PK \texttt{key}; \texttt{updated\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
+\texttt{platform\_\allowbreak{}settings} & Cấu hình nền tảng (FR10.6); ghi mỗi lần đổi vào staff\_audit\_logs: đã thiết kế, chưa hiện thực & 5 & PK \texttt{key}; \texttt{updated\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{review\_\allowbreak{}tasks} & Hàng đợi duyệt chung của kiểm duyệt viên (FR10.1, FR10.2) & 10 & PK \texttt{id}; \texttt{reporter\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{assigned\_\allowbreak{}to} $\to$ \texttt{identity.users} \\
-\texttt{violation\_\allowbreak{}records} & Hồ sơ vi phạm và chế tài phân cấp (FR10.2) & 10 & PK \texttt{id}; \texttt{review\_\allowbreak{}task\_\allowbreak{}id} FK $\to$ \texttt{review\_\allowbreak{}tasks}; \texttt{decided\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
-\texttt{threshold\_\allowbreak{}alerts} & Cảnh báo do luật ngưỡng sinh ra; giám sát bất thường không dùng học máy & 9 & PK \texttt{id}; \texttt{acknowledged\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
-\texttt{staff\_\allowbreak{}audit\_\allowbreak{}logs} & Nhật ký thao tác nội bộ; chỉ thêm, không sửa (FR10.7, NFR9.1) & 13 & PK \texttt{id}; \texttt{staff\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{on\_\allowbreak{}behalf\_\allowbreak{}of\_\allowbreak{}supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers} \\
+\texttt{violation\_\allowbreak{}records} & Hồ sơ vi phạm và chế tài phân cấp (FR10.2); đã thiết kế, chưa hiện thực & 10 & PK \texttt{id}; \texttt{review\_\allowbreak{}task\_\allowbreak{}id} FK $\to$ \texttt{review\_\allowbreak{}tasks}; \texttt{decided\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
+\texttt{threshold\_\allowbreak{}alerts} & Cảnh báo do luật ngưỡng sinh ra; giám sát bất thường không dùng học máy; luật giám sát vi phạm (FR10.2) và bảng giám sát (FR10.5): đã thiết kế, chưa hiện thực & 9 & PK \texttt{id}; \texttt{acknowledged\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
+\texttt{staff\_\allowbreak{}audit\_\allowbreak{}logs} & Nhật ký thao tác nội bộ; chỉ thêm, không sửa (FR10.7, NFR9.1); đã thiết kế, chưa hiện thực & 13 & PK \texttt{id}; \texttt{staff\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{on\_\allowbreak{}behalf\_\allowbreak{}of\_\allowbreak{}supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers} \\
 \end{longtable}
 \endgroup
 

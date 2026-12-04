@@ -9,10 +9,10 @@ Chương này trình bày phương pháp và kết quả đánh giá Farmery the
 Mọi ngưỡng đối chiếu được xác định \emph{trước} khi hiện thực: Bảng~\ref{tab:nguongNFR} cho yêu cầu phi chức năng, Bảng~\ref{tab:nguongAI} và thang ba mức Chưa đạt / Đạt / Tốt ở Bảng~\ref{tab:thangdoAI} cho mô-đun AI. Nhờ vậy kết quả được đối chiếu với mốc đã đặt chứ không chọn chỉ số sau khi biết số đo.
 \begin{itemize}
     \item \textbf{Chất lượng mã nguồn:} kiểm tra kiểu, ESLint và độ phủ Jest cho phần nghiệp vụ lõi, chạy tự động qua GitHub Actions với cổng độ phủ chặn mã không đạt ngưỡng (mục~\ref{sec:moitruong}).
-    \item \textbf{Chức năng:} bộ test case theo nhóm yêu cầu (Phụ lục~H) và kiểm thử đầu--cuối bằng Playwright trên ba nhóm: ứng dụng mua hàng, ứng dụng nội bộ và các kịch bản đi xuyên nhiều phân hệ. Chỉ kiểm phần đã hiện thực; phần mang nhãn chỉ thiết kế, hướng phát triển hoặc đã bỏ được ghi đúng nhãn trong bảng tổng hợp.
+    \item \textbf{Chức năng:} bộ test case theo nhóm yêu cầu (Phụ lục~H) và kiểm thử đầu--cuối bằng Playwright trên ba nhóm: ứng dụng mua hàng, ứng dụng nội bộ và các kịch bản đi xuyên nhiều phân hệ. Chỉ kiểm phần đã hiện thực, hiện thực tối giản và hiện thực bản giả lập; phần mang nhãn đã thiết kế, chưa hiện thực, hướng phát triển hoặc đã bỏ được ghi đúng nhãn trong bảng tổng hợp.
     \item \textbf{Hiệu năng và chống bán vượt:} k6 (kịch bản JavaScript, nhẹ hơn JMeter, gắn được vào tích hợp liên tục) đo p95, thông lượng và tỷ lệ lỗi ở bốn mức người dùng đồng thời, và giả lập nhiều người mua cùng tranh một dòng tồn có số lượng giới hạn.
     \item \textbf{Bảo mật:} kiểm thử tự động phân quyền theo vai, xác thực bằng mã dùng một lần, giới hạn tần suất và token giả; rà soát cấu hình và cách lưu dữ liệu nhạy cảm.
-    \item \textbf{Giao diện:} Lighthouse trên bản build production cho các trang chính, cả cấu hình điện thoại và máy tính. Chưa thử với người dùng thật: buổi thử khả dụng với nhóm nhà cung cấp là \emph{chỉ thiết kế} (bộ công cụ ở Phụ lục~A); PWA chỉ được kiểm bằng công cụ giả lập thiết bị của trình duyệt.
+    \item \textbf{Giao diện:} Lighthouse trên bản build production cho các trang chính, cả cấu hình điện thoại và máy tính. Chưa thử với người dùng thật: buổi thử khả dụng với nhóm nhà cung cấp \emph{đã thiết kế, chưa hiện thực} (bộ công cụ ở Phụ lục~A); PWA chỉ được kiểm bằng công cụ giả lập thiết bị của trình duyệt, thử trên điện thoại thật \emph{đã bỏ}.
     \item \textbf{Mô-đun AI:} đánh giá offline bằng chỉ số riêng từng bài toán, trên tập dữ liệu tách riêng phần dùng để chỉnh và phần dùng để báo cáo (mục~\ref{subsec:ai-chiatap}); dự báo giá đo trên giá công khai chứ không phải giao dịch của nền tảng.
 \end{itemize}
 
@@ -44,21 +44,21 @@ Bảng~\ref{tab:datFR} tổng hợp kết quả theo nhóm yêu cầu chức nă
 \endhead
 \bottomrule
 \endfoot
-FR1 & Đăng nhập bằng mã một lần qua email, khóa mã khi sai nhiều lần, sổ địa chỉ (TC-01--TC-04, TC-06; Playwright đăng nhập ở cả hai ứng dụng). Duyệt doanh nghiệp mua sỉ, eKYC thủ công, đồng ý chính sách (FR1.3, FR1.4, FR1.6) chưa có ca riêng. TOTP tùy chọn cho khách và nhà cung cấp (FR1.7, TC-69) sẽ hoàn thiện trước bảo vệ. & Đạt; FR1.7 chưa đo; đăng nhập mạng xã hội: hướng phát triển \\
+FR1 & Đăng nhập bằng mã một lần qua email, khóa mã khi sai nhiều lần, sổ địa chỉ (TC-01--TC-04, TC-06; Playwright đăng nhập ở cả hai ứng dụng). TOTP tùy chọn cho khách và nhà cung cấp (FR1.7, TC-69) sẽ hoàn thiện trước bảo vệ. & Đạt; FR1.7 chưa đo; duyệt doanh nghiệp, eKYC thủ công, ghi nhận đồng ý (FR1.3, FR1.4, FR1.6): đã thiết kế, chưa hiện thực; đăng nhập mạng xã hội: hướng phát triển \\
 % SO-DO: kết quả kiểm FR1.7 (bật TOTP thì đăng nhập cần mã TOTP) sau khi hiện thực
-FR2, FR3 & Hồ sơ nhà cung cấp công khai, khai báo và duyệt chứng nhận (TC-13, TC-14, TC-17). & Đạt; nhắc gia hạn (FR3.3): chỉ thiết kế; báo cáo doanh thu (FR2.2): hướng phát triển \\
+FR2, FR3 & Hồ sơ nhà cung cấp công khai, khai báo và duyệt chứng nhận (TC-13, TC-14, TC-17). & Đạt; nhắc gia hạn (FR3.3): đã thiết kế, chưa hiện thực; báo cáo doanh thu (FR2.2): hướng phát triển \\
 FR4 & Đăng bán có ràng buộc danh mục, lô và nhật ký canh tác có đính chính, mã QR truy xuất, tìm kiếm không dấu, gõ sai, có cụm lọc (TC-08--TC-23). & Đạt; báo sai danh mục (FR4.7): hướng phát triển \\
-FR5 & Giỏ hàng, báo giá đơn, giờ chốt, giữ chỗ và tự nhả, hủy đơn, theo dõi tám trạng thái (TC-24--TC-36). Kịch bản mua hàng đầu--cuối đạt ở lần chạy 04/12, từng hết giờ ở lần 03/12 như nêu ở trên. & Đạt; mã giảm giá, phản hồi đánh giá, báo có hàng: hướng phát triển \\
+FR5 & Giỏ hàng, báo giá đơn, giờ chốt, giữ chỗ và tự nhả, hủy đơn, theo dõi tám trạng thái (TC-24--TC-36). Kịch bản mua hàng đầu--cuối đạt ở lần chạy 04/12, từng hết giờ ở lần 03/12 như nêu ở trên. Đánh giá sau đơn và mua lại (FR5.5, FR5.6, hiện thực tối giản) chưa có ca. & Đạt; mã giảm giá, phản hồi đánh giá, báo có hàng: hướng phát triển \\
 FR6 & Yêu cầu báo giá, một vòng báo giá, chấp nhận hoặc từ chối, xác nhận giao kết hợp đồng bằng mã một lần, thanh toán toàn bộ (TC-41--TC-43, Playwright mua sỉ). & Đạt; thương lượng nhiều vòng, giao nhiều đợt (FR6.5): đã bỏ \\
-FR7 & Thanh toán qua cổng giả lập, COD có điều kiện, thanh toán thất bại và quá hạn (TC-26, TC-29, TC-30, TC-66). Xác thực nâng khi thanh toán (FR7.5, NFR3.7; TC-70--TC-73) sẽ hoàn thiện trước bảo vệ. & Đạt; FR7.5 chưa đo; ký quỹ, khấu trừ thuế (FR7.3, FR7.4): đã bỏ \\
+FR7 & Thanh toán qua cổng giả lập, COD có điều kiện, thanh toán thất bại và quá hạn (TC-26, TC-29, TC-30, TC-66). Xác thực nâng khi thanh toán (FR7.5, NFR3.7; TC-70--TC-73) sẽ hoàn thiện trước bảo vệ. & Đạt; FR7.5 chưa đo; ký quỹ (FR7.3), khấu trừ thuế thay nhà cung cấp (phần của FR7.4): đã bỏ \\
 % SO-DO: kết quả kiểm FR7.5/NFR3.7 (đơn từ 2.000.000 đ và đơn sỉ bị chặn khi thiếu kết quả xác thực nâng; dùng lại, hết hạn bị từ chối)
-FR8 & Nhân viên kho và vận hành chuyển đơn qua đủ các bước giao ba chặng (TC-37). Phí giao, đổi trả và hoàn tiền (FR8.2, FR8.3) chưa có ca. & Đạt phần chuyển bước; kết nối GHN: chỉ thiết kế \\
+FR8 & Nhân viên kho và vận hành chuyển đơn qua đủ các bước giao ba chặng (TC-37). Phí giao, đổi trả và hoàn tiền (FR8.2, FR8.3; đổi trả hiện thực tối giản) chưa có ca. & Đạt phần chuyển bước; kết nối GHN: đã thiết kế, chưa hiện thực \\
 FR9 & Trao đổi theo đơn, yêu thích. & Hướng phát triển \\
-FR10 & Duyệt lô, bảng giám sát đơn và tồn, cấu hình theo vai (TC-20, TC-37, TC-38, TC-40). Giám sát vi phạm, hàng đợi khiếu nại, nhật ký thao tác (FR10.2, FR10.3, FR10.7) chưa có ca. & Đạt phần đã kiểm; báo cáo thống kê (FR10.4): hướng phát triển \\
-FR11 & Thông báo web và email theo trạng thái (FR11.1) chưa có ca. & Chưa đo; cảnh báo chứng nhận, tồn thấp (FR11.2): chỉ thiết kế \\
+FR10 & Duyệt lô, danh sách đơn theo trạng thái và dòng tồn, cấu hình theo vai (TC-20, TC-37, TC-38, TC-40). Khóa, mở khóa tài khoản (hiện thực tối giản) chưa có ca. & Đạt phần đã kiểm; bảng cảnh báo giám sát (FR10.5), giám sát vi phạm bằng luật ngưỡng, hàng đợi khiếu nại, nhật ký thao tác (FR10.2, FR10.3, FR10.7): đã thiết kế, chưa hiện thực; báo cáo thống kê (FR10.4): hướng phát triển \\
+FR11 & Thông báo trong web ở hai ứng dụng (FR11.1, hiện thực tối giản) chưa có ca. & Chưa đo; email theo trạng thái, thông báo đẩy, SMS: hướng phát triển; cảnh báo chứng nhận (FR11.2): đã thiết kế, chưa hiện thực; tồn thấp: hướng phát triển \\
 FR12 & Tìm kiếm ngữ nghĩa, sản phẩm tương tự, dự báo giá offline (TC-44--TC-53; số đo ở mục~\ref{sec:danhgiaAI}). Từ điển tự bổ sung (FR12.4, TC-74--TC-78) sẽ hoàn thiện trước bảo vệ. & Tìm kiếm: Tốt; tương tự: Chưa đạt Precision@5; dự báo: Đạt MAPE; FR12.4 chưa đo \\
 % SO-DO: kết quả kiểm FR12.4 (tỷ lệ cặp vi phạm ràng buộc bị chặn, cảnh báo sinh đúng, tắt công tắc thì số đo tìm kiếm không đổi)
-FR13 & Dòng tồn và sổ nhập xuất, đặt vượt một lô (TC-33, TC-39). Thu mua, nghiệm thu, đóng gói, thu hồi lô (FR13.1, FR13.2, FR13.4, FR13.6) chưa có ca. & Đạt phần đã kiểm; sơ chế nhiều bước, kiểm kê: đã bỏ \\
+FR13 & Dòng tồn và sổ nhập xuất, đặt vượt một lô (TC-33, TC-39). Đơn thu mua, nghiệm thu, thu hồi lô (FR13.1, FR13.2, FR13.6; hiện thực tối giản) chưa có ca. & Đạt phần đã kiểm; đóng gói (FR13.4): đã thiết kế, chưa hiện thực; sơ chế nhiều bước, kiểm kê: đã bỏ \\
 \end{longtable}
 \endgroup
 
@@ -129,7 +129,7 @@ p95 yêu cầu tạo đơn (ms) & 399,9 & 372,5 & 382,3 \\
 \end{itemize}
 Bộ kiểm thử hộp đen (token giả mạo kiểu \texttt{alg: none}, header bảo mật, email lạ không lộ tài khoản) có mã nhưng chưa chạy lại sau lần sửa cuối (TC-05, TC-60, TC-61). Đồ án chưa chạy công cụ quét lỗ hổng tự động. Về dữ liệu nhạy cảm (NFR3.2), khóa bí mật TOTP của nhân sự nội bộ được lưu dạng mã hóa; ảnh giấy tờ eKYC, số định danh và mã số thuế chưa được lưu trong bản hiện thực (eKYC đối chiếu thủ công) nên phần mã hóa các trường này chưa rà được. Bắt buộc xác thực hai lớp cho nhân sự nội bộ (NFR3.6) có mã nhưng ca thủ công TC-07 chưa chạy.
 
-\noindent\textbf{Thời gian chờ và thử lại khi thanh toán (NFR7.1).} Ngày 25/11/2026, kiểm thử Jest đo bằng đồng hồ monotonic của Node.js với cổng thanh toán giả lập. Với độ trễ giả lập 4\,500 ms, giao dịch thành công sau 4\,502 ms qua một lần gọi. Với độ trễ 5\,250 ms, ba lần gọi bị ngắt lần lượt sau 5\,008, 5\,011 và 5\,001 ms; hai khoảng chờ trước khi thử lại là 260 và 508 ms; giao dịch chuyển sang hết hạn sau 15\,789 ms. \textbf{Đạt} trên bản giả lập; kết nối thật chỉ thiết kế.
+\noindent\textbf{Thời gian chờ và thử lại khi thanh toán (NFR7.1).} Ngày 25/11/2026, kiểm thử Jest đo bằng đồng hồ monotonic của Node.js với cổng thanh toán giả lập. Với độ trễ giả lập 4\,500 ms, giao dịch thành công sau 4\,502 ms qua một lần gọi. Với độ trễ 5\,250 ms, ba lần gọi bị ngắt lần lượt sau 5\,008, 5\,011 và 5\,001 ms; hai khoảng chờ trước khi thử lại là 260 và 508 ms; giao dịch chuyển sang hết hạn sau 15\,789 ms. \textbf{Đạt} trên bản giả lập; kết nối thật đã thiết kế, chưa hiện thực.
 
 \section{Đánh giá phía giao diện (front-end)}
 \label{sec:danhgiaux}
@@ -168,12 +168,12 @@ Bảng~\ref{tab:ketquaLighthouse} cho thấy ứng dụng mua hàng đạt đi�
 
 Ứng dụng nội bộ là ứng dụng dùng chủ yếu trên máy tính, nơi điểm hiệu năng đạt 96--99. Trên điện thoại điểm chỉ 68--75, chủ yếu do TBT 448--1\,188 ms: với CPU giả lập chậm 4 lần, luồng chính bị chặn lâu khi nạp và chạy mã giao diện quản trị. NFR7.3 chỉ yêu cầu nhân viên kho và hỗ trợ vùng dùng được ứng dụng nội bộ trên điện thoại cho thao tác ngắn, nên đây là điểm cần tối ưu (tách gói mã theo trang) chứ không chặn nghiệm thu. Điểm tiếp cận của ứng dụng nội bộ 89--92, thấp hơn ứng dụng mua hàng (96--100).
 
-\noindent\textbf{Đáp ứng, PWA và khả dụng.} Kiểm hiển thị trên ba kích thước màn hình và hai trình duyệt (NFR7.2, TC-67) là ca thủ công chưa chạy; PWA (NFR7.3) chỉ được kiểm bằng công cụ giả lập thiết bị của trình duyệt và chưa có kết quả ghi lại. Như vậy giao diện mới được đo bằng công cụ (Lighthouse), chưa có thử với người dùng thật. Buổi thử khả dụng với nhóm nhà cung cấp (NFR6.1--NFR6.3) là \emph{chỉ thiết kế}: bộ công cụ gồm ba tác vụ, bốn chỉ số hành vi, phiếu ghi và kiểm tra axe-core đã soạn đủ ở Phụ lục~A nhưng đồ án không tổ chức buổi thử với người thật.
+\noindent\textbf{Đáp ứng, PWA và khả dụng.} Kiểm hiển thị trên ba kích thước màn hình và hai trình duyệt (NFR7.2, TC-67) là ca thủ công chưa chạy; PWA (NFR7.3) chỉ được kiểm bằng công cụ giả lập thiết bị của trình duyệt và chưa có kết quả ghi lại; thử trên điện thoại thật đã bỏ khỏi phạm vi. Như vậy giao diện mới được đo bằng công cụ (Lighthouse), chưa có thử với người dùng thật. Buổi thử khả dụng với nhóm nhà cung cấp (NFR6.1--NFR6.3) \emph{đã thiết kế, chưa hiện thực}: bộ công cụ gồm ba tác vụ, bốn chỉ số hành vi, phiếu ghi và kiểm tra axe-core đã soạn đủ ở Phụ lục~A nhưng đồ án không tổ chức buổi thử với người thật.
 
 \section{Đánh giá mô-đun AI}
 \label{sec:danhgiaAI}
 
-Nghiệm thu theo Bảng~\ref{tab:nguongAI}: tìm kiếm ngữ nghĩa đo nDCG@10 và Recall@10 so với tìm từ khóa, kèm p95; sản phẩm tương tự đo Precision@5 trên tập gán nhãn tay; dự báo giá đo MAPE trên khúc test tách theo thời gian, MASE và độ phủ khoảng 80\% là chỉ số phụ. Công thức các chỉ số ở mục~\ref{subsec:chisotimkiem} và mục~\ref{subsec:chisodubao}; cách chia tập dev/test và train/validation/test ở mục~\ref{subsec:ai-chiatap}. Hai mô hình đối chứng ở Phụ lục~F (Multilingual-E5 cho mô hình nhúng, LightGBM cho dự báo giá) được đo cùng chỉ số trên cùng tập. Giám sát bất thường dùng luật ngưỡng (Chương~\ref{chap:coso}) nên được nghiệm thu bằng việc kiểm luật kích hoạt đúng trên tình huống dựng sẵn. Ảnh đầu ra của bộ đo AI và của lần chạy lại dự báo giá ở Phụ lục~K.
+Nghiệm thu theo Bảng~\ref{tab:nguongAI}: tìm kiếm ngữ nghĩa đo nDCG@10 và Recall@10 so với tìm từ khóa, kèm p95; sản phẩm tương tự đo Precision@5 trên tập gán nhãn tay; dự báo giá đo MAPE trên khúc test tách theo thời gian, MASE và độ phủ khoảng 80\% là chỉ số phụ. Công thức các chỉ số ở mục~\ref{subsec:chisotimkiem} và mục~\ref{subsec:chisodubao}; cách chia tập dev/test và train/validation/test ở mục~\ref{subsec:ai-chiatap}. Hai mô hình đối chứng ở Phụ lục~F (Multilingual-E5 cho mô hình nhúng, LightGBM cho dự báo giá) được đo cùng chỉ số trên cùng tập. Giám sát bất thường bằng luật ngưỡng (Chương~\ref{chap:coso}) đã thiết kế, chưa hiện thực (Bảng~\ref{tab:giamsat-o}); khi hiện thực sẽ nghiệm thu bằng việc kiểm luật kích hoạt đúng trên tình huống dựng sẵn, nên chương này chưa có số đo. Ảnh đầu ra của bộ đo AI và của lần chạy lại dự báo giá ở Phụ lục~K.
 
 \subsection{Tìm kiếm theo ngữ nghĩa}
 
@@ -252,7 +252,7 @@ E5, lai, 0,84 & 1,00 & 1,00 & 3/3 & 0,82 & 0,84 & 2/5 \\
 
 Ở cùng ngưỡng 0,45, E5 xếp hạng nhỉnh hơn BGE-M3: bản lai trên tập test đạt nDCG@10 0,88 so với 0,80, riêng bộ mở rộng 0,92 so với 0,67. Nhưng E5 \textbf{không chặn được câu ngoài danh mục nào} (0/3 ở dev, 0/5 ở test), vì điểm cosine của E5 dồn vào vùng cao: cosine cao nhất của các câu ngoài danh mục ở tập dev nằm trong khoảng 0,78--0,84. Muốn chặn như BGE-M3 phải nâng ngưỡng lên 0,84, và khi đó nhánh vector gần như mất tác dụng: nDCG@10 của riêng vector rơi từ 0,72 xuống 0,24 và chỉ 28\% câu test còn nhận được ít nhất một kết quả đúng từ nhánh này. Bản lai ở ngưỡng 0,84 (0,82 trên test, cùng 2/5 câu rỗng) gần bằng BGE-M3 (0,80) chủ yếu nhờ từ khóa và từ điển. Ngưỡng của E5 cũng rất hẹp: từ 0,79 đến 0,84, số câu ngoài danh mục của dev bị chặn tăng từ 1/3 lên 3/3 trong khi nDCG@10 của nhánh vector giảm từ 0,58 xuống 0,24, nên chỉ cần dữ liệu sản phẩm thay đổi là ngưỡng phải chỉnh lại. Với cùng yêu cầu chặn câu ngoài danh mục, chênh lệch giữa hai mô hình (0,02 nDCG@10 trên 25 câu) nằm trong mức nhiễu của bộ câu nhỏ, trong khi BGE-M3 giữ được nhánh vector có ích ở ngưỡng dễ đặt hơn. Đồ án vì vậy giữ BGE-M3, và sẽ so lại khi bộ câu đủ lớn để phân biệt được mức chênh như trên. Với sản phẩm tương tự, E5 cho Precision@5 0,54 so với 0,56 của BGE-M3.
 
-\noindent\textbf{Giới hạn.} Chỉ có 39 sản phẩm, nhãn do một người gán, bộ mở rộng chỉ 10 câu trong danh mục và 2 câu ngoài danh mục, nên các số đo cho thấy xu hướng chứ chưa đủ làm bằng chứng thống kê. Chỉ mục vector nằm trong bộ nhớ của API; lưu vector bằng pgvector với chỉ mục HNSW là chỉ thiết kế.
+\noindent\textbf{Giới hạn.} Chỉ có 39 sản phẩm, nhãn do một người gán, bộ mở rộng chỉ 10 câu trong danh mục và 2 câu ngoài danh mục, nên các số đo cho thấy xu hướng chứ chưa đủ làm bằng chứng thống kê. Chỉ mục vector nằm trong bộ nhớ của API; lưu vector bằng pgvector với chỉ mục HNSW đã thiết kế, chưa hiện thực.
 
 \subsection{Sản phẩm tương tự}
 
@@ -344,7 +344,7 @@ Trung bình bốn mặt hàng, SARIMA có MAPE thấp nhất trên cả hai khú
 \section{Tổng hợp kết quả đánh giá}
 \label{sec:tonghopdanhgia}
 
-Bảng~\ref{tab:datNFR} gom kết quả theo yêu cầu phi chức năng và chỉ số AI, đối chiếu với ngưỡng ở Phụ lục~E. Mức Tốt chỉ dùng cho chỉ số AI có thang ba mức ở Bảng~\ref{tab:thangdoAI}; các yêu cầu khác ghi Đạt hoặc Chưa đạt, ``chưa đo'' khi chưa có số đo, và giữ nhãn chỉ thiết kế, hướng phát triển, đã bỏ theo Chương~\ref{chap:hethong}.
+Bảng~\ref{tab:datNFR} gom kết quả theo yêu cầu phi chức năng và chỉ số AI, đối chiếu với ngưỡng ở Phụ lục~E. Mức Tốt chỉ dùng cho chỉ số AI có thang ba mức ở Bảng~\ref{tab:thangdoAI}; các yêu cầu khác ghi Đạt hoặc Chưa đạt, ``chưa đo'' khi chưa có số đo, và giữ nhãn đã thiết kế, chưa hiện thực, hướng phát triển, đã bỏ theo Chương~\ref{chap:hethong}.
 
 \begingroup
 \tblsetup\tblzebra
@@ -367,18 +367,18 @@ NFR1.1 máy chủ & p95 dưới 1 giây tới 200 người dùng đồng thời,
 NFR1.1 giao diện & CLS dưới 0,1 mọi trang; LCP máy tính dưới 1 giây; LCP điện thoại 2,6--3,0 giây ở bốn trang khách; INP chưa đo (TBT thay) & Chưa đạt (LCP điện thoại) \\
 NFR1.2, NFR4.1 & 0 bán vượt trong 7\,500 yêu cầu tranh chấp; tranh chấp sỉ và thu mua chưa đo & Đạt (đơn lẻ) \\
 NFR2.1 & Bộ hồi quy chạy trong CI; 17 sự kiện khớp danh mục, bên nhận lỗi không làm hỏng bên gửi (TC-54, TC-55) & Đạt \\
-NFR2.2 & Máy chủ không giữ phiên trong bộ nhớ & Chỉ thiết kế \\
+NFR2.2 & Máy chủ không giữ phiên trong bộ nhớ & Đã thiết kế, chưa hiện thực \\
 NFR3.1 & Sai vai trò trả 403, truy cập dữ liệu người khác bị chặn (TC-22, TC-57, TC-62); bộ hộp đen chưa chạy lại & Đạt \\
-NFR3.2 & Khóa TOTP lưu mã hóa; dữ liệu định danh eKYC chưa lưu ở bản hiện thực & Chưa đo \\
+NFR3.2 & Khóa TOTP lưu mã hóa; lưu mã hóa dữ liệu định danh eKYC đã thiết kế, chưa hiện thực & Chưa đo \\
 NFR3.3 & Đăng nhập bằng mã một lần, không lưu mật khẩu & Không phát sinh \\
 NFR3.5 & Hủy mã sau 5 lần sai, tạm khóa sau 10 lần sai trong 15 phút, giới hạn gửi mã và gọi khu đăng nhập (TC-03, TC-04, TC-58) & Đạt \\
 NFR3.6 & Có mã, ca thủ công TC-07 chưa chạy & Chưa đo \\
 NFR3.7 & Sẽ hoàn thiện trước bảo vệ & Chưa đo \\
 NFR4.2 & Chưa thử khôi phục từ bản sao lưu & Chưa đo \\
 NFR5.2 & Quyền và tài liệu cùng sinh từ đặc tả OpenAPI; đường dẫn ngoài đặc tả bị từ chối (TC-57) & Đạt \\
-NFR6.1--NFR6.3 & Bộ công cụ thử khả dụng ở Phụ lục~A, không tổ chức buổi thử & Chỉ thiết kế \\
+NFR6.1--NFR6.3 & Bộ công cụ thử khả dụng ở Phụ lục~A, không tổ chức buổi thử & Đã thiết kế, chưa hiện thực \\
 NFR7.1 & Ngắt sau 5 giây, thử lại có giãn cách, trên cổng giả lập & Đạt \\
-NFR7.2, NFR7.3 & Ca thủ công TC-67 chưa chạy; PWA chỉ kiểm bằng công cụ giả lập thiết bị, chưa ghi kết quả & Chưa đo \\
+NFR7.2, NFR7.3 & Ca thủ công TC-67 chưa chạy; PWA chỉ kiểm bằng công cụ giả lập thiết bị, chưa ghi kết quả; điện thoại thật: đã bỏ & Chưa đo \\
 NFR9.1 & Đính chính tạo bản ghi mới, không sửa bản đã công khai (TC-19) & Đạt \\
 Tìm kiếm & nDCG@10 lai hơn từ khóa 62\% (dev), 111\% (test); p95 173 ms; câu ngoài danh mục trả rỗng 3/3 (dev), 2/5 (test) & Tốt; Tốt; Đạt \\
 Tương tự & Precision@5 = 0,56 (trần 0,85); đủ 5 gợi ý và còn hàng 100\% & Chưa đạt; Tốt; Tốt \\

@@ -10,7 +10,7 @@ WHITE, INK, MUTED, ARR, EVT, GREY = '#ffffff', '#16241e', '#4d5c55', '#44524b', 
 PERSON = ('#1f5f3a', '#12351f')
 STAFF = ('#3d4a43', '#1f2924')
 EXT = ('#e4e7e5', '#3d4a43')
-DES = ('#f6f7f6', '#8a948f')   # hệ thống ngoài chỉ thiết kế: nền nhạt, viền xám nét đứt
+DES = ('#f6f7f6', '#8a948f')   # hệ thống ngoài chưa hiện thực: nền nhạt, viền xám nét đứt
 HH = 112          # cao hộp đầu lane
 FS = 22           # cỡ chữ nhãn (≈7pt khi in)
 LH = 25           # cao một dòng nhãn
@@ -202,7 +202,7 @@ def legend(lanes, frags, dsteps=False):
     if 'ext' in kinds:
         out += '<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống ngoài, dịch vụ AI</span>' % EXT
     if 'des' in kinds:
-        out += '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Thành phần chỉ thiết kế hoặc sẽ hoàn thiện</span>' % DES
+        out += '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Thành phần chưa hiện thực hoặc sẽ hoàn thiện</span>' % DES
     return out + ('<span>%sGọi</span>' % icon(ARR)) + ('<span>%sTrả về</span>' % icon(GREY, True, True)) + \
         ('<span>%sSự kiện qua bus sự kiện</span>' % icon(EVT, True)) + \
         ('<span>%sBước, khung nền xám nét đứt: thiết kế, sẽ hoàn thiện</span>' % icon(DES[1], True) if dsteps else '') + \
@@ -250,7 +250,7 @@ Seq([('kh', 'Khách lẻ', 'ứng dụng mua hàng', 'person'), ('rt', 'Bán l�
         ]),
     ]),
 ], 'seq-dat-hang.html',
-    'Cổng lỗi thì đơn vẫn chờ thanh toán đến hết hạn giữ chỗ. Kết nối VNPay và IPN chỉ thiết kế (sơ đồ kết nối ngoài).')
+    'Cổng lỗi thì đơn vẫn chờ thanh toán đến hết hạn giữ chỗ. Kết nối VNPay và IPN chưa hiện thực (sơ đồ kết nối ngoài).')
 
 # ======================= 2. BƯỚC XÁC THỰC NÂNG KHI THANH TOÁN (FR7.5, FR1.7) =======================
 Seq([('kh', 'Khách lẻ, khách sỉ', 'ứng dụng mua hàng', 'person'), ('gd', 'Bán lẻ, bán sỉ', 'retail, wholesale', 'mod:gd'),
@@ -403,11 +403,11 @@ Seq([('kh', 'Khách', 'ứng dụng mua hàng', 'person'), ('tk', 'Tìm kiếm',
 ], 'seq-tu-dien.html',
     'Vòng tự bổ sung và cảnh báo: thiết kế, sẽ hoàn thiện. Công tắc tắt: ngừng ghi nhật ký và ngừng tự áp dụng; tìm kiếm chỉ dùng từ điển gốc. Ngưỡng và hạn mức là cấu hình của bản cài đặt.')
 
-# ======================= 6. KẾT NỐI THẬT VNPAY VÀ GHN (chỉ thiết kế) =======================
+# ======================= 6. KẾT NỐI THẬT VNPAY VÀ GHN (chưa hiện thực) =======================
 Seq([('kh', 'Khách lẻ', 'ứng dụng mua hàng', 'person'), ('pm', 'Thanh toán', 'payment', 'mod:gd'),
-     ('vn', 'VNPay', 'chỉ thiết kế', 'des'), ('rt', 'Bán lẻ', 'retail', 'mod:gd'),
+     ('vn', 'VNPay', 'chưa hiện thực', 'des'), ('rt', 'Bán lẻ', 'retail', 'mod:gd'),
      ('fu', 'Giao hàng', 'fulfillment', 'mod:sau'), ('vh', 'Nhân viên vận hành', 'ứng dụng nội bộ', 'staff'),
-     ('gh', 'GHN', 'chỉ thiết kế', 'des')]).draw([
+     ('gh', 'GHN', 'chưa hiện thực', 'des')]).draw([
     ('call', 'pm', 'vn', 'Tạo yêu cầu thanh toán: mã đơn, số tiền, chữ ký'),
     ('ret', 'vn', 'pm', 'Đường dẫn trang thanh toán'),
     ('ret', 'pm', 'kh', 'Chuyển hướng sang VNPay'),
