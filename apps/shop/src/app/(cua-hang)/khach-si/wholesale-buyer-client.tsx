@@ -103,7 +103,7 @@ export function WholesaleBuyerClient({
       const res = await requestContractOtp(id);
       setLoadingId(null);
       if (res.ok) {
-        setOtpDevHint(res.data.devCode ?? "123456");
+        setOtpDevHint(res.data.devCode ?? null);
         setFeedback({ id, type: "success", text: res.data.message });
       } else {
         setFeedback({ id, type: "error", text: res.message });

@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import type { Schema } from "@farmery/contract";
 import { AppConfig, APP_CONFIG } from "../../core/app-config";
@@ -12,7 +12,12 @@ import { PaymentService } from "../payment/payment.service";
 import { SupplierService } from "../supplier/supplier.service";
 import { QuoteRequestRepository, type QuoteRequest } from "./quote-request.repository";
 
-const CONTRACT_OTP = "123456";
+const DEMO_CONTRACT_OTP = "123456";
+const CONTRACT_OTP_TTL_MS = 10 * 60 * 1000;
+const CONTRACT_OTP_MAX_ATTEMPTS = 5;
+
+type SigningParty = "buyer" | "supplier";
+type SigningChallenge = { codeHash: Buffer; expiresAt: number; attemptsLeft: number };
 
 type SigningOtpResult = { sent: boolean; message: string; devCode?: string };
 
@@ -24,6 +29,8 @@ export function tierPrice(offer: Schema<"WholesaleOffer">, quantity: number): nu
 
 @Injectable()
 export class WholesaleService {
+  private readonly signingChallenges = new Map<string, SigningChallenge>();
+
   constructor(
     private readonly requests: QuoteRequestRepository,
     private readonly catalog: CatalogService,
@@ -167,7 +174,7 @@ export class WholesaleService {
     const req = await this.getQuoteRequest(id);
     this.assertBuyer(req, userId);
     this.assertAwaitingSignature(req, "buyer");
-    return this.sendSigningOtp(req.buyerEmail || "thumua@greenmart.example.com");
+    return this.sendSigningOtp(req.id, "buyer", req.buyerEmail || "thumua@greenmart.example.com");
   }
 
   /** Khách sỉ nhập mã để ghi chữ ký của mình lên hợp đồng (FR6.3). */
@@ -175,7 +182,7 @@ export class WholesaleService {
     const req = await this.getQuoteRequest(id);
     this.assertBuyer(req, userId);
     this.assertAwaitingSignature(req, "buyer");
-    this.verifySigningCode(code);
+    this.verifySigningCode(req.id, "buyer", code);
     return this.recordSignature(req, "buyer", userId);
   }
 
@@ -184,14 +191,14 @@ export class WholesaleService {
     const req = await this.getOwnedBySupplier(userId, id);
     this.assertAwaitingSignature(req, "supplier");
     const seller = await this.identity.getMe(userId).catch(() => null);
-    return this.sendSigningOtp(seller?.email || "seller@farmery.vn");
+    return this.sendSigningOtp(req.id, "supplier", seller?.email || "seller@farmery.vn");
   }
 
   /** Nhà cung cấp nhập mã; đủ hai chữ ký thì hợp đồng được giao kết (FR6.3). */
   async sellerConfirmContractOtp(userId: string | undefined, id: string, code: string): Promise<QuoteRequest> {
     const req = await this.getOwnedBySupplier(userId, id);
     this.assertAwaitingSignature(req, "supplier");
-    this.verifySigningCode(code);
+    this.verifySigningCode(req.id, "supplier", code);
     return this.recordSignature(req, "supplier", userId);
   }
 
@@ -225,23 +232,47 @@ export class WholesaleService {
     }
   }
 
-  private async sendSigningOtp(email: string): Promise<SigningOtpResult> {
+  private async sendSigningOtp(requestId: string, party: SigningParty, email: string): Promise<SigningOtpResult> {
+    const key = `${requestId}:${party}`;
+    const code = this.config.demoMode ? DEMO_CONTRACT_OTP : String(randomInt(0, 1_000_000)).padStart(6, "0");
+    this.signingChallenges.set(key, {
+      codeHash: this.hashSigningCode(key, code),
+      expiresAt: this.clock.now().getTime() + CONTRACT_OTP_TTL_MS,
+      attemptsLeft: CONTRACT_OTP_MAX_ATTEMPTS,
+    });
     try {
-      await this.otpSender.send(email, CONTRACT_OTP);
-    } catch {
-      // Bỏ qua lỗi gửi thư trong môi trường demo/test
+      await this.otpSender.send(email, code);
+    } catch (error) {
+      if (!this.config.demoMode) {
+        this.signingChallenges.delete(key);
+        throw error;
+      }
     }
     return {
       sent: true,
       message: `Mã OTP đã được gửi tới email ${email}.`,
-      ...(this.config.demoMode ? { devCode: CONTRACT_OTP } : {}),
+      ...(this.config.demoMode ? { devCode: code } : {}),
     };
   }
 
-  private verifySigningCode(code: string): void {
-    if ((code ?? "").trim() !== CONTRACT_OTP) {
+  /** Mã ký hợp đồng: dùng một lần, hết hạn sau 10 phút, sai 5 lần thì phải xin mã mới. */
+  private verifySigningCode(requestId: string, party: SigningParty, code: string): void {
+    const key = `${requestId}:${party}`;
+    const challenge = this.signingChallenges.get(key);
+    if (!challenge || challenge.expiresAt <= this.clock.now().getTime()) {
+      this.signingChallenges.delete(key);
+      throw new ProblemException(HttpStatus.BAD_REQUEST, "OTP_INVALID", "Mã OTP đã hết hạn hoặc chưa được gửi. Vui lòng xin mã mới.");
+    }
+    if (!timingSafeEqual(challenge.codeHash, this.hashSigningCode(key, (code ?? "").trim()))) {
+      challenge.attemptsLeft -= 1;
+      if (challenge.attemptsLeft <= 0) this.signingChallenges.delete(key);
       throw new ProblemException(HttpStatus.BAD_REQUEST, "OTP_INVALID", "Mã OTP không đúng. Vui lòng nhập đúng 6 chữ số.");
     }
+    this.signingChallenges.delete(key);
+  }
+
+  private hashSigningCode(key: string, code: string): Buffer {
+    return createHash("sha256").update(`${key}:${code}`).digest();
   }
 
   private async recordSignature(req: QuoteRequest, party: "buyer" | "supplier", userId: string | undefined): Promise<QuoteRequest> {

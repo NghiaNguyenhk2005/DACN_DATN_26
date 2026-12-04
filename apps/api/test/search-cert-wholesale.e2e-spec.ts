@@ -313,10 +313,24 @@ describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà c
         expect((await post("/api/wholesale/quote-requests/8003/pay", wholesale, {}).expect(422)).body.code).toBe("INVALID_STATE");
         expect((await post("/api/seller/quote-requests/8003/confirm-otp", seller, { code: "123456" }).expect(422)).body.code).toBe("INVALID_STATE");
 
+        await post("/api/wholesale/quote-requests/8003/request-otp", wholesale, {}).expect(200);
         await post("/api/wholesale/quote-requests/8003/confirm-otp", wholesale, { code: "123456" }).expect(200);
+        await post("/api/seller/quote-requests/8003/request-otp", seller, {}).expect(200);
         const done = (await post("/api/seller/quote-requests/8003/confirm-otp", seller, { code: "123456" }).expect(200)).body;
         expect(done).toMatchObject({ status: "confirmed", contract: { status: "concluded" } });
         await post("/api/wholesale/quote-requests/8003/pay", wholesale, {}).expect(200);
+      });
+
+      it("mã ký dùng một lần: chưa xin mã thì bị từ chối, sai 5 lần thì mã hết hiệu lực", async () => {
+        const confirm = (code: string) => post("/api/wholesale/quote-requests/8003/confirm-otp", wholesale, { code });
+        expect((await confirm("123456").expect(400)).body.code).toBe("OTP_INVALID");
+
+        await post("/api/wholesale/quote-requests/8003/request-otp", wholesale, {}).expect(200);
+        for (let i = 0; i < 5; i++) await confirm("000000").expect(400);
+        expect((await confirm("123456").expect(400)).body.code).toBe("OTP_INVALID");
+
+        await post("/api/wholesale/quote-requests/8003/request-otp", wholesale, {}).expect(200);
+        await confirm("123456").expect(200);
       });
 
       it("khách sỉ từ chối báo giá thì đóng RFQ", async () => {
