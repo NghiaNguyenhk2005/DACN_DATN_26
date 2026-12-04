@@ -44,7 +44,7 @@ Farmery chấp nhận ba đánh đổi mà các nền tảng trên đã tránh: 
 \section{Khoảng trống nghiên cứu}
 \label{subsec:researchgap}
 
-Bảng~\ref{tab:researchgap} đối chiếu các nền tảng theo cùng một bộ tiêu chí. Ký hiệu: \checkmark{} đáp ứng đầy đủ, $\circ$ một phần hoặc không rõ, $\times$ không đáp ứng.
+Bảng~\ref{tab:researchgap} đối chiếu các nền tảng theo cùng một bộ tiêu chí. Ký hiệu: \iyes{} đáp ứng đầy đủ, \ipart{} một phần hoặc không rõ, \ino{} không đáp ứng; cột Farmery được tô nền để dễ đối chiếu.
 
 \begingroup
 \tblsetup\tblzebra
@@ -53,17 +53,17 @@ Bảng~\ref{tab:researchgap} đối chiếu các nền tảng theo cùng một b
 \small
 \caption{Ma trận khoảng trống nghiên cứu: Farmery so với các nền tảng đối chứng}
 \label{tab:researchgap}
-\begin{tabular}{L{3.49cm} >{\centering\arraybackslash}p{1.46cm} >{\centering\arraybackslash}p{1.46cm} >{\centering\arraybackslash}p{1.65cm} >{\centering\arraybackslash}p{1.55cm} >{\centering\arraybackslash}p{1.84cm} >{\centering\arraybackslash}p{2.04cm}}
+\begin{tabular}{L{3.49cm} >{\centering\arraybackslash}p{1.46cm} >{\centering\arraybackslash}p{1.46cm} >{\centering\arraybackslash}p{1.65cm} >{\centering\arraybackslash}p{1.55cm} >{\centering\arraybackslash}p{1.84cm} >{\cellcolor{cmpfarm}\centering\arraybackslash}p{2.04cm}}
 \toprule
-\rowcolor{tblheadbg}
-\textbf{Tiêu chí} & \textbf{Shopee} & \textbf{Lazada} & \textbf{Food\-Map} & \textbf{VIPO Mall} & \textbf{Farm2\-Market} & \textbf{Farmery} \\
+\cmphead
+\cth{Tiêu chí} & \cth{Shopee} & \cth{Lazada} & \cth{Food\-Map} & \cth{VIPO Mall} & \cth{Farm2\-Market} & \cellcolor{bgchon}\cth{Farmery} \\
 \midrule
-Song song bán lẻ và bán sỉ theo MOQ & $\times$ & $\times$ & $\circ$ một phần & $\times$ chỉ B2B & $\times$ không nêu & \checkmark \\
-Mô hình sở hữu hàng hóa & $\times$ chỉ 3P & $\times$ chỉ 3P & $\circ$ chủ yếu 3P & $\times$ chỉ 3P & $\times$ không nêu & \checkmark{} 3P và 1P \\
-Truy xuất gắn nhật ký canh tác & $\times$ & $\times$ & $\circ$ QR cơ bản & $\circ$ không rõ & \checkmark{} blockchain & \checkmark{} QR và nhật ký \\
-Xác thực chứng nhận GAP & $\times$ & $\times$ & $\circ$ không rõ & $\circ$ không rõ & $\times$ không nêu & \checkmark{} ba tầng \\
-AI hỗ trợ ra quyết định & $\circ$ không cho nông sản & $\circ$ không cho nông sản & $\times$ & $\times$ & \checkmark{} dự báo giá & \checkmark{} ba mô-đun \\
-Đã kiểm chứng thương mại & \checkmark{} 56\% GMV & $\circ$ thu hẹp, 3\% & \checkmark & \checkmark & $\times$ mới nghiên cứu & $\circ$ đang xây dựng \\
+Song song bán lẻ và bán sỉ theo MOQ & \ino & \ino & \ipart \newline {\footnotesize một phần} & \ino \newline {\footnotesize chỉ B2B} & \ino \newline {\footnotesize không nêu} & \iyes \\
+Mô hình sở hữu hàng hóa & \ino \newline {\footnotesize chỉ 3P} & \ino \newline {\footnotesize chỉ 3P} & \ipart \newline {\footnotesize chủ yếu 3P} & \ino \newline {\footnotesize chỉ 3P} & \ino \newline {\footnotesize không nêu} & \iyes \newline {\footnotesize 3P và 1P} \\
+Truy xuất gắn nhật ký canh tác & \ino & \ino & \ipart \newline {\footnotesize QR cơ bản} & \ipart \newline {\footnotesize không rõ} & \iyes \newline {\footnotesize blockchain} & \iyes \newline {\footnotesize QR và nhật ký} \\
+Xác thực chứng nhận GAP & \ino & \ino & \ipart \newline {\footnotesize không rõ} & \ipart \newline {\footnotesize không rõ} & \ino \newline {\footnotesize không nêu} & \iyes \newline {\footnotesize ba tầng} \\
+AI hỗ trợ ra quyết định & \ipart \newline {\footnotesize không cho nông sản} & \ipart \newline {\footnotesize không cho nông sản} & \ino & \ino & \iyes \newline {\footnotesize dự báo giá} & \iyes \newline {\footnotesize ba mô-đun} \\
+Đã kiểm chứng thương mại & \iyes \newline {\footnotesize 56\% GMV} & \ipart \newline {\footnotesize thu hẹp, 3\%} & \iyes & \iyes & \ino \newline {\footnotesize mới nghiên cứu} & \ipart \newline {\footnotesize đang xây dựng} \\
 \bottomrule
 \end{tabular}
 \end{table}
