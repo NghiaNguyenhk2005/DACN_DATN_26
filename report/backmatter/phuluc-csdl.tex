@@ -4,7 +4,7 @@
 \label{apdx:tudien}
 \addcontentsline{toc}{section}{Phụ lục D. Từ điển dữ liệu và sơ đồ ERD}
 
-Cơ sở dữ liệu gồm 65 bảng, 565 cột, chia thành 13 schema trùng tên và ranh giới với 13 mô-đun tại Bảng~\ref{tab:module-io}; sơ đồ quan hệ ở Hình~\ref{fig:erd-tong-quan} và các hình ERD theo miền cuối phụ lục này. Các Bảng~\ref{tab:db-identity} đến~\ref{tab:db-operations} ghi, với mỗi bảng, mục đích, số cột và các cột khóa. Danh sách đầy đủ từng cột (kiểu, ràng buộc, giá trị hợp lệ) nằm trong tệp lược đồ \texttt{report/schema.dbml} của dự án, nguồn sinh duy nhất của bảng này và các hình ERD nên luôn khớp nhau. Quy ước cột cuối:
+Cơ sở dữ liệu gồm 65 bảng, 565 cột, chia thành 13 schema trùng tên và ranh giới với 13 mô-đun tại Bảng~\ref{tab:module-io}; sơ đồ quan hệ ở Hình~\ref{fig:erd-tong-quan} và các hình ERD theo miền cuối phụ lục này. Các Bảng~\ref{tab:db-identity} đến~\ref{tab:db-operations} ghi, với mỗi bảng, mục đích, số cột và các cột khóa. Danh sách đầy đủ từng cột (kiểu, ràng buộc, giá trị hợp lệ) nằm trong tệp lược đồ của dự án, nguồn sinh duy nhất của bảng này và các hình ERD nên luôn khớp nhau. Quy ước cột cuối:
 \begin{itemize}
     \item \textbf{PK} --- khóa chính; \textbf{FK $\to$ bảng} --- khóa ngoại tới bảng trong cùng schema (48 khóa ngoại);
     \item \textbf{$\to$ schema.bảng} --- tham chiếu sang schema khác bằng định danh, không tạo khóa ngoại vật lý, theo ràng buộc RB3 tại mục~\ref{sec:kientruc}; tính nhất quán do mô-đun sở hữu bảng đích bảo đảm qua giao diện công khai và sự kiện.
@@ -59,9 +59,9 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \bottomrule
 \endfoot
 \texttt{notifications} & Thông báo trên giao diện; bản gửi qua kênh khác ghi ở deliveries & 8 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users} \\
-\texttt{deliveries} & Mỗi lần gửi qua email (FR11.1); kênh đẩy, SMS chỉ thiết kế & 6 & PK \texttt{id}; \texttt{notification\_\allowbreak{}id} FK $\to$ \texttt{notifications} \\
+\texttt{deliveries} & Mỗi lần gửi qua email (FR11.1); kênh đẩy, SMS: hướng phát triển & 6 & PK \texttt{id}; \texttt{notification\_\allowbreak{}id} FK $\to$ \texttt{notifications} \\
 \texttt{preferences} & Kênh người dùng chọn cho từng nhóm thông báo & 4 & PK \texttt{user\_\allowbreak{}id}; PK \texttt{event\_\allowbreak{}group}; PK \texttt{channel} \\
-\texttt{push\_\allowbreak{}subscriptions} & Đăng ký nhận thông báo đẩy (Web Push, địa chỉ nhận tin và khóa) của từng trình duyệt (FR11.1, chỉ thiết kế) & 8 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users} \\
+\texttt{push\_\allowbreak{}subscriptions} & Đăng ký nhận thông báo đẩy (Web Push, địa chỉ nhận tin và khóa) của từng trình duyệt (FR11.1, Web Push là hướng phát triển) & 8 & PK \texttt{id}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users} \\
 \end{longtable}
 \endgroup
 
@@ -234,9 +234,9 @@ Bảng ghi \emph{chỉ thiết kế} có trong lược đồ để không phải
 \endfoot
 \texttt{price\_\allowbreak{}tiers} & Bảng giá sỉ theo bậc số lượng (FR4.1, FR6.4) & 7 & PK \texttt{id}; \texttt{product\_\allowbreak{}id} $\to$ \texttt{catalog.products} \\
 \texttt{rfqs} & Yêu cầu báo giá (FR6.1) & 9 & PK \texttt{id}; \texttt{business\_\allowbreak{}id} $\to$ \texttt{identity.businesses}; \texttt{supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers}; \texttt{product\_\allowbreak{}id} $\to$ \texttt{catalog.products} \\
-\texttt{rfq\_\allowbreak{}messages} & Báo giá phản hồi RFQ, một vòng (FR6.2); tin trao đổi nhiều vòng chỉ thiết kế & 10 & PK \texttt{id}; \texttt{rfq\_\allowbreak{}id} FK $\to$ \texttt{rfqs}; \texttt{sender\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{attachment\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files} \\
+\texttt{rfq\_\allowbreak{}messages} & Báo giá phản hồi RFQ, một vòng (FR6.2); thương lượng nhiều vòng đã bỏ khỏi phạm vi & 10 & PK \texttt{id}; \texttt{rfq\_\allowbreak{}id} FK $\to$ \texttt{rfqs}; \texttt{sender\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{attachment\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files} \\
 \texttt{contracts} & Hợp đồng sinh một lần từ mẫu chuẩn khi bên mua chấp nhận báo giá (FR6.3) & 10 & PK \texttt{id}; \texttt{rfq\_\allowbreak{}id} FK $\to$ \texttt{rfqs} \\
-\texttt{contract\_\allowbreak{}versions} & Bản hiện thực sinh một phiên bản kèm mã băm; sửa bản nháp tạo phiên bản mới chỉ thiết kế & 6 & PK \texttt{contract\_\allowbreak{}id}; PK \texttt{version}; \texttt{document\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{created\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
+\texttt{contract\_\allowbreak{}versions} & Bản hiện thực sinh một phiên bản kèm mã băm; sửa thành nhiều phiên bản đã bỏ khỏi phạm vi & 6 & PK \texttt{contract\_\allowbreak{}id}; PK \texttt{version}; \texttt{document\_\allowbreak{}file\_\allowbreak{}id} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{created\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{contract\_\allowbreak{}confirmations} & Xác nhận giao kết bằng mã dùng một lần; ký số chỉ thiết kế & 7 & PK \texttt{contract\_\allowbreak{}id}; PK \texttt{party}; \texttt{user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{otp\_\allowbreak{}challenge\_\allowbreak{}id} $\to$ \texttt{identity.otp\_\allowbreak{}challenges} \\
 \texttt{wholesale\_\allowbreak{}orders} & Đơn sỉ giao một đợt theo hợp đồng & 7 & PK \texttt{id}; \texttt{contract\_\allowbreak{}id} FK $\to$ \texttt{contracts}; \texttt{holding\_\allowbreak{}id} $\to$ \texttt{inventory.stock\_\allowbreak{}holdings} \\
 \end{longtable}

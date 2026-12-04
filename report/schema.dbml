@@ -204,7 +204,7 @@ Table notification.deliveries {
   attempts int [not null, default: 0]
   sent_at timestamp
 
-  Note: 'Mỗi lần gửi qua email (FR11.1); kênh đẩy, SMS chỉ thiết kế'
+  Note: 'Mỗi lần gửi qua email (FR11.1); kênh đẩy, SMS: hướng phát triển'
 }
 
 Table notification.preferences {
@@ -230,7 +230,7 @@ Table notification.push_subscriptions {
   created_at timestamp [not null, default: `now()`]
   revoked_at timestamp
 
-  Note: 'Đăng ký nhận thông báo đẩy (Web Push, địa chỉ nhận tin và khóa) của từng trình duyệt (FR11.1, chỉ thiết kế)'
+  Note: 'Đăng ký nhận thông báo đẩy (Web Push, địa chỉ nhận tin và khóa) của từng trình duyệt (FR11.1, Web Push là hướng phát triển)'
 }
 
 
@@ -844,7 +844,7 @@ Table wholesale.rfq_messages {
   attachment_ids bigint[] [note: '→ media.media_files']
   sent_at timestamp [not null, default: `now()`]
 
-  Note: 'Báo giá phản hồi RFQ, một vòng (FR6.2); tin trao đổi nhiều vòng chỉ thiết kế'
+  Note: 'Báo giá phản hồi RFQ, một vòng (FR6.2); thương lượng nhiều vòng đã bỏ khỏi phạm vi'
 }
 
 Table wholesale.contracts {
@@ -874,7 +874,7 @@ Table wholesale.contract_versions {
     (contract_id, version) [pk]
   }
 
-  Note: 'Bản hiện thực sinh một phiên bản kèm mã băm; sửa bản nháp tạo phiên bản mới chỉ thiết kế'
+  Note: 'Bản hiện thực sinh một phiên bản kèm mã băm; sửa thành nhiều phiên bản đã bỏ khỏi phạm vi'
 }
 
 Table wholesale.contract_confirmations {

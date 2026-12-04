@@ -140,7 +140,7 @@ Chỉ mục được chọn theo truy vấn thực tế của hệ thống, khô
 \texttt{wholesale}: \texttt{contracts}(rfq\_\allowbreak{}id); \texttt{contracts}(contract\_\allowbreak{}code); \texttt{wholesale\_\allowbreak{}orders}(contract\_\allowbreak{}id) \\
 \end{flushleft}
 
-\noindent Chỉ mục B-tree thường: \texttt{inventory.stock\_\allowbreak{}holdings}(listing\_\allowbreak{}id); \texttt{inventory.stock\_\allowbreak{}holdings}(batch\_\allowbreak{}id). Các chỉ mục chuyên dụng phục vụ tìm kiếm:
+{\sloppy\noindent Chỉ mục B-tree thường: \texttt{inventory.\allowbreak{}stock\_\allowbreak{}holdings}\allowbreak{}(listing\_\allowbreak{}id); \texttt{inventory.\allowbreak{}stock\_\allowbreak{}holdings}\allowbreak{}(batch\_\allowbreak{}id). Các chỉ mục chuyên dụng phục vụ tìm kiếm:\par}
 
 \begingroup
 \tblsetup\tblzebra
@@ -167,7 +167,7 @@ Chỉ mục được chọn theo truy vấn thực tế của hệ thống, khô
 
 Chỉ mục \texttt{HNSW} của vector sản phẩm đã tạo ở migration nhưng bản hiện thực hiện giữ chỉ mục vector trong bộ nhớ của máy chủ, nên chỉ mục này chưa được dùng.
 
-\noindent\textbf{Chỉ mục đề xuất} theo truy vấn thực tế. Các chỉ mục dưới đây chưa khai trong \texttt{schema.prisma}; mỗi chỉ mục chỉ nên thêm sau khi kiểm bằng \texttt{EXPLAIN} hoặc \texttt{pg\_\allowbreak{}stat\_\allowbreak{}statements} trên dữ liệu đủ lớn (Chương~\ref{chap:danhgia}).
+\noindent\textbf{Chỉ mục đề xuất} theo truy vấn thực tế. Các chỉ mục dưới đây chưa khai trong lược đồ; mỗi chỉ mục chỉ nên thêm sau khi kiểm bằng \texttt{EXPLAIN} hoặc \texttt{pg\_\allowbreak{}stat\_\allowbreak{}statements} trên dữ liệu đủ lớn (Chương~\ref{chap:danhgia}).
 
 \begingroup
 \tblsetup\tblzebra

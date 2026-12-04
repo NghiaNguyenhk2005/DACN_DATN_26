@@ -220,7 +220,7 @@ def draw_cell(s, c, x, y, bw):
     name = c['name']
     sc, short = name.split('.')
     fill, stroke = BLOCK[SCHEMA_BLOCK[sc]]
-    design = bool(re.search(r'chỉ thiết kế\)$', TABLES[name]['note']))
+    design = bool(re.search(r'(chỉ thiết kế|hướng phát triển)\)$', TABLES[name]['note']))
     s.rect(x, y, bw, c['h'], fill='#f6f7f6' if design else '#ffffff', stroke='#8a948f' if design else stroke,
            sw=2.2, rx=8, dash='8 6' if design else None)
     s.text(x + 12, y + 27, short, FS_NAME, 800, '#7d8882' if design else INK, 'start', mono=True)
@@ -766,7 +766,7 @@ def appendix():
     L.append('Cơ sở dữ liệu gồm %d bảng, %d cột, chia thành 13 schema trùng tên và ranh giới với 13 mô-đun tại '
              'Bảng~\\ref{tab:module-io}; sơ đồ quan hệ ở Hình~\\ref{fig:erd-tong-quan} và các hình ERD theo miền cuối phụ lục này. '
              'Các Bảng~\\ref{tab:db-identity} đến~\\ref{tab:db-operations} ghi, với mỗi bảng, mục đích, số cột và các cột khóa. Danh sách đầy đủ từng cột (kiểu, ràng buộc, giá trị hợp lệ) '
-             'nằm trong tệp lược đồ \\texttt{report/schema.dbml} của dự án, nguồn sinh duy nhất của bảng này và các hình ERD nên luôn khớp nhau. '
+             'nằm trong tệp lược đồ của dự án, nguồn sinh duy nhất của bảng này và các hình ERD nên luôn khớp nhau. '
              'Quy ước cột cuối:' % (n_tab, n_col))
     L.append('\\begin{itemize}')
     L.append('    \\item \\textbf{PK} --- khóa chính; \\textbf{FK $\\to$ bảng} --- khóa ngoại tới bảng trong cùng schema '
@@ -1065,12 +1065,12 @@ EERD_FIGS = [
                   ('sup', 'r_post', '1', False, 'b', 't'), ('prod', 'r_post', 'N', True, 't', 'b'),
                   ('cat', 'r_in', '1', False, 'r', 'l'), ('prod', 'r_in', 'N', True, 'l', 'r'),
                   ('prod', 'r_emb', '1', False, 'r', 'l'), ('emb', 'r_emb', '1', True, 'l', 'r'),
-                  ('cat', 'r_par', '1', False, 'b', 'l', {'off': -80, 'lab': (-22, -14)}),
-                  ('cat', 'r_par', 'N', False, 'b', 'r', {'off': 80, 'lab': (22, -14)}),
+                  ('cat', 'r_par', '1', False, 'b', 'l', {'off': -80, 'lab': (-12, -18)}),
+                  ('cat', 'r_par', 'N', False, 'b', 'r', {'off': 80, 'lab': (12, -18)}),
                   ('prod', 'r_has', '1', False, 'b', 't'), ('batch', 'r_has', 'N', True, 't', 'b'),
                   ('batch', 'r_log', '1', False, 'r', 'l'), ('flog', 'r_log', 'N', True, 'l', 'r'),
-                  ('flog', 'r_fix', '1', False, 'b', 'l', {'off': -70, 'lab': (-22, -14)}),
-                  ('flog', 'r_fix', 'N', False, 'b', 'r', {'off': 70, 'lab': (22, -14)})],
+                  ('flog', 'r_fix', '1', False, 'b', 'l', {'off': -70, 'lab': (-12, -18)}),
+                  ('flog', 'r_fix', 'N', False, 'b', 'r', {'off': 70, 'lab': (12, -18)})],
         'notes': [(X0, 790, 'không gắn tài khoản hay phiên')],
     }),
     ('eerd-ton-kho.html', {
@@ -1139,7 +1139,7 @@ EERD_FIGS = [
                   ('order', 'r_line', '1', False, 't', 'b'), ('item', 'r_line', 'N', True, 'b', 't'),
                   ('order', 'r_ship', '1', False, 'r', 'l'), ('ship', 'r_ship', '1', True, 'l', 'r'),
                   ('order', 'r_evt', '1', False, 'b', 'r', {'off': -60}), ('evt', 'r_evt', 'N', True, 'r', 'l'),
-                  ('payable', 'r_pay', '1', False, 'l', 'r'), ('pay', 'r_pay', 'N', True, 'r', 'l', {'off': -53}),
+                  ('payable', 'r_pay', '1', False, 'l', 'r'), ('pay', 'r_pay', '1', True, 'r', 'l', {'off': -53}),
                   ('payable', 'r_step', '1', False, 'r', 'l'), ('step', 'r_step', 'N', True, 'l', 'r',
                                                                  {'off': -42})],
         'specs': [{'kind': 'U', 'x': 500, 'y': 880, 'supers': [('order', 'b', None), ('ws', 'l', None)],
@@ -1157,12 +1157,9 @@ EERD_FIGS = [
                                                    ('proposed_delivery', A)], X0, 395, block='gd'),
             _e('ct', 'HỢP ĐỒNG', 'contracts', [('id', K), ('contract_code', A), ('agreed_unit_price', A),
                                               ('total_amount', A), ('status', A)], X1, 520, block='gd'),
-            _e('ver', 'PHIÊN BẢN HỢP ĐỒNG', 'contract_versions', [('version', PK_), ('document_hash', A),
-                                                               ('created_at', A)], X0, 572, kind='weak',
-               block='gd'),
-            _e('conf', 'XÁC NHẬN GIAO KẾT', 'contract_confirmations', [('party', PK_), ('version', A),
-                                                                     ('document_hash', A), ('confirmed_at', A)],
-               X2, 531, kind='weak', block='gd'),
+            _e('conf', 'XÁC NHẬN GIAO KẾT', 'contract_confirmations', [('party', PK_), ('document_hash', A),
+                                                                     ('confirmed_at', A)],
+               X2, 541, kind='weak', block='gd'),
             _e('otp', 'MÃ OTP', 'otp_challenges', [], X2, 800, kind='ref'),
             _e('wo', 'ĐƠN SỈ', 'wholesale_orders', [('id', K), ('shipped_at', A), ('received_at', A),
                                                    ('status', A)], X1, 830, block='gd'),
@@ -1170,15 +1167,14 @@ EERD_FIGS = [
         ],
         'rels': [_r('r_send', 'gửi', 123, 140), _r('r_about', 'về', 500, 140), _r('r_recv', 'nhận', 877, 140),
                  _r('r_reply', 'phản hồi', 311.5, 470, hw=58), _r('r_make', 'lập', 500, 440),
-                 _r('r_ver', 'có', 311.5, 606, ident=True), _r('r_conf', 'được ký', 688.5, 606, hw=60, ident=True),
+                 _r('r_conf', 'được ký', 680, 606, hw=56, ident=True),
                  _r('r_otp', 'bằng', 877, 740), _r('r_gen', 'sinh', 500, 760), _r('r_take', 'lấy từ', 311.5, 905)],
         'edges': [('biz', 'r_send', '1', False, 'b', 't'), ('rfq', 'r_send', 'N', True, 'l', 'b'),
                   ('prod', 'r_about', '1', False, 'b', 't'), ('rfq', 'r_about', 'N', True, 't', 'b'),
                   ('sup', 'r_recv', '1', False, 'b', 't'), ('rfq', 'r_recv', 'N', True, 'r', 'b'),
                   ('rfq', 'r_reply', '1', False, 'b', 'r', {'off': -80}), ('quote', 'r_reply', 'N', True, 'r', 'l'),
                   ('rfq', 'r_make', '1', False, 'b', 't'), ('ct', 'r_make', '1', True, 't', 'b'),
-                  ('ct', 'r_ver', '1', False, 'l', 'r'), ('ver', 'r_ver', 'N', True, 'r', 'l', {'off': -30}),
-                  ('ct', 'r_conf', '1', False, 'r', 'l'), ('conf', 'r_conf', '2', True, 'l', 'r'),
+                  ('ct', 'r_conf', '1', False, 'r', 'l'), ('conf', 'r_conf', 'N', True, 'l', 'r', {'lab': (13, -10)}),
                   ('conf', 'r_otp', 'N', True, 'b', 't'), ('otp', 'r_otp', '1', False, 't', 'b'),
                   ('ct', 'r_gen', '1', False, 'b', 't'), ('wo', 'r_gen', '1', True, 't', 'b'),
                   ('wo', 'r_take', 'N', True, 'l', 'r'), ('hold', 'r_take', '1', False, 'r', 'l')],

@@ -87,6 +87,7 @@ def known_names():
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     tex = io.open(SRC, encoding="utf-8").read()
     errs, body_tables, n_rows = [], [], 0
     seen = {}

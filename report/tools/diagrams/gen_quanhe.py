@@ -113,6 +113,7 @@ def check_proposed():
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     bad = check_proposed()
     if bad:
         print("CỘT KHÔNG CÓ TRONG DBML:", bad)
@@ -127,7 +128,8 @@ def main():
         if i["unique"]:
             uniq[i["schema"]].append(BS + "texttt{" + esc(i["table"]) + "}(" + esc(i["cols"]) + ")")
         elif i["using"] == "btree":
-            plain.append(BS + "texttt{" + esc(i["schema"] + "." + i["table"]) + "}(" + esc(i["cols"]) + ")")
+            plain.append(BS + "texttt{" + i["schema"] + "." + BS + "allowbreak{}" + esc(i["table"]) + "}" + BS
+                         + "allowbreak{}(" + esc(i["cols"]) + ")")
         else:
             special.append(i)
     props = proposed_open(ex)
@@ -185,7 +187,7 @@ Chỉ mục được chọn theo truy vấn thực tế của hệ thống, khô
 %UNIQ%
 \end{flushleft}
 
-\noindent Chỉ mục B-tree thường: %PLAIN%. Các chỉ mục chuyên dụng phục vụ tìm kiếm:
+{\sloppy\noindent Chỉ mục B-tree thường: %PLAIN%. Các chỉ mục chuyên dụng phục vụ tìm kiếm:\par}
 
 \begingroup
 \tblsetup\tblzebra
@@ -210,7 +212,7 @@ Chỉ mục được chọn theo truy vấn thực tế của hệ thống, khô
 
 Chỉ mục \texttt{HNSW} của vector sản phẩm đã tạo ở migration nhưng bản hiện thực hiện giữ chỉ mục vector trong bộ nhớ của máy chủ, nên chỉ mục này chưa được dùng.
 
-\noindent\textbf{Chỉ mục đề xuất} theo truy vấn thực tế. Các chỉ mục dưới đây chưa khai trong \texttt{schema.prisma}; mỗi chỉ mục chỉ nên thêm sau khi kiểm bằng \texttt{EXPLAIN} hoặc \texttt{pg\_\allowbreak{}stat\_\allowbreak{}statements} trên dữ liệu đủ lớn (Chương~\ref{chap:danhgia}).
+\noindent\textbf{Chỉ mục đề xuất} theo truy vấn thực tế. Các chỉ mục dưới đây chưa khai trong lược đồ; mỗi chỉ mục chỉ nên thêm sau khi kiểm bằng \texttt{EXPLAIN} hoặc \texttt{pg\_\allowbreak{}stat\_\allowbreak{}statements} trên dữ liệu đủ lớn (Chương~\ref{chap:danhgia}).
 
 \begingroup
 \tblsetup\tblzebra

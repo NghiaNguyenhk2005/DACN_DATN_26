@@ -95,7 +95,7 @@ Nếu duyệt cả T1–T6, số bảng giảm từ 65 còn 62 (bớt `contract_
   - migration theo 3 bước: thêm cột, chép từ `contract_versions` (version = 1), rồi `DROP TABLE`;
   - `seed.ts`: có 1 chỗ nhắc rfq/contract, cần rà;
   - `schema.dbml`;
-  - báo cáo: EERD miền đơn sỉ (`eerd-ban-si`) mất một thực thể yếu; sửa câu "Thực thể yếu xuất hiện ở … phiên bản hợp đồng" trong mục EERD của thân; sửa ERD `erd-ban-si`, Phụ lục D/E; số bảng 65 thành 64 ở mọi chỗ nhắc tổng số.
+  - báo cáo: EERD miền đơn sỉ (`eerd-ban-si`) và lời văn mục EERD đã không còn vẽ hay nhắc phiên bản hợp đồng như một thực thể yếu (sửa ở đợt QC 04/12); còn phải sửa ERD `erd-ban-si`, Phụ lục D/E, và đổi số bảng 65 thành 64 ở mọi chỗ nhắc tổng số.
 - **Rủi ro**: trung bình, vì đổi khóa và cần chép dữ liệu. Muốn mở lại nhiều phiên bản về sau thì phải tách bảng lại.
 
 ### T4. Gộp báo giá một vòng từ `wholesale.rfq_messages` vào `wholesale.rfqs`
