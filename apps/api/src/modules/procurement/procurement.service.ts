@@ -114,7 +114,7 @@ export class ProcurementService {
     }
     if (po.status !== "sent") {
       throw new ProblemException(
-        HttpStatus.CONFLICT,
+        HttpStatus.UNPROCESSABLE_ENTITY,
         "INVALID_STATE",
         "Chỉ xác nhận được đơn thu mua đang ở trạng thái chờ xác nhận.",
       );
@@ -159,7 +159,7 @@ export class ProcurementService {
     }
     if (po.status !== "sent") {
       throw new ProblemException(
-        HttpStatus.CONFLICT,
+        HttpStatus.UNPROCESSABLE_ENTITY,
         "INVALID_STATE",
         "Chỉ từ chối được đơn thu mua đang ở trạng thái chờ xác nhận.",
       );

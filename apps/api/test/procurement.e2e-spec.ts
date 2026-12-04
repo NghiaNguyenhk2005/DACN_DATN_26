@@ -71,8 +71,8 @@ describe("Đơn thu mua từ Farmery (FR13.1)", () => {
     expect(confirmed.status).toBe("supplier_confirmed");
     expect(confirmed.supplierConfirmedAt).toBeTruthy();
 
-    // Xác nhận lần 2 bị chặn 409
-    await post(`/api/seller/purchase-orders/${created.id}/confirm`, seller).expect(409);
+    // Xác nhận lần 2 bị chặn 422 INVALID_STATE
+    await post(`/api/seller/purchase-orders/${created.id}/confirm`, seller).expect(422);
 
     // 5. Lập tiếp đơn mới trên lô 1001 vượt quá sản lượng còn lại (300 - 210 = 90) → 422
     await post("/api/admin/purchase-orders", sourcing, {
@@ -113,7 +113,7 @@ describe("Đơn thu mua từ Farmery (FR13.1)", () => {
     expect(rejected.status).toBe("cancelled");
     expect(rejected.rejectReason).toBe("Vườn đang tạm ngưng thu hoạch do mưa lớn.");
 
-    // Từ chối lại lần nữa -> 409
-    await post("/api/seller/purchase-orders/7003/reject", seller, {}).expect(409);
+    // Từ chối lại lần nữa -> 422 INVALID_STATE
+    await post("/api/seller/purchase-orders/7003/reject", seller, {}).expect(422);
   });
 });

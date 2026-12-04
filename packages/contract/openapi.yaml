@@ -1014,7 +1014,6 @@ paths:
               schema: { $ref: '#/components/schemas/PurchaseOrder' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Unprocessable' }
 
   /seller/purchase-orders/{id}/reject:
@@ -1043,7 +1042,7 @@ paths:
               schema: { $ref: '#/components/schemas/PurchaseOrder' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   # ---------------------------------------------------------------- Moderation
   /admin/review-tasks:
