@@ -130,7 +130,7 @@ Chế tài tăng dần: ẩn sản phẩm và yêu cầu phân loại lại; tá
 \begin{itemize}
     \item \emph{Báo giá:} nhà cung cấp công bố bảng giá bậc, MOQ và lịch giao. Doanh nghiệp mua sỉ gửi yêu cầu báo giá (RFQ); nếu chưa đạt MOQ, hệ thống gợi ý gộp đơn hoặc chuyển sang bán lẻ. Nhà cung cấp phản hồi một báo giá (FR6.2); bên mua chấp nhận hoặc từ chối.
     \item \emph{Hợp đồng và giao hàng:} khi chấp nhận, hệ thống sinh hợp đồng một lần từ mẫu chuẩn kèm phạt vi phạm, điều khoản thanh toán và mã băm; hai bên \emph{xác nhận giao kết} bằng mã dùng một lần qua email, hệ thống lưu tài khoản, thời điểm và mã băm văn bản. Ngay sau khi ký, bên mua thanh toán toàn bộ giá trị hợp đồng qua cổng (bản giả lập), qua bước xác thực nâng (FR7.5); sau đó nhà cung cấp tự giao hoặc thuê 3PL giao một đợt và xuất hóa đơn; Farmery ghi hoa hồng và xuất hóa đơn dịch vụ.
-    \item \emph{Đã bỏ khỏi phạm vi:} thương lượng nhiều vòng, nhiều phiên bản hợp đồng, giao nhiều đợt, ký quỹ và khấu trừ thuế thay (FR6.2, FR6.3, FR6.5, FR7.3, FR7.4), vì đồ án dồn nguồn lực cho trục bán lẻ và chưa có khách sỉ thật để kiểm chứng các biến thể này; riêng ký quỹ không còn cần vì đơn sỉ thanh toán toàn bộ ngay sau khi ký, không có khoản tiền giữ theo mốc giao.
+    \item \emph{Đã bỏ khỏi phạm vi:} thương lượng nhiều vòng, nhiều phiên bản hợp đồng, giao nhiều đợt, ký quỹ và khấu trừ thuế thay (FR6.2, FR6.3, FR6.5, FR7.3, FR7.4); lý do ở Bảng~\ref{tab:chi-thiet-ke}.
     \item \emph{Ngoại lệ:} giao thiếu hoặc trễ thì phạt theo hợp đồng và ghi vào uy tín; thanh toán thất bại hoặc quá hạn sau khi ký thì hợp đồng không được thực hiện và phần hàng giữ chỗ được nhả về dòng tồn của nhà cung cấp; từ chối một phần thì hàng về đúng dòng tồn nguồn, tranh chấp xử lý theo hợp đồng (FR10.3).
 \end{itemize}
 
@@ -195,7 +195,7 @@ Trao đổi theo đơn (FR9.1); báo khi có hàng (FR5.7); phản hồi đánh 
 Gợi ý cá nhân hóa (FR12.1); tìm nhà cung cấp theo ngữ nghĩa (FR12.3) & Cần dữ liệu tương tác mà nền tảng mới chưa có & Đủ dữ liệu xem, mua, đánh giá \\
 Đồng bộ TraceViet; báo cáo thống kê (FR10.4, FR2.2) & Cần quyền kết nối với hệ thống của Bộ; dữ liệu mô phỏng chưa đủ ý nghĩa thống kê & Được cấp quyền; có dữ liệu giao dịch thật \\
 \multicolumn{3}{l}{\cellcolor{tblaltbg}\textbf{Đã bỏ khỏi phạm vi đồ án}} \\
-Thương lượng nhiều vòng, nhiều phiên bản hợp đồng, ký quỹ, giao nhiều đợt, khấu trừ thuế thay (FR6.2, FR6.3, FR6.5, FR7.3, FR7.4, NFR8.4) & Bán sỉ giữ tối giản để dồn sức cho trục bán lẻ: một vòng giá, hợp đồng sinh một lần, giao một đợt & Chỉ xét lại khi có khách sỉ thật và quy định thuế rõ ràng \\
+Thương lượng nhiều vòng, nhiều phiên bản hợp đồng, ký quỹ, giao nhiều đợt, khấu trừ thuế thay (FR6.2, FR6.3, FR6.5, FR7.3, FR7.4, NFR8.4) & Bán sỉ giữ tối giản để dồn sức cho trục bán lẻ: một vòng giá, hợp đồng sinh một lần, giao một đợt; đơn sỉ thanh toán toàn bộ ngay sau khi ký nên không còn khoản tiền cần ký quỹ theo mốc giao & Chỉ xét lại khi có khách sỉ thật và quy định thuế rõ ràng \\
 Xe gom chặng đầu; sơ chế nhiều bước, kiểm kê (FR13.4) & Nhà cung cấp tự đưa hàng về kho; kho rút gọn về nhập, đóng gói một bước, xuất & Chỉ xét lại khi có đội xe và kho nhiều công đoạn \\
 \end{longtable}
 \endgroup
@@ -205,8 +205,7 @@ Xe gom chặng đầu; sơ chế nhiều bước, kiểm kê (FR13.4) & Nhà cun
 
 Điều khoản dịch vụ (quy chế chung) và bộ chính sách công khai (kiểm hàng, đổi trả--hoàn tiền, bảo mật...) ở Phụ lục~B; đối chiếu từng văn bản pháp luật ở mục~\ref{sec:boicanhchinhsach}. Các nguyên tắc chi phối vận hành:
 \begin{itemize}
-    \item \emph{Tuân thủ pháp luật:} theo Luật Thương mại điện tử 2025, Farmery vừa là nền tảng kinh doanh trực tiếp vừa là nền tảng trung gian nên chịu cả hai nhóm nghĩa vụ, cùng nghĩa vụ về dữ liệu cá nhân, hóa đơn, thuế và nhãn (NFR8).
-    \item \emph{Giao kết điện tử:} theo Luật Giao dịch điện tử 2023~\cite{luatgddt2023}, chỉ chữ ký số mới tương đương chữ ký tay, nên thao tác bằng mã xác nhận được gọi là \emph{xác nhận giao kết}; ký số để ở hướng phát triển.
+    \item \emph{Tuân thủ pháp luật:} Farmery chịu nghĩa vụ của cả nền tảng kinh doanh trực tiếp lẫn nền tảng trung gian, cùng nghĩa vụ về dữ liệu cá nhân, hóa đơn, thuế và nhãn (NFR8, Bảng~\ref{tab:phaply}); vì chỉ chữ ký số mới tương đương chữ ký tay, thao tác bằng mã xác nhận được gọi là \emph{xác nhận giao kết}.
     \item \emph{Không trực tiếp giữ tiền của người dùng:} thanh toán và hoàn tiền đi qua cổng thanh toán được cấp phép; Farmery chỉ ghi nhận trạng thái (NFR3.4).
     \item \emph{Minh bạch xếp hạng và bảo vệ người tiêu dùng:} ưu tiên hiển thị theo uy tín là quyền lợi miễn phí, tiêu chí xếp hạng công khai, vị trí trả phí (nếu bật) gắn nhãn ``Tài trợ''; khách thấy đủ tiền hàng, thuế, cước và chính sách đổi trả hàng tươi trước khi đặt.
     \item \emph{Chống gian lận, toàn vẹn dữ liệu:} chỉ người đã mua được đánh giá; nhật ký canh tác và chứng nhận đã công khai không sửa trực tiếp, đính chính tạo bản ghi mới (NFR9.1).
@@ -402,11 +401,11 @@ FR6.1 & Doanh nghiệp mua sỉ gửi RFQ cho một hoặc nhiều nhà cung c�
 FR6.2 & Nhà cung cấp phản hồi một báo giá (giá bậc, số lượng, ngày giao); bên mua chấp nhận hoặc từ chối; thương lượng nhiều vòng \emph{(đã bỏ khỏi phạm vi)}. \\
 FR6.3 & Khi báo giá được chấp nhận, hệ thống sinh hợp đồng một lần từ mẫu chuẩn; hai bên xác nhận giao kết bằng mã dùng một lần qua email, hệ thống lưu tài khoản, thời điểm, mã băm văn bản; bên mua thanh toán toàn bộ qua cổng ngay sau khi ký, rồi nhà cung cấp giao một đợt; nhiều phiên bản hợp đồng \emph{(đã bỏ khỏi phạm vi)}. \\
 FR6.4 & Tự áp khung giá sỉ khi đạt MOQ thỏa thuận trong hợp đồng. \\
-FR6.5 & Lịch giao nhiều đợt trên một hợp đồng \emph{(đã bỏ khỏi phạm vi)}; mỗi hợp đồng giao một đợt. \\
+FR6.5 & Lịch giao nhiều đợt trên một hợp đồng \emph{(đã bỏ khỏi phạm vi)}. \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR7. Thanh toán, hóa đơn và thuế}} \\
 FR7.1 & Chuyển khoản, VietQR, ví điện tử qua cổng trung gian được cấp phép, và COD có điều kiện; hoàn tiền qua cổng theo quyết định khiếu nại. Bản hiện thực dùng cổng giả lập; kết nối VNPay thử nghiệm và IPN \emph{(chỉ thiết kế)}. \\
 FR7.2 & Phát hành hóa đơn điện tử cho đơn lẻ khi hoàn tất, kèm mã tra cứu (bản giả lập); kết nối nhà cung cấp thật \emph{(hướng phát triển)}. \\
-FR7.3 & Ký quỹ cho đơn sỉ vượt ngưỡng \emph{(đã bỏ khỏi phạm vi)}: đơn sỉ thanh toán toàn bộ ngay sau khi ký và giao một đợt, không có khoản tiền giữ theo mốc giao. \\
+FR7.3 & Ký quỹ cho đơn sỉ vượt ngưỡng \emph{(đã bỏ khỏi phạm vi)}. \\
 FR7.4 & Đối soát đơn sỉ: tính hoa hồng, xuất hóa đơn dịch vụ; khấu trừ và nộp thuế thay nhà cung cấp là hộ, cá nhân kinh doanh \emph{(đã bỏ khỏi phạm vi)}. \\
 FR7.5 & Xác thực nâng khi thanh toán: đơn lẻ có giá trị từ ngưỡng cấu hình (mặc định 2.000.000 đ) và mọi lần thanh toán đơn sỉ chỉ được thực hiện sau khi người mua nhập đúng mã dùng một lần gửi qua email, hoặc mã TOTP nếu tài khoản đã bật (FR1.7); kết quả xác thực gắn với phiên và đơn, chỉ dùng một lần (NFR3.7). \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR8. Giao hàng và khiếu nại}} \\
@@ -487,7 +486,7 @@ NFR7.3 & Ứng dụng mua hàng là PWA: cài được, hiện trang báo khi m�
 NFR8.1 & Tuân thủ Luật Thương mại điện tử 2025 với cả hai vai trò: công khai chủ quản và chính sách, người dùng đồng ý trước khi mở tài khoản, xác thực người bán, kiểm duyệt trước hiển thị, công khai nhãn bắt buộc. \\
 NFR8.2 & Tuân thủ Luật Bảo vệ dữ liệu cá nhân 2025: thu thập có đồng ý, đúng mục đích, tối thiểu; chủ thể xem, sửa, xóa được (FR1.6). \\
 NFR8.3 & Hóa đơn điện tử đúng nội dung và thời điểm; bản hiện thực dùng hóa đơn giả lập. \\
-NFR8.4 & Khấu trừ, nộp thuế thay nhà cung cấp là hộ, cá nhân kinh doanh trên sàn sỉ \emph{(đã bỏ khỏi phạm vi)}; hóa đơn dịch vụ của Farmery vẫn xuất (FR7.4). \\
+NFR8.4 & Khấu trừ, nộp thuế thay nhà cung cấp là hộ, cá nhân kinh doanh trên sàn sỉ \emph{(đã bỏ khỏi phạm vi)}. \\
 NFR8.5 & Lưu dữ liệu hợp đồng ít nhất 3 năm, nhãn, chứng từ, hóa đơn ít nhất 5 năm; trong thời hạn này yêu cầu xóa dữ liệu cá nhân chỉ thực hiện bằng ẩn danh phần không bắt buộc lưu. \\
 NFR9.1 & Nhật ký canh tác và chứng nhận đã duyệt, công khai thì bất biến: chỉnh sửa phải kiểm soát chặt, đính chính tạo bản ghi mới (mục~\ref{subsec:gs1blockchain}). \\
 \end{longtable}

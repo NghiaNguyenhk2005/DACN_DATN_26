@@ -51,7 +51,7 @@ mục~\ref{sec:yeucauphichucnang}.
 \subsubsection*{Ma trận phân loại Priority, Feasibility và Testability cho các NFR}
 \label{subsec:nfr-matrix}
 
-Bảng~\ref{tab:nfr-matrix} tích hợp mức độ ưu tiên, tính khả thi và cơ chế kiểm thử cho 9 nhóm yêu cầu phi chức năng:
+Bảng~\ref{tab:nfr-matrix} tích hợp mức độ ưu tiên, tính khả thi và cơ chế kiểm thử cho 9 nhóm yêu cầu phi chức năng. Cột cuối chỉ nêu phương pháp và công cụ; ngưỡng đạt của từng yêu cầu ở Bảng~\ref{tab:nguongNFR}:
 
 \begingroup
 \tblsetup\tblzebra
@@ -70,19 +70,19 @@ Bảng~\ref{tab:nfr-matrix} tích hợp mức độ ưu tiên, tính khả thi v
 \endhead
 \bottomrule
 \endfoot
-\textbf{NFR1.1} & Thời gian đáp ứng p95 $< 2$ giây; chịu 100 người dùng đồng thời & Must & High & \textit{Load / Stress Testing:} Công cụ k6/JMeter mô phỏng truy vấn duyệt web thông thường; kịch bản k6 tạo 100 CCU tìm kiếm và đặt hàng, tỷ lệ lỗi HTTP $< 1\%$, thống kê truy vấn của PostgreSQL chỉ ra truy vấn chậm. \\
-\textbf{NFR1.2} & Tỷ lệ bán vượt tồn kho (Oversell) = 0\% & Must & Medium & \textit{Concurrency Testing:} 50 luồng đồng thời tranh mua 10 sản phẩm cuối cùng; kiểm tra khóa bi quan (Pessimistic lock). \\
-\textbf{NFR2.1} & Kiến trúc mở rộng vai trò không lỗi & Should & High & \textit{Regression Testing:} Chạy lại bộ kiểm thử tự động đạt 100\% PASS khi gắn thêm module mới. \\
-\textbf{NFR2.2} & Mở rộng theo chiều ngang \textit{(chỉ thiết kế)} & Could & Medium & \textit{Design Review:} Rà soát máy chủ không giữ trạng thái phiên trong bộ nhớ; không đo trong đồ án. \\
-\textbf{NFR3.1} & Phân quyền RBAC tuyệt đối 100\% & Must & High & \textit{Security Audit Test:} Script gọi tự động 100\% endpoint nhạy cảm bằng tài khoản không có quyền $\rightarrow$ Trả về lỗi 403. \\
-\textbf{NFR3.2} & Mã hóa dữ liệu định danh (PII) & Must & High & \textit{Database Inspection:} Rà soát bảng dữ liệu đảm bảo không lưu số CCCD/MST dưới dạng plaintext. \\
-\textbf{NFR3.6} & Xác thực hai lớp cho nhân sự nội bộ & Must & Medium & \textit{Security / Manual Checklist:} 100\% tài khoản nội bộ phải qua TOTP; đăng nhập vào API nội bộ chỉ bằng mật khẩu bị từ chối. \\
-\textbf{NFR3.7} & Xác thực nâng khi thanh toán gắn với phiên và đơn & Must & High & \textit{E2E / Security Test:} đơn vượt ngưỡng hoặc đơn sỉ thiếu mã bị từ chối; mã của đơn này dùng cho đơn khác, dùng lại hoặc hết hạn bị từ chối. \\
+\textbf{NFR1.1} & Thời gian đáp ứng p95 $< 2$ giây; chịu 100 người dùng đồng thời & Must & High & \textit{Load / Stress Testing:} kịch bản k6 tìm kiếm và đặt hàng ở nhiều mức người dùng đồng thời; thống kê truy vấn của PostgreSQL chỉ ra truy vấn chậm. \\
+\textbf{NFR1.2} & Tỷ lệ bán vượt tồn kho (Oversell) = 0\% & Must & Medium & \textit{Concurrency Testing:} nhiều yêu cầu đặt hàng đồng thời trên cùng một dòng tồn có giới hạn; kiểm tra khóa bi quan (pessimistic lock). \\
+\textbf{NFR2.1} & Kiến trúc mở rộng vai trò không lỗi & Should & High & \textit{Regression Testing:} chạy lại bộ kiểm thử tự động khi gắn thêm mô-đun mới. \\
+\textbf{NFR2.2} & Mở rộng theo chiều ngang \textit{(chỉ thiết kế)} & Could & Medium & \textit{Design Review:} rà soát thiết kế, không đo trong đồ án. \\
+\textbf{NFR3.1} & Phân quyền RBAC tuyệt đối 100\% & Must & High & \textit{Security Audit Test:} script gọi các endpoint nhạy cảm bằng tài khoản không đủ quyền. \\
+\textbf{NFR3.2} & Mã hóa dữ liệu định danh (PII) & Must & High & \textit{Database Inspection:} rà soát các bảng chứa dữ liệu định danh. \\
+\textbf{NFR3.6} & Xác thực hai lớp cho nhân sự nội bộ & Must & Medium & \textit{Security / Manual Checklist:} đăng nhập tài khoản nội bộ có và không có bước TOTP. \\
+\textbf{NFR3.7} & Xác thực nâng khi thanh toán gắn với phiên và đơn & Must & High & \textit{E2E / Security Test:} các ca thiếu mã, dùng mã của đơn khác, dùng lại hoặc dùng mã hết hạn. \\
 \textbf{NFR4.1} & Nhất quán giao dịch cơ sở dữ liệu & Must & High & \textit{ACID Concurrency Test:} Giả lập lỗi mạng giữa bước trừ tồn và sinh đơn $\rightarrow$ Rollback hoàn toàn. \\
 \textbf{NFR5.1} & Mã nguồn tách mô-đun theo nghiệp vụ & Must & High & \textit{Manual Checklist / Static Check:} mỗi mô-đun chỉ đọc ghi qua repository của mình, mô-đun khác gọi qua service; kiểm tra phụ thuộc chéo trong CI. \\
-\textbf{NFR5.2} & Tài liệu API theo OpenAPI & Must & High & \textit{Contract Check:} 100\% endpoint thuộc FR1--FR13 có trong tệp hợp đồng OpenAPI; CI kiểm phản hồi theo hợp đồng. \\
-\textbf{NFR6.1} & Khả dụng cho nông dân (TCR $\ge 80\%$) & Should & Medium & \textit{Usability Test (chỉ thiết kế):} buổi thử ba tác vụ với nhóm nông dân, đo bốn chỉ số hành vi theo bộ công cụ Phụ lục A, không tổ chức trong đồ án; kiểm tra tiếp cận bằng axe-core. \\
-\textbf{NFR7.3} & Ứng dụng web cài đặt được (PWA) & Must & Medium & \textit{Manual Checklist:} trên công cụ giả lập thiết bị của trình duyệt: cài ứng dụng mua hàng lên màn hình chính, kiểm bản nháp nhật ký canh tác còn nguyên khi mất mạng rồi mở lại; ứng dụng nội bộ dùng được trên màn hình điện thoại. Kiểm trên điện thoại thật và đồng bộ ngoại tuyến chỉ thiết kế. \\
+\textbf{NFR5.2} & Tài liệu API theo OpenAPI & Must & High & \textit{Contract Check:} đối chiếu tệp hợp đồng OpenAPI với danh sách FR; CI kiểm phản hồi theo hợp đồng. \\
+\textbf{NFR6.1} & Khả dụng cho nông dân (TCR $\ge 80\%$) & Should & Medium & \textit{Usability Test (chỉ thiết kế):} buổi thử ba tác vụ theo bộ công cụ Phụ lục A, không tổ chức trong đồ án; kiểm tra tiếp cận bằng axe-core. \\
+\textbf{NFR7.3} & Ứng dụng web cài đặt được (PWA) & Must & Medium & \textit{Manual Checklist:} kiểm cài đặt và bản nháp khi mất mạng trên công cụ giả lập thiết bị của trình duyệt; kiểm trên điện thoại thật và đồng bộ ngoại tuyến chỉ thiết kế. \\
 \textbf{NFR8.1--8.5} & Tuân thủ pháp lý: thương mại điện tử, dữ liệu cá nhân, hóa đơn, thuế, lưu trữ & Must & Medium & \textit{Compliance Checklist:} đối chiếu từng nghĩa vụ ở Bảng~\ref{tab:phaply} với tính năng tương ứng; NFR8.3 kiểm trọn vẹn khi kết nối hóa đơn thật, NFR8.4 đã bỏ khỏi phạm vi. \\
 \textbf{NFR9.1} & Tính bất biến của nhật ký canh tác & Must & High & \textit{Audit Trail Verification:} Rà soát log CSDL không cho phép lệnh \texttt{UPDATE}, \texttt{DELETE} trực tiếp trên bản ghi nhật ký. \\
 \end{longtable}

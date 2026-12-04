@@ -31,24 +31,17 @@ So với hàng công nghiệp và hàng đóng gói mà các sàn phổ thông p
 \subsection{Chứng nhận, giấy tờ và truy xuất nguồn gốc quốc gia}
 \label{subsec:chungnhan}
 
-Một lô nông sản ra thị trường cần hai loại hồ sơ:
-\begin{itemize}
-    \item Chứng nhận cách thức sản xuất, cấp cho cơ sở: nhóm thực hành nông nghiệp tốt (GlobalG.A.P. \parencite{globalgap_ifa}, VietGAP), nhóm hữu cơ (USDA Organic \parencite{usda_nop}, EU Organic \parencite{eu_organic_2018848}, JAS) và nhóm an toàn thực phẩm cho chế biến (HACCP, ISO 22000, FSSC 22000, BRCGS, IFS; bốn chuẩn sau nằm trong danh sách GFSI công nhận \parencite{gfsi_cpo}).
-    \item Giấy tờ theo từng lô, chủ yếu cho xuất khẩu: kiểm dịch thực vật theo ISPM 12 \parencite{ippc_ispm12}, chứng nhận xuất xứ, kết quả phân tích dư lượng, kèm mã số vùng trồng và mã số cơ sở đóng gói theo Nghị định 38/2026/NĐ-CP \parencite{ppd_masovungtrong}.
-\end{itemize}
-Hệ thống hỗ trợ tải lên và kiểm duyệt nhóm thứ nhất; giấy tờ theo lô cho xuất khẩu nằm ngoài phạm vi (mục~\ref{sec:phamvi}).
-
-Từ 1/7/2026, Bộ Nông nghiệp và Môi trường vận hành chính thức hệ thống truy xuất nguồn gốc nông, lâm, thủy sản của Nhà nước \parencite{traceviet_2026}. Cách hệ thống này tổ chức dữ liệu (nông hộ, vùng trồng, lô hàng, cơ sở đóng gói) trùng với nhật ký canh tác theo lô của Farmery, nên được dùng làm tham chiếu khi thiết kế lược đồ (mục~\ref{subsec:dacta-csdl}).
+Một lô nông sản ra thị trường cần hai loại hồ sơ. Loại thứ nhất là chứng nhận cách thức sản xuất, cấp cho cơ sở: thực hành nông nghiệp tốt (VietGAP, GlobalG.A.P. \parencite{globalgap_ifa}), sản xuất hữu cơ, sản phẩm OCOP, và HACCP cho khâu chế biến. Ngoài ra còn nhiều chuẩn quốc tế về hữu cơ và an toàn thực phẩm theo yêu cầu của từng thị trường nhập khẩu \parencite{usda_nop, gfsi_cpo}; Farmery chỉ nhận nhóm chứng nhận phổ biến ở thị trường nội địa nêu trên. Loại thứ hai là giấy tờ theo từng lô, chủ yếu cho xuất khẩu (kiểm dịch thực vật, chứng nhận xuất xứ, mã số vùng trồng). Hệ thống hỗ trợ tải lên và kiểm duyệt loại thứ nhất; giấy tờ theo lô cho xuất khẩu nằm ngoài phạm vi (mục~\ref{sec:phamvi}), còn việc kết nối với hệ thống truy xuất quốc gia được bàn ở mục~\ref{subsec:gs1blockchain}.
 
 \label{subsec:nhatkycanhtac-xuatkhau}
-Xuất khẩu nằm ngoài phạm vi vì yêu cầu của thị trường nhập khẩu vượt xa việc bổ sung dữ liệu. Lệnh 248 của Hải quan Trung Quốc buộc cơ sở thực phẩm nước ngoài đăng ký mã số, và các nhóm rủi ro cao như rau quả tươi phải do cơ quan thẩm quyền nước xuất khẩu tiến cử \parencite{gacc_decree248}. Điều 18 Quy định (EC) 178/2002 buộc mỗi tác nhân xác định được nhà cung cấp liền trước và khách hàng liền sau \parencite{eu_gfl_178_2002}, còn thời hạn lưu hồ sơ nằm ở hướng dẫn của Ủy ban châu Âu \parencite{ec_gfl_guidance}. Đối chiếu cho thấy khoảng cách không phải ``thêm vài trường dữ liệu'': xác minh chứng nhận phải đi qua đầu mối Nhà nước, định danh vùng trồng phải là mã số chính thức, và chuỗi truy xuất giãn từ hai lên năm, sáu bên độc lập. Khối lượng đó vượt sức một đồ án một học kỳ; điều kiện mở rộng nêu tại Chương~\ref{chap:ketluan}.
+Xuất khẩu nằm ngoài phạm vi vì yêu cầu của thị trường nhập khẩu vượt xa việc thêm vài trường dữ liệu: cơ sở phải được đăng ký qua đầu mối Nhà nước, vùng trồng phải định danh bằng mã số chính thức \parencite{ppd_masovungtrong}, và chuỗi truy xuất giãn từ hai lên năm, sáu bên độc lập. Khối lượng đó vượt sức một đồ án một học kỳ; điều kiện mở rộng nêu tại Chương~\ref{chap:ketluan}.
 
 \section{Bối cảnh chính sách và tiêu chuẩn chất lượng nông sản}
 \label{sec:boicanhchinhsach}
 
 Nông nghiệp là lĩnh vực ưu tiên chuyển đổi số theo Quyết định 749/QĐ-TTg \parencite{qd749_2020} và Nghị quyết 57-NQ/TW \parencite{nq57_tw}; Quyết định 5943/QĐ-BNNMT (31/12/2025) cụ thể hóa bằng cơ sở dữ liệu dùng chung, nguyên tắc khai báo một lần và ứng dụng dữ liệu lớn, AI trong giám sát, dự báo sản xuất \parencite{botnmt_2025, qd5943_2025}. Chương trình OCOP giai đoạn 2026--2030 chuyển trọng tâm ``từ số lượng sang chất lượng'', đẩy mạnh truy xuất nguồn gốc và tiêu thụ qua thương mại điện tử \parencite{danviet_2024_ocop, vietnamnet_2025_ocop}. Điều này vừa thuận lợi cho định hướng của Farmery, vừa là nguồn cung sản phẩm có thương hiệu và câu chuyện xuất xứ.
 
-Về tiêu chuẩn, VietGAP (khoảng 70 tiêu chí) phù hợp chuỗi nội địa, còn GlobalGAP (252 tiêu chuẩn, mã định danh GGN 13 chữ số) là điều kiện vào thị trường khó tính. Cơ sở đạt GlobalGAP đã vượt chuẩn VietGAP, và VietGAP thường là bước đệm \parencite{vietgap_globalgap}. Farmery vì vậy kiểm duyệt chứng nhận theo hai cấp (nội địa/VietGAP, xuất khẩu/GlobalGAP) tương ứng khách lẻ và khách sỉ.
+Về tiêu chuẩn, VietGAP (khoảng 70 tiêu chí) phù hợp chuỗi nội địa và thường là bước đệm, còn GlobalGAP (252 tiêu chuẩn, mã định danh GGN 13 chữ số) là điều kiện vào thị trường khó tính \parencite{vietgap_globalgap}; cả hai đều thuộc nhóm chứng nhận Farmery kiểm duyệt (mục~\ref{subsec:chungnhan}).
 
 Về khung pháp lý, theo Luật Thương mại điện tử 2025, Farmery đồng thời là \emph{nền tảng kinh doanh trực tiếp} (bán lẻ) và \emph{nền tảng trung gian} (bán sỉ cho nhà cung cấp), nên chịu cả hai nhóm nghĩa vụ \parencite{luattmdt2025}. Bảng~\ref{tab:phaply} tóm tắt các văn bản chính và tác động tới thiết kế.
 
@@ -72,19 +65,11 @@ Về khung pháp lý, theo Luật Thương mại điện tử 2025, Farmery đ�
 Luật Thương mại điện tử 122/2025 và Nghị định 248/2026, hiệu lực 1/7/2026 \parencite{luattmdt2025, nd248_2026} & Công khai chính sách và để người dùng đồng ý trước khi mở tài khoản; hiển thị đủ tiền hàng, thuế, phí giao trước khi đặt; nền tảng trung gian xác thực người bán, kiểm duyệt nội dung, báo trước 5 ngày khi hạn chế tài khoản; lưu dữ liệu hợp đồng ít nhất 3 năm; bộ chính sách có nội dung tối thiểu theo từng loại & FR1.4, FR1.6, FR5.2, FR10.1; NFR8.1, NFR8.5; Phụ lục B \\
 Luật Bảo vệ quyền lợi người tiêu dùng 19/2023 \parencite{luatbvqlntd2023} & Giao dịch từ xa: cho xem, xác nhận và tải lại hợp đồng; người tiêu dùng chỉ được đơn phương chấm dứt khi người bán cung cấp thông tin sai hoặc thiếu, luật không đặt quyền ``đổi ý'' chung & FR5.4, FR7.2; chính sách không đổi ý với hàng tươi hợp lệ khi công khai trước \\
 Luật Bảo vệ dữ liệu cá nhân 91/2025 và Nghị định 356/2025 \parencite{luatbvdlcn2025, nd356_2025} & Xử lý dữ liệu có đồng ý, đúng mục đích; quyền xem, sửa, xóa của chủ thể dữ liệu & FR1.6, NFR8.2, NFR3.2 \\
-Thuế và hóa đơn: Luật GTGT 48/2024 và 149/2025, Nghị định 117/2025, 68/2026, 70/2025 \parencite{luatgtgt2024, luat149_2025, nd117_2025, nd68_2026, nd70_2025} & Nông dân tự bán: không chịu thuế; nông sản chưa chế biến ở khâu thương mại: 5\%; sàn có chức năng đặt hàng và thanh toán khấu trừ, nộp thuế thay người bán là hộ, cá nhân; lập hóa đơn điện tử đúng nội dung và thời điểm & FR2.4, FR7.2, NFR8.3, NFR8.4; hóa đơn điện tử dùng bản giả lập; khấu trừ thuế thay (FR7.4) đã bỏ khỏi phạm vi vì bán sỉ giữ tối giản \\
+Thuế và hóa đơn: Luật GTGT 48/2024 và 149/2025, Nghị định 117/2025, 68/2026, 70/2025 \parencite{luatgtgt2024, luat149_2025, nd117_2025, nd68_2026, nd70_2025} & Nông dân tự bán: không chịu thuế; nông sản chưa chế biến ở khâu thương mại: 5\%; lập hóa đơn điện tử đúng nội dung và thời điểm & FR2.4 (lưu loại người bán để lập hóa đơn đúng nội dung, không tự suy ra tỷ lệ thuế), FR7.2, NFR8.3; hóa đơn điện tử dùng bản giả lập \\
 Nghị định 37/2026 về nhãn \parencite{nd37_2026} & Thực phẩm tươi không bao bì bán trực tiếp không phải ghi nhãn; đơn vị đã đóng gói phải có nhãn đủ nội dung; nền tảng lưu dữ liệu nhãn 5 năm; sản phẩm bị thu hồi phải hiện cảnh báo & FR13.4, FR13.6, NFR8.5 \\
-Luật An toàn thực phẩm 55/2010 và Nghị định 15/2018 \parencite{luat_attp_2010, nd15_2018} & Cơ sở sơ chế, đóng gói phải có giấy chứng nhận cơ sở đủ điều kiện, trừ cơ sở nhỏ lẻ hoặc đã có HACCP, ISO 22000; nông hộ sản xuất ban đầu nhỏ lẻ không thuộc diện cấp & Điều kiện vận hành kho sơ chế, không phải yêu cầu phần mềm \\
 Luật Giao dịch điện tử 20/2023 \parencite{luatgddt2023} & Chữ ký số tương đương chữ ký tay; hình thức xác nhận khác theo pháp luật liên quan & FR6.3 gọi là ``xác nhận giao kết''; ký số dùng bản giả lập, kết nối tổ chức chứng thực thật ở hướng phát triển \\
 \end{longtable}
 \endgroup
-
-Một số điểm được để mở vì quy định còn thay đổi hoặc cần nhân sự xác nhận:
-\begin{itemize}
-    \item Hệ thống chỉ lưu loại người bán (nông dân tự sản xuất hay hộ kinh doanh) để lập hóa đơn đúng nội dung, không tự suy ra tỷ lệ thuế.
-    \item Nghị định 46/2026/NĐ-CP thay Nghị định 15/2018 đang bị tạm ngưng hiệu lực \parencite{nq15_2026}, nên điều kiện kho sơ chế có thể đổi theo văn bản mới.
-    \item Ngưỡng doanh thu không chịu thuế \parencite{nd141_2026} để ở cấu hình chứ không ghi cứng vào thiết kế.
-\end{itemize}
 
 \section{Cơ sở lý thuyết nền tảng}
 \label{sec:lythuyet}
@@ -94,7 +79,7 @@ Một số điểm được để mở vì quy định còn thay đổi hoặc c
 
 Thương mại điện tử được phân loại theo hai tiêu chí độc lập. Tiêu chí thứ nhất là \emph{bản chất các bên}: B2B (đơn hàng lớn theo hợp đồng), B2C (doanh nghiệp bán cho người tiêu dùng), B2B2C (ba mắt xích). Tiêu chí thứ hai, quyết định với Farmery, là \emph{ai sở hữu hàng trong lúc giao dịch}. Mô hình \emph{third-party} (3P) để người bán giữ hàng tới khi giao, nền tảng chỉ trung gian và thu hoa hồng; mô hình \emph{first-party} (1P) để nền tảng mua vào, tự định giá, bán lại và gánh rủi ro tồn kho. Cùng là B2B2C, Shopee theo 3P còn mảng bán lẻ của Amazon theo 1P. Trục thứ nhất quyết định nhóm người dùng cần phục vụ; trục thứ hai quyết định ai chịu rủi ro tài chính và trách nhiệm chất lượng. Farmery vận hành bán sỉ theo B2B-3P và bán lẻ theo B2B2C-1P (lý do ở mục~\ref{sec:businessmodelcanvas}).
 
-Chuỗi cung ứng thực phẩm ngắn (SFSC) là chuỗi có ít khâu trung gian và quan hệ gần gũi giữa nhà sản xuất và người tiêu dùng \parencite{tapchicongsan2018}. Chuỗi ngắn tăng minh bạch, niềm tin và lợi nhuận cho nhà sản xuất, nhưng khó mở rộng quy mô và chi phí đơn vị cao. Khái niệm liên quan là \emph{disintermediation}: công nghệ số cho phép nhà sản xuất tiếp cận trực tiếp người mua cuối, như Dell bán máy tính qua web \parencite{britannica_disintermediation}. Farmery là một nỗ lực disintermediation có kiểm soát: bỏ các tầng thương mại thuần túy hưởng chênh lệch giá, nhưng vẫn hợp tác với đơn vị vận chuyển và giữ lợi ích quy mô của chuỗi dài nhờ nền tảng số.
+Chuỗi cung ứng thực phẩm ngắn (SFSC), tức chuỗi có ít khâu trung gian và quan hệ gần gũi giữa nhà sản xuất và người tiêu dùng, tăng minh bạch, niềm tin và lợi nhuận cho nhà sản xuất nhưng khó mở rộng quy mô và chi phí đơn vị cao \parencite{tapchicongsan2018}. Farmery rút ngắn chuỗi một cách có kiểm soát: bỏ các tầng thương mại thuần túy hưởng chênh lệch giá, nhưng vẫn hợp tác với đơn vị vận chuyển và giữ lợi ích quy mô của chuỗi dài nhờ nền tảng số.
 
 \subsection{Truy xuất nguồn gốc: chuẩn GS1 và vai trò của blockchain}
 \label{subsec:gs1blockchain}
@@ -103,7 +88,7 @@ GS1 xây dựng chuẩn định danh dùng chung cho chuỗi cung ứng: GTIN ch
 
 Blockchain bảo đảm dữ liệu không bị sửa \emph{sau khi ghi} nhưng không xác minh dữ liệu đầu vào đúng hay sai. Nông dân và cơ sở nhỏ vẫn nhập thủ công, nên gian lận tại nguồn không bị phát hiện \parencite{bath_blockchain}. Trường hợp thành công điển hình là Walmart với IBM Food Trust, rút thời gian truy vết lô xoài từ bảy ngày xuống 2,2 giây \parencite{walmart_ibm_foodtrust}; nhưng tiền đề là Walmart đủ lớn để buộc nhà cung cấp nhập liệu đúng chuẩn, điều một sàn mới với nhiều nhà cung cấp nhỏ lẻ không có. Chi phí hạ tầng không phải lý do để từ chối: một nghiên cứu ở Thái Lan cho thấy blockchain rẻ hơn khoảng 43\% so với cách làm tập trung \parencite{thai_broiler_blockchain_2025}. Lý do thật là rào cản áp dụng: bảo mật và độ trưởng thành công nghệ, quyền riêng tư, thiếu hạ tầng số \parencite{perishable_blockchain_barriers_2025}. Rào cản thứ ba trùng với hạn chế kỹ năng số của nhóm nhà cung cấp (mục~\ref{sec:doituongnguoidung}). Farmery vì vậy lưu nhật ký canh tác trên cơ sở dữ liệu tập trung theo nguyên lý GS1, kèm cơ chế bất biến sau khi công khai (NFR9.1).
 
-Hệ thống truy xuất quốc gia (TraceViet) thí điểm từ 26/12/2025 và vận hành chính thức từ 1/7/2026 \parencite{tuoitre_traceviet_2025, mae_traceviet_2026}. Chuẩn kết nối do Cục Chuyển đổi số công bố \parencite{traceviet_chuanketnoi} cho thấy ba điểm: nền tảng tham gia với tư cách \emph{đơn vị cung cấp giải pháp}, phải đăng ký và qua kiểm thử kỹ thuật; chuẩn chỉ mô tả chiều \emph{đẩy} dữ liệu bằng tệp XML ký số, không có giao diện tra cứu cho bên ngoài; mã truy xuất chính thức do hệ thống của Bộ cấp sau phê duyệt. Vì vậy mỗi lô của Farmery có mã QR riêng sinh ngay khi được duyệt nội bộ, và việc mở bán không phụ thuộc hệ thống của Bộ. Đồng bộ dữ liệu lên TraceViet theo chuẩn đã công bố là hướng phát triển, khi nền tảng được cấp quyền kết nối.
+Hệ thống truy xuất nguồn gốc nông, lâm, thủy sản quốc gia (TraceViet) do Bộ Nông nghiệp và Môi trường vận hành, thí điểm từ 26/12/2025 và chính thức từ 1/7/2026 \parencite{tuoitre_traceviet_2025, mae_traceviet_2026, traceviet_2026}. Cách hệ thống này tổ chức dữ liệu (nông hộ, vùng trồng, lô hàng, cơ sở đóng gói) trùng với nhật ký canh tác theo lô của Farmery, nên được dùng làm tham chiếu khi thiết kế lược đồ (mục~\ref{subsec:dacta-csdl}). Chuẩn kết nối do Cục Chuyển đổi số công bố \parencite{traceviet_chuanketnoi} cho thấy ba điểm: nền tảng tham gia với tư cách \emph{đơn vị cung cấp giải pháp}, phải đăng ký và qua kiểm thử kỹ thuật; chuẩn chỉ mô tả chiều \emph{đẩy} dữ liệu bằng tệp XML ký số, không có giao diện tra cứu cho bên ngoài; mã truy xuất chính thức do hệ thống của Bộ cấp sau phê duyệt. Vì vậy mỗi lô của Farmery có mã QR riêng sinh ngay khi được duyệt nội bộ, và việc mở bán không phụ thuộc hệ thống của Bộ. Đồng bộ dữ liệu lên TraceViet theo chuẩn đã công bố là hướng phát triển, khi nền tảng được cấp quyền kết nối.
 
 \subsection{Hệ thống đánh giá, uy tín và niềm tin}
 \label{subsec:reputation}
@@ -113,9 +98,7 @@ Mô hình ``The Market for Lemons'' của Akerlof \parencite{akerlof1970lemons} 
 \subsection{Công nghệ nền tảng, mô hình doanh thu và vận hành kho}
 \label{subsec:businessmodel}
 
-Một sàn đa vai trò thường gồm lớp giao diện theo từng nhóm người dùng, lớp API và nghiệp vụ, lớp dữ liệu (cơ sở dữ liệu quan hệ kèm kho lưu trữ đối tượng cho ảnh, chứng nhận) và phần tích hợp bên thứ ba qua API. Quyền truy cập được kiểm soát theo mô hình \emph{RBAC} \parencite{sandhu1996rbac}: quyền cấp qua vai trò thay vì cho từng người dùng, nhờ đó thực thi được nguyên tắc đặc quyền tối thiểu.
-
-Thanh toán đi qua trung gian thanh toán, tức tổ chức được cấp phép thu hộ, chi hộ (VNPay, Momo). Với giao dịch B2B giá trị lớn, thị trường còn dùng \emph{escrow} (ký quỹ): tiền người mua được bên trung gian giữ và chỉ giải ngân khi điều kiện đã thỏa thuận được đáp ứng. Farmery đã bỏ ký quỹ khỏi phạm vi vì đơn sỉ được thanh toán toàn bộ qua cổng ngay sau khi hai bên ký hợp đồng và chỉ giao một đợt, nên không có khoản tiền nào cần giữ lại theo từng mốc giao.
+Một sàn đa vai trò thường gồm lớp giao diện theo từng nhóm người dùng, lớp API và nghiệp vụ, lớp dữ liệu (cơ sở dữ liệu quan hệ kèm kho lưu trữ đối tượng cho ảnh, chứng nhận) và phần tích hợp bên thứ ba qua API. Quyền truy cập được kiểm soát theo mô hình \emph{RBAC} \parencite{sandhu1996rbac}: quyền cấp qua vai trò thay vì cho từng người dùng, nhờ đó thực thi được nguyên tắc đặc quyền tối thiểu. Thanh toán đi qua trung gian thanh toán, tức tổ chức được cấp phép thu hộ, chi hộ (VNPay, Momo); nhờ đó Farmery không trực tiếp giữ tiền của người dùng (mục~\ref{subsec:chinhsach}).
 
 Theo Business Model Canvas \parencite{osterwalder2010bmc}, doanh thu của một marketplace thường gồm hoa hồng giao dịch, phí niêm yết, dịch vụ giá trị gia tăng và quảng cáo. Giai đoạn đầu nên ưu tiên hoa hồng vì gắn với giá trị giao dịch thực và ít cản người bán mới; mô hình doanh thu của Farmery được phân tích tại mục~\ref{sec:businessmodelcanvas}.
 
@@ -163,7 +146,7 @@ Tìm kiếm và gợi ý đều trả về một danh sách xếp hạng, nên �
         \text{MRR} = \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\text{rank}_q} .
     \]
 \end{itemize}
-Các chỉ số bổ sung cho nhau: Precision@k và Recall@k chỉ đếm số kết quả đúng, còn nDCG@k và MRR phân biệt được hai danh sách có cùng số kết quả đúng nhưng khác thứ tự. Khi tập sản phẩm nhỏ (vài chục sản phẩm) và mỗi truy vấn chỉ có vài sản phẩm liên quan, Recall@k và HitRate@k gần như bão hòa ở 1 với $k$ lớn vì danh sách đã bao gần hết danh mục, nên không còn phân biệt được các phương án; ngược lại Precision@k giảm khi $k > |R_q|$ dù hệ thống không kém đi. Vì vậy kết quả cần được đọc ở nhiều mốc $k$, ưu tiên các mốc nhỏ.
+Các chỉ số bổ sung cho nhau: Precision@k và Recall@k chỉ đếm số kết quả đúng, còn nDCG@k và MRR phân biệt được hai danh sách có cùng số kết quả đúng nhưng khác thứ tự. Các chỉ số này còn phụ thuộc mốc $k$ và kích thước tập sản phẩm, nên kết quả cần được đọc ở nhiều mốc $k$; cách chọn các mốc đo trình bày ở mục~\ref{subsec:ai-chiatap}.
 
 \subsection{Dự báo giá nông sản}
 \label{subsec:nguondulieunongsan}
@@ -212,4 +195,4 @@ Với $n$ điểm kiểm tra có giá thật $y_t$ và giá dự báo $\hat{y}_t
 
 \subsection{Giám sát dấu hiệu bất thường}
 
-Các kỹ thuật học máy cho bài toán này (thống kê, phân loại, phân cụm \parencite{chandola2009anomaly}) cần lưu lượng giao dịch lớn và tập nhãn gian lận đã xác nhận. Nền tảng mới chưa có cả hai điều kiện, nên kết quả học máy không kiểm chứng được bằng số đo (mục~\ref{sec:muctieudanhgia}). Trong đồ án, Farmery dùng \emph{luật ngưỡng} do quản trị viên cấu hình làm lớp cảnh báo trước khi nhân sự xem xét, chẳng hạn nhiều đánh giá năm sao từ cùng một người mua trong thời gian ngắn, tỷ lệ hủy đơn vượt mức, hoặc giá lệch quá biên độ so với trung vị danh mục. Thay luật ngưỡng bằng học máy khi đủ dữ liệu là hướng phát triển (Chương~\ref{chap:ketluan}).
+Farmery dùng \emph{luật ngưỡng} do quản trị viên cấu hình làm lớp cảnh báo trước khi nhân sự xem xét, chẳng hạn nhiều đánh giá năm sao từ cùng một người mua trong thời gian ngắn, tỷ lệ hủy đơn vượt mức, hoặc giá lệch quá biên độ so với trung vị danh mục. Học máy phát hiện bất thường \parencite{chandola2009anomaly} cần lưu lượng giao dịch lớn và tập nhãn gian lận đã xác nhận, điều nền tảng mới chưa có nên không kiểm chứng được bằng số đo (mục~\ref{sec:muctieudanhgia}); thay luật ngưỡng bằng học máy là hướng phát triển (Chương~\ref{chap:ketluan}).
