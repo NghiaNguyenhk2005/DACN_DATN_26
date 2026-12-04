@@ -105,7 +105,7 @@ def overview():
          [('B5', 'Hỗ trợ, nhập liệu thay nhà cung cấp', 'n')]),
         ('C', 'C. Giao dịch (FR5–FR7, FR12.2, FR13)',
          [('C5', 'Gửi chào giá lô, xác nhận đơn thu mua', 'n'), ('C3', 'Gửi RFQ, giao kết hợp đồng sỉ', 'n'),
-          ('C8', 'Nộp ký quỹ đơn sỉ', 'd'), ('C1', 'UC-C4 Đặt hàng, thanh toán đơn lẻ', 'b'),
+          ('C1', 'UC-C4 Đặt hàng, thanh toán đơn lẻ', 'b'),
           ('C2', 'Mua lại đơn cũ', 'b')],
          [('C9', 'Định giá bán lẻ', 'n'), ('C6', 'Lập đơn thu mua, nghiệm thu', 'n'),
           ('C7', 'Đóng gói, in tem, quản lý dòng tồn', 'n')]),
@@ -140,12 +140,12 @@ def overview():
     A = {}
     A['vl'] = actor(s, ax, ymid('A1', 'B1') - 40, 'Khách vãng lai')
     A['ncc'] = actor(s, ax, ymid('B2', 'C3') - 40, 'Nhà cung cấp')
-    A['si'] = actor(s, ax, ymid('C3', 'C8') + 10, 'Khách sỉ')
+    A['si'] = actor(s, ax, ymid('C3', 'C1') - 30, 'Khách sỉ')
     A['le'] = actor(s, ax, ymid('C2', 'D2') - 10, 'Khách lẻ')
-    for a, ks in [('vl', ['A1', 'B1']), ('ncc', ['B2', 'B3', 'C5', 'C3']), ('si', ['C3', 'C8']),
+    for a, ks in [('vl', ['A1', 'B1']), ('ncc', ['B2', 'B3', 'C5', 'C3']), ('si', ['C3']),
                   ('le', ['C1', 'C2', 'D2', 'D1', 'D5'])]:
         for k in ks:
-            assoc(s, A[a]['R'], U[k]['L'], design=k == 'C8')
+            assoc(s, A[a]['R'], U[k]['L'])
     # Tổng quát hóa: khách lẻ, khách sỉ -> khách vãng lai (mỗi mũi tên một đường riêng)
     for a, gx, ty in [('si', 26, 20), ('le', 14, 52)]:
         (x0, y0), (x1, y1) = A[a]['L'], A['vl']['L']
@@ -187,7 +187,7 @@ def overview():
         ux = U[k]['R'][0] if side == 'L' else U[k]['L'][0]
         poly(s, [(ux, U[k]['y']), (cxx, U[k]['y']), (cxx, ry + dy), (rx_, ry + dy)], 'open',
              '7 5' if des else None, GREY if des else WIRE)
-        s.label((rx_ + cxx) / 2 - 8, ry + dy + (28 if dy > 0 else 0), lab, 130, size=20, pos='above',
+        s.label((rx_ + cxx) / 2 - 8, ry + dy + (28 if dy > 0 else 0), lab, 150, size=22, pos='above',
                 color=GREY if des else '#33413a')
     s.h = int(max(PB, FY1) + 16)
     leg = ''.join('<span><i class="sw" style="background:%s;border-color:%s;border-width:1.5px"></i>%s</span>'
@@ -279,17 +279,17 @@ def wholesale():
     mains = [('m0', 'Xem giá sỉ theo MOQ', 'n'), ('m1', 'Gửi yêu cầu báo giá (RFQ)', 'n'),
              ('m2', 'Nhận báo giá của nhà cung cấp', 'n'), ('m3', 'Chốt báo giá, giao kết hợp đồng', 'n'),
              ('m4', 'Theo dõi, nhận đơn sỉ một đợt', 'n'), ('m5', 'Thanh toán đơn sỉ', 'n'),
-             ('m6', 'Nộp ký quỹ', 'd'), ('m7', 'Khiếu nại đơn sỉ', 'n'), ('m8', 'Giao nhận nhiều đợt', 'd'),
+             ('m7', 'Khiếu nại đơn sỉ', 'n'),
              ('m9', 'Nộp hồ sơ doanh nghiệp (MST, GPKD)', 'n')]
     sides = {'s1': (1, 'Kiểm tra đạt MOQ', 'n'), 's4': (4, 'Xác nhận giao kết bằng OTP', 'n')}
     deps = [('m1', 's1', 'include'), ('m3', 's4', 'include')]
-    left = [('si', 'Khách sỉ', ['m%d' % i for i in range(10)], False, 3.9, False)]
+    left = [('si', 'Khách sỉ', ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm7', 'm9'], False, 3.9, False)]
     right = [('ncc', 'Nhà cung cấp', ['m2', 'm3'], False, 1.8, False),
-             ('tt', 'Cổng thanh toán', ['m5', 'm6'], True, 5.0, False),
+             ('tt', 'Cổng thanh toán', ['m5'], True, 5.0, False),
              ('ops', 'Nhân viên vận hành', ['m7'], False, 7.0, False),
              ('mod', 'Kiểm duyệt viên', ['m9'], False, 9.0, False)]
     run_detail('usecase-nguoi-mua-si.html', 10.6, PK['B'][1], mains, sides, deps, left, right,
-               note='Luồng bán sỉ 3P tối giản: một vòng báo giá (chấp nhận hoặc từ chối), giao một đợt, thanh toán thường. Nhà cung cấp là actor chính cùng khách sỉ ở bước báo giá và giao kết.')
+               note='Luồng bán sỉ 3P tối giản: một vòng báo giá (chấp nhận hoặc từ chối), giao một đợt, thanh toán toàn bộ sau khi ký; ký quỹ và giao nhiều đợt đã bỏ. Nhà cung cấp là actor chính cùng khách sỉ ở bước báo giá và giao kết.')
 
 
 def internal_supply():

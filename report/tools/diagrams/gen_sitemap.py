@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from svgkit import Svg, page, wrap
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'design')
-W = 1360
+W = 1340
 INK = '#16241e'
 GREY = '#8a948f'
 LINE = '#44524b'
@@ -17,25 +17,24 @@ SHOP = [
         'Trang truy xuất QR', 'Hồ sơ nguồn gốc nhà cung cấp', 'Sàn sỉ', 'Giới thiệu, chính sách, biểu phí']),
     ('Khách lẻ', 'sau đăng nhập', ('#fdf1dc', '#c98a1a'), [
         'Giỏ hàng', 'Thanh toán', 'Đơn hàng', 'Đổi trả, khiếu nại', 'Đánh giá',
-        D + 'Báo khi có hàng, vào mùa', 'Sổ địa chỉ', D + 'Yêu thích']),
+        'Sổ địa chỉ', 'Cài đặt bảo mật (TOTP)']),
     ('Khách sỉ', 'sau đăng nhập', ('#eef4fb', '#1a5fa8'), [
         'Hồ sơ doanh nghiệp, địa chỉ nhận', 'Yêu cầu báo giá', 'Hợp đồng', 'Đơn sỉ một đợt', 'Thanh toán',
-        'Khiếu nại', D + 'Ký quỹ']),
+        'Khiếu nại']),
     ('Nhà cung cấp', 'sau đăng nhập', ('#eaf7ef', '#1f8a4c'), [
         'Hồ sơ, xác minh, loại thuế', 'Chứng nhận', 'Xem lại bản nhập liệu thay', 'Sản phẩm và lô',
         'Nhật ký canh tác', 'Tồn kho của tôi', 'Chào giá lô, đơn thu mua', 'Báo giá, hợp đồng sỉ', 'Đơn sỉ',
-        'Đối soát', 'Đánh giá, uy tín', D + 'Tổng quan thống kê']),
+        'Đối soát', 'Đánh giá, uy tín']),
 ]
 STAFF = [
     ('Hỗ trợ vùng', 'staff_support', ['Nhà cung cấp phụ trách', 'Nhập liệu thay nhà cung cấp']),
     ('Kiểm duyệt', 'staff_moderation', ['Hàng đợi duyệt', 'Đánh giá nghi vấn', 'Vi phạm nội dung']),
     ('Thu mua', 'staff_sourcing', ['Chào giá lô', 'Đơn thu mua', 'Định giá bán lẻ', D + 'Dự báo giá']),
-    ('Kho', 'staff_warehouse', ['Nghiệm thu', 'Tồn kho, sổ nhập xuất', 'Đóng gói, in tem', 'Chuyến trung chuyển',
-                                D + 'Sơ chế, kiểm kê']),
-    ('Vận hành', 'staff_operations', ['Giám sát đơn, chuyển bước giao hàng', 'Khiếu nại, đổi trả, tranh chấp',
-                                      'Vi phạm từ đơn hàng', 'Thu hồi lô', D + 'Báo cáo thống kê']),
-    ('Quản trị', 'platform_owner', ['Tài khoản, vai trò', 'Danh mục', 'Cấu hình, biểu phí', 'Chính sách, phiên bản',
-                                    'Nhật ký thao tác']),
+    ('Kho', 'staff_warehouse', ['Nghiệm thu', 'Tồn kho, sổ nhập xuất', 'Đóng gói, in tem', 'Chuyến trung chuyển']),
+    ('Vận hành', 'staff_operations', ['Chuyển bước giao hàng', D + 'Giám sát tồn kho, giao hàng', 'Khiếu nại, đổi trả, tranh chấp',
+                                      'Vi phạm từ đơn hàng', 'Thu hồi lô', 'Cảnh báo tìm kiếm']),
+    ('Quản trị', 'platform_owner', ['Tài khoản, vai trò', 'Danh mục', 'Cấu hình, biểu phí', 'Chính sách',
+                                    'Nhật ký thao tác', 'Từ điển tìm kiếm']),
 ]
 
 
@@ -78,7 +77,7 @@ def app(s, x0, x1, y, title, sub, fill, stroke, common_title, common_pages, ligh
 s = Svg(W, 2000)
 
 # ---- ứng dụng mua hàng ----
-COLW, GAP, X0 = 318, 16, 20
+COLW, GAP, X0 = 318, 16, 10
 A1Y = 10
 ax = app(s, X0, X0 + 4 * COLW + 3 * GAP, A1Y, 'Ứng dụng mua hàng', 'Next.js, PWA; trang công khai dựng phía máy chủ',
          '#1a5fa8', '#0f3d6e', 'Chung sau đăng nhập',
@@ -124,5 +123,5 @@ leg = ('<span><i class="sw" style="background:#1a5fa8;border-color:#0f3d6e"></i>
        '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Chỉ thiết kế</span>')
 io.open(os.path.join(OUT, 'sitemap-tong-quan.html'), 'w', encoding='utf-8').write(page(
     '', '', s.svg(), leg,
-    'Hai ứng dụng gọi chung một API. Kết quả xử lý đổi trả ghi ngay trên yêu cầu và gửi email, không có trang tin nhắn chung; hỗ trợ chung qua Zalo OA.'))
+    'Hai ứng dụng gọi chung một API. Đổi trả xử lý ngay trên yêu cầu, không có trang tin nhắn chung.'))
 print('ok')

@@ -234,7 +234,7 @@ def dat_hang():
     a.e('a7', 'x2')
     a.e('d3', 'm', 'có'); a.e('m', 'a8'); a.e('a8', 'f1')
     a.e('f1', 'a9'); a.e('f1', 'a10'); a.e('a10', 'e')
-    a.render('act-dat-hang', 'Không đủ tồn: báo hết hàng. COD chỉ khi đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng. Đơn xác nhận sau giờ chốt vào chuyến trung chuyển ngày kế tiếp. Kết nối VNPay thử nghiệm và IPN chỉ thiết kế.')
+    a.render('act-dat-hang', 'Không đủ tồn: báo hết hàng. COD chỉ khi đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng. Trả trước từ 2.000.000 đ: qua bước xác thực nâng trước khi thanh toán. Đơn xác nhận sau giờ chốt vào chuyến trung chuyển ngày kế tiếp. Kết nối VNPay thử nghiệm và IPN chỉ thiết kế.')
 
 
 def giao_hang():
@@ -260,7 +260,7 @@ def giao_hang():
     a.e('d1', 'a8', 'từ chối', y=None)
     a.e('d1', 'a9', 'nhận', out='l', into='t')
     a.e('a8', 'x1'); a.e('a9', 't2'); a.e('t2', 'a10'); a.e('a10', 'e')
-    a.render('act-giao-hang', 'Khách từ chối vì hàng hỏng được hoàn 100% kể cả cước giao. Kết nối 3PL (tạo vận đơn, nhận trạng thái qua webhook) chỉ thiết kế.')
+    a.render('act-giao-hang', 'Khách từ chối vì hàng hỏng được hoàn 100% kể cả cước giao. Kết nối GHN (tạo vận đơn, nhận trạng thái qua webhook) chỉ thiết kế.')
 
 
 def doi_tra():
@@ -373,7 +373,7 @@ def ban_si():
     a.e('d2', 'a9', 'đạt'); a.e('d2', 'a10', 'không', out='r', into='t')
     a.e('a9', 'a11', out='b', into='l'); a.e('a11', 'e')
     a.e('a10', 'x2')
-    a.render('act-ban-si', 'Chưa đạt MOQ: gợi ý gộp đơn hoặc chuyển sang bán lẻ. Từ chối báo giá hoặc hợp đồng sai thì tạo RFQ mới. Thương lượng nhiều vòng, giao nhiều đợt và ký quỹ chỉ thiết kế; khiếu nại đơn sỉ theo điều khoản hợp đồng.')
+    a.render('act-ban-si', 'Chưa đạt MOQ: gợi ý gộp đơn hoặc chuyển sang bán lẻ. Từ chối báo giá hoặc hợp đồng sai thì tạo RFQ mới. Thương lượng nhiều vòng, giao nhiều đợt và ký quỹ đã bỏ khỏi phạm vi; khiếu nại đơn sỉ theo điều khoản hợp đồng.')
 
 
 def danh_gia():
