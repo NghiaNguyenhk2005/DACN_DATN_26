@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { PaymentGateway } from "../src/integrations/payment-gateway";
+import { QuoteRequestRepository } from "../src/modules/wholesale/quote-request.repository";
 import { createTestApp, login, type TestApp } from "./support";
 
 describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà cung cấp, yêu cầu báo giá sỉ", () => {
@@ -196,23 +197,40 @@ describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà c
         });
         expect(accepted.contract.documentHash).toBeDefined();
 
-        // 5. Yêu cầu gửi OTP ký hợp đồng
+        // 5. Khách sỉ xin mã và ký trước; nhà cung cấp chưa được ký trước khách sỉ
+        const sellerOtpPath = `/api/seller/quote-requests/${rfq.id}/request-otp`;
+        const sellerConfirmPath = `/api/seller/quote-requests/${rfq.id}/confirm-otp`;
+        expect((await post(sellerOtpPath, seller, {}).expect(422)).body.code).toBe("INVALID_STATE");
         const otpReq = (await post(`/api/wholesale/quote-requests/${rfq.id}/request-otp`, wholesale, {}).expect(200)).body;
         expect(otpReq.sent).toBe(true);
         expect(otpReq.devCode).toBe("123456");
 
         // 6. Nhập sai OTP -> 400
-        await post(`/api/wholesale/quote-requests/${rfq.id}/confirm-otp`, wholesale, { code: "999999" }).expect(400);
+        expect((await post(`/api/wholesale/quote-requests/${rfq.id}/confirm-otp`, wholesale, { code: "999999" }).expect(400)).body.code).toBe("OTP_INVALID");
 
-        // 7. Nhập đúng OTP -> Giao kết hợp đồng
-        const confirmed = (
+        // 7. Khách sỉ ký: hợp đồng vẫn nháp, chờ nhà cung cấp; chưa thanh toán được
+        const buyerSigned = (
           await post(`/api/wholesale/quote-requests/${rfq.id}/confirm-otp`, wholesale, { code: "123456" }).expect(200)
         ).body;
-        expect(confirmed.status).toBe("confirmed");
-        expect(confirmed.contract.status).toBe("concluded");
-        expect(confirmed.contract.concludedAt).toBeDefined();
+        expect(buyerSigned.status).toBe("accepted");
+        expect(buyerSigned.contract).toMatchObject({ status: "draft", concludedAt: null, buyerSignedBy: "204", supplierSignedAt: null });
+        expect(buyerSigned.contract.buyerSignedAt).toEqual(expect.any(String));
+        expect((await post(`/api/wholesale/quote-requests/${rfq.id}/pay`, wholesale, {}).expect(422)).body.code).toBe("INVALID_STATE");
+        await post(`/api/wholesale/quote-requests/${rfq.id}/request-otp`, wholesale, {}).expect(422);
 
-        // 8. Có thể thử lại khi cổng thanh toán từ chối hoặc hết hạn.
+        // 8. Nhà cung cấp xin mã, nhập sai -> 400, nhập đúng -> đủ hai chữ ký, hợp đồng giao kết
+        const sellerOtp = (await post(sellerOtpPath, seller, {}).expect(200)).body;
+        expect(sellerOtp).toMatchObject({ sent: true, devCode: "123456" });
+        expect(sellerOtp.message).toContain("seller@farmery.vn");
+        expect((await post(sellerConfirmPath, seller, { code: "000000" }).expect(400)).body.code).toBe("OTP_INVALID");
+        const confirmed = (await post(sellerConfirmPath, seller, { code: "123456" }).expect(200)).body;
+        expect(confirmed.status).toBe("confirmed");
+        expect(confirmed.contract).toMatchObject({ status: "concluded", buyerSignedBy: "204", supplierSignedBy: "201" });
+        expect(confirmed.contract.supplierSignedAt).toEqual(expect.any(String));
+        expect(confirmed.contract.concludedAt).toBe(confirmed.contract.supplierSignedAt);
+        await post(sellerOtpPath, seller, {}).expect(422);
+
+        // 9. Có thể thử lại khi cổng thanh toán từ chối hoặc hết hạn.
         const payPath = `/api/wholesale/quote-requests/${rfq.id}/pay`;
         const charge = jest.spyOn(t.app.get(PaymentGateway), "charge")
           .mockResolvedValueOnce({ status: "failed", reference: null })
@@ -240,13 +258,13 @@ describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà c
           status: "awaiting_delivery",
         });
 
-        // 9. Nhà cung cấp xuất kho và bắt đầu giao hàng 1 đợt (FR6.4)
+        // 10. Nhà cung cấp xuất kho và bắt đầu giao hàng 1 đợt (FR6.4)
         const shipped = (await post(`/api/wholesale/quote-requests/${rfq.id}/ship`, seller, {}).expect(200)).body;
         expect(shipped.wholesaleOrder.status).toBe("shipping");
         expect(shipped.wholesaleOrder.shippedAt).toBeDefined();
         expect(shipped.delivery.status).toBe("shipping");
 
-        // 10. Khách sỉ nhận hàng giao 1 đợt, trừ tồn và sinh đối soát hoa hồng (FR6.4, FR7.4)
+        // 11. Khách sỉ nhận hàng giao 1 đợt, trừ tồn và sinh đối soát hoa hồng (FR6.4, FR7.4)
         const completed = (await post(`/api/wholesale/quote-requests/${rfq.id}/deliver`, wholesale, { rejectedQty: 0 }).expect(200)).body;
         expect(completed.status).toBe("completed");
         expect(completed.wholesaleOrder.status).toBe("delivered");
@@ -255,15 +273,50 @@ describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà c
           grossAmount: 19000000,
           commissionRate: 0.05,
           commissionAmount: 950000,
-          withholdingRate: 0.01,
-          withholdingAmount: 190000,
-          netPayout: 17860000,
+          netPayout: 18050000,
         });
+        expect(completed.settlement).not.toHaveProperty("withholdingRate");
+        expect(completed.settlement).not.toHaveProperty("withholdingAmount");
 
-        // 11. Nhà cung cấp tra cứu danh sách đối soát hoa hồng (FR7.4)
+        // 12. Nhà cung cấp tra cứu danh sách đối soát hoa hồng (FR7.4)
         const settlements = (await get("/api/seller/commission-settlements", seller).expect(200)).body;
         expect(settlements.length).toBeGreaterThan(0);
         expect(settlements.some((s: { wholesaleOrderId?: string }) => s.wholesaleOrderId === paid.wholesaleOrder.orderId)).toBe(true);
+        expect(settlements.every((s: object) => !("withholdingAmount" in s))).toBe(true);
+      });
+
+      it("chỉ nhà cung cấp sở hữu yêu cầu và đúng khách sỉ mới ký được hợp đồng", async () => {
+        // Sản phẩm 9 thuộc nhà cung cấp 102, tài khoản seller@ gắn nhà cung cấp 101.
+        const other = (
+          await post("/api/wholesale/quote-requests", wholesale, { productId: "9", quantity: 40, neededBy: "2026-12-15" }).expect(201)
+        ).body;
+        expect((await post(`/api/seller/quote-requests/${other.id}/request-otp`, seller, {}).expect(403)).body.code).toBe("FORBIDDEN");
+        expect((await post(`/api/seller/quote-requests/${other.id}/confirm-otp`, seller, { code: "123456" }).expect(403)).body.code).toBe("FORBIDDEN");
+
+        // Hợp đồng nháp 8003 của khách sỉ 204: vai khác bị chặn theo vai trò.
+        expect((await post("/api/seller/quote-requests/8003/request-otp", wholesale, {}).expect(403)).body.code).toBe("FORBIDDEN_ROLE");
+        expect((await post("/api/seller/quote-requests/8003/confirm-otp", retail, { code: "123456" }).expect(403)).body.code).toBe("FORBIDDEN_ROLE");
+        expect((await post("/api/wholesale/quote-requests/8003/request-otp", seller, {}).expect(403)).body.code).toBe("FORBIDDEN_ROLE");
+        await post("/api/seller/quote-requests/999999/request-otp", seller, {}).expect(404);
+
+        // Khách sỉ khác người tạo yêu cầu bị chặn.
+        const repo = t.app.get(QuoteRequestRepository);
+        const draft = (await repo.findById("8003"))!;
+        await repo.update({ ...draft, buyerId: "999" });
+        expect((await post("/api/wholesale/quote-requests/8003/request-otp", wholesale, {}).expect(403)).body.code).toBe("FORBIDDEN");
+        expect((await post("/api/wholesale/quote-requests/8003/confirm-otp", wholesale, { code: "123456" }).expect(403)).body.code).toBe("FORBIDDEN");
+      });
+
+      it("hợp đồng chưa sẵn sàng thì không ký được; chưa đủ hai chữ ký thì không thanh toán được", async () => {
+        expect((await post("/api/seller/quote-requests/8002/request-otp", seller, {}).expect(422)).body.code).toBe("INVALID_STATE");
+        expect((await post("/api/wholesale/quote-requests/8002/confirm-otp", wholesale, { code: "123456" }).expect(422)).body.code).toBe("INVALID_STATE");
+        expect((await post("/api/wholesale/quote-requests/8003/pay", wholesale, {}).expect(422)).body.code).toBe("INVALID_STATE");
+        expect((await post("/api/seller/quote-requests/8003/confirm-otp", seller, { code: "123456" }).expect(422)).body.code).toBe("INVALID_STATE");
+
+        await post("/api/wholesale/quote-requests/8003/confirm-otp", wholesale, { code: "123456" }).expect(200);
+        const done = (await post("/api/seller/quote-requests/8003/confirm-otp", seller, { code: "123456" }).expect(200)).body;
+        expect(done).toMatchObject({ status: "confirmed", contract: { status: "concluded" } });
+        await post("/api/wholesale/quote-requests/8003/pay", wholesale, {}).expect(200);
       });
 
       it("khách sỉ từ chối báo giá thì đóng RFQ", async () => {

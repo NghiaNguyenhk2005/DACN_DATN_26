@@ -16,7 +16,7 @@ export abstract class QuoteRequestRepository {
 
 const FIRST_ID = 8001;
 
-/** Dữ liệu mẫu phong phú bao gồm các giai đoạn của quy trình bán sỉ: gửi RFQ -> báo giá 1 lượt -> ký OTP -> thanh toán -> giao 1 đợt. */
+/** Dữ liệu mẫu phong phú bao gồm các giai đoạn của quy trình bán sỉ: gửi RFQ -> báo giá 1 lượt -> hai bên ký OTP -> thanh toán -> giao 1 đợt. */
 function seed(): QuoteRequest[] {
   return [
     {
@@ -92,6 +92,10 @@ function seed(): QuoteRequest[] {
         documentHash: "a7c8d9e0f123456789abcdef0123456789abcdef0123456789abcdef01234567",
         status: "draft",
         concludedAt: null,
+        buyerSignedAt: null,
+        buyerSignedBy: null,
+        supplierSignedAt: null,
+        supplierSignedBy: null,
       },
     },
     {
@@ -126,6 +130,10 @@ function seed(): QuoteRequest[] {
         documentHash: "b855e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852",
         status: "concluded",
         concludedAt: new Date(Date.now() - 48 * 3_600_000).toISOString(),
+        buyerSignedAt: new Date(Date.now() - 49 * 3_600_000).toISOString(),
+        buyerSignedBy: "204",
+        supplierSignedAt: new Date(Date.now() - 48 * 3_600_000).toISOString(),
+        supplierSignedBy: "201",
       },
     },
     {
@@ -160,6 +168,10 @@ function seed(): QuoteRequest[] {
         documentHash: "c966f4c1d553a98ea2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5",
         status: "concluded",
         concludedAt: new Date(Date.now() - 70 * 3_600_000).toISOString(),
+        buyerSignedAt: new Date(Date.now() - 71 * 3_600_000).toISOString(),
+        buyerSignedBy: "204",
+        supplierSignedAt: new Date(Date.now() - 70 * 3_600_000).toISOString(),
+        supplierSignedBy: "201",
       },
       payment: {
         orderId: "WS-ORDER-8005",

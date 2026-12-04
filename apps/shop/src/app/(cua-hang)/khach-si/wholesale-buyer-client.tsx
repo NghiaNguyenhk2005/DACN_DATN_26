@@ -123,7 +123,14 @@ export function WholesaleBuyerClient({
         updateQuoteInState(res.data);
         setOtpId(null);
         setOtpCode("");
-        setFeedback({ id, type: "success", text: "Hợp đồng đã được giao kết thành công qua xác thực OTP!" });
+        setFeedback({
+          id,
+          type: "success",
+          text:
+            res.data.status === "confirmed"
+              ? "Hợp đồng đã đủ chữ ký hai bên. Bạn có thể thanh toán."
+              : "Bạn đã ký hợp đồng. Đang chờ nhà cung cấp ký xác nhận.",
+        });
       } else {
         setFeedback({ id, type: "error", text: res.message });
       }
@@ -189,7 +196,7 @@ export function WholesaleBuyerClient({
           </Link>
         </div>
         <p className="mt-3.5 border-t border-amber-200/70 pt-3 text-caption text-ink-2">
-          Quy trình bán sỉ cam kết: <strong>Một vòng phản hồi giá</strong> dứt khoát, xác nhận giao kết bằng <strong>mã OTP</strong>, thanh toán qua cổng điện tử giả lập và <strong>giao một đợt</strong> tập trung tại kho trung chuyển.
+          Quy trình bán sỉ cam kết: <strong>Một vòng phản hồi giá</strong> dứt khoát, hai bên xác nhận giao kết bằng <strong>mã OTP</strong>, thanh toán qua cổng điện tử giả lập và <strong>giao một đợt</strong> tập trung tại kho trung chuyển.
         </p>
       </section>
 
@@ -280,7 +287,7 @@ export function WholesaleBuyerClient({
                     </p>
                   </div>
                   <div>
-                    <StatusBadge status={q.status} />
+                    <StatusBadge status={q.status} awaitingSupplier={!!q.contract?.buyerSignedAt} />
                   </div>
                 </div>
 
@@ -410,7 +417,7 @@ export function WholesaleBuyerClient({
                         <h3 className="font-bold text-title">Hợp đồng mua bán nông sản sỉ — Mã {q.contract.contractCode}</h3>
                       </div>
                       <span className="rounded-btn bg-blue-200/80 px-2.5 py-0.5 text-micro font-bold text-blue-900">
-                        Chờ ký OTP
+                        {q.contract.buyerSignedAt ? "Chờ nhà cung cấp ký" : "Chờ ký OTP"}
                       </span>
                     </div>
 
@@ -441,9 +448,16 @@ export function WholesaleBuyerClient({
                       Mã băm SHA-256 bảo mật văn bản: <code className="font-mono">{(q.contract.documentHash ?? "").slice(0, 24)}…</code>
                     </div>
 
+                    <SignatureStatus contract={q.contract} />
+
                     {/* Vùng xác thực OTP */}
                     <div className="mt-4 border-t border-blue-200 pt-3">
-                      {otpId === q.id ? (
+                      {q.contract.buyerSignedAt ? (
+                        <p className="flex items-center gap-2 text-small font-semibold text-blue-900">
+                          <Clock className="size-4" aria-hidden />
+                          Bạn đã ký. Chờ nhà cung cấp ký để hoàn tất giao kết trước khi thanh toán.
+                        </p>
+                      ) : otpId === q.id ? (
                         <div className="flex flex-wrap items-center gap-3">
                           <label className="flex items-center gap-2">
                             <KeyRound className="size-4 text-blue-900" aria-hidden />
@@ -494,13 +508,15 @@ export function WholesaleBuyerClient({
                       <div className="flex items-center gap-2 text-purple-900">
                         <ShieldCheck className="size-5 text-emerald-600" aria-hidden />
                         <h3 className="font-bold text-title">
-                          Hợp đồng {q.contract.contractCode} đã giao kết thành công qua OTP
+                          Hợp đồng {q.contract.contractCode} đã đủ chữ ký hai bên
                         </h3>
                       </div>
                       <span className="rounded-btn bg-emerald-100 px-2.5 py-0.5 text-micro font-bold text-emerald-800">
                         Đã ký điện tử
                       </span>
                     </div>
+
+                    <SignatureStatus contract={q.contract} />
 
                     <div className="mt-3 flex flex-wrap items-baseline justify-between gap-3 text-small">
                       <div>
@@ -608,7 +624,23 @@ export function WholesaleBuyerClient({
   );
 }
 
-function StatusBadge({ status }: { status: string }) {
+function SignatureStatus({ contract }: { contract: NonNullable<QuoteRequest["contract"]> }) {
+  const parties = [
+    { label: "Khách sỉ (bạn)", signedAt: contract.buyerSignedAt },
+    { label: "Nhà cung cấp", signedAt: contract.supplierSignedAt },
+  ];
+  return (
+    <ul aria-label="Chữ ký hợp đồng" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption">
+      {parties.map((p) => (
+        <li key={p.label} className={p.signedAt ? "text-emerald-800" : "text-ink-2"}>
+          {p.label}: {p.signedAt ? `đã ký lúc ${formatTimeVi(p.signedAt)}` : "chưa ký"}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function StatusBadge({ status, awaitingSupplier }: { status: string; awaitingSupplier: boolean }) {
   switch (status) {
     case "sent":
       return (
@@ -625,7 +657,7 @@ function StatusBadge({ status }: { status: string }) {
     case "accepted":
       return (
         <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-1 text-micro font-bold text-blue-900">
-          <FileText className="size-3" aria-hidden /> Đã chấp thuận · Chờ ký OTP
+          <FileText className="size-3" aria-hidden /> {awaitingSupplier ? "Đã ký · Chờ nhà cung cấp ký" : "Đã chấp thuận · Chờ ký OTP"}
         </span>
       );
     case "confirmed":

@@ -9,7 +9,7 @@ import { InMemoryQuoteRequestRepository, QuoteRequestRepository } from "./quote-
 import { WholesaleController } from "./wholesale.controller";
 import { WholesaleService } from "./wholesale.service";
 
-// Bán sỉ (3P, FR6.1–6.4): bảng giá sỉ, yêu cầu báo giá 1 lượt, hợp đồng ký OTP, thanh toán qua PaymentService, giao một đợt.
+// Bán sỉ (3P, FR6.1–6.4): bảng giá sỉ, yêu cầu báo giá 1 lượt, hợp đồng hai bên ký OTP, thanh toán qua PaymentService, giao một đợt.
 @Module({
   imports: [CoreModule, IntegrationsModule, CatalogModule, IdentityModule, SupplierModule, PaymentModule],
   controllers: [WholesaleController],
