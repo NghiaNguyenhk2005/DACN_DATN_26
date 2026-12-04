@@ -133,14 +133,14 @@ Chỉ mục được chọn theo truy vấn thực tế của hệ thống, khô
 \texttt{inventory}: \texttt{batch\_\allowbreak{}recalls}(batch\_\allowbreak{}id) \\
 \texttt{media}: \texttt{media\_\allowbreak{}files}(object\_\allowbreak{}key) \\
 \texttt{notification}: \texttt{push\_\allowbreak{}subscriptions}(endpoint) \\
-\texttt{payment}: \texttt{payments}(gateway\_\allowbreak{}txn\_\allowbreak{}ref); \texttt{invoices}(lookup\_\allowbreak{}code); \texttt{commission\_\allowbreak{}settlements}(wholesale\_\allowbreak{}order\_\allowbreak{}id); \texttt{supplier\_\allowbreak{}payouts}(purchase\_\allowbreak{}order\_\allowbreak{}id) \\
+\texttt{payment}: \texttt{payments}(gateway\_\allowbreak{}txn\_\allowbreak{}ref); \texttt{invoices}(lookup\_\allowbreak{}code); \texttt{commission\_\allowbreak{}settlements}(wholesale\_\allowbreak{}order\_\allowbreak{}id); \texttt{supplier\_\allowbreak{}payouts}(purchase\_\allowbreak{}order\_\allowbreak{}id); \texttt{payments}(source\_\allowbreak{}type, source\_\allowbreak{}id) \\
 \texttt{procurement}: \texttt{price\_\allowbreak{}forecasts}(category\_\allowbreak{}id, region, week\_\allowbreak{}start, model\_\allowbreak{}name) \\
 \texttt{retail}: \texttt{vouchers}(code); \texttt{carts}(user\_\allowbreak{}id); \texttt{orders}(order\_\allowbreak{}code); \texttt{restock\_\allowbreak{}subscriptions}(user\_\allowbreak{}id, product\_\allowbreak{}id, kind) \\
 \texttt{supplier}: \texttt{suppliers}(user\_\allowbreak{}id) \\
 \texttt{wholesale}: \texttt{contracts}(rfq\_\allowbreak{}id); \texttt{contracts}(contract\_\allowbreak{}code); \texttt{wholesale\_\allowbreak{}orders}(contract\_\allowbreak{}id) \\
 \end{flushleft}
 
-\noindent Các chỉ mục chuyên dụng phục vụ tìm kiếm:
+\noindent Chỉ mục B-tree thường: \texttt{inventory.stock\_\allowbreak{}holdings}(listing\_\allowbreak{}id); \texttt{inventory.stock\_\allowbreak{}holdings}(batch\_\allowbreak{}id). Các chỉ mục chuyên dụng phục vụ tìm kiếm:
 
 \begingroup
 \tblsetup\tblzebra
@@ -190,13 +190,11 @@ Người mua xem danh sách đơn của mình, mới nhất trước & \texttt{r
 Vận hành lọc đơn theo trạng thái & \texttt{retail.\allowbreak{}orders}(\allowbreak{}status, placed\_\allowbreak{}at) & B-tree & Bảng vận hành đơn lọc theo trạng thái, mới nhất trước. \\
 Quét đơn trả trước quá hạn giữ chỗ để tự hủy & \texttt{retail.\allowbreak{}orders}(\allowbreak{}reserve\_\allowbreak{}expires\_\allowbreak{}at) & B-tree một phần (chỉ đơn đang giữ chỗ) & Chỉ cần các đơn chưa thanh toán; chỉ mục một phần nhỏ và nhanh. \\
 Mở một đơn thì lấy các dòng của đơn & \texttt{retail.\allowbreak{}order\_\allowbreak{}items}(\allowbreak{}order\_\allowbreak{}id) & B-tree & Khóa ngoại thường dùng trong phép nối; PostgreSQL không tự tạo chỉ mục cho khóa ngoại. \\
-Tìm dòng tồn của một lô khi đặt hàng, duyệt, thu hồi & \texttt{inventory.\allowbreak{}stock\_\allowbreak{}holdings}(\allowbreak{}batch\_\allowbreak{}id) & B-tree & Chọn dòng tồn theo lô trong giao dịch giữ chỗ và trừ tồn. \\
 Xem sổ nhập xuất của một dòng tồn theo thời gian & \texttt{inventory.\allowbreak{}stock\_\allowbreak{}movements}(\allowbreak{}holding\_\allowbreak{}id, created\_\allowbreak{}at) & B-tree & Sổ chỉ ghi thêm, luôn đọc theo dòng tồn rồi theo thời gian. \\
 Nhà cung cấp xem sản phẩm của mình & \texttt{catalog.\allowbreak{}products}(\allowbreak{}supplier\_\allowbreak{}id) & B-tree & Khu nhà cung cấp lọc theo chủ sản phẩm. \\
 Duyệt danh mục: sản phẩm đã duyệt của một danh mục & \texttt{catalog.\allowbreak{}products}(\allowbreak{}category\_\allowbreak{}id, status) & B-tree & Trang danh mục và đếm số sản phẩm theo danh mục. \\
 Lô đang bán của một sản phẩm & \texttt{catalog.\allowbreak{}batches}(\allowbreak{}product\_\allowbreak{}id, status) & B-tree & Trang chi tiết lấy lô đã duyệt của sản phẩm. \\
 Xem nhật ký canh tác của lô theo ngày & \texttt{catalog.\allowbreak{}farming\_\allowbreak{}logs}(\allowbreak{}batch\_\allowbreak{}id, activity\_\allowbreak{}date) & B-tree & Trang truy xuất đọc nhật ký theo lô và ngày hoạt động. \\
-Tra giao dịch theo đơn hoặc yêu cầu nguồn & \texttt{payment.\allowbreak{}payments}(\allowbreak{}source\_\allowbreak{}type, source\_\allowbreak{}id) & B-tree & Mọi lần thanh toán và hoàn tiền tra theo nguồn. \\
 Chuông thông báo: thông báo chưa đọc của người dùng & \texttt{notification.\allowbreak{}notifications}(\allowbreak{}user\_\allowbreak{}id, read\_\allowbreak{}at, created\_\allowbreak{}at) & B-tree & Đếm chưa đọc và liệt kê mới nhất trước. \\
 Điểm uy tín: đánh giá đã duyệt của một sản phẩm & \texttt{engagement.\allowbreak{}reviews}(\allowbreak{}product\_\allowbreak{}id, status) & B-tree & Trang sản phẩm tổng hợp đánh giá hiển thị. \\
 Nhà cung cấp xem yêu cầu báo giá gửi cho mình & \texttt{wholesale.\allowbreak{}rfqs}(\allowbreak{}supplier\_\allowbreak{}id, status) & B-tree & Danh sách báo giá của nhà cung cấp lọc theo trạng thái. \\
