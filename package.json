@@ -17,6 +17,10 @@
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @farmery/api db:migrate",
     "db:seed": "pnpm --filter @farmery/api db:seed",
+    "docker:up": "docker compose up --build -d --wait api shop admin",
+    "docker:up:pg": "docker compose -f docker-compose.yml -f docker-compose.pg.yml up --build -d --wait api shop admin",
+    "docker:up:ai": "docker compose -f docker-compose.yml -f docker-compose.ai.yml up --build -d --wait api shop admin",
+    "docker:down": "docker compose -f docker-compose.yml -f docker-compose.pg.yml -f docker-compose.ai.yml down",
     "e2e": "turbo run build --filter=@farmery/contract --filter=@farmery/mock-data && pnpm --filter @farmery/e2e e2e"
   },
   "devDependencies": {

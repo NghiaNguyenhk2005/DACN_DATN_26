@@ -297,7 +297,7 @@ Phần hỏi đáp dài: xem `VIVA-HOI-DAP.md` (100 câu). File này chỉ giữ
 | U | Bộ chính sách | U.1 kiểm hàng khi nhận; U.2 đổi trả–hoàn tiền; U.3 bảo mật dữ liệu cá nhân; đầu phụ lục có bảng tóm tắt chính sách kèm căn cứ pháp lý (NĐ 248, Luật TMĐT Đ11, Luật BVDLCN 2025) | Có |
 | V | Danh mục sự kiện nghiệp vụ | **17 sự kiện** giữa mô-đun (xem bảng ở phần 8.4), nhận xử lý một lần | Có |
 | W | Lược đồ tuần tự chi tiết | Đăng lô–duyệt–QR (`fig:seq-duyet-lo`), đánh giá (`fig:seq-danh-gia`) | Có |
-| Kế hoạch | `kehoach.tex` | 14 tuần, 2 giai đoạn, mốc 15/10 và 31/12/2026; xem phần 9 | Có (cập nhật 13/10) |
+| Kế hoạch | `kehoach.tex` | 13 tuần, 2 giai đoạn, mốc 15/10 và nộp báo cáo trước 21/12/2026; bảo vệ 06/01/2027; xem phần 9 | Có (cập nhật 03/12) |
 
 **Tóm tắt các phụ lục hay được hỏi**
 - **PL-V (sự kiện):** mô-đun chỉ gọi trực tiếp nhau khi cần kết quả ngay trong cùng giao dịch (giữ chỗ, trừ tồn, tạo giao dịch thanh toán, tạo giao hàng); mọi phụ thuộc còn lại qua sự kiện Redis; bên nhận xử lý độc lập, gửi lại nhiều lần chỉ có tác dụng một lần. **[Chỉ thiết kế]**, chưa có hàng đợi trong mã.
@@ -341,7 +341,7 @@ Phần hỏi đáp dài: xem `VIVA-HOI-DAP.md` (100 câu). File này chỉ giữ
 | Điểm uy tín 0–100, cửa sổ 6 tháng, hậu kiểm nhanh từ ≥ 80 | Ch4 §4.1.2 Đánh giá |
 | Lưu hợp đồng ≥ 3 năm; hóa đơn/nhãn/chứng từ ≥ 5 năm | NFR8.5 |
 | RPO ≤ 24 h, RTO ≤ 4 h; chuyển lưu trữ lạnh sau 1 năm | Ch4 §4.3.3 |
-| Kế hoạch: GĐ1 3 tuần tới 15/10; GĐ2 11 tuần tới 31/12 | `kehoach.tex` |
+| Kế hoạch: GĐ1 3 tuần tới 15/10; GĐ2 tới nộp báo cáo trước 21/12; bảo vệ 06/01/2027 | `kehoach.tex` |
 
 ---
 
@@ -891,7 +891,7 @@ Use case có mã riêng trong báo cáo chỉ gồm UC-B2, B4, B5, C4, C6, C7, D
 | Quy tắc | Giữ chỗ 15 phút; đổi giá > 20% thì duyệt lại; điểm uy tín 0–100, cửa sổ 6 tháng; duyệt hồ sơ 5 ngày làm việc, duyệt lô mặc định 48 giờ (cấu hình được) | Ch4 §4.1.2 |
 | Khiếu nại | Hạn: rau lá 24 h, củ quả 48 h, hàng khô 7 ngày; tiếp nhận 24 h; quyết định 3 ngày làm việc; hoàn tiền 7 ngày làm việc | Ch4 §4.1.2 |
 | Thuế | Đơn lẻ nông sản chưa chế biến 5% GTGT; khấu trừ thay NCC hộ/cá nhân 1% GTGT + 0,5% TNCN (chỉ thiết kế) | Ch4 §4.1.3 |
-| Kế hoạch | 14 tuần: GĐ1 3 tuần tới 15/10; GĐ2 11 tuần tới 31/12/2026; prototype demo 21/10 | `kehoach.tex` |
+| Kế hoạch | 13 tuần: GĐ1 3 tuần tới 15/10; GĐ2 tới nộp báo cáo trước 21/12/2026; prototype demo 21/10; bảo vệ 7h30 06/01/2027 | `kehoach.tex` |
 
 ### 8.4 Mười bảy sự kiện nghiệp vụ (PL-V) — [Chưa có mã], chưa có hàng đợi trong mã
 
@@ -928,18 +928,21 @@ Nguồn: `report/backmatter/kehoach.tex` (cập nhật 13/10/2026) và `MVP.md`.
 | 1 | 23–29/9 | Đặc tả use case; kế hoạch hai giai đoạn | §5.1.2 | Xong |
 | 2 | 30/9–6/10 | Sửa theo góp ý (mô hình vận hành, vai trò nội bộ, dòng tồn, ngữ nghĩa, PWA); sơ đồ ngữ cảnh–C4–sitemap | Ch1–5, 7; PL P–T | Xong |
 | 3 | 7–15/10 | Siết trục bán lẻ; C4 13 mô-đun; CSDL 13 schema + ERD; tuần tự, lớp; hợp đồng OpenAPI; khung monorepo + CI | §5.3.3–5.3.5, 5.3.7, 5.3.9, 6.1.1–6.1.3 | Phần lớn xong; **còn** bộ test case, API/UI-UX trong thân báo cáo |
-| **GĐ2** (tới 31/12) | | | | |
+| **GĐ2** (tới nộp báo cáo, trước 21/12) | | | | |
 | 4 | 16–22/10 | Prototype xuyên hai ứng dụng; demo 21/10; rà điều kiện giữ mã | Bản demo; §6.1.3 | Làm: đăng nhập, catalog, lô–duyệt–QR chạy thật; đặt đơn mới ở giao diện |
 | 5 | 23–29/10 | Prisma + PostgreSQL; `identity` thật (OTP email, TOTP); nhật ký ngoại tuyến; chứng nhận–tệp; SonarQube vào CI | §6.1.3 | **Đang làm / trễ**: lưu trữ vẫn trong bộ nhớ |
 | 6–7 | 30/10–12/11 | Thu mua + tồn kho theo lô; bán lẻ, **chống bán vượt** | §6.1.3 | Chưa bắt đầu (mô-đun rỗng) |
 | 8–9 | 13–26/11 | Thanh toán; bán sỉ | §6.1.3 | Chưa |
 | 10 | 27/11–3/12 | Giao ba chặng, đổi trả–trao đổi, đánh giá–uy tín, vận hành | §6.1.3 | Chưa |
 | 11 | 4–10/12 | Ba mô-đun AI | §6.1.3, 6.1.4 | Chưa |
-| 12 | 11–17/12 | Chạy test case, tải, tranh chấp tồn kho, rà phân quyền | §6.2 | Chưa |
-| 13 | 18–24/12 | Thử khả dụng (PL-B), PWA điện thoại thật, đo hiệu năng/bảo mật/AI | Chương 7 | Chưa |
-| 14 | 25–31/12 | Viết kết quả, rà báo cáo, slide, demo | Chương 8 | Chưa |
+| 12 | 11–17/12 | Chạy test case, tải, tranh chấp tồn kho, rà phân quyền; thử khả dụng (PL-A), PWA điện thoại thật, đo hiệu năng/bảo mật/AI | §6.2, Chương 7 | Chưa |
+| 13 | 18–20/12 | Viết kết quả, rà toàn bộ báo cáo, **nộp báo cáo** | Chương 8 | Chưa |
+| **Sau nộp** | 21/12–5/1 | Làm tiếp phần hiện thực chưa xong, sửa lỗi demo (báo cáo đã nộp giữ nguyên); slide; diễn tập | Bản demo, slide | Chưa |
+| **Bảo vệ** | 6/1/2027 | 7h30 sáng | — | — |
 
-- **Rủi ro tự nêu:** 11 tuần phải làm 13 mô-đun + 2 ứng dụng + 3 AI. Tuần 14 không có dự phòng riêng: chậm phải cắt ngay trong tuần phát sinh.
+*Cập nhật 03/12/2026:* mốc nộp đổi từ 31/12/2026 thành **trước 21/12/2026**, bảo vệ **7h30 ngày 06/01/2027**; tuần 13–14 cũ dồn về tuần 12–13. Cột "Tình trạng" vẫn là ảnh chụp ngày 28/10.
+
+- **Rủi ro tự nêu:** khoảng 10 tuần phải làm 13 mô-đun + 2 ứng dụng + 3 AI; mốc nộp sớm hơn 10 ngày nên không có tuần dự phòng: chậm phải cắt ngay trong tuần phát sinh. Code chưa xong lúc nộp làm tiếp tới bảo vệ, nhưng báo cáo chỉ mô tả cái đã chạy lúc nộp.
 - **Thứ tự cắt (đã chốt):** (1) mục để sau MVP → (2) dự báo giá → (3) trao đổi theo đơn; **không cắt** trục bán lẻ đầu–cuối. Mô-đun khó nhất (chống bán vượt) xếp sớm tuần 6–7.
 - **Prototype là nền MVP:** repository + interface + `DEMO_MODE`; bốn điều kiện rà 21/10 (qua repository, luật có test, không lối tắt ngoài `DEMO_MODE`, API khớp hợp đồng).
 - **Tuần 5 là mốc so tốc độ thật** với khối lượng còn lại để cắt phạm vi sớm.

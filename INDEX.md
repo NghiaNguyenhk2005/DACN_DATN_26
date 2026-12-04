@@ -25,7 +25,9 @@ Gốc repo chứa tài liệu dự án dùng chung cho cả báo cáo lẫn mã 
 | `design/` | Tài liệu thiết kế giao diện (doc sống): `README.md` quy trình 7 bước; `01` người dùng và hành trình, `02` kiến trúc thông tin và sitemap, `03` luồng tác vụ, `04` hệ thống thiết kế (token, component), `05` đặc tả màn hình, `06` nội dung và **bảng thuật ngữ chuẩn**, `07` quy ước FE, `08` rà soát hiện trạng (điểm lệch, trạng thái xử lý); `thiet-ke-fe.html` bản gộp để chia sẻ (sinh bằng `python scripts/design-html.py`) |
 | `INDEX.md` | File này |
 | `.gitignore` | `node_modules/`, artifact build LaTeX, `*-PLAN.md`/`.html` (file kế hoạch tạm), `slide-pack/`, `review/`; build của monorepo (`.turbo/`, `dist/`, `.next/`, kiểu sinh trong `packages/contract/src/generated/`, client Prisma `apps/api/src/generated/`, `coverage/`) |
-| `docker-compose.yml` | PostgreSQL 17 + pgvector cho `STORAGE=prisma` (`pnpm db:up`; cổng `PG_PORT`, mặc định 5433, tránh PostgreSQL cài sẵn trên máy ở 5432; nạp sẵn `pg_stat_statements`) |
+| `docker-compose.yml` | PostgreSQL 17 + pgvector cho `STORAGE=prisma` (`pnpm db:up`; cổng `PG_PORT`, mặc định 5433, tránh PostgreSQL cài sẵn trên máy ở 5432; nạp sẵn `pg_stat_statements`); thêm các dịch vụ `api`, `shop`, `admin` chạy bản build (`pnpm docker:up`, xem README mục "Chạy bằng Docker") |
+| `docker-compose.pg.yml`, `docker-compose.ai.yml` | File ghép thêm: API dùng PostgreSQL (dịch vụ `migrate` áp migration + seed rồi thoát) / bật dịch vụ AI `apps/ai` (mặc định `AI_EMBEDDER=fake`) |
+| `Dockerfile`, `.dockerignore`, `docker/admin-nginx.conf` | Image đa tầng cho cả monorepo (target `api`, `api-migrate`, `shop` dạng Next standalone, `admin` phục vụ bằng nginx); `apps/ai/Dockerfile` riêng cho dịch vụ AI |
 | `.gitattributes` | `* text=auto eol=lf` — mọi file văn bản lưu LF kể cả trên Windows |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | Gốc workspace pnpm (`apps/*`, `packages/*`; `report/` đứng ngoài). Ghim `packageManager: pnpm@9.15.9`, Node `>=22.12 <23`; script gốc gọi turbo: `dev`, `build`, `lint`, `lint:spec`, `generate`, `typecheck`, `test`; `db:up`, `db:down`, `db:migrate`, `db:seed` (PostgreSQL cục bộ); `e2e` build contract + mock-data rồi chạy Playwright của `apps/e2e` |
 | `turbo.json` | Đồ thị tác vụ: `build`/`typecheck`/`lint`/`test` chờ `^build` và `generate`; `dev` chờ `^build` rồi chạy song song 3 app; `agentGuidance: false` để turbo không tự ghi `AGENTS.md` ở gốc |
@@ -97,7 +99,7 @@ phụ lục dùng `\section*` nên trong thân phải viết thẳng "Phụ lụ
 | `phuluc-nguong.tex`, `phuluc-matran.tex` | **Phụ lục E** — E.1 ngưỡng NFR và AI kèm căn cứ (`tab:nguongNFR`, `tab:nguongAI`) · E.2 ma trận Priority/Feasibility/Testability |
 | `phuluc-sukien.tex` | **Phụ lục G** — danh mục 17 sự kiện nghiệp vụ (bên phát, bên nhận, tác dụng). `apps/api/test/events.e2e-spec.ts` đọc file này để kiểm tên sự kiện trong mã khớp báo cáo: đổi tên hay thứ tự sự kiện phải sửa cả hai |
 | `phuluc-congnghe.tex` | **Phụ lục F** — đối sánh các hướng tiếp cận cho 5 nhóm AI (`tab:sosanh-ai`); bảng công nghệ nền đã gộp vào `tab:congnghe` ở Ch.5 |
-| `kehoach.tex` | Kế hoạch hai giai đoạn (giữa kỳ 15/10/2026, cuối kỳ 31/12/2026) kèm rủi ro tiến độ; tuần 4 (16–22/10) là prototype, tuần 5 thay lớp lưu trữ bằng Prisma |
+| `kehoach.tex` | Kế hoạch hai giai đoạn (giữa kỳ 15/10/2026, nộp báo cáo cuối kỳ trước 21/12/2026) và chặng sau nộp tới bảo vệ 06/01/2027, kèm rủi ro tiến độ; tuần 4 (16–22/10) là prototype, tuần 5 thay lớp lưu trữ bằng Prisma |
 | `tailieuthamkhao.tex` | `\printbibliography` |
 
 ## `report/frontmatter/` — Phần mở đầu

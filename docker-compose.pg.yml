@@ -1,0 +1,22 @@
+# Thêm vào docker-compose.yml để API dùng PostgreSQL (STORAGE=prisma): pnpm docker:up:pg.
+# migrate áp migration + seed (chạy lại nhiều lần được) rồi thoát; API chỉ bật sau khi migrate xong.
+services:
+  migrate:
+    build:
+      context: .
+      target: api-migrate
+    image: farmery-api-migrate
+    environment:
+      DATABASE_URL: postgresql://farmery:farmery@db:5432/farmery
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    environment:
+      STORAGE: prisma
+      DATABASE_URL: postgresql://farmery:farmery@db:5432/farmery
+    depends_on:
+      migrate:
+        condition: service_completed_successfully

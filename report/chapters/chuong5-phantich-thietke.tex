@@ -165,9 +165,38 @@ Ba mô-đun AI tách thành một dịch vụ riêng bằng Python và FastAPI v
 \begin{itemize}
     \item \textbf{Tìm kiếm ngữ nghĩa:} tìm kiếm lai giữa full-text PostgreSQL (\texttt{unaccent} cho gõ không dấu, \texttt{pg\_trgm} chịu gõ sai) và tìm theo vector BGE-M3 \parencite{chen2024bgem3}, hợp nhất bằng reciprocal rank fusion. Không tốn phí gọi API, giữ điểm mạnh của từ khóa với tên riêng và vùng trồng, có sẵn đường cơ sở để so sánh (FR4.5). Loại tìm theo vector thuần túy, mô hình ngôn ngữ lớn chuyển câu hỏi thành bộ lọc, và tìm kiếm hội thoại (thực chất là trợ lý ảo đã bỏ khỏi phạm vi).
     \item \textbf{Gợi ý sản phẩm:} mô hình hybrid hai giai đoạn. Phần hiện thực là ``sản phẩm tương tự'' tính từ vector sản phẩm, đo bằng Precision@5; phần theo hành vi chỉ thiết kế. Hybrid cho phép dựa vào đặc trưng nông sản (mùa vụ, vùng trồng, chứng nhận) khi chưa có lịch sử tương tác (NC4).
-    \item \textbf{Dự báo giá:} chuỗi thời gian có mùa vụ (ARIMA, SARIMA, Prophet), đối chứng gradient boosting. Học sâu bị loại vì cần nhiều dữ liệu hơn mức thu thập được; với chuỗi ngắn nhưng mùa vụ rõ, mô hình thống kê thường tốt hơn và dễ giải thích --- chọn mô hình đơn giản nhưng kiểm chứng được.
+    \item \textbf{Dự báo giá:} chạy song song bốn mô hình đại diện bốn cách tiếp cận (mục~\ref{subsec:mohinhdubao}) rồi chọn theo kết quả kiểm tra ngược cho từng mặt hàng, thay vì chọn trước một mô hình. Bảng~\ref{tab:sosanhdubao} đối chiếu các phương án.
     \item \textbf{Giám sát bất thường} dùng luật ngưỡng do quản trị viên cấu hình (lý do ở Chương~\ref{chap:coso}).
 \end{itemize}
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.10cm} L{3.25cm} L{3.25cm} L{3.40cm} L{2.20cm}}
+\caption{So sánh các phương án mô hình dự báo giá theo tháng}
+\label{tab:sosanhdubao} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mô hình} & \textbf{Cách dự báo} & \textbf{Điểm mạnh} & \textbf{Hạn chế với dữ liệu của đồ án} & \textbf{Quyết định} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mô hình} & \textbf{Cách dự báo} & \textbf{Điểm mạnh} & \textbf{Hạn chế với dữ liệu của đồ án} & \textbf{Quyết định} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Seasonal naive & Lấy giá cùng tháng năm trước & Không cần huấn luyện; nắm được mùa vụ & Không theo kịp xu hướng hay thay đổi mức giá & Mốc so sánh (MASE lấy làm thang) \\
+ARIMA không mùa vụ & Tự hồi quy và trung bình trượt trên chuỗi đã sai phân & Ít tham số, có khoảng dự báo & Bỏ qua chu kỳ 12 tháng vốn rõ ở nông sản & Loại, thay bằng SARIMA \\
+Holt--Winters (ETS) & Làm trơn mũ cho mức, xu hướng, mùa vụ & Đơn giản, nhanh & Trùng vai trò với SARIMA; khoảng dự báo kém linh hoạt hơn & Loại, giữ SARIMA làm đại diện thống kê \\
+SARIMA & ARIMA thêm sai phân và hệ số mùa vụ & Ước lượng được trên chuỗi ngắn; giải thích được; có khoảng dự báo lý thuyết & Giả định tuyến tính, cấu trúc ổn định; nhạy với điểm gãy mức giá & Chọn; bậc $(1,1,1)$ $(0,1,1)_{12}$ trên log giá \\
+Prophet & Cộng xu hướng từng khúc, mùa vụ Fourier, ngày lễ & Ít chỉnh tham số, tách thành phần dễ đọc & Thiết kế cho dữ liệu ngày; với chuỗi tháng ngắn dễ khớp quá mức điểm đổi xu hướng & Chọn làm đối chứng \\
+LightGBM & Hồi quy trên giá trễ và tháng, mỗi tầm một mô hình & Học quan hệ phi tuyến; mạnh trong cuộc thi M5 & Cần đủ mẫu; khoảng dự báo phải học riêng bằng hồi quy phân vị & Chọn làm đối chứng học máy \\
+LSTM, Transformer & Mạng nơ-ron học trực tiếp chuỗi & Mạnh khi có nhiều chuỗi dài, nhiều biến & Vài trăm điểm theo tháng không đủ huấn luyện; khó giải thích; tốn tài nguyên & Loại \\
+\end{longtable}
+\endgroup
+
+\noindent Cả bốn mô hình được chọn dự báo trên logarit của giá (trừ seasonal naive) để sai số tỷ lệ với mức giá, và được kiểm tra ngược theo cùng một quy trình (Chương~\ref{chap:danhgia}). Mô hình dùng cho mỗi mặt hàng là mô hình có MAPE thấp nhất trong cả bốn, tính cả seasonal naive: nếu không mô hình nào thắng mốc thì giá dự báo chính là giá cùng kỳ năm trước, tránh đưa ra con số kém hơn cách đoán đơn giản nhất.
 
 \section{Thiết kế}
 \label{sec:thietke}
