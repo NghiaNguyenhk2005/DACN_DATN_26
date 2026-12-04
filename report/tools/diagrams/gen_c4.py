@@ -326,9 +326,9 @@ for j, (nm, des) in enumerate([('Email', False), ('Web Push', True), ('SMS', Tru
     s.label((COLX[2] + CWD + RX) / 2, yy + hh // 2, ['mã OTP [SMTP]', 'thông báo đẩy', 'OTP, thông báo'][j], 180, pos='above', color=GREY if des else '#33413a')
 
 # Hàng dưới: kho tệp dưới mô-đun Tệp, CSDL nối từ biên khung 13 mô-đun
-s.box(COLX[1] - 20, YB, CWD + 40, 92, [('Lưu trữ tệp', 23, 700, INK, False), ('[Container: MinIO]', 22, 400, '#1a4f86', False)], fill=CONT[0], stroke=CONT[1])
-link(s, [(cx(1), R[4] + RH[4]), (cx(1), YB)])
-s.label(cx(1) + 125, CF_BOT + 30, 'URL ký trước; tệp', 200)
+s.box(COLX[1] - 20, YB, CWD + 40, 100, [('Lưu trữ tệp', 23, 700, INK, False), ('[MinIO: chưa hiện thực]', 22, 400, GREY, False)], fill=DES[0], stroke=DES[1], dash='9 6')
+link(s, [(cx(1), R[4] + RH[4]), (cx(1), YB)], design=True)
+s.label(cx(1) + 125, CF_BOT + 30, 'URL ký trước; tệp', 200, color=GREY)
 s.box(COLX[2] + 40, YB, 2 * CWD + 30, 100, [('Cơ sở dữ liệu', 23, 700, INK, False), ('[Container: PostgreSQL] mỗi mô-đun một schema', 22, 400, '#1a4f86', False)], fill=CONT[0], stroke=CONT[1])
 link(s, [(cx(3), CF_BOT), (cx(3), YB)])
 s.label(cx(3) + 105, CF_BOT + 30, 'đọc/ghi [SQL]', 160)
