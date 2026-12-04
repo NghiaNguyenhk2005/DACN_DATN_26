@@ -1552,6 +1552,21 @@ và điền Ch.7. Ch.6 mục "Khóa dòng tồn" đã sửa từ "áp dụng FOR
 **Đánh đổi:** thông tin lô lặp ở dòng tồn (bất biến sau khi duyệt lô, riêng tên sản phẩm có thể lệch nếu đổi sau). Giữ chỗ (PostgreSQL) và ghi đơn (bộ nhớ) chưa chung giao dịch. Cần thêm một `ci-pg` bước chạy bài kiểm tích hợp `inventory-pg`.
 Kết quả (máy Nghĩa, PostgreSQL 17 trong Docker, 3 lượt, API mới mỗi lượt): oversell 188/197/186 đơn nhận, 0 bán vượt trong 150 vòng × 50 yêu cầu; browse p95 luồng duyệt 125–372 ms, lỗi 0%; truy vấn chậm nhất là câu `FOR UPDATE` theo tin bán (trung bình 13,5–25,7 ms, phần lớn là đợi khóa). Bỏ `FOR UPDATE` thì bài kiểm đỏ (tổng giữ chỗ 58/75/77 trên tồn 8).
 
+### Chốt phạm vi cuối kỳ trước mốc đóng băng 15/12 (chỉ thiết kế và bản mỏng) — 2026-12-02
+**Quyết định:**
+- Chốt các mục chuyển sang *(chỉ thiết kế)* theo rà soát 28/11:
+  - Email theo trạng thái đơn (`FR11.1`, chỉ giữ thông báo trong web).
+  - Điểm uy tín và luật gắn cờ đánh giá (`FR5.5`, chỉ giữ gửi đánh giá và điểm trung bình).
+  - Đóng gói một bước, in tem QR đơn vị bán lẻ, ghi hao hụt (`FR13.4`).
+  - Giao diện vận đơn, thanh toán trước một bước, giữ chỗ do người bán cấu hình.
+  - Ghi nhận đồng ý điều khoản và xem/sửa/xóa dữ liệu cá nhân (`FR1.6`, chỉ giữ trang `/dieu-khoan`).
+  - Quy tắc số lượng lấy từ tin bán; chọn nhiều chứng nhận trên sản phẩm.
+  - Tìm kiếm trên PostgreSQL (`pgvector`, HNSW); chuyển `wholesale` và `operations` (cấu hình, `review-task`) sang Prisma.
+- Chốt các mục làm **bản mỏng**: đơn thu mua (`FR13.1`, đã hiện thực `ProcurementModule` có cả bản bộ nhớ và Prisma, nối trang `/nha-cung-cap/don-thu-mua`), nghiệm thu và nhập tồn (`FR13.2`), thu hồi lô (`FR13.6`), giao ba chặng, đổi trả hoàn tiền, đánh giá, mua lại, thông báo web.
+- Thống nhất một pipeline dự báo giá duy nhất tại `apps/ai/forecast/run_forecast.py` và kết quả `apps/ai/forecast/results/`, xóa bản `evaluate_forecasts.py` và `forecasts.json` cũ.
+**Bối cảnh:** dồn việc ưu tiên trục chính trước mốc đóng băng tính năng 15/12, bảo đảm mọi mô-đun có mã nguồn thật, test đầy đủ và không cam kết tính năng chưa hoàn thiện trong báo cáo.
+**Đánh đổi:** một số cấu hình nâng cao và tự động hóa chuyển sang hướng phát triển Chương 8; dữ liệu bán sỉ (`wholesale`) và vận hành (`operations`) giữ ở kho bộ nhớ.
+
 ### Mốc nộp báo cáo dời lên trước 21/12/2026, bảo vệ 06/01/2027; thân báo cáo tối đa 150 trang — 2026-12-03
 **Quyết định (theo thông báo mới, user báo 03/12):**
 - Báo cáo hoàn thiện và nộp **trước 21/12/2026** (hạn thực tế 20/12), thay mốc cuối kỳ 31/12/2026.

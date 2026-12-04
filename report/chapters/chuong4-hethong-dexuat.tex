@@ -174,14 +174,14 @@ Hàng đăng bán phải đúng là nông sản, bảo đảm bằng bốn lớp
 \endhead
 \bottomrule
 \endfoot
-Đăng nhập Google, Facebook; OTP và thông báo SMS; thông báo đẩy Web Push (FR11.1); đối chiếu khuôn mặt tự động trong eKYC (FR1.4) & Phụ thuộc dịch vụ bên ngoài hoặc tính phí theo tin nhắn, không nằm trên trục bán lẻ; hiện dùng OTP và thông báo qua email, trang đơn tự hỏi lại trạng thái mỗi 5 giây & Đăng ký OAuth, hợp đồng SMS, khóa VAPID \\
+Đăng nhập Google, Facebook; OTP và thông báo SMS; email theo trạng thái đơn và thông báo đẩy Web Push (FR11.1); đối chiếu khuôn mặt tự động trong eKYC (FR1.4) & Phụ thuộc dịch vụ bên ngoài hoặc tính phí theo tin nhắn, không nằm trên trục bán lẻ; hiện dùng OTP qua email và chuông thông báo trong web, trang đơn tự hỏi lại trạng thái mỗi 5 giây & Đăng ký OAuth, cấu hình SMTP theo sự kiện, hợp đồng SMS, khóa VAPID \\
 Hóa đơn điện tử thật; ký số hợp đồng sỉ & Cần hợp đồng với nhà cung cấp hóa đơn, chứng thư số và tổ chức chứng thực; hiện dùng bản giả lập và xác nhận giao kết bằng OTP kèm mã băm & Doanh nghiệp vận hành có chứng thư số \\
 Kết nối cổng thanh toán VNPay (thử nghiệm) và IPN (FR7.1); kết nối GHN và webhook (FR8.1) & Phụ thuộc dịch vụ bên ngoài, không có chỉ số ở Chương~\ref{chap:danhgia}; bản giả lập sau giao diện tích hợp đủ cho COD, hoàn tiền, trạng thái chặng cuối & Tài khoản môi trường thử nghiệm, địa chỉ công khai nhận webhook \\
 Thương lượng nhiều vòng, nhiều phiên bản hợp đồng, ký quỹ, giao nhiều đợt, khấu trừ thuế (FR6.2, 6.3, 6.5, FR7.3, 7.4) & Bán sỉ giữ tối giản để tập trung trục chính: một vòng giá, hợp đồng sinh một lần, giao một đợt & Có khách sỉ thật và quy định thuế rõ ràng \\
-Trao đổi theo đơn (FR9.1); báo khi có hàng (FR5.7); phản hồi đánh giá (FR5.5); mã giảm giá, yêu thích, báo cáo sai danh mục (FR5.3, FR9.2, FR4.7) & Không nằm trên trục bán lẻ đầu--cuối, không có chỉ số đánh giá ở Chương~\ref{chap:danhgia} & Trục bán lẻ chạy trọn và đo xong \\
+Trao đổi theo đơn (FR9.1); báo khi có hàng (FR5.7); phản hồi đánh giá, điểm uy tín có trọng số và luật gắn cờ đánh giá (FR5.5); ghi nhận đồng ý điều khoản và yêu cầu xóa dữ liệu cá nhân (FR1.6); mã giảm giá, yêu thích, báo cáo sai danh mục (FR5.3, FR9.2, FR4.7) & Không nằm trên trục bán lẻ đầu--cuối, không có chỉ số đánh giá ở Chương~\ref{chap:danhgia}; hiện giữ đánh giá kèm điểm trung bình và trang \texttt{/dieu-khoan} & Trục bán lẻ chạy trọn và đo xong \\
 Cảnh báo chứng nhận sắp hết hạn, tồn thấp (FR11.2, FR3.3) & Không nằm trên trục chính; sự kiện \texttt{CertExpired}, \texttt{StockLow} đã có sẵn & Nối vào kênh thông báo, thêm lịch quét \\
 Hiển thị dự báo giá cho nhân viên thu mua (FR12.2) & Mô hình chỉ chạy offline, đo MAPE trên dữ liệu giá công khai; chưa có dữ liệu giá nội bộ & Sai số đạt ngưỡng trên dữ liệu nội bộ \\
-Xe gom chặng đầu; sơ chế nhiều bước, kiểm kê & Nhà cung cấp tự đưa hàng; kho rút gọn về nhập, đóng gói một bước, xuất & Có đội xe, kho vận hành nhiều công đoạn \\
+Xe gom chặng đầu; đóng gói một bước, tem QR đơn vị bán lẻ, ghi hao hụt (FR13.4); sơ chế nhiều bước, kiểm kê; giao diện vận đơn, thanh toán trước một bước, giữ chỗ do người bán cấu hình; quy tắc số lượng lấy từ tin bán; chọn nhiều chứng nhận & Nhà cung cấp tự đưa hàng; kho rút gọn về đơn thu mua, nghiệm thu nhập tồn và thu hồi lô bản mỏng, giữ in tem QR theo lô; giữ chỗ cố định 15 phút & Có đội xe, kho vận hành nhiều công đoạn và cấu hình động \\
 Gợi ý cá nhân hóa; tìm nhà cung cấp theo ngữ nghĩa (FR12) & Cần dữ liệu tương tác mà nền tảng mới chưa có & Đủ dữ liệu xem, mua, đánh giá \\
 Ghi nhật ký canh tác ngoại tuyến: hàng đợi trên máy, tự gửi lại khi có mạng, chống ghi trùng bằng \texttt{Idempotency-Key} (NFR7.3) & Cần service worker, hàng đợi bền và kiểm thử đồng bộ trên điện thoại thật; hiện có bản nháp biểu mẫu trên máy và trang báo mất mạng & Hoàn thiện hàng đợi và kiểm thử đồng bộ không trùng trên hai điện thoại thật \\
 Đồng bộ TraceViet; báo cáo thống kê (FR10.4, FR2.2) & Cần quyền kết nối với hệ thống của Bộ; dữ liệu mô phỏng chưa đủ ý nghĩa thống kê & Được cấp quyền; có dữ liệu giao dịch thật \\
@@ -358,18 +358,18 @@ FR1.2 & Xác thực OTP khi đăng ký, khôi phục mật khẩu và thao tác 
 FR1.3 & Đăng ký doanh nghiệp mua sỉ kèm giấy phép kinh doanh và mã số thuế; kiểm duyệt viên xác minh trước khi cấp quyền xem bảng giá sỉ và gửi RFQ. \\
 FR1.4 & Xác minh danh tính nhà cung cấp (eKYC) trước khi cấp quyền đăng bán: kiểm duyệt viên đối chiếu thủ công ảnh giấy tờ và chân dung; đối chiếu khuôn mặt tự động \emph{(chỉ thiết kế)}. \\
 FR1.5 & Quản lý sổ địa chỉ giao nhận (nhiều địa chỉ, nhãn, mặc định). \\
-FR1.6 & Ghi nhận đồng ý với điều khoản và chính sách bảo mật (phiên bản, thời điểm); cho xem, tải, sửa, yêu cầu xóa dữ liệu cá nhân theo thời hạn lưu bắt buộc (NFR8.2, NFR8.5). \\
+FR1.6 & Công khai điều khoản dịch vụ và chính sách bảo mật tại trang \texttt{/dieu-khoan}; ghi nhận đồng ý (phiên bản, thời điểm) và cho xem, tải, sửa, yêu cầu xóa dữ liệu cá nhân (NFR8.2, NFR8.5) \emph{(chỉ thiết kế)}. \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR2. Hồ sơ nhà cung cấp}} \\
 FR2.1 & Thiết lập hồ sơ (tên, ảnh, mô tả, vùng trồng); hồ sơ là trang nguồn gốc công khai, không phải gian hàng riêng. \\
 FR2.2 & Báo cáo doanh thu, số đơn, sản phẩm bán chạy cho nhà cung cấp \emph{(chỉ thiết kế)}. \\
 FR2.3 & Nhà cung cấp theo dõi tồn kho của mình theo lô (chi tiết ở FR13). \\
 FR2.4 & Khai báo loại người bán cho nghĩa vụ thuế (tự sản xuất; hộ hoặc cá nhân kinh doanh; doanh nghiệp hoặc hợp tác xã) và nhóm thuế sản phẩm, kiểm duyệt viên xác nhận; dùng cho hóa đơn (FR7.2) và khấu trừ thuế (FR7.4). \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR3. Chứng nhận chất lượng}} \\
-FR3.1 & Tải lên chứng nhận VietGAP, GlobalGAP, hữu cơ, OCOP, HACCP kèm tệp, mã số, cơ quan cấp, ngày hết hạn. \\
+FR3.1 & Tải lên chứng nhận VietGAP, GlobalGAP, hữu cơ, OCOP, HACCP kèm tệp, mã số, cơ quan cấp, ngày hết hạn; chọn nhiều chứng nhận cho một sản phẩm \emph{(chỉ thiết kế)}. \\
 FR3.2 & Kiểm duyệt viên duyệt hoặc từ chối chứng nhận trước khi hiển thị công khai. \\
 FR3.3 & Theo dõi hiệu lực, tự đánh dấu hết hạn; nhắc gia hạn \emph{(chỉ thiết kế)}. \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR4. Sản phẩm và truy xuất nguồn gốc}} \\
-FR4.1 & Đăng bán sản phẩm kèm ảnh, mô tả, đơn vị tính, giá lẻ và bảng giá sỉ theo bậc. \\
+FR4.1 & Đăng bán sản phẩm kèm ảnh, mô tả, đơn vị tính, giá lẻ và bảng giá sỉ theo bậc; quy tắc số lượng lấy động từ từng tin bán \emph{(chỉ thiết kế)}. \\
 FR4.2 & Ghi nhật ký canh tác theo lô; lô được duyệt có mã QR duy nhất, ai quét cũng xem trang truy xuất không cần đăng nhập; nhân viên hỗ trợ vùng nhập thay được, ghi \texttt{entered\_by}, thời điểm, lý do, \texttt{onBehalf}. \\
 FR4.3 & Giữ chỗ và trừ tồn trên đúng dòng tồn, tránh bán vượt. \\
 FR4.4 & Phân loại theo danh mục đa cấp chuyên ngành nông sản. \\
@@ -381,7 +381,7 @@ FR5.1 & Giỏ hàng gồm sản phẩm của gian hàng bán lẻ Farmery --- b�
 FR5.2 & Đặt hàng: chọn địa chỉ, khung giờ, thanh toán; hiển thị đủ tiền hàng, thuế, cước; giữ chỗ cho đơn chờ thanh toán và tự nhả khi quá hạn; đơn sau giờ chốt vào chuyến kế tiếp. \\
 FR5.3 & Mã giảm giá của gian hàng bán lẻ \emph{(chỉ thiết kế)}. \\
 FR5.4 & Theo dõi đơn trên dòng thời gian tám trạng thái; hủy đơn trước đóng gói; Farmery chịu trách nhiệm trực tiếp với khách lẻ. \\
-FR5.5 & Đánh giá sản phẩm sau khi đơn hoàn tất, điểm tổng hợp vào uy tín nhà cung cấp gốc; Farmery phản hồi công khai một lần dưới mỗi đánh giá \emph{(chỉ thiết kế)}. \\
+FR5.5 & Đánh giá sản phẩm sau khi đơn hoàn tất và tính điểm trung bình (bản mỏng); tổng hợp điểm uy tín có trọng số, luật tự động gắn cờ đánh giá và Farmery phản hồi công khai một lần dưới mỗi đánh giá \emph{(chỉ thiết kế)}. \\
 FR5.6 & Mua lại: tạo giỏ mới từ sản phẩm của đơn cũ, chỉ lấy sản phẩm còn bán. \\
 FR5.7 & Đăng ký nhận thông báo khi sản phẩm có hàng hoặc vào mùa \emph{(chỉ thiết kế)}. \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR6. Bán sỉ (B2B)}} \\
@@ -411,7 +411,7 @@ FR10.5 & Bảng giám sát tồn kho và giao hàng: lô sắp hết hạn hoặ
 FR10.6 & Cấu hình: cây danh mục, ngưỡng luật giám sát, biểu phí, thời hạn khiếu nại, ngưỡng hoàn tiền không cần trả hàng, COD, giờ chốt, khung giờ giao, ngưỡng miễn cước; tạo tài khoản nội bộ và gán vai trò. \\
 FR10.7 & Ghi nhật ký thao tác nhân sự có tác động tới dữ liệu người dùng (duyệt, khóa, phân xử, thu hồi, nhập thay) kèm người thực hiện, thời điểm, lý do; nhà cung cấp xem được thao tác làm thay mình. \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR11. Thông báo}} \\
-FR11.1 & Thông báo web và email mỗi lần đơn, đổi trả, khiếu nại, RFQ, hợp đồng đổi trạng thái; thông báo đẩy, báo hàng về (FR5.7) và SMS \emph{(chỉ thiết kế)}. \\
+FR11.1 & Thông báo trong web (chuông web, bản mỏng) mỗi lần đơn, đổi trả, khiếu nại, RFQ, hợp đồng đổi trạng thái; gửi email theo trạng thái đơn, thông báo đẩy, báo hàng về (FR5.7) và SMS \emph{(chỉ thiết kế)}. \\
 FR11.2 & Cảnh báo chứng nhận sắp hết hạn và tồn chạm ngưỡng tối thiểu \emph{(chỉ thiết kế)}. \\
 \multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR12. Hỗ trợ AI} (thiết kế ở mục~\ref{sec:thietkeAI})}\label{subsec:FR-AI} \\
 FR12.1 & Gợi ý sản phẩm tương tự ở trang chi tiết theo độ gần vector mô tả; cá nhân hóa theo lịch sử là bước sau khi đủ dữ liệu. \\
@@ -421,7 +421,7 @@ FR12.3 & Tìm kiếm theo ngữ nghĩa hiểu câu tự nhiên (``rau ăn lẩu'
 FR13.1 & Nhân viên thu mua lập đơn thu mua từ chào giá lô; đơn có hiệu lực khi nhà cung cấp xác nhận, từ đó sản lượng được giữ chỗ. \\
 FR13.2 & Nhân viên kho nghiệm thu, ghi phần đạt, phần từ chối, hao hụt; phần đạt thành dòng tồn của Farmery, giữ mã lô, nhật ký, QR. \\
 FR13.3 & Quản lý tồn theo dòng tồn (lô, chủ sở hữu, nơi chứa); mọi thay đổi qua sổ nhập xuất theo nguồn giao dịch, không sửa trực tiếp số tồn. \\
-FR13.4 & Đóng gói thành đơn vị bán lẻ trong một bước, in tem QR và nhãn bắt buộc, ghi hao hụt; sơ chế nhiều bước và kiểm kê \emph{(chỉ thiết kế)}. \\
+FR13.4 & Đóng gói thành đơn vị bán lẻ trong một bước, in tem QR đơn vị bán lẻ và nhãn bắt buộc, ghi hao hụt, sơ chế nhiều bước và kiểm kê \emph{(chỉ thiết kế)} (bản hiện thực chỉ giữ in tem QR theo lô hàng). \\
 FR13.6 & Thu hồi lô: khóa mọi dòng tồn của lô ở cả hai luồng, lập danh sách đơn đã bán, thông báo người mua, hiện cảnh báo trên trang truy xuất. \\
 \end{longtable}
 \endgroup

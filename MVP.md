@@ -6,6 +6,12 @@ Cập nhật 2026-11-06: FR2.2, FR4.7, FR5.3, FR9.2, FR10.4 chốt *(chỉ thi�
 Cập nhật 2026-11-06 (lần 2): báo cáo bỏ nhãn *(để sau prototype)*, chỉ còn hiện thực (mặc định) và *(chỉ thiết kế)*.
 Chuyển sang *(chỉ thiết kế)*: kết nối VNPay, GHN, Web Push, FR11.2, FR9.1, FR5.7; dự báo giá chỉ chạy offline;
 bán sỉ một vòng phản hồi giá.
+Cập nhật 2026-12-02 (theo chốt 28/11): chuyển *(chỉ thiết kế)*: email theo trạng thái đơn (FR11.1, chỉ giữ thông báo trong web);
+điểm uy tín và luật gắn cờ đánh giá (FR5.5, chỉ giữ đánh giá và điểm trung bình); đóng gói một bước, tem QR bán lẻ,
+ghi hao hụt (FR13.4); ghi nhận đồng ý điều khoản (FR1.6, chỉ giữ trang `/dieu-khoan`); giao diện vận đơn, thanh toán trước
+một bước, giữ chỗ do người bán cấu hình; quy tắc số lượng lấy từ tin bán; chọn nhiều chứng nhận; tìm kiếm trên PostgreSQL
+(pgvector, HNSW); chuyển wholesale và operations sang Prisma. Làm bản mỏng: đơn thu mua (FR13.1), nghiệm thu và nhập tồn,
+thu hồi lô, giao ba chặng, đổi trả hoàn tiền, đánh giá, mua lại, thông báo web.
 Tài liệu này xác định phần nào của bộ yêu cầu trong báo cáo (mục 4.3, FR1–FR13 và NFR1–NFR9)
 được hiện thực ở phiên bản nộp cuối kỳ, phần nào để sau. Mã yêu cầu dùng đúng mã trong báo cáo.
 
@@ -47,19 +53,19 @@ Một yêu cầu **để sau MVP** khi rơi vào ít nhất một trường hợ
 
 | Nhóm | Thuộc MVP | Để sau MVP hoặc chỉ thiết kế | Lý do |
 |---|---|---|---|
-| FR1 Tài khoản | 1.1 (email; số điện thoại khai để liên hệ, giao hàng), 1.2 (OTP qua email), 1.3, 1.4 (duyệt ảnh giấy tờ thủ công), 1.5, 1.6 đồng ý và quyền dữ liệu | Đăng nhập mạng xã hội *(chỉ thiết kế)*; xác minh số điện thoại, OTP qua SMS *(chỉ thiết kế)*; eKYC đối chiếu khuôn mặt tự động | Không trên trục chính; cần dịch vụ ngoài; SMS tính phí theo tin |
+| FR1 Tài khoản | 1.1 (email; số điện thoại khai để liên hệ, giao hàng), 1.2 (OTP qua email), 1.3, 1.4 (duyệt ảnh giấy tờ thủ công), 1.5, 1.6 trang `/dieu-khoan` | Đăng nhập mạng xã hội *(chỉ thiết kế)*; xác minh số điện thoại, OTP qua SMS *(chỉ thiết kế)*; eKYC đối chiếu khuôn mặt tự động; ghi nhận đồng ý điều khoản và quyền dữ liệu cá nhân (1.6) *(chỉ thiết kế)* | Không trên trục chính; cần dịch vụ ngoài; SMS tính phí theo tin; siết phạm vi 28/11 |
 | FR2 Nhà cung cấp | 2.1, 2.3, 2.4 khai báo loại người bán | 2.2 thống kê cho nhà cung cấp *(chỉ thiết kế)* | Không trên trục chính; dữ liệu mô phỏng chưa đủ để thống kê có ý nghĩa |
-| FR3 Chứng nhận | 3.1, 3.2, 3.3 (tự đánh dấu hết hạn) | Nhắc gia hạn *(chỉ thiết kế)* | Đi theo FR11.2 |
-| FR4 Sản phẩm, truy xuất | 4.1–4.6 | 4.7 báo cáo sai danh mục *(chỉ thiết kế)* | Không trên trục chính |
-| FR5 Bán lẻ | 5.1, 5.2, 5.4, 5.5, 5.6 mua lại; khối "Sắp vào mùa" chỉ hiển thị | 5.3 mã giảm giá, 5.7 đăng ký báo khi có hàng hoặc vào mùa, phản hồi công khai dưới đánh giá (5.5) *(chỉ thiết kế)* | Không trên trục chính; 5.7 cần kênh thông báo chủ động |
+| FR3 Chứng nhận | 3.1 (1 chứng nhận chính), 3.2, 3.3 (tự đánh dấu hết hạn) | Nhắc gia hạn *(chỉ thiết kế)*; chọn nhiều chứng nhận trên sản phẩm *(chỉ thiết kế)* | Đi theo FR11.2; siết phạm vi 28/11 |
+| FR4 Sản phẩm, truy xuất | 4.1–4.6 | 4.7 báo cáo sai danh mục *(chỉ thiết kế)*; quy tắc số lượng lấy từ tin bán *(chỉ thiết kế)* | Không trên trục chính; siết phạm vi 28/11 |
+| FR5 Bán lẻ | 5.1, 5.2, 5.4, 5.5 (gửi đánh giá và điểm trung bình), 5.6 mua lại (bản mỏng); khối "Sắp vào mùa" chỉ hiển thị | 5.3 mã giảm giá, 5.7 đăng ký báo khi có hàng hoặc vào mùa, phản hồi công khai dưới đánh giá và điểm uy tín, luật gắn cờ đánh giá (5.5) *(chỉ thiết kế)* | Không trên trục chính; 5.7 cần kênh thông báo chủ động; siết phạm vi 28/11 |
 | FR6 Bán sỉ | 6.1–6.4 (một vòng phản hồi giá, hợp đồng sinh một lần, giao một đợt) | Thương lượng nhiều vòng, sửa hợp đồng nhiều phiên bản; 6.5 giao nhiều đợt *(chỉ thiết kế)* | Sỉ giữ tối giản |
 | FR7 Thanh toán, hóa đơn | 7.1 (bản giả lập của cổng sau interface, COD điều kiện, hoàn tiền), 7.2 hóa đơn giả lập, 7.4 phần tính hoa hồng | Kết nối cổng VNPay thử nghiệm *(chỉ thiết kế)*; 7.3 ký quỹ *(chỉ thiết kế)*; 7.4 phần khấu trừ thuế *(chỉ thiết kế)*; kết nối nhà cung cấp hóa đơn thật | Phụ thuộc bên ngoài, Chương 7 không đo; cần hợp đồng, chứng thư số của doanh nghiệp |
 | FR8 Giao hàng, khiếu nại | 8.1 ba chặng (chặng cuối nhân viên cập nhật), 8.2, 8.3 | Kết nối GHN thử nghiệm và webhook *(chỉ thiết kế)*; xe gom chặng đầu *(chỉ thiết kế)* | Phụ thuộc bên ngoài, Chương 7 không đo; nhà cung cấp tự đưa hàng |
 | FR9 Tương tác | — | 9.1 trao đổi theo đơn, 9.2 yêu thích *(chỉ thiết kế)* | Không trên trục chính, không đo |
 | FR10 Vận hành | 10.1, 10.2, 10.3, 10.5, 10.6, 10.7 | 10.4 báo cáo tổng quan *(chỉ thiết kế)* | Không trên trục chính; dữ liệu mô phỏng chưa đủ để thống kê có ý nghĩa |
-| FR11 Thông báo | 11.1 (thông báo trong web, email) | Thông báo đẩy Web Push, kênh SMS *(chỉ thiết kế)*; 11.2 cảnh báo hết hạn, tồn thấp *(chỉ thiết kế)* | Web Push cần service worker, khóa VAPID; SMS tính phí theo tin; 11.2 không đo |
-| FR12 AI | 12.1 sản phẩm tương tự; 12.2 dự báo giá theo tháng chạy offline trên giá FAOSTAT của bốn mặt hàng khớp, đo MAPE (không có endpoint, không có trang admin); 12.3 tìm sản phẩm theo ngữ nghĩa | Hiển thị dự báo cho nhân viên thu mua; gợi ý cá nhân hóa theo hành vi; tìm nhà cung cấp theo ngữ nghĩa *(chỉ thiết kế)* | Cần dữ liệu tương tác chưa có; dự báo chỉ cần số đo cho Chương 7 |
-| FR13 Thu mua, kho | 13.1, 13.2, 13.3, 13.4 (đóng gói một bước), 13.6 thu hồi lô | Sơ chế, phân loại nhiều bước; kiểm kê định kỳ *(chỉ thiết kế)* | Kho rút gọn |
+| FR11 Thông báo | 11.1 (thông báo trong web, bản mỏng) | Email theo trạng thái đơn, thông báo đẩy Web Push, kênh SMS *(chỉ thiết kế)*; 11.2 cảnh báo hết hạn, tồn thấp *(chỉ thiết kế)* | Web Push cần service worker, khóa VAPID; SMS tính phí theo tin; 11.2 không đo; siết phạm vi 28/11 |
+| FR12 AI | 12.1 sản phẩm tương tự; 12.2 dự báo giá theo tháng chạy offline trên giá FAOSTAT của bốn mặt hàng khớp, đo MAPE (không có endpoint, không có trang admin); 12.3 tìm sản phẩm theo ngữ nghĩa (chỉ mục bộ nhớ) | Hiển thị dự báo cho nhân viên thu mua; gợi ý cá nhân hóa theo hành vi; tìm nhà cung cấp theo ngữ nghĩa; tìm kiếm trên PostgreSQL (`pgvector`, HNSW) *(chỉ thiết kế)* | Cần dữ liệu tương tác chưa có; dự báo chỉ cần số đo cho Chương 7 |
+| FR13 Thu mua, kho | 13.1 (bản mỏng), 13.2 (bản mỏng), 13.3, 13.6 thu hồi lô (bản mỏng) | 13.4 đóng gói một bước, tem QR bán lẻ, ghi hao hụt *(chỉ thiết kế)*; sơ chế, phân loại nhiều bước; kiểm kê định kỳ *(chỉ thiết kế)* | Kho rút gọn; siết phạm vi 28/11 |
 
 **Đã rút khỏi bộ FR, chuyển hướng phát triển (Chương 8):** FR4.8 đồng bộ TraceViet, FR6.6 ký số,
 FR11.3 cảnh báo khan hiếm, FR13.5 thuê kho, FR13.7 chào sỉ tồn dư. Mã giữ nguyên, không đánh lại.
@@ -110,7 +116,7 @@ bản hoàn chỉnh. Khác biệt chỉ nằm ở các phần giả lập dướ
 | Đăng nhập | OTP cố định `123456` trả trong `devCode`; JWT ký thật | OTP qua email (SMTP); xác thực hai lớp TOTP cho nội bộ (NFR3.6) |
 | Thanh toán | Bản giả `DemoPaymentGateway`, trả tiền giả lập | Giữ bản giả sau interface, đủ ca thất bại, hết hạn, hoàn tiền; kết nối cổng thật chỉ thiết kế |
 | Giao hàng | Nhân viên bấm chuyển bước thay webhook 3PL | Chuyến trung chuyển do nhân viên kho cập nhật; chặng cuối vẫn do nhân viên cập nhật; GHN chỉ thiết kế |
-| Theo dõi đơn | Hỏi lại mỗi 5 giây | Thông báo trong web, email ở mỗi bước (FR11.1) |
+| Theo dõi đơn | Hỏi lại mỗi 5 giây | Thông báo trong web ở mỗi bước (FR11.1); email chỉ thiết kế |
 | Tìm kiếm, tương tự | Bỏ dấu + so khớp gần đúng; cùng danh mục | `unaccent` + trigram + vector BGE-M3 (FR12.1, FR12.3) |
 | Tệp | Nhận trực tiếp (Could) | URL ký trước lên MinIO |
 | Ứng dụng mua hàng | Web | PWA cài được, lưu nháp nhật ký khi mất sóng; đồng bộ ngoại tuyến *(chỉ thiết kế)* (NFR7.3) |

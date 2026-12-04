@@ -34,3 +34,6 @@ export const getSellerCertifications = cache(
 
 export const getSellerQuoteRequests = (): Promise<Schema<"QuoteRequest">[]> =>
   read((api) => api.GET("/seller/quote-requests"));
+
+export const getSellerPurchaseOrders = (): Promise<Schema<"PurchaseOrder">[]> =>
+  read((api) => api.GET("/seller/purchase-orders"));

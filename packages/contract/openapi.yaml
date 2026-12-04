@@ -978,6 +978,73 @@ paths:
                 items: { $ref: '#/components/schemas/CommissionSettlement' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  # ---------------------------------------------------------------- Procurement (FR13.1)
+  /seller/purchase-orders:
+    get:
+      tags: [Seller]
+      operationId: listSellerPurchaseOrders
+      summary: Danh sách đơn thu mua từ Farmery gửi cho nhà cung cấp (FR13.1)
+      x-roles: [seller]
+      responses:
+        '200':
+          description: Danh sách đơn thu mua của nhà cung cấp
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /seller/purchase-orders/{id}/confirm:
+    post:
+      tags: [Seller]
+      operationId: confirmSellerPurchaseOrder
+      summary: Nhà cung cấp xác nhận đơn thu mua và giữ chỗ sản lượng lô (FR13.1)
+      x-roles: [seller]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Đã xác nhận đơn thu mua
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /seller/purchase-orders/{id}/reject:
+    post:
+      tags: [Seller]
+      operationId: rejectSellerPurchaseOrder
+      summary: Nhà cung cấp từ chối đơn thu mua (FR13.1)
+      x-roles: [seller]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Đã từ chối đơn thu mua
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
   # ---------------------------------------------------------------- Moderation
   /admin/review-tasks:
     get:
@@ -1191,6 +1258,41 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DeliverySettings' }
+
+  /admin/purchase-orders:
+    get:
+      tags: [Procurement]
+      operationId: listAdminPurchaseOrders
+      summary: Danh sách đơn thu mua (FR13.1)
+      x-roles: [staff_sourcing, platform_owner]
+      responses:
+        '200':
+          description: Danh sách đơn thu mua toàn nền tảng
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Procurement]
+      operationId: createPurchaseOrder
+      summary: Nhân viên thu mua lập đơn thu mua từ lô đã duyệt (FR13.1)
+      x-roles: [staff_sourcing, platform_owner]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseOrderInput' }
+      responses:
+        '201':
+          description: Đã lập đơn thu mua ở trạng thái chờ nhà cung cấp xác nhận
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /admin/settings:
     get:
@@ -2299,3 +2401,62 @@ components:
             Thuế suất GTGT khi Farmery bán nông sản chưa chế biến hoặc chỉ sơ chế thông thường cho cá nhân
             (Luật 48/2024/QH15; Nghị định 181/2025, sửa bởi Nghị định 359/2025). Hàng đã chế biến theo
             nhóm thuế riêng của sản phẩm, ngoài phạm vi prototype.
+    PurchaseOrderStatus:
+      type: string
+      enum: [draft, sent, supplier_confirmed, receiving, completed, cancelled, expired]
+    PurchaseOrderInput:
+      type: object
+      additionalProperties: false
+      required: [batchId, orderedQty, unitPrice, deliveryDue]
+      properties:
+        batchId: { $ref: '#/components/schemas/Id' }
+        offerId: { $ref: '#/components/schemas/Id' }
+        orderedQty: { type: number, minimum: 0.01 }
+        unitPrice: { type: integer, minimum: 1 }
+        deliveryDue: { type: string, format: date }
+        warehouseName: { type: string, maxLength: 200 }
+        note: { type: string, maxLength: 1000 }
+    PurchaseOrder:
+      type: object
+      required:
+        - id
+        - code
+        - supplierId
+        - supplierName
+        - batchId
+        - batchCode
+        - productId
+        - productName
+        - unit
+        - orderedQty
+        - unitPrice
+        - totalAmount
+        - deliveryDue
+        - warehouseName
+        - status
+        - confirmDeadline
+        - createdBy
+        - createdAt
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        code: { type: string }
+        offerId: { type: [string, 'null'] }
+        supplierId: { $ref: '#/components/schemas/Id' }
+        supplierName: { type: string }
+        batchId: { $ref: '#/components/schemas/Id' }
+        batchCode: { type: string }
+        productId: { $ref: '#/components/schemas/Id' }
+        productName: { type: string }
+        unit: { type: string }
+        orderedQty: { type: number }
+        unitPrice: { type: integer }
+        totalAmount: { type: integer }
+        deliveryDue: { type: string, format: date }
+        warehouseName: { type: string }
+        status: { $ref: '#/components/schemas/PurchaseOrderStatus' }
+        confirmDeadline: { type: string, format: date-time }
+        supplierConfirmedAt: { type: [string, 'null'], format: date-time }
+        rejectReason: { type: [string, 'null'] }
+        note: { type: [string, 'null'] }
+        createdBy: { $ref: '#/components/schemas/Id' }
+        createdAt: { type: string, format: date-time }

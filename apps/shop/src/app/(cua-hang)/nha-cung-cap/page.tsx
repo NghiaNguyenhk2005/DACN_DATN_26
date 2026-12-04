@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { AlertCircle, ArrowRight, MessageSquareQuote, ShieldAlert } from "lucide-react";
+import { AlertCircle, ArrowRight, MessageSquareQuote, ShieldAlert, ShoppingBag } from "lucide-react";
 import { ReviewStatusBadge } from "@/components/farmery/status-badge";
-import { getSellerBatches, getSellerCertifications, getSellerProducts, getSellerQuoteRequests } from "@/lib/data/seller";
-import { INITIAL_PURCHASE_ORDERS } from "@/lib/data/mock-purchase-orders";
+import { getSellerBatches, getSellerCertifications, getSellerProducts, getSellerPurchaseOrders, getSellerQuoteRequests } from "@/lib/data/seller";
 import { certValidity, daysBetween, todayVn } from "@/lib/decision";
 import { formatDateVi, formatQty } from "@/lib/format";
 import { CERT_LABELS } from "@/lib/labels";
@@ -17,11 +16,12 @@ const TODO_TONE = {
 
 /** Tổng quan khu nhà cung cấp (design/05 N1): việc cần làm → số liệu nhanh → lô gần đây → quy trình (khi chưa có lô). */
 export default async function SellerOverviewPage() {
-  const [products, batches, certs, quotes] = await Promise.all([
+  const [products, batches, certs, quotes, purchaseOrders] = await Promise.all([
     getSellerProducts(),
     getSellerBatches(),
     getSellerCertifications().catch(() => []),
     getSellerQuoteRequests().catch(() => []),
+    getSellerPurchaseOrders().catch(() => []),
   ]);
   const today = todayVn();
   const units = new Map(products.map((p) => [p.id, p.unit]));
@@ -59,6 +59,15 @@ export default async function SellerOverviewPage() {
           },
         ]
       : []),
+    ...purchaseOrders
+      .filter((po) => po.status === "sent")
+      .map((po): Todo => ({
+        href: "/nha-cung-cap/don-thu-mua",
+        tone: "warning",
+        icon: ShoppingBag,
+        title: `Đơn thu mua ${po.code} chờ xác nhận`,
+        detail: `${po.productName} · ${formatQty(po.orderedQty)} ${po.unit} · hẹn giao ${formatDateVi(po.deliveryDue)}.`,
+      })),
   ];
 
   const stats = [
@@ -66,7 +75,7 @@ export default async function SellerOverviewPage() {
     { label: "Lô đang bán", value: batches.filter((b) => b.status === "approved" && !b.recalledAt).length, href: "/nha-cung-cap/lo-hang?status=approved" },
     { label: "Chờ duyệt", value: batches.filter((b) => b.status === "pending_review").length, href: "/nha-cung-cap/lo-hang?status=pending_review" },
     { label: "Bị từ chối", value: batches.filter((b) => b.status === "rejected").length, href: "/nha-cung-cap/lo-hang?status=rejected" },
-    { label: "Đơn thu mua", value: INITIAL_PURCHASE_ORDERS.length, href: "/nha-cung-cap/don-thu-mua" },
+    { label: "Đơn thu mua", value: purchaseOrders.length, href: "/nha-cung-cap/don-thu-mua" },
   ];
 
   return (
