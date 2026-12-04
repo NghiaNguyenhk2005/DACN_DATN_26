@@ -72,7 +72,7 @@ Table identity.users {
   totp_secret_enc varchar [note: 'Khóa xác thực hai lớp, mã hóa; bắt buộc với vai trò nội bộ (NFR3.6)']
   totp_last_step bigint [note: 'Bước thời gian của mã TOTP dùng gần nhất, chống dùng lại mã']
   status identity.account_status [not null, default: 'pending']
-  locked_until timestamp [note: 'Khóa tạm 30 phút sau 5 lần nhập sai OTP']
+  locked_until timestamp [note: 'Tạm khóa tới hết 15 phút khi sai 10 lần OTP trong 15 phút']
   created_at timestamp [not null, default: `now()`]
 
   Note: 'Tài khoản dùng chung cho mọi nhóm người dùng; vai trò nằm ở user_roles'

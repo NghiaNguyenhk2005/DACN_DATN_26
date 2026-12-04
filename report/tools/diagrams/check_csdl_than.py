@@ -12,7 +12,7 @@ sys.path.insert(0, HERE)
 os.chdir(os.path.join(HERE, "..", ".."))
 import gen_erd as g  # noqa: E402
 
-SRC = os.path.join("chapters", "chuong5", "csdl.tex")
+SRC = [os.path.join("chapters", "chuong5", "csdl.tex"), os.path.join("backmatter", "phuluc-csdl-truc.tex")]
 BASE = {"bigint", "varchar", "text", "timestamp", "date", "boolean", "jsonb", "int", "smallint", "tsvector"}
 
 
@@ -88,7 +88,7 @@ def known_names():
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    tex = io.open(SRC, encoding="utf-8").read()
+    tex = "\n".join(io.open(f, encoding="utf-8").read() for f in SRC)
     errs, body_tables, n_rows = [], [], 0
     seen = {}
     for t, cells in rows(table_block(tex, "tab:csdl-truc")):
