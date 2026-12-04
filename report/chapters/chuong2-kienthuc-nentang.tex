@@ -105,6 +105,38 @@ Theo Business Model Canvas \parencite{osterwalder2010bmc}, doanh thu của một
 \label{subsec:khobai}
 Với tồn kho và vận chuyển, hàng dễ hư áp dụng FEFO (hết hạn trước xuất trước) và quản lý theo lô kèm cảnh báo sớm khi lô sắp hết hạn, nhằm giảm hao hụt 20--40\% đã nêu ở Chương~\ref{chap:gioithieu}. Nhiều sàn thuê ngoài vận chuyển (3PL) để tập trung vào công nghệ, đổi lại phụ thuộc chất lượng đối tác. Farmery thuê ngoài phương tiện nhưng tự giữ những khâu mà 3PL phục vụ kém nhất với hàng tươi: nghiệm thu, đóng gói, dán tem tại kho sơ chế và điều phối xe lạnh chặng dài; chặng cuối nội thành giao cho 3PL. Đội giao hàng riêng chỉ đáng đầu tư khi mật độ đơn đủ lớn nên để ở hướng phát triển (ranh giới tại mục~\ref{sec:phamvi}).
 
+\subsection{Chỉ số đo hiệu năng máy chủ và trải nghiệm trang}
+\label{subsec:chisohieunang}
+
+Yêu cầu hiệu năng (NFR1.1, NFR1.2) được kiểm bằng hai nhóm chỉ số: nhóm phía máy chủ đo bằng công cụ tạo tải k6, nhóm phía trình duyệt đo bằng Lighthouse (Chương~\ref{chap:danhgia}). Gọi $n$ là số yêu cầu gửi trong khoảng đo dài $T$ giây và $x_{(0)} \le x_{(1)} \le \dots \le x_{(n-1)}$ là thời gian phản hồi của chúng đã xếp tăng dần.
+\begin{itemize}
+    \item Phân vị $q$ của thời gian phản hồi, viết là p$q$ (p50, p95, p99), là mức thời gian mà $q\%$ số yêu cầu không vượt quá. k6 tính bằng nội suy tuyến tính giữa hai giá trị kề nhau \parencite{k6_trend}:
+    \[
+        i = \frac{q}{100}\,(n-1), \qquad
+        \text{p}q = x_{(\lfloor i \rfloor)} + \bigl(i - \lfloor i \rfloor\bigr)\bigl(x_{(\lceil i \rceil)} - x_{(\lfloor i \rfloor)}\bigr) .
+    \]
+    p50 là trung vị. Yêu cầu đặt ngưỡng trên p95 thay vì trung bình vì trung bình bị kéo lệch bởi vài yêu cầu rất chậm và che mất đuôi phân bố mà người dùng gặp thật.
+    \item Thông lượng là số yêu cầu hệ thống xử lý được trong một giây, $\text{TP} = n / T$ (yêu cầu/giây).
+    \item Tỷ lệ lỗi là phần yêu cầu thất bại, tức trả mã trạng thái ngoài dải mong đợi (mặc định của k6 là 200--399) hoặc không nhận được phản hồi: $\text{ER} = n_{\text{lỗi}} / n \times 100\%$.
+    \item Tỷ lệ bán vượt (NFR1.2) xét $N$ đơn được chấp nhận khi nhiều người cùng mua một dòng tồn có số lượng ban đầu $S_0$. Gọi $N_{\text{vượt}}$ là số đơn được chấp nhận trong khi phần tồn còn lại không đủ; tỷ lệ bán vượt là $N_{\text{vượt}} / N \times 100\%$. Tương đương, với $Q$ là tổng số lượng của các đơn được chấp nhận, hệ thống đạt khi $Q \le S_0$ và tồn cuối $S_0 - Q$ không âm.
+\end{itemize}
+
+Phía trình duyệt, ba chỉ số Core Web Vitals và chỉ số thay thế TBT được định nghĩa như sau \parencite{webdev_vitals}:
+\begin{itemize}
+    \item LCP (Largest Contentful Paint) là thời điểm phần tử nội dung lớn nhất trong khung nhìn (ảnh hoặc khối chữ) được vẽ xong, tính từ lúc bắt đầu tải trang; ngưỡng tốt là không quá 2,5 giây.
+    \item CLS (Cumulative Layout Shift) đo độ xô lệch bố cục bất ngờ. Mỗi lần dịch chuyển có điểm bằng tích của phần khung nhìn bị ảnh hưởng và quãng dịch chuyển (cùng tính theo tỷ lệ khung nhìn); các lần dịch chuyển cách nhau dưới 1 giây gộp thành một cửa sổ dài tối đa 5 giây, và CLS là tổng điểm của cửa sổ lớn nhất:
+    \[
+        \text{CLS} = \max_{W} \sum_{s \in W} \text{impact}(s) \times \text{distance}(s) ;
+    \]
+    ngưỡng tốt là không quá 0,1.
+    \item TBT (Total Blocking Time) cộng phần vượt 50~ms của mọi tác vụ dài trên luồng chính trong lúc trang đang tải: $\text{TBT} = \sum_{t \,:\, d_t > 50\,\text{ms}} (d_t - 50\,\text{ms})$, với $d_t$ là thời lượng tác vụ $t$. TBT được dùng thay cho INP khi không có tương tác thật của người dùng.
+\end{itemize}
+Điểm hiệu năng của Lighthouse (0--100) là trung bình có trọng số của năm chỉ số, mỗi chỉ số trước đó được quy về thang 0--100 theo phân bố số đo của các trang web thật \parencite{lighthouse_scoring}:
+\[
+    S = 0{,}10\, s_{\text{FCP}} + 0{,}10\, s_{\text{SI}} + 0{,}25\, s_{\text{LCP}} + 0{,}30\, s_{\text{TBT}} + 0{,}25\, s_{\text{CLS}} ,
+\]
+trong đó FCP là thời điểm vẽ nội dung đầu tiên và SI (Speed Index) là tốc độ nội dung hiện dần lên màn hình.
+
 \section{Ứng dụng AI trong thương mại điện tử nông sản}
 
 Farmery xét bốn nhóm bài toán AI hỗ trợ ra quyết định. Ba nhóm có mô-đun hiện thực là tìm kiếm ngữ nghĩa, gợi ý sản phẩm và dự báo giá; nhóm thứ tư, giám sát bất thường, được thiết kế bằng luật ngưỡng thay cho học máy và chưa hiện thực. Thiết kế chi tiết ở mục~\ref{sec:thietkeAI}, hiện thực ở mục~\ref{sec:hienthucAI}.
@@ -112,7 +144,19 @@ Farmery xét bốn nhóm bài toán AI hỗ trợ ra quyết định. Ba nhóm c
 \subsection{Tìm kiếm theo ngữ nghĩa}
 \label{subsec:semanticsearch}
 
-Tìm theo từ khóa lệch với cách người dùng gọi tên nông sản (``rau ăn lẩu'' so với ``cải cúc''). Tìm kiếm ngữ nghĩa biểu diễn truy vấn và mô tả sản phẩm thành vector trong cùng một không gian rồi xếp theo độ gần \parencite{reimers2019sbert}. Cách này lại yếu ở khớp chính xác tên riêng, mã, vùng trồng, nên hệ thống dùng \emph{tìm kiếm lai}: chạy cả hai cách rồi hợp nhất hai danh sách bằng reciprocal rank fusion \parencite{cormack2009rrf}. Với tiếng Việt cần mô hình nhúng đa ngôn ngữ như BGE-M3 \parencite{chen2024bgem3}; chất lượng xếp hạng đo bằng các chỉ số ở mục~\ref{subsec:chisotimkiem}.
+Tìm theo từ khóa lệch với cách người dùng gọi tên nông sản (``rau ăn lẩu'' so với ``cải cúc''). Tìm kiếm ngữ nghĩa biểu diễn truy vấn và mô tả sản phẩm thành vector trong cùng một không gian rồi xếp theo độ gần \parencite{reimers2019sbert}. Với vector câu tìm $\mathbf{q}$ và vector sản phẩm $\mathbf{p}$ (mỗi vector $n$ chiều), độ gần được đo bằng độ tương đồng cosine, tức cosine của góc giữa hai vector:
+\begin{equation}
+    \cos(\mathbf{q}, \mathbf{p}) = \frac{\mathbf{q} \cdot \mathbf{p}}{\lVert \mathbf{q} \rVert \, \lVert \mathbf{p} \rVert} = \frac{\sum_{i=1}^{n} q_i p_i}{\sqrt{\sum_{i=1}^{n} q_i^2}\,\sqrt{\sum_{i=1}^{n} p_i^2}} .
+    \label{eq:cosine}
+\end{equation}
+Giá trị nằm trong $[-1, 1]$, càng gần 1 thì hai văn bản càng cùng nghĩa; khi hai vector đã được chuẩn hóa về độ dài 1, cosine chính là tích vô hướng. Các ngưỡng ``cosine từ 0,45'' hay ``từ 0,5'' trong báo cáo đều là ngưỡng trên đại lượng này.
+
+Tìm theo vector lại yếu ở khớp chính xác tên riêng, mã, vùng trồng, nên hệ thống dùng \emph{tìm kiếm lai}: chạy cả hai cách rồi hợp nhất hai danh sách bằng reciprocal rank fusion (RRF) \parencite{cormack2009rrf}. Gọi $r_j(d)$ là hạng của sản phẩm $d$ trong danh sách thứ $j$ (tính từ 1) và $w_j$ là trọng số của danh sách đó; điểm hợp nhất là
+\begin{equation}
+    \text{RRF}(d) = \sum_{j \,:\, d \in L_j} \frac{w_j}{k + r_j(d)}, \qquad k = 60 ,
+    \label{eq:rrf}
+\end{equation}
+trong đó tổng chỉ lấy qua những danh sách $L_j$ có chứa $d$. Sản phẩm đứng cao ở cả hai danh sách được cộng hai lần nên vượt lên trên; hằng số $k$ làm dịu chênh lệch giữa các hạng đầu. Vì chỉ dùng thứ hạng, RRF không cần đưa điểm từ khóa và điểm cosine về cùng thang. Với tiếng Việt cần mô hình nhúng đa ngôn ngữ như BGE-M3 \parencite{chen2024bgem3}; chất lượng xếp hạng đo bằng các chỉ số ở mục~\ref{subsec:chisotimkiem}.
 
 \subsection{Gợi ý sản phẩm}
 
@@ -146,7 +190,13 @@ Tìm kiếm và gợi ý đều trả về một danh sách xếp hạng, nên �
         \text{MRR} = \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\text{rank}_q} .
     \]
 \end{itemize}
-Các chỉ số bổ sung cho nhau: Precision@k và Recall@k chỉ đếm số kết quả đúng, còn nDCG@k và MRR phân biệt được hai danh sách có cùng số kết quả đúng nhưng khác thứ tự. Các chỉ số này còn phụ thuộc mốc $k$ và kích thước tập sản phẩm, nên kết quả cần được đọc ở nhiều mốc $k$; cách chọn các mốc đo trình bày ở mục~\ref{subsec:ai-chiatap}.
+Các chỉ số bổ sung cho nhau: Precision@k và Recall@k chỉ đếm số kết quả đúng, còn nDCG@k và MRR phân biệt được hai danh sách có cùng số kết quả đúng nhưng khác thứ tự. Các chỉ số này còn phụ thuộc mốc $k$ và kích thước tập sản phẩm, nên kết quả cần được đọc ở nhiều mốc $k$; cách chọn các mốc đo trình bày ở mục~\ref{subsec:ai-chiatap}. Ví dụ, Precision@5 và Recall@5 là hai công thức trên với $k = 5$.
+
+Khi so một chế độ với đường cơ sở (chẳng hạn tìm kiếm lai so với chỉ từ khóa), báo cáo dùng mức cải thiện tương đối của cùng một chỉ số $M$:
+\[
+    \Delta M = \frac{M_{\text{mới}} - M_{\text{cơ sở}}}{M_{\text{cơ sở}}} \times 100\% .
+\]
+Chẳng hạn một chỉ số tăng từ 0,50 lên 0,80 là mức cải thiện $(0{,}80 - 0{,}50)/0{,}50 = 60\%$. Mức tăng tính theo điểm tuyệt đối ($M_{\text{mới}} - M_{\text{cơ sở}}$) được ghi rõ khi dùng.
 
 \subsection{Dự báo giá nông sản}
 \label{subsec:nguondulieunongsan}
@@ -173,7 +223,11 @@ Gọi $y_t$ là giá của một mặt hàng ở tháng $t$, $m = 12$ là chu k�
     \]
     trong đó $B$ là toán tử lùi ($B y_t = y_{t-1}$), $(1-B)^d$ và $(1-B^m)^D$ là sai phân thường và sai phân mùa vụ để khử xu hướng và mùa, $\phi, \Phi$ là đa thức tự hồi quy, $\theta, \Theta$ là đa thức trung bình trượt, $\varepsilon_t$ là nhiễu trắng. Ưu điểm là ít tham số, ước lượng được trên chuỗi ngắn và có khoảng dự báo theo lý thuyết; hạn chế là giả định quan hệ tuyến tính và cấu trúc ổn định theo thời gian.
     \item Prophet (mô hình cộng tính) tách chuỗi thành các thành phần cộng lại \parencite{taylor2018prophet}: $y_t = g(t) + s(t) + h(t) + \varepsilon_t$, với $g(t)$ là xu hướng tuyến tính từng khúc (tự tìm điểm đổi xu hướng), $s(t)$ là mùa vụ biểu diễn bằng chuỗi Fourier, $h(t)$ là hiệu ứng ngày lễ. Prophet được thiết kế cho dữ liệu theo ngày trải nhiều năm, ít cần chỉnh tham số và dễ giải thích từng thành phần; với chuỗi theo tháng chỉ khoảng 150 điểm, các điểm đổi xu hướng dễ bị khớp quá mức.
-    \item LightGBM (học máy trên đặc trưng trễ) chuyển bài toán dự báo thành hồi quy có giám sát: đặc trưng là các giá trễ $y_{t-1}, \ldots, y_{t-11}$, tháng trong năm, tháng của điểm cần dự báo; nhãn là thay đổi giá sau $h$ tháng. LightGBM là cây quyết định tăng cường theo gradient \parencite{ke2017lightgbm}, học được quan hệ phi tuyến và tương tác giữa đặc trưng, và là thành phần chính của nhiều lời giải đứng đầu cuộc thi dự báo M5 \parencite{makridakis2022m5}. Đổi lại, mô hình cần đủ mẫu để không khớp quá mức và không tự có khoảng dự báo: phải huấn luyện thêm mô hình phân vị (quantile) 10\% và 90\%.
+    \item LightGBM (học máy trên đặc trưng trễ) chuyển bài toán dự báo thành hồi quy có giám sát: đặc trưng là các giá trễ $y_{t-1}, \ldots, y_{t-11}$, tháng trong năm, tháng của điểm cần dự báo; nhãn là thay đổi giá sau $h$ tháng. LightGBM là cây quyết định tăng cường theo gradient \parencite{ke2017lightgbm}, học được quan hệ phi tuyến và tương tác giữa đặc trưng, và là thành phần chính của nhiều lời giải đứng đầu cuộc thi dự báo M5 \parencite{makridakis2022m5}. Đổi lại, mô hình cần đủ mẫu để không khớp quá mức và không tự có khoảng dự báo: phải huấn luyện thêm mô hình phân vị (quantile) 10\% và 90\%. Cụ thể, dự báo là tổng của $M$ cây hồi quy $f_m$ được thêm dần, bắt đầu từ giá trị khởi tạo $f_0$, mỗi cây sửa phần sai của các cây trước với tốc độ học $\eta$: $\hat{y}(\mathbf{x}) = f_0 + \sum_{m=1}^{M} \eta\, f_m(\mathbf{x})$. Mô hình trung tâm cực tiểu tổng bình phương sai số, còn mô hình phân vị mức $\tau$ cực tiểu hàm mất mát pinball \parencite{koenker1978quantile}:
+    \[
+        L_\tau(y, \hat{y}) = \begin{cases} \tau\,(y - \hat{y}) & \text{nếu } y \ge \hat{y},\\ (1-\tau)\,(\hat{y} - y) & \text{nếu } y < \hat{y}, \end{cases}
+    \]
+    phạt dự báo thấp với trọng số $\tau$ và dự báo cao với trọng số $1-\tau$, nên lời giải tối ưu là phân vị $\tau$ của phân phối giá. Với $\tau = 0{,}1$ và $\tau = 0{,}9$, hai mô hình cho cận dưới và cận trên của khoảng dự báo 80\%.
 \end{itemize}
 Các mô hình học sâu (LSTM, Transformer cho chuỗi thời gian) không được xét vì cần lượng dữ liệu lớn hơn nhiều so với vài trăm điểm theo tháng; kết quả cuộc thi dự báo M4 cho thấy trên chuỗi ngắn có mùa vụ, phương pháp thống kê và kết hợp đơn giản vẫn rất cạnh tranh \parencite{makridakis2020m4}.
 

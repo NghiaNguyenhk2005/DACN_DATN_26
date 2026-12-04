@@ -50,6 +50,7 @@
 \addbibresource{refs/w6b.bib}
 \addbibresource{refs/w7.bib}
 \addbibresource{refs/w8.bib}
+\addbibresource{refs/w9.bib}
 \usepackage{hyperref}
 \usepackage{mdframed}
 \usepackage{tcolorbox}
@@ -65,6 +66,32 @@
 % dòng dữ liệu cho bảng đối sánh, danh mục, ma trận. Gọi bên trong \begingroup.
 \newcommand{\tblsetup}{\small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{5pt}}
 \newcommand{\tblzebra}{\rowcolors{2}{}{tblaltbg}}
+% Bảng so sánh phương án: đầu bảng màu, dòng nhóm, dòng được chọn, nhãn quyết định, chấm đánh giá, ký hiệu đáp ứng
+\definecolor{cmphead}{HTML}{2F6B4F}
+\definecolor{cmpgroup}{HTML}{DCEBE1}
+\definecolor{cmpchosen}{HTML}{EAF6EC}
+\definecolor{cmpfarm}{HTML}{E4F2E7}
+\definecolor{bgchon}{HTML}{2E7D32}
+\definecolor{bgdoichung}{HTML}{1F5FA8}
+\definecolor{bgloai}{HTML}{8C8C8C}
+\definecolor{bgphattrien}{HTML}{C77700}
+\definecolor{iconno}{HTML}{C62828}
+\newcommand{\cmphead}{\rowcolor{cmphead}}
+\newcommand{\cth}[1]{\textcolor{white}{\textbf{#1}}}
+\newcommand{\cmpgrp}[2]{\rowcolor{cmpgroup}\multicolumn{#1}{l}{\textbf{#2}}}
+\newcommand{\cmpchosen}{\rowcolor{cmpchosen}}
+\newcommand{\cbadge}[2]{\tikz[baseline=(b.base)]\node[fill=#1,text=white,font=\scriptsize\bfseries,inner sep=1.6pt,rounded corners=1.5pt,align=center](b){#2};}
+\newcommand{\bChon}{\cbadge{bgchon}{Chọn}}
+\newcommand{\bDoichung}{\cbadge{bgdoichung}{Đối chứng}}
+\newcommand{\bLoai}{\cbadge{bgloai}{Không chọn}}
+\newcommand{\bPhattrien}{\cbadge{bgphattrien}{Hướng\\phát triển}}
+\newcommand{\bMoc}{\cbadge{bgdoichung}{Mốc so sánh}}
+\newcommand{\rfull}{\tikz[baseline=-0.6ex]\fill[cmphead](0,0)circle(2.3pt);}
+\newcommand{\rempty}{\tikz[baseline=-0.6ex]\draw[cmphead,line width=0.5pt](0,0)circle(2.1pt);}
+\newcommand{\rate}[1]{\ifcase#1\rempty\,\rempty\,\rempty\or\rfull\,\rempty\,\rempty\or\rfull\,\rfull\,\rempty\or\rfull\,\rfull\,\rfull\fi}
+\newcommand{\iyes}{\textcolor{bgchon}{\boldmath$\checkmark$}}
+\newcommand{\ino}{\textcolor{iconno}{\boldmath$\times$}}
+\newcommand{\ipart}{\tikz[baseline=-0.6ex]{\draw[bgphattrien,line width=0.6pt](0,0)circle(2.6pt);\fill[bgphattrien](0,-2.6pt)arc(-90:90:2.6pt)--cycle;}}
 \hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
 
 \newtheorem{definition}{{\bf Định nghĩa}}

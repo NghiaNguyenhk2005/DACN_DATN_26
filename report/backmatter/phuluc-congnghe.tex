@@ -1,34 +1,179 @@
-% Phụ lục F — thông số chi tiết các mô hình nhúng được đối sánh ở mục Giải pháp công nghệ (Chương 5).
+% Phụ lục F — hồ sơ chi tiết các công nghệ và mô hình được đối sánh ở mục Giải pháp công nghệ (Chương 5).
 
-\section*{Phụ lục F. Thông số các phương án AI được đối sánh}
+\section*{Phụ lục F. Hồ sơ công nghệ và mô hình được đối sánh}
 \label{apdx:congnghe}
-\addcontentsline{toc}{section}{Phụ lục F. Thông số các phương án AI được đối sánh}
+\addcontentsline{toc}{section}{Phụ lục F. Hồ sơ công nghệ và mô hình được đối sánh}
 
-Đối sánh và lý do chọn cho từng mô-đun AI nằm ở mục~\ref{subsec:giaiphap-ai}, mô hình nhúng ở mục~\ref{subsec:giaiphap-nhung}. Phụ lục này ghi thông số công bố của các mô hình nhúng để người đọc đối chiếu (Bảng~\ref{tab:thongso-nhung}); số liệu lấy từ bài báo gốc và thẻ mô hình công bố cùng mã nguồn, không phải số đo của nhóm.
+Mục~\ref{sec:giaiphapcongnghe} nêu kết luận chọn công nghệ và mô hình cùng lý do chính. Phụ lục này ghi hồ sơ của từng phương án để người đọc đối chiếu: đơn vị phát triển, năm ra đời, giấy phép, kiến trúc hoặc cơ chế chính, ưu và nhược điểm. Thông tin lấy từ tài liệu chính thức, bài báo gốc và thẻ mô hình công bố cùng mã nguồn, không phải số đo của nhóm. Dòng tô nền là phương án được chọn; phiên bản dùng trong đồ án ghi ở Bảng~\ref{tab:congnghe}.
+
+\subsection*{F.1. Nền tảng phần mềm}
+
+Bảng~\ref{tab:hoso-giaodien} đến Bảng~\ref{tab:hoso-dulieu} trình bày các công nghệ theo ba tầng: giao diện và kho mã, máy chủ và truy cập dữ liệu, lưu trữ dữ liệu. Ưu và nhược điểm được viết theo góc nhìn của Farmery, tức một nhóm ba người xây hệ thống nhiều vai trò bằng TypeScript trong một học kỳ.
 
 \begingroup
 \tblsetup\tblzebra
-\begin{longtable}{L{2.30cm} L{2.90cm} L{1.75cm} L{1.50cm} L{1.65cm} L{2.00cm} L{1.44cm}}
-\caption{Thông số công bố của các mô hình nhúng được đối sánh}
-\label{tab:thongso-nhung} \\
+\begin{longtable}{L{3.00cm} L{3.90cm} L{3.85cm} L{3.80cm}}
+\caption{Hồ sơ công nghệ tầng giao diện và kho mã}
+\label{tab:hoso-giaodien} \\
 \toprule
-\rowcolor{tblheadbg}
-\textbf{Mô hình} & \textbf{Nền} & \textbf{Số lớp, số chiều} & \textbf{Độ dài tối đa (token)} & \textbf{Ngôn ngữ} & \textbf{Giấy phép, chi phí} & \textbf{Nguồn} \\
+\cmphead
+\cth{Công nghệ} & \cth{Kiến trúc, cơ chế chính} & \cth{Ưu điểm} & \cth{Nhược điểm} \\
 \midrule
 \endfirsthead
 \toprule
-\rowcolor{tblheadbg}
-\textbf{Mô hình} & \textbf{Nền} & \textbf{Số lớp, số chiều} & \textbf{Độ dài tối đa (token)} & \textbf{Ngôn ngữ} & \textbf{Giấy phép, chi phí} & \textbf{Nguồn} \\
+\cmphead
+\cth{Công nghệ} & \cth{Kiến trúc, cơ chế chính} & \cth{Ưu điểm} & \cth{Nhược điểm} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-BGE-M3 & XLM-RoBERTa large, mở rộng vị trí và huấn luyện tiếp cho văn bản dài & 24 lớp, 1024 & 8192 & Hơn 100 & MIT, miễn phí & \parencite{chen2024bgem3, bgem3_card} \\
-Multilingual-E5 (cỡ lớn) & XLM-RoBERTa large & 24 lớp, 1024 & 512 & Khoảng 100 & MIT, miễn phí & \parencite{wang2024me5, me5_card} \\
-XLM-RoBERTa large (gốc) & Encoder Transformer, khoảng 550 triệu tham số & 24 lớp, 1024 & 512 & 100 & MIT, miễn phí & \parencite{conneau2020xlmr} \\
-PhoBERT large & RoBERTa huấn luyện trên khoảng 20~GB văn bản tiếng Việt & 24 lớp, 1024 & 256 & Tiếng Việt & Mã nguồn mở, miễn phí & \parencite{nguyen2020phobert} \\
-API embedding thương mại (OpenAI) & Không công bố & Không công bố; 1536 hoặc 3072 & 8191 & Đa ngôn ngữ & Trả phí theo token & \parencite{openai2024embeddings} \\
+\cmpchosen \textbf{Next.js} \parencite{nextjs_docs} \newline {\footnotesize Vercel, 2016; MIT} & Framework trên React; dựng trang ở máy chủ (SSR), dựng sẵn khi build (SSG) hoặc dựng lại theo chu kỳ; định tuyến theo thư mục; React Server Components giữ phần lớn mã ở máy chủ & Trang công khai (truy xuất QR, sản phẩm) có HTML ngay từ lần tải đầu nên nhanh và lập chỉ mục được; cộng đồng lớn nhất trong nhóm framework SSR & Mô hình thành phần máy chủ và bộ nhớ đệm nhiều tầng khó nắm; đổi cách làm khá nhanh giữa các phiên bản lớn \\
+Nuxt \newline {\footnotesize S.\ và A.\ Chopin, 2016; MIT} & Framework SSR trên Vue, cấu trúc tương tự Next.js; tự nhập thành phần theo quy ước & Cú pháp mẫu Vue dễ học; SSR, SSG đầy đủ & Ứng dụng nội bộ dùng React nên phải duy trì hai thư viện giao diện; hệ sinh thái nhỏ hơn React \\
+Angular \newline {\footnotesize Google, 2016; MIT} & Framework đầy đủ viết bằng TypeScript: tiêm phụ thuộc, mô-đun, định tuyến, biểu mẫu có sẵn; SSR qua gói đi kèm & Cấu trúc chặt, hợp nhóm lớn; ít phải chọn thư viện ngoài & Nặng, nhiều khái niệm (RxJS, mô-đun, decorator) nên chi phí học cao nhất; gói tải xuống lớn hơn \\
+\cmpchosen \textbf{React} \parencite{react_docs} \newline {\footnotesize Meta, 2013; MIT} & Thư viện giao diện theo thành phần, cập nhật bằng so sánh cây ảo (virtual DOM); dữ liệu đi một chiều & Hệ sinh thái lớn nhất; dùng chung cho cả hai ứng dụng nên mã và kiến thức dùng lại được & Chỉ là thư viện giao diện: định tuyến, quản lý trạng thái, biểu mẫu phải chọn thêm \\
+\cmpchosen \textbf{Vite} \parencite{vite_docs} \newline {\footnotesize Evan You, 2020; MIT} & Máy chủ phát triển phục vụ thẳng ES module của trình duyệt, chỉ biên dịch tệp được yêu cầu; đóng gói tối ưu khi build & Khởi động và nạp lại gần như tức thì; cấu hình gọn & Không có SSR sẵn như Next.js, phù hợp ứng dụng nội bộ hơn trang công khai \\
+\cmpchosen \textbf{Refine} \parencite{refine_docs} \newline {\footnotesize Refine, 2021; MIT} & Framework React ``không đầu'' cho màn hình quản trị: tách lớp nguồn dữ liệu, xác thực, phân quyền khỏi giao diện; ghép với Ant Design & Danh sách, lọc, phân trang, biểu mẫu CRUD sinh nhanh; phân quyền theo vai cắm vào một chỗ & Cộng đồng nhỏ hơn React-Admin; màn hình nghiệp vụ đặc thù vẫn phải tự viết \\
+React-Admin \newline {\footnotesize Marmelab, 2016; MIT} & Framework quản trị trên React và Material UI, cũng qua lớp nguồn dữ liệu & Lâu đời, nhiều thành phần dựng sẵn & Gắn chặt với Material UI; một số tính năng (phân quyền chi tiết) nằm ở bản trả phí \\
+\cmpchosen \textbf{pnpm và Turborepo} \parencite{pnpm_docs, turborepo_docs} \newline {\footnotesize Z.\ Kochan, 2017; Vercel, 2021; MIT} & pnpm lưu mỗi gói một lần trong kho chung và liên kết vào từng dự án; Turborepo dựng đồ thị tác vụ và lưu kết quả để chỉ chạy lại phần bị ảnh hưởng & Cài nhanh, tốn ít đĩa, chặn dùng gói không khai báo; build và test lặp lại gần như tức thì & Cấu trúc \texttt{node\_modules} khác npm nên đôi khi công cụ cũ lỗi; thêm một lớp cấu hình tác vụ \\
+Nx \newline {\footnotesize Nrwl, 2017; MIT} & Hệ công cụ monorepo có bộ sinh mã, đồ thị phụ thuộc, bộ nhớ đệm từ xa & Mạnh với kho rất lớn, nhiều nhóm & Cấu hình và quy ước nặng so với ba ứng dụng của đồ án \\
 \end{longtable}
 \endgroup
 
-Hai mô hình đối chứng dùng khi đánh giá ở Chương~\ref{chap:danhgia} là Multilingual-E5 cho mô hình nhúng (Bảng~\ref{tab:sosanh-nhung}) và LightGBM, một mô hình gradient boosting, cho dự báo giá (Bảng~\ref{tab:sosanhdubao}).
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{3.00cm} L{3.90cm} L{3.85cm} L{3.80cm}}
+\caption{Hồ sơ công nghệ tầng máy chủ và truy cập dữ liệu}
+\label{tab:hoso-maychu} \\
+\toprule
+\cmphead
+\cth{Công nghệ} & \cth{Kiến trúc, cơ chế chính} & \cth{Ưu điểm} & \cth{Nhược điểm} \\
+\midrule
+\endfirsthead
+\toprule
+\cmphead
+\cth{Công nghệ} & \cth{Kiến trúc, cơ chế chính} & \cth{Ưu điểm} & \cth{Nhược điểm} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cmpchosen \textbf{NestJS} \parencite{nestjs_docs} \newline {\footnotesize K.\ Myśliwiec, 2017; MIT} & Framework Node.js viết bằng TypeScript, chạy trên Express hoặc Fastify; chia mô-đun, tiêm phụ thuộc, decorator; chuỗi xử lý yêu cầu gồm guard, pipe, interceptor & Chung ngôn ngữ và kiểu dữ liệu với giao diện; guard hợp với phân quyền nhiều vai trò; cấu trúc mô-đun khớp 13 mô-đun nghiệp vụ & Trẻ hơn Spring Boot; Node.js chạy một luồng nên tác vụ tính toán nặng phải đẩy ra dịch vụ khác \\
+Spring Boot \newline {\footnotesize Pivotal (nay Broadcom), 2014; Apache 2.0} & Framework Java/Kotlin trên Spring: tiêm phụ thuộc, cấu hình tự động, Spring Security, JPA & Trưởng thành nhất, mạnh về giao dịch và bảo mật doanh nghiệp & Khác ngôn ngữ với giao diện nên phải đồng bộ kiểu bằng tay; mã thủ tục nhiều; nhóm phải học thêm hệ sinh thái Java \\
+FastAPI \parencite{fastapi_docs} \newline {\footnotesize S.\ Ramírez, 2018; MIT} & Framework Python bất đồng bộ trên Starlette, kiểm dữ liệu bằng Pydantic, tự sinh đặc tả OpenAPI & Gọn, nhanh, dễ học; gần thư viện học máy & Không có sẵn cấu trúc mô-đun, phân quyền cho hệ nhiều vai trò; khác ngôn ngữ với giao diện. Được dùng cho dịch vụ AI, không cho máy chủ nghiệp vụ \\
+Laravel \newline {\footnotesize T.\ Otwell, 2011; MIT} & Framework PHP theo MVC, ORM Eloquent, hàng đợi, lập lịch có sẵn & Nhiều tính năng dựng sẵn, cộng đồng lớn & Khác ngôn ngữ; nhóm chưa dùng PHP \\
+\cmpchosen \textbf{Prisma} \parencite{prisma_docs} \newline {\footnotesize Prisma Data, 2020; Apache 2.0} & Lược đồ khai báo trong một tệp; sinh client có kiểu đầy đủ và tệp migration từ lược đồ & Một nguồn sự thật cho bảng và kiểu; truy vấn sai kiểu bị bắt khi biên dịch; migration tự sinh & Không diễn đạt được khóa dòng \texttt{FOR UPDATE}, phải viết SQL thô; truy vấn phức tạp kém linh hoạt hơn trình dựng truy vấn \\
+TypeORM \newline {\footnotesize Cộng đồng, 2016; MIT} & ORM theo decorator trên lớp thực thể, hỗ trợ Active Record và Data Mapper & Quen thuộc với người từ Java/C\#; tích hợp sẵn với NestJS & Kiểu của kết quả truy vấn lỏng hơn Prisma; nhịp phát triển chậm, nhiều lỗi tồn đọng \\
+Drizzle \newline {\footnotesize Drizzle Team, 2022; Apache 2.0} & Trình dựng truy vấn có kiểu, cú pháp sát SQL, lược đồ viết bằng TypeScript & Nhẹ, gần SQL, diễn đạt được truy vấn phức tạp & Còn mới, tài liệu và công cụ migration chưa ổn định bằng Prisma \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{3.00cm} L{3.90cm} L{3.85cm} L{3.80cm}}
+\caption{Hồ sơ công nghệ tầng lưu trữ dữ liệu}
+\label{tab:hoso-dulieu} \\
+\toprule
+\cmphead
+\cth{Công nghệ} & \cth{Kiến trúc, cơ chế chính} & \cth{Ưu điểm} & \cth{Nhược điểm} \\
+\midrule
+\endfirsthead
+\toprule
+\cmphead
+\cth{Công nghệ} & \cth{Kiến trúc, cơ chế chính} & \cth{Ưu điểm} & \cth{Nhược điểm} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cmpchosen \textbf{PostgreSQL} \parencite{postgresql17_docs} \newline {\footnotesize PostgreSQL Global Development Group, 1996 (gốc POSTGRES, Berkeley, 1986); PostgreSQL License} & Hệ quản trị quan hệ đa phiên bản (MVCC): người đọc không chặn người ghi; khóa dòng, ràng buộc, JSONB có chỉ mục GIN; mở rộng bằng extension & Giao dịch chặt cho tồn kho; một hệ gom được dữ liệu quan hệ, JSON và vector & Cần chỉnh cấu hình và dọn bảng (vacuum) khi tải ghi lớn; mở rộng ngang phức tạp hơn cơ sở dữ liệu NoSQL \\
+\cmpchosen \textbf{pgvector} \parencite{pgvector_repo} \newline {\footnotesize A.\ Kane, 2021; PostgreSQL License} \newline \emph{\footnotesize (đã thiết kế, chưa hiện thực)} & Extension thêm kiểu \texttt{vector}, phép đo cosine, tích vô hướng, khoảng cách Euclid và chỉ mục gần đúng HNSW, IVFFlat & Vector nằm cùng bảng sản phẩm, lọc và tìm trong một truy vấn; không cần cơ sở dữ liệu vector riêng & Chậm hơn hệ chuyên dụng khi hàng chục triệu vector; chỉ mục HNSW tốn bộ nhớ \\
+MySQL \newline {\footnotesize MySQL AB, 1995, nay Oracle; GPLv2 hoặc thương mại} & Hệ quản trị quan hệ, bộ máy lưu trữ InnoDB có giao dịch và khóa dòng & Phổ biến, nhanh với truy vấn đọc đơn giản & Kiểu JSON, ràng buộc và hệ extension kém hơn PostgreSQL; hỗ trợ vector hạn chế \\
+MongoDB \newline {\footnotesize MongoDB Inc., 2009; SSPL} & Cơ sở dữ liệu tài liệu (document), lược đồ linh hoạt, chia mảnh ngang có sẵn & Lưu nhật ký canh tác dạng tài liệu tự nhiên; mở rộng ngang dễ & Dữ liệu đơn, lô, tồn kho, hợp đồng là quan hệ chặt cần khóa ngoại; giao dịch nhiều tài liệu nặng hơn \\
+MinIO \newline {\footnotesize MinIO Inc., 2015; AGPLv3} \newline \emph{\footnotesize (đã thiết kế, chưa hiện thực)} & Kho đối tượng tương thích API S3, tự cài được & Ảnh và giấy tờ không làm phình cơ sở dữ liệu; đổi sang S3 thật chỉ cần đổi cấu hình & Thêm một thành phần phải vận hành và sao lưu \\
+Redis \newline {\footnotesize S.\ Sanfilippo, 2009; giấy phép đổi năm 2024, từ bản 8 thêm AGPLv3} \newline \emph{\footnotesize (đã thiết kế, chưa hiện thực)} & Kho khóa--giá trị trong bộ nhớ; hàng đợi, pub/sub, cache & Rất nhanh; làm hàng đợi bền và cache dùng chung giữa nhiều bản sao máy chủ & Chưa cần khi chạy một bản sao máy chủ; dữ liệu trong bộ nhớ cần cấu hình lưu bền \\
+\end{longtable}
+\endgroup
+
+\subsection*{F.2. Mô hình nhúng văn bản}
+
+Ưu và nhược điểm của các mô hình nhúng với nhu cầu của Farmery ở Bảng~\ref{tab:sosanh-nhung}. Bảng~\ref{tab:hoso-nhung} ghi hồ sơ kỹ thuật theo bài báo gốc và thẻ mô hình công bố; Bảng~\ref{tab:huanluyen-nhung} bổ sung phần quyết định chất lượng truy hồi: mô hình học từ dữ liệu nào, bằng cách nào, và phải dùng ra sao khi truy hồi. Kiến trúc và cách huấn luyện BGE-M3 được trình bày kỹ hơn ở Phụ lục~J.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.45cm} L{2.35cm} L{2.45cm} L{1.55cm} L{1.30cm} L{1.60cm} L{1.70cm}}
+\caption{Hồ sơ kỹ thuật các mô hình nhúng được đối sánh}
+\label{tab:hoso-nhung} \\
+\toprule
+\cmphead
+\cth{Mô hình} & \cth{Đơn vị phát triển, năm} & \cth{Kiến trúc} & \cth{Số tham số} & \cth{Số chiều vector} & \cth{Độ dài tối đa (token)} & \cth{Giấy phép, chi phí} \\
+\midrule
+\endfirsthead
+\toprule
+\cmphead
+\cth{Mô hình} & \cth{Đơn vị phát triển, năm} & \cth{Kiến trúc} & \cth{Số tham số} & \cth{Số chiều vector} & \cth{Độ dài tối đa (token)} & \cth{Giấy phép, chi phí} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cmpchosen BGE-M3 \parencite{chen2024bgem3, bgem3_card} & BAAI (Bắc Kinh), 2024 & Encoder Transformer 24 lớp, khởi tạo từ XLM-RoBERTa large, mở rộng vị trí tới 8192 & 568 triệu & 1024 & 8192 & MIT, miễn phí \\
+Multilingual-E5 large \parencite{wang2024me5, me5_card} & Microsoft, 2024 & Encoder Transformer 24 lớp, khởi tạo từ XLM-RoBERTa large & 560 triệu (bản small 118, base 278 triệu) & 1024 & 512 & MIT, miễn phí \\
+XLM-RoBERTa large \parencite{conneau2020xlmr} & Facebook AI (Meta), 2020 & Encoder Transformer 24 lớp, 16 đầu chú ý; từ vựng 250 nghìn token & 550 triệu & 1024 & 512 & MIT, miễn phí \\
+PhoBERT large \parencite{nguyen2020phobert} & VinAI Research, 2020 & Kiến trúc RoBERTa 24 lớp, huấn luyện trên 20~GB văn bản tiếng Việt đã tách từ & 370 triệu (bản base 135 triệu) & 1024 & 256 & MIT, miễn phí \\
+OpenAI text-embedding-3 \parencite{openai2024embeddings} & OpenAI, 2024 & Không công bố & Không công bố & 1536 (small), 3072 (large) & 8191 & Thương mại, 0,02 và 0,13 USD mỗi triệu token \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{2.45cm} L{4.10cm} L{4.30cm} L{3.70cm}}
+\caption{Dữ liệu, cách huấn luyện và cách dùng của các mô hình nhúng}
+\label{tab:huanluyen-nhung} \\
+\toprule
+\cmphead
+\cth{Mô hình} & \cth{Dữ liệu huấn luyện} & \cth{Cách huấn luyện} & \cth{Cách dùng khi truy hồi} \\
+\midrule
+\endfirsthead
+\toprule
+\cmphead
+\cth{Mô hình} & \cth{Dữ liệu huấn luyện} & \cth{Cách huấn luyện} & \cth{Cách dùng khi truy hồi} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cmpchosen \textbf{BGE-M3} & Khoảng 1,2 tỷ cặp văn bản không gán nhãn thuộc 194 ngôn ngữ; các tập hỏi đáp, truy hồi có nhãn; dữ liệu tổng hợp cho văn bản dài & Huấn luyện tiếp trên văn bản dài; học đối sánh trên cặp văn bản; tinh chỉnh có nhãn kèm tự chưng cất tri thức giữa ba kiểu biểu diễn & Vector của token \texttt{[CLS]} đã chuẩn hóa (dense); không cần tiền tố; có thêm điểm sparse và multi-vector nếu cần \\
+Multilingual-E5 & Khoảng 1 tỷ cặp văn bản đa ngôn ngữ thu từ web (Wikipedia, mC4, CC-News, diễn đàn hỏi đáp\ldots); các tập truy hồi có nhãn & Hai giai đoạn: học đối sánh có giám sát yếu trên cặp văn bản, rồi tinh chỉnh có nhãn & Trung bình vector các token; bắt buộc gắn \texttt{query:} cho câu tìm và \texttt{passage:} cho văn bản \\
+XLM-RoBERTa & Khoảng 2,5~TB văn bản CommonCrawl đã lọc (CC-100), 100 ngôn ngữ, có tiếng Việt & Chỉ đoán lại token bị che (masked language modeling) & Không dùng trực tiếp được; phải tinh chỉnh thành mô hình nhúng câu \\
+PhoBERT & Khoảng 20~GB văn bản tiếng Việt (Wikipedia và tin tức), đã tách từ bằng VnCoreNLP & Đoán token bị che theo cách của RoBERTa & Câu tìm phải tách từ bằng cùng công cụ; phải tinh chỉnh kiểu SBERT để có vector câu \\
+OpenAI text-embedding-3 & Không công bố & Không công bố; số chiều rút gọn được qua tham số của API & Gọi API cho mỗi câu tìm và mỗi lần nhúng lại sản phẩm \\
+\end{longtable}
+\endgroup
+
+\subsection*{F.3. Mô hình dự báo giá}
+
+Bảng~\ref{tab:hoso-dubao} ghi nguồn gốc, thư viện và độ phức tạp của các mô hình dự báo được xét ở Bảng~\ref{tab:sosanhdubao}. Số tham số tính theo cấu hình Farmery dùng; với chuỗi giá theo tháng chỉ vài trăm điểm, số tham số là yếu tố chính quyết định mô hình có khớp quá mức hay không.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{3.00cm} L{4.60cm} L{3.40cm} L{3.55cm}}
+\caption{Hồ sơ các mô hình dự báo giá}
+\label{tab:hoso-dubao} \\
+\toprule
+\cmphead
+\cth{Mô hình} & \cth{Cơ chế và độ phức tạp với cấu hình của Farmery} & \cth{Ưu điểm} & \cth{Nhược điểm} \\
+\midrule
+\endfirsthead
+\toprule
+\cmphead
+\cth{Mô hình} & \cth{Cơ chế và độ phức tạp với cấu hình của Farmery} & \cth{Ưu điểm} & \cth{Nhược điểm} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\cmpchosen \textbf{Seasonal naive} \newline {\footnotesize Mốc kinh điển \parencite{hyndman2021forecasting}; nhóm tự viết} & Lấy giá cùng tháng năm trước; không có tham số học & Không thể khớp quá mức; là thang của MASE & Không theo được xu hướng, thay đổi mức giá \\
+\cmpchosen \textbf{SARIMA} \newline {\footnotesize Box--Jenkins \parencite{box2015time}; statsmodels \parencite{seabold2010statsmodels}, BSD-3} & Bậc $(1,1,1)(0,1,1)_{12}$ trên log giá: 4 tham số ($\phi_1$, $\theta_1$, $\Theta_1$ và phương sai nhiễu), ước lượng hợp lý cực đại qua bộ lọc Kalman & Rất ít tham số nên ước lượng ổn trên chuỗi ngắn; hệ số giải thích được; khoảng dự báo theo lý thuyết & Tuyến tính; cấu trúc cố định nên phản ứng chậm khi mức giá gãy đột ngột \\
+\cmpchosen \textbf{Prophet} \newline {\footnotesize Meta \parencite{taylor2018prophet}; thư viện prophet, MIT} & Mặc định 25 điểm đổi xu hướng và mùa vụ năm bậc Fourier 10: khoảng 48 tham số (tốc độ tăng, độ lệch, 25 bước đổi xu hướng, 20 hệ số Fourier, độ lệch chuẩn nhiễu), ước lượng bằng Stan & Gần như không cần chỉnh; tách xu hướng và mùa vụ dễ trình bày & Số tham số lớn so với khoảng 150 điểm theo tháng nên dễ bám điểm đổi xu hướng giả \\
+\cmpchosen \textbf{LightGBM} \newline {\footnotesize Microsoft \parencite{ke2017lightgbm}; lightgbm, MIT} & Cây quyết định tăng cường theo gradient, mọc theo lá, chia đặc trưng thành biểu đồ tần suất. Mỗi mô hình 200 cây, tối đa 8 lá mỗi cây, tốc độ học 0,05, tối thiểu 5 mẫu mỗi lá; mỗi tầm dự báo ba mô hình (trung tâm, phân vị 10\% và 90\%) & Học quan hệ phi tuyến giữa giá trễ và tháng; huấn luyện nhanh trên CPU & Cần nhiều mẫu hơn hai mô hình thống kê; khoảng dự báo phải học riêng; khó giải thích từng dự báo \\
+Holt--Winters (ETS) \newline {\footnotesize Holt \parencite{holt2004exponential}, Winters \parencite{winters1960forecasting}} & Ba hệ số làm trơn cho mức, xu hướng, mùa vụ cùng trạng thái khởi đầu (mức, xu hướng, 12 hệ số mùa) & Đơn giản, nhanh, trực quan & Trùng vai trò với SARIMA nên không giữ cả hai \\
+LSTM, Transformer \newline {\footnotesize Hochreiter và Schmidhuber \parencite{hochreiter1997lstm}; Google \parencite{vaswani2017attention}} & Mạng nơ-ron học trực tiếp trên chuỗi; chỉ một lớp LSTM 32 đơn vị với một biến đầu vào đã có khoảng 4.400 trọng số & Mạnh khi có nhiều chuỗi dài, nhiều biến giải thích & Số trọng số vượt xa số điểm dữ liệu; khó giải thích; tốn tài nguyên huấn luyện \\
+\end{longtable}
+\endgroup
+
+Hai mô hình đối chứng dùng khi đánh giá ở Chương~\ref{chap:danhgia} là Multilingual-E5 cho mô hình nhúng (Bảng~\ref{tab:sosanh-nhung}) và LightGBM cho dự báo giá (Bảng~\ref{tab:sosanhdubao}).
