@@ -199,7 +199,7 @@ def thu_mua():
     a.e('d1', 'a4', 'đồng ý'); a.e('a4', 'a5'); a.e('a5', 'a6'); a.e('a6', 'd2')
     a.e('d2', 'x2', 'không', out='r', into='l')
     a.e('d2', 'a7', 'có'); a.e('a7', 'a8'); a.e('a8', 'a9'); a.e('a9', 'a10'); a.e('a10', 'e')
-    a.render('act-thu-mua', 'Nhà cung cấp từ chối hoặc quá hạn xác nhận thì đơn tự hủy; phần bị từ chối khi nghiệm thu ở lại dòng tồn của nhà cung cấp, kèm biên bản. Hiển thị giá dự báo khi lập đơn chỉ thiết kế.')
+    a.render('act-thu-mua', 'Nhà cung cấp từ chối hoặc quá hạn xác nhận thì đơn tự hủy; phần bị từ chối khi nghiệm thu ở lại dòng tồn của nhà cung cấp, kèm biên bản. Hiển thị giá dự báo khi lập đơn: chưa hiện thực.')
 
 
 def dat_hang():
@@ -234,7 +234,7 @@ def dat_hang():
     a.e('a7', 'x2')
     a.e('d3', 'm', 'có'); a.e('m', 'a8'); a.e('a8', 'f1')
     a.e('f1', 'a9'); a.e('f1', 'a10'); a.e('a10', 'e')
-    a.render('act-dat-hang', 'Không đủ tồn: báo hết hàng. COD chỉ khi đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng. Trả trước từ 2.000.000 đ: qua bước xác thực nâng trước khi thanh toán. Đơn xác nhận sau giờ chốt vào chuyến trung chuyển ngày kế tiếp. Kết nối VNPay thử nghiệm và IPN chỉ thiết kế.')
+    a.render('act-dat-hang', 'Không đủ tồn: báo hết hàng. COD chỉ khi đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng. Trả trước từ 2.000.000 đ: qua bước xác thực nâng trước khi thanh toán. Đơn xác nhận sau giờ chốt vào chuyến trung chuyển ngày kế tiếp. Kết nối VNPay thử nghiệm và IPN chưa hiện thực.')
 
 
 def giao_hang():
@@ -260,7 +260,7 @@ def giao_hang():
     a.e('d1', 'a8', 'từ chối', y=None)
     a.e('d1', 'a9', 'nhận', out='l', into='t')
     a.e('a8', 'x1'); a.e('a9', 't2'); a.e('t2', 'a10'); a.e('a10', 'e')
-    a.render('act-giao-hang', 'Khách từ chối vì hàng hỏng được hoàn 100% kể cả cước giao. Kết nối GHN (tạo vận đơn, nhận trạng thái qua webhook) chỉ thiết kế.')
+    a.render('act-giao-hang', 'Khách từ chối vì hàng hỏng được hoàn 100% kể cả cước giao. Kết nối GHN (tạo vận đơn, nhận trạng thái qua webhook) chưa hiện thực.')
 
 
 def doi_tra():
@@ -395,7 +395,7 @@ def danh_gia():
     a.e('a3', 'd2'); a.e('d2', 'a4', 'không'); a.e('a4', 'x1')
     a.e('d2', 'm', 'có', out='l', into='r')
     a.e('m', 'a5'); a.e('a5', 'e')
-    a.render('act-danh-gia', 'Chỉ người đã mua được đánh giá; đánh giá bị ẩn không tính vào điểm uy tín. Farmery phản hồi công khai dưới đánh giá: chỉ thiết kế.')
+    a.render('act-danh-gia', 'Chỉ người đã mua được đánh giá; đánh giá bị ẩn không tính vào điểm uy tín. Farmery phản hồi công khai dưới đánh giá: hướng phát triển.')
 
 
 def thu_hoi():

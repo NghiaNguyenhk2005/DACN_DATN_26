@@ -1,7 +1,7 @@
 // Lược đồ CSDL Farmery — 13 schema, trùng tên và ranh giới với 13 mô-đun (Ch.5, Bảng tab:module-io).
 // Khóa ngoại (ref) chỉ nối bảng trong cùng schema. Tham chiếu sang schema khác ghi trong note cột theo dạng
 // '→ schema.bảng', lưu bằng định danh, không tạo khóa ngoại vật lý (ràng buộc RB3).
-// Bảng/trường "(chỉ thiết kế)" có trong lược đồ nhưng bản hiện thực không dùng.
+// Bảng/trường ghi "đã thiết kế, chưa hiện thực", "hướng phát triển" hoặc "đã bỏ" có trong lược đồ nhưng bản hiện thực không dùng.
 // Nguồn sinh Phụ lục K và ERD: python tools/diagrams/gen_erd.py
 
 Project farmery {
@@ -63,13 +63,14 @@ Table identity.users {
   id bigint [pk, increment]
   full_name varchar [not null]
   email varchar [unique, note: 'Một trong email hoặc số điện thoại là bắt buộc (FR1.1); kênh nhận OTP (FR1.2), nên bản hiện thực bắt buộc email']
-  phone varchar [unique, note: 'Liên hệ, giao hàng; nhận OTP qua SMS chỉ thiết kế']
+  phone varchar [unique, note: 'Liên hệ, giao hàng; nhận OTP qua SMS: hướng phát triển']
   email_verified_at timestamp
   phone_verified_at timestamp
   password_hash varchar [note: 'Argon2id (NFR3.3); trống khi chỉ đăng nhập bằng mạng xã hội']
-  oauth_provider varchar [note: 'Google, Facebook (FR1.1, chỉ thiết kế)']
-  oauth_subject varchar [note: 'Định danh tài khoản mạng xã hội (chỉ thiết kế)']
+  oauth_provider varchar [note: 'Google, Facebook (FR1.1, hướng phát triển)']
+  oauth_subject varchar [note: 'Định danh tài khoản mạng xã hội (hướng phát triển)']
   totp_secret_enc varchar [note: 'Khóa xác thực hai lớp, mã hóa; bắt buộc với vai trò nội bộ (NFR3.6)']
+  totp_last_step bigint [note: 'Bước thời gian của mã TOTP dùng gần nhất, chống dùng lại mã']
   status identity.account_status [not null, default: 'pending']
   locked_until timestamp [note: 'Khóa tạm 30 phút sau 5 lần nhập sai OTP']
   created_at timestamp [not null, default: `now()`]
@@ -128,7 +129,7 @@ Table identity.businesses {
   verified_by bigint [ref: > identity.users.id]
   verified_at timestamp
 
-  Note: 'Hồ sơ doanh nghiệp mua sỉ — khách sỉ (FR1.3)'
+  Note: 'Hồ sơ doanh nghiệp mua sỉ — khách sỉ (FR1.3); đăng ký và duyệt: đã thiết kế, chưa hiện thực'
 }
 
 Table identity.ekyc_documents {
@@ -143,7 +144,7 @@ Table identity.ekyc_documents {
   reviewed_at timestamp
   rejection_reason text
 
-  Note: 'Giấy tờ eKYC của nhà cung cấp (FR1.4); không lưu số giấy tờ dạng rõ'
+  Note: 'Giấy tờ eKYC của nhà cung cấp (FR1.4); không lưu số giấy tờ dạng rõ; đã thiết kế, chưa hiện thực'
 }
 
 Table identity.consent_records {
@@ -154,7 +155,7 @@ Table identity.consent_records {
   accepted_at timestamp [not null, default: `now()`]
   ip_address varchar
 
-  Note: 'Mỗi lần đồng ý điều khoản và chính sách bảo mật; chỉ thêm, không sửa (FR1.6, NFR8.2)'
+  Note: 'Mỗi lần đồng ý điều khoản và chính sách bảo mật; chỉ thêm, không sửa (FR1.6, NFR8.2); đã thiết kế, chưa hiện thực'
 }
 
 Table identity.data_requests {
@@ -168,7 +169,7 @@ Table identity.data_requests {
   handled_by bigint [ref: > identity.users.id]
   completed_at timestamp
 
-  Note: 'Yêu cầu xem, tải về, sửa, xóa dữ liệu cá nhân (FR1.6)'
+  Note: 'Yêu cầu xem, tải về, sửa, xóa dữ liệu cá nhân (FR1.6); đã thiết kế, chưa hiện thực'
 }
 
 
@@ -178,9 +179,9 @@ Table identity.data_requests {
 
 Enum notification.channel {
   in_app
-  push [note: 'Chỉ thiết kế']
+  push [note: 'Hướng phát triển']
   email
-  sms [note: 'Chỉ thiết kế']
+  sms [note: 'Hướng phát triển']
 }
 
 Table notification.notifications {
@@ -204,7 +205,7 @@ Table notification.deliveries {
   attempts int [not null, default: 0]
   sent_at timestamp
 
-  Note: 'Mỗi lần gửi qua email (FR11.1); kênh đẩy, SMS: hướng phát triển'
+  Note: 'Mỗi lần gửi qua kênh ngoài giao diện (FR11.1); email theo trạng thái, kênh đẩy, SMS: hướng phát triển'
 }
 
 Table notification.preferences {
@@ -393,7 +394,7 @@ Table catalog.products {
   created_at timestamp [not null, default: `now()`]
   updated_at timestamp
 
-  Note: 'Sản phẩm do nhà cung cấp đăng (FR4.1); đổi giá trên 20% thì chờ duyệt lại'
+  Note: 'Sản phẩm do nhà cung cấp đăng (FR4.1); duyệt lại khi đổi giá trên 20%: đã thiết kế, chưa hiện thực'
 }
 
 Table catalog.batches {
@@ -421,7 +422,7 @@ Table catalog.farming_logs {
   image_ids bigint[] [note: '→ media.media_files']
   published_at timestamp [note: 'Đã công khai thì không sửa trực tiếp (NFR9.1)']
   supersedes_id bigint [ref: > catalog.farming_logs.id, note: 'Bản đính chính trỏ về bản cũ']
-  entered_by bigint [not null, note: '→ identity.users | Khác chủ hồ sơ khi nhân viên hỗ trợ vùng nhập liệu thay nhà cung cấp']
+  entered_by bigint [not null, note: '→ identity.users | Khác chủ hồ sơ khi nhân viên hỗ trợ vùng nhập liệu thay nhà cung cấp (đã thiết kế, chưa hiện thực)']
   created_at timestamp [not null, default: `now()`]
 
   Note: 'Nhật ký canh tác theo lô (FR4.2)'
@@ -433,7 +434,7 @@ Table catalog.product_embeddings {
   model_version varchar [not null]
   updated_at timestamp [not null, default: `now()`]
 
-  Note: 'Ghi khi nhận sự kiện ProductEmbedded; dùng cho tìm kiếm ngữ nghĩa (FR12.3) và sản phẩm tương tự (FR12.1)'
+  Note: 'Vector mô tả sản phẩm cho tìm kiếm ngữ nghĩa (FR12.3) và sản phẩm tương tự (FR12.1); bản hiện thực giữ vector trong bộ nhớ, lưu bằng pgvector: đã thiết kế, chưa hiện thực'
 }
 
 
@@ -463,7 +464,7 @@ Enum inventory.movement_type {
   packing [note: 'Đóng gói một bước thành đơn vị bán lẻ']
   refund_offset [note: 'Bút toán hủy khi hoàn tiền không cần trả hàng; không đổi số tồn']
   recall_lock
-  stocktake_adjust [note: 'Chỉ thiết kế']
+  stocktake_adjust [note: 'Kiểm kê: đã bỏ khỏi phạm vi']
 }
 
 Enum inventory.reservation_status {
@@ -471,18 +472,25 @@ Enum inventory.reservation_status {
   consumed
   released
   expired
+  returned [note: 'Hàng đã trừ được hoàn về dòng tồn']
 }
 
 Table inventory.stock_holdings {
   id bigint [pk, increment]
   batch_id bigint [not null, note: '→ catalog.batches']
+  product_id bigint [not null, note: '→ catalog.products | Chụp từ lô khi mở dòng tồn']
+  listing_id bigint [not null, note: '→ retail.listings | Gom dòng tồn theo tin bán']
+  batch_code varchar [not null, note: 'Bản chụp mã lô']
+  product_name varchar [not null, note: 'Bản chụp tên sản phẩm']
+  harvest_date date [not null, note: 'Bản chụp ngày thu hoạch']
+  best_before date [not null, note: 'Bản chụp hạn dùng, dùng cho FEFO']
   owner_type inventory.owner_type [not null]
   owner_supplier_id bigint [note: '→ supplier.suppliers | Bắt buộc khi owner_type = supplier']
   location_type inventory.location_type [not null]
   warehouse_code varchar [note: 'Mã kho sơ chế khi hàng ở kho Farmery']
   sale_unit varchar [not null, note: 'kg, gói 500 g...']
-  qty_on_hand decimal(12,2) [not null, default: 0, note: 'Khóa dòng (SELECT … FOR UPDATE) khi giữ chỗ, trừ tồn (NFR1.2)']
-  qty_reserved decimal(12,2) [not null, default: 0, note: 'Ràng buộc 0 ≤ qty_reserved ≤ qty_on_hand']
+  qty_on_hand decimal(12,3) [not null, default: 0, note: 'Khóa dòng (SELECT … FOR UPDATE) khi giữ chỗ, trừ tồn (NFR1.2)']
+  qty_reserved decimal(12,3) [not null, default: 0, note: 'Ràng buộc 0 ≤ qty_reserved ≤ qty_on_hand']
   is_locked boolean [not null, default: false, note: 'Bị khóa do thu hồi lô']
   updated_at timestamp [not null, default: `now()`]
 
@@ -493,7 +501,7 @@ Table inventory.stock_movements {
   id bigint [pk, increment]
   holding_id bigint [not null, ref: > inventory.stock_holdings.id]
   movement_type inventory.movement_type [not null]
-  quantity decimal(12,2) [not null, note: 'Dương là tăng, âm là giảm']
+  quantity decimal(12,3) [not null, note: 'Dương là tăng, âm là giảm']
   counter_holding_id bigint [ref: > inventory.stock_holdings.id, note: 'Dòng đối ứng khi đổi chủ, đóng gói']
   source_type varchar [not null, note: 'retail_order, wholesale_order, goods_receipt, return_request, recall...']
   source_id bigint [not null]
@@ -509,7 +517,7 @@ Table inventory.reservations {
   holding_id bigint [not null, ref: > inventory.stock_holdings.id]
   source_type varchar [not null, note: 'retail_order, contract, procurement_order']
   source_id bigint [not null]
-  quantity decimal(12,2) [not null]
+  quantity decimal(12,3) [not null]
   status inventory.reservation_status [not null, default: 'active']
   expires_at timestamp [note: '15 phút với đơn lẻ chờ thanh toán']
   created_at timestamp [not null, default: `now()`]
@@ -528,7 +536,7 @@ Table inventory.packing_runs {
   packed_by bigint [not null, note: '→ identity.users']
   packed_at timestamp [not null, default: `now()`]
 
-  Note: 'Đóng gói một bước (FR13.4); sinh hai dòng packing trong sổ nhập xuất'
+  Note: 'Đóng gói một bước (FR13.4); sinh hai dòng packing trong sổ nhập xuất; đã thiết kế, chưa hiện thực'
 }
 
 Table inventory.batch_recalls {
@@ -633,7 +641,7 @@ Table procurement.price_forecasts {
     (category_id, region, week_start, model_name) [unique]
   }
 
-  Note: 'Kết quả dự báo giá để hiển thị ở màn hình lập đơn thu mua; bản hiện thực chạy dự báo offline, không ghi bảng này (FR12.2, chỉ thiết kế)'
+  Note: 'Kết quả dự báo giá để hiển thị ở màn hình lập đơn thu mua; bản hiện thực chạy dự báo offline, không ghi bảng này (FR12.2, đã thiết kế, chưa hiện thực)'
 }
 
 
@@ -695,7 +703,7 @@ Table retail.vouchers {
   starts_at timestamp [not null]
   expires_at timestamp [not null]
 
-  Note: 'Mã giảm giá của gian hàng bán lẻ (FR5.3)'
+  Note: 'Mã giảm giá của gian hàng bán lẻ (FR5.3); hướng phát triển'
 }
 
 Table retail.carts {
@@ -756,7 +764,7 @@ Table retail.order_status_events {
   id bigint [pk, increment]
   order_id bigint [not null, ref: > retail.orders.id]
   to_status retail.order_status [not null]
-  source varchar [not null, note: 'system, staff, payment_webhook (kết quả từ bản giả lập cổng thanh toán); carrier_webhook chỉ thiết kế']
+  source varchar [not null, note: 'system, staff, payment_webhook (kết quả từ bản giả lập cổng thanh toán); carrier_webhook: đã thiết kế, chưa hiện thực']
   actor_user_id bigint [note: '→ identity.users']
   note text
   occurred_at timestamp [not null, default: `now()`]
@@ -776,7 +784,7 @@ Table retail.restock_subscriptions {
     (user_id, product_id, kind) [unique]
   }
 
-  Note: 'Đăng ký báo có hàng trở lại, báo vào mùa (FR5.7, chỉ thiết kế)'
+  Note: 'Đăng ký báo có hàng trở lại, báo vào mùa (FR5.7, hướng phát triển)'
 }
 
 
@@ -854,8 +862,8 @@ Table wholesale.contracts {
   agreed_qty decimal(12,2) [not null]
   agreed_unit_price decimal(14,2) [not null, note: 'Áp khung giá sỉ khi đạt MOQ (FR6.4)']
   total_amount decimal(14,2) [not null]
-  delivery_date date [not null, note: 'Giao một đợt; giao nhiều đợt chỉ thiết kế (FR6.5)']
-  current_version int [not null, default: 1, note: 'Luôn là 1 ở bản hiện thực; nhiều phiên bản chỉ thiết kế']
+  delivery_date date [not null, note: 'Giao một đợt; giao nhiều đợt đã bỏ khỏi phạm vi (FR6.5)']
+  current_version int [not null, default: 1, note: 'Luôn là 1 ở bản hiện thực; nhiều phiên bản đã bỏ khỏi phạm vi']
   status wholesale.contract_status [not null, default: 'draft']
   concluded_at timestamp [note: 'Khi cả hai bên đã xác nhận cùng một phiên bản']
 
@@ -890,7 +898,7 @@ Table wholesale.contract_confirmations {
     (contract_id, party) [pk]
   }
 
-  Note: 'Xác nhận giao kết bằng mã dùng một lần; ký số chỉ thiết kế'
+  Note: 'Xác nhận giao kết bằng mã dùng một lần; ký số: hướng phát triển'
 }
 
 Table wholesale.wholesale_orders {
@@ -921,6 +929,7 @@ Enum payment.payment_status {
   pending
   succeeded
   failed
+  expired [note: 'Quá hạn giữ chỗ chưa thanh toán']
   cancelled
   refunded
   partially_refunded
@@ -936,13 +945,17 @@ Table payment.payments {
   source_type varchar [not null, note: 'retail_order hoặc wholesale_order']
   source_id bigint [not null, note: '→ retail.orders | Hoặc wholesale.wholesale_orders, tùy source_type']
   method payment.payment_method [not null]
-  gateway varchar [note: 'mock ở bản hiện thực; vnpay, payos chỉ thiết kế; trống với COD']
+  gateway varchar [note: 'mock ở bản hiện thực; vnpay: đã thiết kế, chưa hiện thực; payos: hướng phát triển; trống với COD']
   amount decimal(14,2) [not null]
   status payment.payment_status [not null, default: 'pending']
   gateway_txn_ref varchar [unique, note: 'Mã đối soát; kết quả gửi lặp chỉ xử lý một lần']
   paid_at timestamp
-  escrow_status varchar [note: 'Ký quỹ trung gian cho đơn sỉ lớn (FR7.3, chỉ thiết kế)']
+  escrow_status varchar [note: 'Ký quỹ trung gian cho đơn sỉ lớn (FR7.3, đã bỏ khỏi phạm vi); cột không dùng']
   created_at timestamp [not null, default: `now()`]
+
+  indexes {
+    (source_type, source_id) [unique, note: 'Mỗi đơn một giao dịch thanh toán']
+  }
 
   Note: 'Farmery chỉ ghi trạng thái, tiền đi qua cổng thanh toán (NFR3.4); phát PaymentSucceeded'
 }
@@ -954,7 +967,7 @@ Table payment.refunds {
   amount decimal(14,2) [not null]
   status payment.payment_status [not null, default: 'pending']
   gateway_refund_ref varchar
-  requested_by bigint [not null, note: '→ identity.users']
+  requested_by bigint [note: '→ identity.users | Trống khi hệ thống tự hoàn, như khách hủy đơn đã trả']
   completed_at timestamp [note: 'Cam kết trong 7 ngày làm việc từ khi có quyết định']
 
   Note: 'Hoàn tiền qua cổng theo quyết định xử lý khiếu nại (FR7.1); phát Refunded'
@@ -972,7 +985,7 @@ Table payment.invoices {
   total decimal(14,2) [not null]
   lookup_code varchar [not null, unique, note: 'Mã tra cứu']
   pdf_file_id bigint [note: '→ media.media_files']
-  provider varchar [not null, default: 'mock', note: 'mock ở bản hiện thực; VNPT, Viettel, MISA chỉ thiết kế']
+  provider varchar [not null, default: 'mock', note: 'mock ở bản hiện thực; VNPT, Viettel, MISA: hướng phát triển']
   issued_at timestamp [not null, default: `now()`]
 
   Note: 'Hóa đơn điện tử (FR7.2), phát hành khi đơn lẻ hoàn tất'
@@ -985,8 +998,8 @@ Table payment.commission_settlements {
   gross_amount decimal(14,2) [not null]
   commission_rate decimal(5,4) [not null, note: 'Theo biểu phí công bố']
   commission_amount decimal(14,2) [not null]
-  withholding_rate decimal(5,4) [note: 'Khấu trừ thuế thay hộ kinh doanh (FR7.4, chỉ thiết kế)']
-  withholding_amount decimal(14,2) [note: 'Chỉ thiết kế']
+  withholding_rate decimal(5,4) [note: 'Khấu trừ thuế thay hộ kinh doanh (FR7.4, đã bỏ khỏi phạm vi)']
+  withholding_amount decimal(14,2) [note: 'Đã bỏ khỏi phạm vi']
   service_invoice_id bigint [ref: > payment.invoices.id]
   settled_at timestamp
 
@@ -1002,12 +1015,12 @@ Table payment.supplier_payouts {
   bank_reference varchar
   paid_at timestamp
 
-  Note: 'Chi trả cho nhà cung cấp sau nghiệm thu thu mua, không chờ hàng bán được'
+  Note: 'Chi trả cho nhà cung cấp sau nghiệm thu thu mua, không chờ hàng bán được; đã thiết kế, chưa hiện thực'
 }
 
 
 // ==============================================================================
-// SAU BÁN — fulfillment (FR8; FR9.1 chỉ thiết kế)
+// SAU BÁN — fulfillment (FR8; FR9.1 hướng phát triển)
 // ==============================================================================
 
 Enum fulfillment.trip_status {
@@ -1078,8 +1091,8 @@ Table fulfillment.shipments {
   id bigint [pk, increment]
   order_id bigint [not null, unique, note: '→ retail.orders']
   trip_id bigint [ref: > fulfillment.transfer_trips.id]
-  carrier varchar [not null, default: 'internal', note: 'internal: nhân viên vận hành chuyển bước chặng cuối; ghn chỉ thiết kế']
-  carrier_order_code varchar [unique, note: 'Mã vận đơn của 3PL (chỉ thiết kế)']
+  carrier varchar [not null, default: 'internal', note: 'internal: nhân viên vận hành chuyển bước chặng cuối; ghn: đã thiết kế, chưa hiện thực']
+  carrier_order_code varchar [unique, note: 'Mã vận đơn của 3PL (đã thiết kế, chưa hiện thực)']
   carrier_fee decimal(14,2) [not null]
   middle_leg_fee decimal(14,2) [not null, note: 'Phần bù chặng giữa chia theo đơn (FR8.2)']
   slot_start timestamp [not null]
@@ -1094,12 +1107,12 @@ Table fulfillment.shipment_events {
   id bigint [pk, increment]
   shipment_id bigint [not null, ref: > fulfillment.shipments.id]
   status fulfillment.shipment_status [not null]
-  carrier_event_id varchar [unique, note: 'Chống xử lý lặp webhook (chỉ thiết kế)']
+  carrier_event_id varchar [unique, note: 'Chống xử lý lặp webhook (đã thiết kế, chưa hiện thực)']
   payload jsonb
   occurred_at timestamp [not null]
   received_at timestamp [not null, default: `now()`]
 
-  Note: 'Lịch sử trạng thái chặng cuối do nhân viên vận hành chuyển bước; 3PL đẩy về qua webhook chỉ thiết kế'
+  Note: 'Lịch sử trạng thái chặng cuối do nhân viên vận hành chuyển bước; 3PL đẩy về qua webhook: đã thiết kế, chưa hiện thực'
 }
 
 Table fulfillment.return_requests {
@@ -1136,7 +1149,7 @@ Table fulfillment.messages {
   sent_at timestamp [not null, default: `now()`]
   read_at timestamp
 
-  Note: 'Trao đổi bất đồng bộ gắn với đơn hoặc yêu cầu đổi trả; không có nhắn tin tự do (FR9.1, chỉ thiết kế)'
+  Note: 'Trao đổi bất đồng bộ gắn với đơn hoặc yêu cầu đổi trả; không có nhắn tin tự do (FR9.1, hướng phát triển)'
 }
 
 
@@ -1174,7 +1187,7 @@ Table engagement.review_replies {
   content text [not null]
   created_at timestamp [not null, default: `now()`]
 
-  Note: 'Farmery phản hồi công khai một lần dưới mỗi đánh giá (FR5.5, chỉ thiết kế)'
+  Note: 'Farmery phản hồi công khai một lần dưới mỗi đánh giá (FR5.5, hướng phát triển)'
 }
 
 Table engagement.supplier_reputation {
@@ -1183,7 +1196,7 @@ Table engagement.supplier_reputation {
   valid_review_count int [not null]
   computed_at timestamp [not null, default: `now()`]
 
-  Note: 'Điểm uy tín tính lại sau mỗi đánh giá hợp lệ; từ 80 được hậu kiểm nhanh'
+  Note: 'Điểm uy tín tính lại sau mỗi đánh giá hợp lệ; từ 80 được hậu kiểm nhanh; đã thiết kế, chưa hiện thực'
 }
 
 Table engagement.wishlist_items {
@@ -1195,7 +1208,7 @@ Table engagement.wishlist_items {
     (user_id, product_id) [pk]
   }
 
-  Note: 'Danh sách yêu thích (FR9.2, chỉ thiết kế)'
+  Note: 'Danh sách yêu thích (FR9.2, hướng phát triển)'
 }
 
 
@@ -1234,7 +1247,7 @@ Table operations.platform_settings {
   updated_by bigint [not null, note: '→ identity.users | Quản trị viên hệ thống']
   updated_at timestamp [not null, default: `now()`]
 
-  Note: 'Cấu hình nền tảng (FR10.6); mọi lần đổi ghi vào staff_audit_logs'
+  Note: 'Cấu hình nền tảng (FR10.6); ghi mỗi lần đổi vào staff_audit_logs: đã thiết kế, chưa hiện thực'
 }
 
 Table operations.review_tasks {
@@ -1264,7 +1277,7 @@ Table operations.violation_records {
   decided_by bigint [not null, note: '→ identity.users']
   created_at timestamp [not null, default: `now()`]
 
-  Note: 'Hồ sơ vi phạm và chế tài phân cấp (FR10.2)'
+  Note: 'Hồ sơ vi phạm và chế tài phân cấp (FR10.2); đã thiết kế, chưa hiện thực'
 }
 
 Table operations.threshold_alerts {
@@ -1278,7 +1291,7 @@ Table operations.threshold_alerts {
   acknowledged_by bigint [note: '→ identity.users']
   created_at timestamp [not null, default: `now()`]
 
-  Note: 'Cảnh báo do luật ngưỡng sinh ra; giám sát bất thường không dùng học máy'
+  Note: 'Cảnh báo do luật ngưỡng sinh ra; giám sát bất thường không dùng học máy; luật giám sát vi phạm (FR10.2) và bảng giám sát (FR10.5): đã thiết kế, chưa hiện thực'
 }
 
 Table operations.staff_audit_logs {
@@ -1296,7 +1309,7 @@ Table operations.staff_audit_logs {
   ip_address varchar
   created_at timestamp [not null, default: `now()`]
 
-  Note: 'Nhật ký thao tác nội bộ; chỉ thêm, không sửa (FR10.7, NFR9.1)'
+  Note: 'Nhật ký thao tác nội bộ; chỉ thêm, không sửa (FR10.7, NFR9.1); đã thiết kế, chưa hiện thực'
 }
 
 

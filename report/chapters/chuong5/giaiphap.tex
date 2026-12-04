@@ -20,19 +20,19 @@ Mỗi hạng mục được chọn bằng cách nêu các phương án ứng vi�
 \endhead
 \bottomrule
 \endfoot
-Ứng dụng mua hàng & Next.js, PWA & Trang truy xuất và trang sản phẩm mở công khai qua QR, cần SSR và lập chỉ mục; service worker giữ trang đã xem và trang báo mất mạng, hàng đợi ngoại tuyến \emph{(chỉ thiết kế)} (NFR7.3). Loại Vue/Nuxt, Angular \\
+Ứng dụng mua hàng & Next.js, PWA & Trang truy xuất và trang sản phẩm mở công khai qua QR, cần SSR và lập chỉ mục; service worker giữ trang đã xem và trang báo mất mạng \emph{(hiện thực tối giản)}, hàng đợi ngoại tuyến \emph{(hướng phát triển)} (NFR7.3). Loại Vue/Nuxt, Angular \\
 Ứng dụng nội bộ & React, Vite, Refine & Chủ yếu danh sách, biểu mẫu, hàng đợi theo vai trò, không cần SSR; tách khỏi Next.js để mã màn hình quyền cao không nằm trong gói tải xuống của khách. Loại React-Admin \\
 Kho mã & Monorepo pnpm, Turborepo & Chia sẻ kiểu dữ liệu sinh từ API, chỉ dựng lại phần bị ảnh hưởng. Loại tách nhiều kho (đồng bộ kiểu bằng tay), Nx (cấu hình nặng) \\
 Framework máy chủ & NestJS (Node.js, TypeScript) & Chung ngôn ngữ với giao diện; mô-đun và guard phù hợp phân quyền nhiều vai trò (NFR3.6). Loại Spring Boot, Django/FastAPI, Laravel \\
 Truy cập dữ liệu & Prisma & Lược đồ khai báo một nơi, sinh kiểu và migration; riêng giữ chỗ và trừ tồn viết SQL thô \texttt{SELECT \ldots{} FOR UPDATE} trong giao dịch, gom ở một lớp. Loại TypeORM, Drizzle \\
-Cơ sở dữ liệu & PostgreSQL & Giao dịch có khóa dòng để chống bán vượt (NFR4.1) và JSON có chỉ mục cho nhật ký canh tác. Lưu vector ngay trong PostgreSQL bằng pgvector để khỏi cần cơ sở dữ liệu vector riêng \emph{(chỉ thiết kế)}. Loại MySQL, MongoDB \\
-Tìm kiếm và lọc & Chỉ mục trong bộ nhớ máy chủ & Với vài chục tới vài trăm sản phẩm, khớp từ khóa và so vector ngay trong bộ nhớ đủ nhanh cho 100 người dùng đồng thời (NFR1.1) và các bộ lọc FR4.5, không cần search engine riêng. Chuyển sang full-text và pgvector của PostgreSQL khi danh mục lớn hơn \emph{(chỉ thiết kế)} \\
-Lưu trữ tệp & MinIO (S3) & Không phình cơ sở dữ liệu, không cản nhân bản ngang (NFR2.2) \\
-Sự kiện và cache & Bus sự kiện trong tiến trình; Redis \emph{(chỉ thiết kế)} & Bản hiện thực phát và nhận sự kiện ngay trong máy chủ, bên nhận chỉ xử lý mỗi sự kiện một lần; Redis làm hàng đợi bền và cache đọc nhiều khi cần chạy nhiều bản sao máy chủ. Không cần message broker riêng \\
-Thanh toán & VNPay (thử nghiệm) & Gom nhiều phương thức sau một lần tích hợp, có môi trường thử nghiệm; PayOS cho VietQR. Hiện thực bản giả lập cùng giao diện; kết nối thật \emph{(chỉ thiết kế)} \\
-Vận chuyển chặng cuối & GHN (thử nghiệm) & Có API vận đơn, webhook, môi trường thử nghiệm; kết nối GHN \emph{(chỉ thiết kế)}; bản hiện thực để nhân viên kho và nhân viên vận hành tự chuyển bước cả ba chặng \\
+Cơ sở dữ liệu & PostgreSQL & Giao dịch có khóa dòng để chống bán vượt (NFR4.1) và JSON có chỉ mục cho nhật ký canh tác. Lưu vector ngay trong PostgreSQL bằng pgvector để khỏi cần cơ sở dữ liệu vector riêng \emph{(đã thiết kế, chưa hiện thực)}. Loại MySQL, MongoDB \\
+Tìm kiếm và lọc & Chỉ mục trong bộ nhớ máy chủ & Với vài chục tới vài trăm sản phẩm, khớp từ khóa và so vector ngay trong bộ nhớ đủ nhanh cho 100 người dùng đồng thời (NFR1.1) và các bộ lọc FR4.5, không cần search engine riêng. Chuyển sang full-text và pgvector của PostgreSQL khi danh mục lớn hơn \emph{(đã thiết kế, chưa hiện thực)} \\
+Lưu trữ tệp & MinIO (S3) \emph{(đã thiết kế, chưa hiện thực)} & Không phình cơ sở dữ liệu, không cản nhân bản ngang (NFR2.2). Hiện máy chủ lưu siêu dữ liệu tệp và cấp đường dẫn tải lên dạng S3, chưa nối kho tệp thật \\
+Sự kiện và cache & Bus sự kiện trong tiến trình; Redis \emph{(đã thiết kế, chưa hiện thực)} & Bản hiện thực phát và nhận sự kiện ngay trong máy chủ, bên nhận chỉ xử lý mỗi sự kiện một lần; Redis làm hàng đợi bền và cache đọc nhiều khi cần chạy nhiều bản sao máy chủ. Không cần message broker riêng \\
+Thanh toán & VNPay (thử nghiệm) & Gom nhiều phương thức sau một lần tích hợp, có môi trường thử nghiệm; PayOS cho VietQR. Hiện thực bản giả lập cùng giao diện; kết nối thật \emph{(đã thiết kế, chưa hiện thực)} \\
+Vận chuyển chặng cuối & GHN (thử nghiệm) & Có API vận đơn, webhook, môi trường thử nghiệm; kết nối GHN \emph{(đã thiết kế, chưa hiện thực)}; bản hiện thực để nhân viên kho và nhân viên vận hành tự chuyển bước cả ba chặng \\
 Hóa đơn điện tử & Lớp tích hợp, bản giả lập & Cùng giao diện với nhà cung cấp thật (VNPT, Viettel, MISA); kết nối thật cần hợp đồng và chứng thư số nên là \emph{(hướng phát triển)} \\
-Thông báo & Thông báo web, email SMTP & Web Push theo chuẩn W3C \emph{(hướng phát triển)}, SMS \emph{(hướng phát triển)}; trang đơn tự hỏi lại trạng thái theo chu kỳ ngắn \\
+Thông báo & Thông báo web, email SMTP & Thông báo trong web \emph{(hiện thực tối giản)}; email SMTP gửi mã OTP, email theo trạng thái đơn \emph{(hướng phát triển)}; Web Push theo chuẩn W3C, SMS \emph{(hướng phát triển)}; trang đơn tự hỏi lại trạng thái theo chu kỳ ngắn \\
 \end{longtable}
 \endgroup
 
@@ -78,7 +78,7 @@ Với tìm kiếm, nhóm chọn tìm kiếm lai vì hai nửa bù cho nhau. Tìm
 
 Với gợi ý sản phẩm, mô hình hybrid cho phép dựa vào đặc trưng nông sản (mùa vụ, vùng trồng, chứng nhận) khi chưa có lịch sử tương tác (NC4). Phần đã hiện thực là ``sản phẩm tương tự'' tính từ chính vector sản phẩm của tìm kiếm, đo bằng Precision@5; phần dựa trên hành vi để cá nhân hóa là \emph{hướng phát triển}.
 
-Với dự báo giá, thay vì chọn trước một mô hình, hệ thống chạy song song bốn mô hình đại diện bốn cách tiếp cận (mục~\ref{subsec:mohinhdubao}) rồi chọn theo kết quả kiểm tra ngược cho từng mặt hàng; Bảng~\ref{tab:sosanhdubao} đối chiếu các phương án. Giám sát bất thường dùng luật ngưỡng do quản trị viên cấu hình, lý do nêu ở Chương~\ref{chap:coso}.
+Với dự báo giá, thay vì chọn trước một mô hình, hệ thống chạy song song bốn mô hình đại diện bốn cách tiếp cận (mục~\ref{subsec:mohinhdubao}) rồi chọn theo kết quả kiểm tra ngược cho từng mặt hàng; Bảng~\ref{tab:sosanhdubao} đối chiếu các phương án. Giám sát bất thường được thiết kế bằng luật ngưỡng do quản trị viên cấu hình (đã thiết kế, chưa hiện thực; Bảng~\ref{tab:giamsat-o}), lý do nêu ở Chương~\ref{chap:coso}.
 
 \begingroup
 \tblsetup\tblzebra

@@ -220,7 +220,7 @@ def draw_cell(s, c, x, y, bw):
     name = c['name']
     sc, short = name.split('.')
     fill, stroke = BLOCK[SCHEMA_BLOCK[sc]]
-    design = bool(re.search(r'(chỉ thiết kế|hướng phát triển)\)$', TABLES[name]['note']))
+    design = bool(re.search(r'(chỉ thiết kế|chưa hiện thực|hướng phát triển)\)$', TABLES[name]['note']))
     s.rect(x, y, bw, c['h'], fill='#f6f7f6' if design else '#ffffff', stroke='#8a948f' if design else stroke,
            sw=2.2, rx=8, dash='8 6' if design else None)
     s.text(x + 12, y + 27, short, FS_NAME, 800, '#7d8882' if design else INK, 'start', mono=True)
@@ -646,7 +646,7 @@ def legend():
         return ('<svg width="54" height="24" viewBox="0 0 54 24"><line x1="0" y1="12" x2="52" y2="12" stroke="%s" '
                 'stroke-width="2.4"/>%s</svg>' % (col, sym_svg((52, 12), (-1, 0), spec, col)))
     return ('<span><i class="sw" style="background:#fff;border-color:#1f8a4c"></i>Bảng (khung màu theo schema)</span>'
-            '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Bảng chỉ thiết kế</span>'
+            '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Bảng chưa hiện thực</span>'
             '<span><i class="ln"></i>Khóa ngoại cùng schema</span>'
             '<span><i class="ln" style="border-top:3px dashed #6b7872"></i>Tham chiếu định danh (RB3)</span>'
             '<span>%sĐúng một (FK bắt buộc)</span>'
@@ -775,8 +775,8 @@ def appendix():
              'ngoại vật lý, theo ràng buộc RB3 tại mục~\\ref{sec:kientruc}; tính nhất quán do mô-đun sở hữu bảng đích '
              'bảo đảm qua giao diện công khai và sự kiện.')
     L.append('\\end{itemize}')
-    L.append('Bảng ghi \\emph{chỉ thiết kế} có trong lược đồ để không phải đổi cấu trúc khi mở rộng, nhưng bản '
-             'hiện thực không ghi dữ liệu vào.')
+    L.append('Bảng có ghi chú \\emph{đã thiết kế, chưa hiện thực}, \\emph{hướng phát triển} hoặc \\emph{đã bỏ} có '
+             'trong lược đồ để không phải đổi cấu trúc khi mở rộng, nhưng bản hiện thực không ghi dữ liệu vào.')
     L.append('')
     for bname, schemas in BLOCKS:
         L.append('\\paragraph*{Khối %s}' % bname)
@@ -989,7 +989,7 @@ def eerd_legend():
     tot = mini('<line x1="2" y1="13" x2="44" y2="13" stroke="#44524b" stroke-width="7"/>'
                '<line x1="2" y1="13" x2="44" y2="13" stroke="#fff" stroke-width="2.6"/>')
     return ('<span>%sThực thể (màu theo khối)</span><span>%sThực thể yếu</span><span>%sThực thể ở hình khác</span>'
-            '<span>%sSẽ hoàn thiện (chỉ thiết kế dữ liệu)</span><span>%sQuan hệ</span><span>%sQuan hệ xác định</span>'
+            '<span>%sSẽ hoàn thiện (mới thiết kế dữ liệu)</span><span>%sQuan hệ</span><span>%sQuan hệ xác định</span>'
             '<span>%sTham gia toàn phần</span><span><b>d</b>/<b>o</b>: chuyên biệt hóa rời nhau/chồng lấn; '
             '<b>∪</b>: kiểu hợp</span><span><u>khóa</u>, khóa riêng phần gạch đứt, {thuộc tính đa trị}</span>'
             ) % (ent, weak, ref, dsg, dia, idia, tot)

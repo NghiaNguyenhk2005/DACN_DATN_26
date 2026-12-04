@@ -29,9 +29,9 @@ Hình~\ref{fig:act-thu-mua} là bước đứng trước kênh bán lẻ và là
 \subsection{Mô hình hóa tương tác}
 \label{sec:sddchitiet}
 
-Các tác nhân khớp với vai trò RBAC ở mục~\ref{sec:doituongnguoidung}: khách vãng lai (tìm kiếm, quét QR, xem sản phẩm, đăng ký), khách lẻ (\texttt{buyer\_retail}, luồng 1P), khách sỉ (\texttt{buyer\_wholesale}, luồng 3P), nhà cung cấp (\texttt{seller}), sáu vai trò nội bộ và ba hệ thống bên ngoài (cổng thanh toán, hóa đơn điện tử đều giả lập; kết nối đơn vị vận chuyển GHN \emph{chỉ thiết kế}). \emph{Khách vãng lai} và \emph{Nhân sự nội bộ} là hai tác nhân trừu tượng gom việc chung để sơ đồ gọn hơn; sáu vai trò nội bộ là các tập quyền độc lập, không kế thừa nhau (NFR3.1). Dịch vụ AI không phải tác nhân mà là thành phần bên trong hệ thống. Một use case phải do tác nhân bên ngoài khởi xướng để đạt mục tiêu của chính tác nhân đó; việc hệ thống tự làm (sinh QR khi lô được duyệt, sinh hợp đồng khi báo giá được chốt) là bước hoặc hậu điều kiện của use case.
+Các tác nhân khớp với vai trò RBAC ở mục~\ref{sec:doituongnguoidung}: khách vãng lai (tìm kiếm, quét QR, xem sản phẩm, đăng ký), khách lẻ (\texttt{buyer\_retail}, luồng 1P), khách sỉ (\texttt{buyer\_wholesale}, luồng 3P), nhà cung cấp (\texttt{seller}), sáu vai trò nội bộ và ba hệ thống bên ngoài (cổng thanh toán, hóa đơn điện tử đều giả lập; kết nối đơn vị vận chuyển GHN \emph{đã thiết kế, chưa hiện thực}). \emph{Khách vãng lai} và \emph{Nhân sự nội bộ} là hai tác nhân trừu tượng gom việc chung để sơ đồ gọn hơn; sáu vai trò nội bộ là các tập quyền độc lập, không kế thừa nhau (NFR3.1). Dịch vụ AI không phải tác nhân mà là thành phần bên trong hệ thống. Một use case phải do tác nhân bên ngoài khởi xướng để đạt mục tiêu của chính tác nhân đó; việc hệ thống tự làm (sinh QR khi lô được duyệt, sinh hợp đồng khi báo giá được chốt) là bước hoặc hậu điều kiện của use case.
 
-Hình~\ref{fig:usecase-overview} là sơ đồ tổng quan, nhóm theo năm gói ứng với năm khối mô-đun (Bảng~\ref{tab:module-io}): cột trái là use case của người dùng bên ngoài, cột phải của nhân sự nội bộ; use case của trục bán lẻ viền đậm, use case chỉ thiết kế vẽ xám nét đứt; mũi tên từ use case tới hệ thống bên ngoài mà nó gọi.
+Hình~\ref{fig:usecase-overview} là sơ đồ tổng quan, nhóm theo năm gói ứng với năm khối mô-đun (Bảng~\ref{tab:module-io}): cột trái là use case của người dùng bên ngoài, cột phải của nhân sự nội bộ; use case của trục bán lẻ viền đậm, use case chưa hiện thực vẽ xám nét đứt; mũi tên từ use case tới hệ thống bên ngoài mà nó gọi.
 
 \begin{figure}[!htbp]
 \centering
@@ -87,7 +87,7 @@ Ba use case được đặc tả, chọn để đủ các loại luồng: UC-B4 
 1. Khách chọn địa chỉ, khung giờ, cách thanh toán; hệ thống hiển thị tiền hàng, thuế, cước (FR5.2, FR8.2).\newline
 2. Khách xác nhận; hệ thống khóa dòng tồn của Farmery và giữ chỗ 15 phút, đơn ``Đã đặt''.\newline
 3. Đơn từ 2.000.000 đ: khách nhập mã xác thực nâng gửi qua email, hoặc mã TOTP nếu đã bật (FR7.5).\newline
-4. Hệ thống gọi cổng thanh toán; cổng xử lý và trả kết quả (bản hiện thực dùng cổng giả lập; kết nối VNPay và IPN \emph{chỉ thiết kế}).\newline
+4. Hệ thống gọi cổng thanh toán; cổng xử lý và trả kết quả (bản hiện thực dùng cổng giả lập; kết nối VNPay và IPN \emph{đã thiết kế, chưa hiện thực}).\newline
 5. Hệ thống chuyển đơn ``Đã thanh toán'', đổi giữ chỗ thành trừ tồn, đưa đơn vào hàng đóng gói, thông báo khách. \\
 \textbf{Ngoại lệ} & COD: chỉ khi đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng, bỏ qua bước 3--4, đơn xác nhận ngay. Mã xác thực nâng sai, hết hạn hoặc thuộc đơn khác: không thu tiền, khách xác thực lại. Không đủ tồn: báo khách bỏ sản phẩm hoặc giảm số lượng. Thanh toán thất bại hoặc quá 15 phút: hủy đơn, nhả giữ chỗ. Xác nhận sau giờ chốt: vào chuyến trung chuyển ngày kế tiếp. \\
 \textbf{Hậu điều kiện} & Đơn ``Đã thanh toán'' (hoặc COD đã xác nhận) và tồn đã trừ; hoặc đơn bị hủy và tồn trở về như trước khi đặt. \\
@@ -112,7 +112,7 @@ Ba use case được đặc tả, chọn để đủ các loại luồng: UC-B4 
 1. Khách chọn đơn, sản phẩm, lý do, đính kèm ảnh hoặc video.\newline
 2. Hệ thống kiểm tra thời hạn, tạo yêu cầu vào hàng đợi có hạn xử lý; khách nhận xác nhận trong 24 giờ.\newline
 3. Nhân viên vận hành xem minh chứng, yêu cầu bổ sung ngay trên yêu cầu nếu cần.\newline
-4. Trong 3 ngày làm việc, nhân viên quyết định hoàn tiền không cần trả hàng, đổi hàng hoặc từ chối kèm lý do; mỗi lần đổi trạng thái hệ thống email cho khách.\newline
+4. Trong 3 ngày làm việc, nhân viên quyết định hoàn tiền không cần trả hàng, đổi hàng hoặc từ chối kèm lý do; mỗi lần đổi trạng thái khách nhận thông báo trong web.\newline
 5. Nếu hoàn tiền: hệ thống ra lệnh hoàn qua cổng và ghi bút toán hủy vào sổ nhập xuất; tiền về trong 7 ngày làm việc. \\
 \textbf{Ngoại lệ} & Quá hạn hoặc hàng tươi trả vì đổi ý: không tạo yêu cầu, nêu chính sách. Giá trị vượt ngưỡng hoàn tiền không cần trả hàng: yêu cầu gửi trả, hàng về kho được ghi sổ trước khi hoàn. Lỗi của đơn vị vận chuyển: Farmery xử lý với khách trước, đòi lại sau. Quá hạn xử lý: tự nâng ưu tiên (FR10.3). \\
 \textbf{Hậu điều kiện} & Yêu cầu đóng với quyết định có lý do; nếu hoàn tiền thì giao dịch hoàn đã ghi ở cả cổng thanh toán và sổ nhập xuất. \\

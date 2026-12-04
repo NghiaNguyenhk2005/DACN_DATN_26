@@ -9,7 +9,7 @@ W = 1340
 INK = '#16241e'
 GREY = '#8a948f'
 LINE = '#44524b'
-D = '*'          # tiền tố đánh dấu trang chỉ thiết kế
+D = '*'          # tiền tố đánh dấu trang chưa hiện thực: đã thiết kế hoặc hướng phát triển
 
 SHOP = [
     ('Công khai', 'không cần đăng nhập', ('#e9edeb', '#4d5c55'), [
@@ -19,22 +19,22 @@ SHOP = [
         'Giỏ hàng', 'Thanh toán', 'Đơn hàng', 'Đổi trả, khiếu nại', 'Đánh giá',
         'Sổ địa chỉ', 'Cài đặt bảo mật (TOTP)']),
     ('Khách sỉ', 'sau đăng nhập', ('#eef4fb', '#1a5fa8'), [
-        'Hồ sơ doanh nghiệp, địa chỉ nhận', 'Yêu cầu báo giá', 'Hợp đồng', 'Đơn sỉ một đợt', 'Thanh toán',
-        'Khiếu nại']),
+        D + 'Hồ sơ doanh nghiệp', 'Địa chỉ nhận', 'Yêu cầu báo giá', 'Hợp đồng', 'Đơn sỉ một đợt', 'Thanh toán',
+        D + 'Khiếu nại']),
     ('Nhà cung cấp', 'sau đăng nhập', ('#eaf7ef', '#1f8a4c'), [
-        'Hồ sơ, xác minh, loại thuế', 'Chứng nhận', 'Xem lại bản nhập liệu thay', 'Sản phẩm và lô',
-        'Nhật ký canh tác', 'Tồn kho của tôi', 'Chào giá lô, đơn thu mua', 'Báo giá, hợp đồng sỉ', 'Đơn sỉ',
-        'Đối soát', 'Đánh giá, uy tín']),
+        'Hồ sơ nguồn gốc', 'Chứng nhận', 'Sản phẩm và lô', 'Nhật ký canh tác', 'Chào giá lô, đơn thu mua',
+        'Báo giá, hợp đồng sỉ', 'Đơn sỉ', 'Đối soát', D + 'Xác minh, loại thuế, xem nhập thay',
+        D + 'Tồn kho của tôi', D + 'Đánh giá, điểm uy tín']),
 ]
 STAFF = [
-    ('Hỗ trợ vùng', 'staff_support', ['Nhà cung cấp phụ trách', 'Nhập liệu thay nhà cung cấp']),
-    ('Kiểm duyệt', 'staff_moderation', ['Hàng đợi duyệt', 'Đánh giá nghi vấn', 'Vi phạm nội dung']),
-    ('Thu mua', 'staff_sourcing', ['Chào giá lô', 'Đơn thu mua', 'Định giá bán lẻ', D + 'Dự báo giá']),
-    ('Kho', 'staff_warehouse', ['Nghiệm thu', 'Tồn kho, sổ nhập xuất', 'Đóng gói, in tem', 'Chuyến trung chuyển']),
-    ('Vận hành', 'staff_operations', ['Chuyển bước giao hàng', D + 'Giám sát tồn kho, giao hàng', 'Khiếu nại, đổi trả, tranh chấp',
-                                      'Vi phạm từ đơn hàng', 'Thu hồi lô', 'Cảnh báo tìm kiếm']),
-    ('Quản trị', 'platform_owner', ['Tài khoản, vai trò', 'Danh mục', 'Cấu hình, biểu phí', 'Chính sách',
-                                    'Nhật ký thao tác', 'Từ điển tìm kiếm']),
+    ('Hỗ trợ vùng', 'staff_support', [D + 'Nhà cung cấp phụ trách', D + 'Nhập liệu thay nhà cung cấp']),
+    ('Kiểm duyệt', 'staff_moderation', ['Hàng đợi duyệt', D + 'Đánh giá nghi vấn', D + 'Vi phạm nội dung']),
+    ('Thu mua', 'staff_sourcing', [D + 'Chào giá lô', D + 'Đơn thu mua', 'Định giá bán lẻ', D + 'Dự báo giá']),
+    ('Kho', 'staff_warehouse', ['Nghiệm thu', 'Tồn kho, sổ nhập xuất', D + 'Đóng gói, in tem', 'Chuyến trung chuyển']),
+    ('Vận hành', 'staff_operations', ['Đơn hàng, chuyển bước', D + 'Bảng giám sát', 'Khiếu nại, đổi trả',
+                                      D + 'Vi phạm từ đơn hàng', 'Thu hồi lô', 'Cảnh báo tìm kiếm']),
+    ('Quản trị', 'platform_owner', ['Khóa tài khoản', D + 'Tạo tài khoản nội bộ', 'Danh mục',
+                                    'Cấu hình, biểu phí', 'Chính sách', D + 'Nhật ký thao tác', 'Từ điển tìm kiếm']),
 ]
 
 
@@ -120,7 +120,7 @@ s.h = int(bottom2 + 6)
 leg = ('<span><i class="sw" style="background:#1a5fa8;border-color:#0f3d6e"></i>Ứng dụng</span>'
        '<span><i class="sw" style="background:#eaf7ef;border-color:#1f8a4c;border-width:5px"></i>Cấp 1: khu vực, vai trò, hoặc nhóm trang dùng chung</span>'
        '<span><i class="sw" style="background:#fff;border-color:#1f8a4c"></i>Cấp 2: trang, nhóm trang</span>'
-       '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Chỉ thiết kế</span>')
+       '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Chưa hiện thực</span>')
 io.open(os.path.join(OUT, 'sitemap-tong-quan.html'), 'w', encoding='utf-8').write(page(
     '', '', s.svg(), leg,
     'Hai ứng dụng gọi chung một API. Đổi trả xử lý ngay trên yêu cầu, không có trang tin nhắn chung.'))

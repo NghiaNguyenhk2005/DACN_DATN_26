@@ -20,12 +20,12 @@ Farmery có ba tính năng AI: tìm kiếm ngữ nghĩa, gợi ý sản phẩm t
 \endhead
 \bottomrule
 \endfoot
-\textbf{Ai dùng, ở đâu} & Khách vãng lai, khách lẻ; ô tìm kiếm và trang kết quả của ứng dụng mua hàng & Khách vãng lai, khách lẻ; trang chi tiết sản phẩm & Nhân viên thu mua; màn hình lập đơn thu mua \emph{(chỉ thiết kế)} \\
+\textbf{Ai dùng, ở đâu} & Khách vãng lai, khách lẻ; ô tìm kiếm và trang kết quả của ứng dụng mua hàng & Khách vãng lai, khách lẻ; trang chi tiết sản phẩm & Nhân viên thu mua; màn hình lập đơn thu mua \emph{(đã thiết kế, chưa hiện thực)} \\
 \textbf{Vào $\rightarrow$ ra} & Câu tìm hoặc từ khóa (có thể không dấu, sai chính tả) $\rightarrow$ sản phẩm xếp theo điểm hợp nhất & Sản phẩm đang xem $\rightarrow$ tối đa 5 sản phẩm gần nghĩa nhất còn hàng & Mặt hàng và chuỗi giá theo tháng $\rightarrow$ giá dự báo kèm khoảng dự báo 80\% \\
 \textbf{Mô hình} & Khớp từ khóa theo từ (bỏ dấu, ưu tiên tên rồi danh mục rồi mô tả) cộng vector BGE-M3 và từ điển khái niệm, hợp nhất bằng reciprocal rank fusion (RRF) & Láng giềng gần nhất theo cosine trên vector BGE-M3; thiếu thì bù sản phẩm cùng danh mục & Chuỗi thời gian có mùa vụ (SARIMA, Prophet) và LightGBM, so với mốc seasonal naive \\
 \textbf{Dữ liệu} & Tên, danh mục, vùng trồng, chứng nhận, mô tả của sản phẩm đã duyệt; vector tính lại khi sản phẩm đổi & Vector dùng chung với tìm kiếm & Giá nhà sản xuất theo tháng của FAOSTAT cho bốn mặt hàng có chuỗi đủ dài; chạy offline theo lô \\
 \textbf{Chỉ số} & nDCG@k, Recall@k, Precision@k, HitRate@k, MRR so với chỉ tìm từ khóa; p95 dưới 1 giây & Precision@k trên tập gán nhãn tay & MAPE trên khúc test tách theo thời gian; MASE và độ phủ khoảng 80\% là chỉ số phụ \\
-\textbf{Mức hiện thực} & Hiện thực; tìm nhà cung cấp theo ngữ nghĩa là \emph{hướng phát triển} & Hiện thực; gợi ý cá nhân hóa theo hành vi là \emph{hướng phát triển} & Huấn luyện và đo offline; hiển thị cho nhân viên thu mua \emph{(chỉ thiết kế)} \\
+\textbf{Mức hiện thực} & Hiện thực; tìm nhà cung cấp theo ngữ nghĩa là \emph{hướng phát triển} & Hiện thực; gợi ý cá nhân hóa theo hành vi là \emph{hướng phát triển} & Huấn luyện và đo offline; hiển thị cho nhân viên thu mua \emph{(đã thiết kế, chưa hiện thực)} \\
 \end{longtable}
 \endgroup
 
@@ -36,7 +36,7 @@ Cả ba tính năng đi qua cùng năm bước (Hình~\ref{fig:ai-luong}). Bư�
 
 Bước \emph{vòng phản hồi} không chỉ đưa dữ liệu mới về bước thu thập. Mỗi loại tín hiệu cho biết lỗi nằm ở bước nào, nên được đưa về đúng bước đó (ba mũi tên phản hồi của mỗi tính năng trong Hình~\ref{fig:ai-luong}):
 \begin{itemize}
-    \item \textbf{Về bước thu thập:} câu tìm hoặc cặp sản phẩm mới được gán nhãn được bổ sung vào tập đánh giá; với dự báo giá, giá thu mua thực tế được nối vào chuỗi khi màn hình thu mua có dự báo \emph{(chỉ thiết kế)}.
+    \item \textbf{Về bước thu thập:} câu tìm hoặc cặp sản phẩm mới được gán nhãn được bổ sung vào tập đánh giá; với dự báo giá, giá thu mua thực tế được nối vào chuỗi khi màn hình thu mua có dự báo \emph{(đã thiết kế, chưa hiện thực)}.
     \item \textbf{Về bước tiền xử lý:} truy vấn lặp lại mà không có kết quả nghĩa là hệ thống thiếu khái niệm, nên từ điển được bổ sung (tự động, mục~\ref{subsec:ai-tudien}); gợi ý sản phẩm tương tự lệch nghĩa thì xem lại các trường được ghép vào văn bản nhúng; sai số dự báo tăng vọt thì kiểm tra lại điểm gãy và cách nối chuỗi.
     \item \textbf{Về bước tính và suy luận:} kết quả lệch so với nhãn hoặc trả quá ít kết quả thì chỉnh ngưỡng cosine và trọng số hợp nhất; sản phẩm tương tự thiếu hoặc thừa thì chỉnh ngưỡng và luật bù; MAPE trên khúc validation xấu đi thì chọn lại bậc mô hình, tham số hoặc mô hình.
 \end{itemize}

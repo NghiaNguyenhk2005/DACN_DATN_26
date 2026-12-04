@@ -40,7 +40,7 @@ mục~\ref{sec:yeucauphichucnang}.
 \textbf{FR8} & Giao hàng ba chặng, đổi trả, khiếu nại & Must & Medium & \textit{API Integration / E2E Test:} nhân viên chuyển trạng thái chặng cuối đúng thứ tự; chuyến trung chuyển gom đúng đơn trước giờ chốt; yêu cầu quá thời hạn bị chặn; hoàn tiền dưới ngưỡng ghi bút toán hủy. \\
 \textbf{FR9} & Trao đổi theo đơn, yêu thích \textit{(hướng phát triển)} & Should & High & Không kiểm thử trong đồ án vì cả nhóm để ở hướng phát triển. \\
 \textbf{FR10} & Vận hành và quản trị nền tảng & Must & High & \textit{Functional / Security Test:} kiểm duyệt viên duyệt và xử lý vi phạm (hạn chế tài khoản có hiệu lực sau 5 ngày); nhân viên vận hành xử lý khiếu nại, thu hồi lô; quản trị viên đổi cấu hình; mọi thao tác có trong nhật ký. \\
-\textbf{FR11} & Thông báo (web, email; đẩy, SMS \textit{hướng phát triển}) & Must & High & \textit{Integration Test:} mỗi lần đơn chuyển trạng thái có thông báo web và email. \\
+\textbf{FR11} & Thông báo trong web \textit{(hiện thực tối giản)}; email theo trạng thái, đẩy, SMS \textit{(hướng phát triển)} & Must & High & \textit{Integration Test:} mỗi lần đơn chuyển trạng thái có thông báo trong web. \\
 \textbf{FR12.1} & AI sản phẩm tương tự & Should & Medium & \textit{Offline Evaluation:} Precision@5 $\ge 0{,}6$ trên tối thiểu 50 sản phẩm gán nhãn tay. \\
 \textbf{FR12.2} & AI dự báo giá theo mùa vụ & Should & Challenging & \textit{Model Evaluation:} MAPE $< 20\%$ trên tập kiểm tra tách theo thời gian. \\
 \textbf{FR12.3} & AI tìm kiếm theo ngữ nghĩa & Should & Medium & \textit{Offline Evaluation:} nDCG@10 và Recall@10 trên bộ truy vấn gán nhãn tay, so với tìm kiếm từ khóa làm đường cơ sở. \\
@@ -73,7 +73,7 @@ Bảng~\ref{tab:nfr-matrix} tích hợp mức độ ưu tiên, tính khả thi v
 \textbf{NFR1.1} & Thời gian đáp ứng p95 $< 2$ giây; chịu 100 người dùng đồng thời & Must & High & \textit{Load / Stress Testing:} kịch bản k6 tìm kiếm và đặt hàng ở nhiều mức người dùng đồng thời; thống kê truy vấn của PostgreSQL chỉ ra truy vấn chậm. \\
 \textbf{NFR1.2} & Tỷ lệ bán vượt tồn kho (Oversell) = 0\% & Must & Medium & \textit{Concurrency Testing:} nhiều yêu cầu đặt hàng đồng thời trên cùng một dòng tồn có giới hạn; kiểm tra khóa bi quan (pessimistic lock). \\
 \textbf{NFR2.1} & Kiến trúc mở rộng vai trò không lỗi & Should & High & \textit{Regression Testing:} chạy lại bộ kiểm thử tự động khi gắn thêm mô-đun mới. \\
-\textbf{NFR2.2} & Mở rộng theo chiều ngang \textit{(chỉ thiết kế)} & Could & Medium & \textit{Design Review:} rà soát thiết kế, không đo trong đồ án. \\
+\textbf{NFR2.2} & Mở rộng theo chiều ngang \textit{(đã thiết kế, chưa hiện thực)} & Could & Medium & \textit{Design Review:} rà soát thiết kế, không đo trong đồ án. \\
 \textbf{NFR3.1} & Phân quyền RBAC tuyệt đối 100\% & Must & High & \textit{Security Audit Test:} script gọi các endpoint nhạy cảm bằng tài khoản không đủ quyền. \\
 \textbf{NFR3.2} & Mã hóa dữ liệu định danh (PII) & Must & High & \textit{Database Inspection:} rà soát các bảng chứa dữ liệu định danh. \\
 \textbf{NFR3.6} & Xác thực hai lớp cho nhân sự nội bộ & Must & Medium & \textit{Security / Manual Checklist:} đăng nhập tài khoản nội bộ có và không có bước TOTP. \\
@@ -81,8 +81,8 @@ Bảng~\ref{tab:nfr-matrix} tích hợp mức độ ưu tiên, tính khả thi v
 \textbf{NFR4.1} & Nhất quán giao dịch cơ sở dữ liệu & Must & High & \textit{ACID Concurrency Test:} Giả lập lỗi mạng giữa bước trừ tồn và sinh đơn $\rightarrow$ Rollback hoàn toàn. \\
 \textbf{NFR5.1} & Mã nguồn tách mô-đun theo nghiệp vụ & Must & High & \textit{Manual Checklist / Static Check:} mỗi mô-đun chỉ đọc ghi qua repository của mình, mô-đun khác gọi qua service; kiểm tra phụ thuộc chéo trong CI. \\
 \textbf{NFR5.2} & Tài liệu API theo OpenAPI & Must & High & \textit{Contract Check:} đối chiếu tệp hợp đồng OpenAPI với danh sách FR; CI kiểm phản hồi theo hợp đồng. \\
-\textbf{NFR6.1} & Khả dụng cho nông dân (TCR $\ge 80\%$) & Should & Medium & \textit{Usability Test (chỉ thiết kế):} buổi thử ba tác vụ theo bộ công cụ Phụ lục A, không tổ chức trong đồ án; kiểm tra tiếp cận bằng axe-core. \\
-\textbf{NFR7.3} & Ứng dụng web cài đặt được (PWA) & Must & Medium & \textit{Manual Checklist:} kiểm cài đặt và bản nháp khi mất mạng trên công cụ giả lập thiết bị của trình duyệt; kiểm trên điện thoại thật và đồng bộ ngoại tuyến chỉ thiết kế. \\
+\textbf{NFR6.1} & Khả dụng cho nông dân (TCR $\ge 80\%$) & Should & Medium & \textit{Usability Test (đã thiết kế, chưa hiện thực):} buổi thử ba tác vụ theo bộ công cụ Phụ lục A, không tổ chức trong đồ án; kiểm tra tiếp cận bằng axe-core. \\
+\textbf{NFR7.3} & Ứng dụng web cài đặt được (PWA) & Must & Medium & \textit{Manual Checklist:} kiểm cài đặt và bản nháp khi mất mạng trên công cụ giả lập thiết bị của trình duyệt; kiểm trên điện thoại thật đã bỏ; đồng bộ ngoại tuyến là hướng phát triển. \\
 \textbf{NFR8.1--8.5} & Tuân thủ pháp lý: thương mại điện tử, dữ liệu cá nhân, hóa đơn, thuế, lưu trữ & Must & Medium & \textit{Compliance Checklist:} đối chiếu từng nghĩa vụ ở Bảng~\ref{tab:phaply} với tính năng tương ứng; NFR8.3 kiểm trọn vẹn khi kết nối hóa đơn thật, NFR8.4 đã bỏ khỏi phạm vi. \\
 \textbf{NFR9.1} & Tính bất biến của nhật ký canh tác & Must & High & \textit{Audit Trail Verification:} Rà soát log CSDL không cho phép lệnh \texttt{UPDATE}, \texttt{DELETE} trực tiếp trên bản ghi nhật ký. \\
 \end{longtable}

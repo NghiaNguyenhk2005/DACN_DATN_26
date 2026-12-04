@@ -2,7 +2,7 @@
 \label{sec:csdl}
 
 \label{subsec:dacta-csdl}
-Cơ sở dữ liệu được thiết kế theo bốn bước: xác định yêu cầu dữ liệu, mô tả các thực thể theo miền, vẽ lược đồ thực thể -- liên kết mở rộng (EERD) cho từng miền, rồi ánh xạ EERD sang lược đồ quan hệ theo các quy tắc chuẩn \parencite{elmasri2016fundamentals}. Kết quả là một cơ sở dữ liệu PostgreSQL gồm 13 schema trùng tên và ranh giới với 13 mô-đun (Bảng~\ref{tab:module-io}), tổng 65 bảng, 565 cột, 48 khóa ngoại. Mỗi mô-đun sở hữu đúng một schema và tham chiếu sang schema khác bằng định danh, không tạo khóa ngoại xuyên schema (RB3, mục~\ref{sec:kientruc}). Mục này trình bày đầy đủ 19 bảng của trục bán lẻ; 46 bảng còn lại có mục đích, cột khóa và sơ đồ ERD theo schema ở Phụ lục~\ref{apdx:tudien}, lược đồ quan hệ của cả 65 bảng ở Phụ lục~\ref{apdx:quanhe}. Bảng cột trong mục này được một script kiểm khớp với tệp lược đồ của dự án; phụ lục từ điển dữ liệu và hình ERD sinh trực tiếp từ tệp đó, còn bố cục và tỷ số lực lượng của các hình EERD được đặt tay theo cùng tệp lược đồ.
+Cơ sở dữ liệu được thiết kế theo bốn bước: xác định yêu cầu dữ liệu, mô tả các thực thể theo miền, vẽ lược đồ thực thể -- liên kết mở rộng (EERD) cho từng miền, rồi ánh xạ EERD sang lược đồ quan hệ theo các quy tắc chuẩn \parencite{elmasri2016fundamentals}. Kết quả là một cơ sở dữ liệu PostgreSQL gồm 13 schema trùng tên và ranh giới với 13 mô-đun (Bảng~\ref{tab:module-io}), tổng 65 bảng, 572 cột, 48 khóa ngoại. Mỗi mô-đun sở hữu đúng một schema và tham chiếu sang schema khác bằng định danh, không tạo khóa ngoại xuyên schema (RB3, mục~\ref{sec:kientruc}). Mục này trình bày đầy đủ 19 bảng của trục bán lẻ; 46 bảng còn lại có mục đích, cột khóa và sơ đồ ERD theo schema ở Phụ lục~\ref{apdx:tudien}, lược đồ quan hệ của cả 65 bảng ở Phụ lục~\ref{apdx:quanhe}. Bảng cột trong mục này được một script kiểm khớp với tệp lược đồ của dự án; phụ lục từ điển dữ liệu và hình ERD sinh trực tiếp từ tệp đó, còn bố cục và tỷ số lực lượng của các hình EERD được đặt tay theo cùng tệp lược đồ.
 
 \subsubsection{Yêu cầu dữ liệu}
 
@@ -29,21 +29,21 @@ Bảng~\ref{tab:csdl-mien} tóm tắt các thực thể chính theo miền, mỗ
 \endhead
 \bottomrule
 \endfoot
-Tài khoản (\texttt{identity}) & Tài khoản, vai trò, địa chỉ, hồ sơ doanh nghiệp mua sỉ, giấy tờ eKYC, mã OTP, lần đồng ý chính sách, yêu cầu về dữ liệu cá nhân & Một tài khoản nhiều vai trò; khóa TOTP và ảnh giấy tờ lưu dạng mã hóa hoặc riêng tư \\
+Tài khoản (\texttt{identity}) & Tài khoản, vai trò, địa chỉ, mã OTP; hồ sơ doanh nghiệp mua sỉ, giấy tờ eKYC, lần đồng ý chính sách, yêu cầu về dữ liệu cá nhân (đã thiết kế, chưa hiện thực) & Một tài khoản nhiều vai trò; khóa TOTP và ảnh giấy tờ lưu dạng mã hóa hoặc riêng tư \\
 Nhà cung cấp (\texttt{supplier}) & Hồ sơ nhà cung cấp, chứng nhận chất lượng, phân công nhân viên hỗ trợ vùng & Chứng nhận có hạn hiệu lực; bản đã duyệt chỉ đính chính bằng bản mới \\
 Danh mục và truy xuất (\texttt{catalog}) & Cây danh mục, sản phẩm, lô hàng kèm mã QR, nhật ký canh tác, vector sản phẩm & Lô là đơn vị truy xuất; nhật ký đã công khai không sửa trực tiếp \\
-Tồn kho (\texttt{inventory}) & Dòng tồn, bút toán nhập xuất, giữ chỗ, lượt đóng gói, thu hồi lô & Dòng tồn theo lô, chủ sở hữu và nơi chứa; mọi thay đổi số tồn có một bút toán \\
-Thu mua (\texttt{procurement}) & Chào giá, đơn thu mua, phiếu nghiệm thu, kết quả dự báo giá (chỉ thiết kế) & Phần nghiệm thu đạt chuyển sang dòng tồn của Farmery \\
-Đơn bán lẻ (\texttt{retail}) & Tin bán lẻ, giỏ hàng, đơn, dòng đơn, mốc trạng thái, mã giảm giá & Dòng đơn chụp tên và giá lúc mua; đơn trả trước có hạn giữ chỗ \\
+Tồn kho (\texttt{inventory}) & Dòng tồn, bút toán nhập xuất, giữ chỗ, thu hồi lô; lượt đóng gói (đã thiết kế, chưa hiện thực) & Dòng tồn theo lô, chủ sở hữu và nơi chứa; mọi thay đổi số tồn có một bút toán \\
+Thu mua (\texttt{procurement}) & Chào giá, đơn thu mua, phiếu nghiệm thu, kết quả dự báo giá (đã thiết kế, chưa hiện thực) & Phần nghiệm thu đạt chuyển sang dòng tồn của Farmery \\
+Đơn bán lẻ (\texttt{retail}) & Tin bán lẻ, giỏ hàng, đơn, dòng đơn, mốc trạng thái; mã giảm giá (hướng phát triển) & Dòng đơn chụp tên và giá lúc mua; đơn trả trước có hạn giữ chỗ \\
 Đơn sỉ (\texttt{wholesale}) & Bậc giá sỉ, yêu cầu báo giá, báo giá, hợp đồng (một phiên bản), xác nhận giao kết, đơn sỉ & Hợp đồng lưu mã băm văn bản; mỗi bên xác nhận bằng OTP \\
-Thanh toán (\texttt{payment}) & Giao dịch thanh toán, hoàn tiền, hóa đơn, đối soát hoa hồng, chi trả nhà cung cấp & Chỉ lưu trạng thái và mã đối soát, không lưu thông tin thẻ \\
-Giao hàng, sau bán (\texttt{fulfillment}, \texttt{engagement}) & Chuyến trung chuyển, vận đơn, sự kiện vận đơn, khiếu nại, đánh giá, điểm uy tín & Khiếu nại có hạn theo nhóm hàng; mỗi dòng đơn một đánh giá \\
-Vận hành, thông báo, tệp (\texttt{operations}, \texttt{notification}, \texttt{media}) & Cấu hình, hàng đợi duyệt, hồ sơ vi phạm, cảnh báo luật ngưỡng, nhật ký thao tác; thông báo; tệp & Cấu hình và nhật ký thao tác dùng chung cho mọi mô-đun \\
+Thanh toán (\texttt{payment}) & Giao dịch thanh toán, hoàn tiền, hóa đơn, đối soát hoa hồng; chi trả nhà cung cấp (đã thiết kế, chưa hiện thực) & Chỉ lưu trạng thái và mã đối soát, không lưu thông tin thẻ \\
+Giao hàng, sau bán (\texttt{fulfillment}, \texttt{engagement}) & Chuyến trung chuyển, vận đơn, sự kiện vận đơn, khiếu nại, đánh giá; điểm uy tín (đã thiết kế, chưa hiện thực) & Khiếu nại có hạn theo nhóm hàng; mỗi dòng đơn một đánh giá \\
+Vận hành, thông báo, tệp (\texttt{operations}, \texttt{notification}, \texttt{media}) & Cấu hình, hàng đợi duyệt; hồ sơ vi phạm, cảnh báo luật ngưỡng, nhật ký thao tác (đã thiết kế, chưa hiện thực); thông báo; tệp & Cấu hình và nhật ký thao tác dùng chung cho mọi mô-đun \\
 Tìm kiếm (\texttt{catalog}, sẽ hoàn thiện) & Nhật ký truy vấn ẩn danh, khái niệm từ điển đề xuất & Thiết kế ở mục~\ref{subsec:csdl-moi} \\
 \end{longtable}
 \endgroup
 
-Hình~\ref{fig:erd-tong-quan} cho thấy mức phụ thuộc giữa các schema: mỗi hàng là schema có cột tham chiếu, mỗi cột là schema được tham chiếu, số trong ô là số cột tham chiếu xuyên schema (\texttt{identity} và \texttt{media} không đưa vào cột vì gần như mọi schema đều tham chiếu). Phụ thuộc chảy một chiều từ giao dịch và sau bán về nguồn cung, không có chiều ngược lại.
+Hình~\ref{fig:erd-tong-quan} cho thấy mức phụ thuộc giữa các schema: mỗi hàng là schema có cột tham chiếu, mỗi cột là schema được tham chiếu, số trong ô là số cột tham chiếu xuyên schema (\texttt{identity} và \texttt{media} không đưa vào cột vì gần như mọi schema đều tham chiếu). Phụ thuộc chảy một chiều từ giao dịch và sau bán về nguồn cung; ngoại lệ duy nhất là dòng tồn giữ định danh tin bán lẻ để gom dòng tồn theo tin khi giữ chỗ.
 
 \begin{figure}[H]
 \centering
@@ -140,6 +140,7 @@ Bảng~\ref{tab:csdl-truc} liệt kê đủ cột của 19 bảng trên đườn
 \texttt{oauth\_provider} & varchar & -- & -- & Nhà cung cấp đăng nhập mạng xã hội (hướng phát triển) \\
 \texttt{oauth\_subject} & varchar & -- & -- & Định danh tài khoản mạng xã hội (hướng phát triển) \\
 \texttt{totp\_secret\_enc} & varchar & -- & -- & Khóa TOTP đã mã hóa; bắt buộc với nhân viên, tùy chọn với khách và nhà cung cấp (FR1.7) \\
+\texttt{totp\_last\_step} & bigint & -- & -- & Bước thời gian của mã TOTP vừa dùng, chống dùng lại mã \\
 \texttt{status} & account\_status & NN, DF \texttt{pending} & -- & Chờ kích hoạt, hoạt động, khóa, đóng \\
 \texttt{locked\_until} & timestamp & -- & -- & Khóa tạm sau nhiều lần nhập sai OTP \\
 \texttt{created\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc tạo tài khoản \\
@@ -192,7 +193,7 @@ Bảng~\ref{tab:csdl-truc} liệt kê đủ cột của 19 bảng trên đườn
 \texttt{reference\_retail\_\allowbreak{}price} & decimal(14,2) & -- & -- & Giá bán lẻ tham khảo do nhà cung cấp khai \\
 \texttt{tax\_group} & varchar & -- & -- & Nhóm thuế \\
 \texttt{seasonality} & varchar & -- & -- & Khoảng tháng vào mùa \\
-\texttt{search\_tsv} & tsvector & -- & GIN & Văn bản tìm kiếm đã bỏ dấu; bản hiện thực tìm trong bộ nhớ, cột dành cho phương án chỉ thiết kế \\
+\texttt{search\_tsv} & tsvector & -- & GIN & Văn bản tìm kiếm đã bỏ dấu; bản hiện thực tìm trong bộ nhớ, cột dành cho phương án đã thiết kế, chưa hiện thực \\
 \texttt{status} & review\_status & NN, DF \texttt{draft} & đx & Nháp, chờ duyệt, đã duyệt, từ chối, ẩn \\
 \texttt{reviewed\_by} & bigint & $\rightarrow$identity.users & -- & Kiểm duyệt viên \\
 \texttt{created\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc tạo \\
@@ -223,20 +224,26 @@ Bảng~\ref{tab:csdl-truc} liệt kê đủ cột của 19 bảng trên đườn
 \tbhead{inventory.stock\_holdings}{dòng tồn của một lô theo chủ sở hữu và nơi chứa}
 \texttt{id} & bigint & PK & PK & Định danh dòng tồn \\
 \texttt{batch\_id} & bigint & $\rightarrow$catalog.batches, NN & B & Lô của dòng tồn; tra khi giữ chỗ, duyệt, thu hồi \\
+\texttt{product\_id} & bigint & $\rightarrow$catalog.products, NN & -- & Sản phẩm của lô, chụp khi mở dòng tồn \\
+\texttt{listing\_id} & bigint & $\rightarrow$retail.listings, NN & B & Tin bán lẻ; gom dòng tồn theo tin khi giữ chỗ \\
+\texttt{batch\_code} & varchar & NN & -- & Bản chụp mã lô \\
+\texttt{product\_name} & varchar & NN & -- & Bản chụp tên sản phẩm \\
+\texttt{harvest\_date} & date & NN & -- & Bản chụp ngày thu hoạch \\
+\texttt{best\_before} & date & NN & -- & Bản chụp hạn dùng; giữ chỗ theo FEFO không phải nối sang lô \\
 \texttt{owner\_type} & owner\_type & NN & -- & Thuộc tính phân loại lớp con: nhà cung cấp hoặc Farmery \\
 \texttt{owner\_supplier\_id} & bigint & $\rightarrow$supplier.suppliers & -- & Bắt buộc khi chủ là nhà cung cấp \\
 \texttt{location\_type} & location\_type & NN & -- & Tại nhà cung cấp hoặc kho Farmery \\
 \texttt{warehouse\_code} & varchar & -- & -- & Mã kho sơ chế khi hàng ở kho Farmery \\
 \texttt{sale\_unit} & varchar & NN & -- & Đơn vị bán: kg, gói 500 g\ldots \\
-\texttt{qty\_on\_hand} & decimal(12,2) & NN, DF 0, CHECK & -- & Số tồn; khóa dòng bằng \texttt{SELECT ... FOR UPDATE} khi giữ chỗ, trừ tồn \\
-\texttt{qty\_reserved} & decimal(12,2) & NN, DF 0, CHECK & -- & Số đang giữ chỗ; $0 \le$ giữ chỗ $\le$ số tồn \\
+\texttt{qty\_on\_hand} & decimal(12,3) & NN, DF 0, CHECK & -- & Số tồn; khóa dòng bằng \texttt{SELECT ... FOR UPDATE} khi giữ chỗ, trừ tồn \\
+\texttt{qty\_reserved} & decimal(12,3) & NN, DF 0, CHECK & -- & Số đang giữ chỗ; $0 \le$ giữ chỗ $\le$ số tồn \\
 \texttt{is\_locked} & boolean & NN, DF \texttt{false} & -- & Bị khóa do thu hồi lô \\
 \texttt{updated\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc đổi gần nhất \\
 \tbhead{inventory.stock\_movements}{sổ nhập xuất, chỉ thêm}
 \texttt{id} & bigint & PK & PK & Định danh bút toán \\
 \texttt{holding\_id} & bigint & FK$\rightarrow$stock\_holdings, NN & đx & Dòng tồn bị thay đổi \\
 \texttt{movement\_type} & movement\_type & NN & -- & Mở dòng, đổi chủ, giữ, nhả, xuất bán, hủy, đóng gói\ldots \\
-\texttt{quantity} & decimal(12,2) & NN & -- & Dương là tăng, âm là giảm \\
+\texttt{quantity} & decimal(12,3) & NN & -- & Dương là tăng, âm là giảm \\
 \texttt{counter\_holding\_id} & bigint & FK$\rightarrow$stock\_holdings & -- & Dòng đối ứng khi đổi chủ, đóng gói \\
 \texttt{source\_type} & varchar & NN & -- & Loại chứng từ nguồn: đơn lẻ, đơn sỉ, phiếu nghiệm thu\ldots \\
 \texttt{source\_id} & bigint & NN & -- & Định danh chứng từ nguồn \\
@@ -248,8 +255,8 @@ Bảng~\ref{tab:csdl-truc} liệt kê đủ cột của 19 bảng trên đườn
 \texttt{holding\_id} & bigint & FK$\rightarrow$stock\_holdings, NN & -- & Dòng tồn được giữ \\
 \texttt{source\_type} & varchar & NN & -- & Đơn lẻ, hợp đồng hoặc đơn thu mua \\
 \texttt{source\_id} & bigint & NN & -- & Định danh nguồn giữ chỗ \\
-\texttt{quantity} & decimal(12,2) & NN & -- & Lượng giữ \\
-\texttt{status} & reservation\_status & NN, DF \texttt{active} & -- & Đang giữ, đã trừ, đã nhả, hết hạn \\
+\texttt{quantity} & decimal(12,3) & NN & -- & Lượng giữ \\
+\texttt{status} & reservation\_status & NN, DF \texttt{active} & -- & Đang giữ, đã trừ, đã nhả, hết hạn, hoàn về \\
 \texttt{expires\_at} & timestamp & -- & -- & Hạn giữ với đơn lẻ chờ thanh toán \\
 \texttt{created\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc giữ \\
 \tbhead{retail.listings}{tin bán lẻ của Farmery}
@@ -313,7 +320,7 @@ Bảng~\ref{tab:csdl-truc} liệt kê đủ cột của 19 bảng trên đườn
 \texttt{method} & payment\_method & NN & -- & COD, VietQR, thẻ, ví điện tử \\
 \texttt{gateway} & varchar & -- & -- & Bản giả lập ở bản hiện thực; trống với COD \\
 \texttt{amount} & decimal(14,2) & NN & -- & Số tiền \\
-\texttt{status} & payment\_status & NN, DF \texttt{pending} & -- & Chờ, thành công, thất bại, hủy, đã hoàn \\
+\texttt{status} & payment\_status & NN, DF \texttt{pending} & -- & Chờ, thành công, thất bại, hết hạn, hủy, đã hoàn \\
 \texttt{gateway\_txn\_ref} & varchar & UQ & UQ & Mã đối soát; kết quả gửi lặp chỉ xử lý một lần \\
 \texttt{paid\_at} & timestamp & -- & -- & Lúc thanh toán xong \\
 \texttt{escrow\_status} & varchar & -- & -- & Ký quỹ đã bỏ khỏi phạm vi; cột không dùng \\
@@ -322,8 +329,8 @@ Bảng~\ref{tab:csdl-truc} liệt kê đủ cột của 19 bảng trên đườn
 \texttt{id} & bigint & PK & PK & Định danh vận đơn \\
 \texttt{order\_id} & bigint & $\rightarrow$retail.orders, UQ, NN & UQ & Đơn được giao \\
 \texttt{trip\_id} & bigint & FK$\rightarrow$transfer\_trips & -- & Chuyến trung chuyển chặng giữa \\
-\texttt{carrier} & varchar & NN, DF \texttt{internal} & -- & Nhân viên vận hành chuyển bước; kết nối GHN chỉ thiết kế \\
-\texttt{carrier\_order\_code} & varchar & UQ & UQ & Mã vận đơn của đơn vị giao hàng (chỉ thiết kế) \\
+\texttt{carrier} & varchar & NN, DF \texttt{internal} & -- & Nhân viên vận hành chuyển bước; kết nối GHN đã thiết kế, chưa hiện thực \\
+\texttt{carrier\_order\_code} & varchar & UQ & UQ & Mã vận đơn của đơn vị giao hàng (đã thiết kế, chưa hiện thực) \\
 \texttt{carrier\_fee} & decimal(14,2) & NN & -- & Cước chặng cuối \\
 \texttt{middle\_leg\_fee} & decimal(14,2) & NN & -- & Phần bù chặng giữa chia theo đơn \\
 \texttt{slot\_start} & timestamp & NN & -- & Đầu khung giờ giao \\
