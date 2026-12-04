@@ -767,6 +767,64 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /seller/quote-requests/{id}/request-otp:
+    post:
+      tags: [Seller]
+      operationId: requestSellerContractOtp
+      summary: Nhà cung cấp xin mã OTP xác nhận giao kết hợp đồng sỉ sau khi khách sỉ đã ký (FR6.3)
+      description: |
+        Chỉ nhà cung cấp sở hữu yêu cầu báo giá được gọi. Khách sỉ ký trước, nhà cung cấp ký sau.
+        Lỗi: `FORBIDDEN` (không phải nhà cung cấp của yêu cầu), `INVALID_STATE` (hợp đồng chưa sẵn sàng, khách sỉ chưa ký hoặc nhà cung cấp đã ký).
+      x-roles: [seller]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Đã phát mã OTP tới email của nhà cung cấp
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContractOtpSent' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /seller/quote-requests/{id}/confirm-otp:
+    post:
+      tags: [Seller]
+      operationId: confirmSellerContractOtp
+      summary: Nhà cung cấp nhập mã OTP ký hợp đồng sỉ; đủ hai chữ ký thì hợp đồng được giao kết (FR6.3)
+      description: |
+        Ghi thời điểm và tài khoản ký của nhà cung cấp. Khi đủ chữ ký của hai bên, hợp đồng chuyển `concluded`, yêu cầu chuyển `confirmed`.
+        Lỗi: `OTP_INVALID` (mã sai), `FORBIDDEN`, `INVALID_STATE`.
+      x-roles: [seller]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, description: Mã OTP 6 chữ số }
+      responses:
+        '200':
+          description: Đã ghi chữ ký của nhà cung cấp
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuoteRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
   # ---------------------------------------------------------------- Wholesale
   /wholesale/quote-requests:
     get:
@@ -842,7 +900,7 @@ paths:
     post:
       tags: [Wholesale]
       operationId: requestWholesaleContractOtp
-      summary: Yêu cầu mã OTP xác nhận giao kết hợp đồng bán sỉ (FR6.3)
+      summary: Khách sỉ xin mã OTP xác nhận giao kết hợp đồng bán sỉ, ký trước nhà cung cấp (FR6.3)
       x-roles: [buyer_wholesale]
       parameters:
         - name: id
@@ -854,21 +912,16 @@ paths:
           description: Đã phát mã OTP
           content:
             application/json:
-              schema:
-                type: object
-                required: [sent, message]
-                properties:
-                  sent: { type: boolean }
-                  message: { type: string }
-                  devCode: { type: string }
+              schema: { $ref: '#/components/schemas/ContractOtpSent' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /wholesale/quote-requests/{id}/confirm-otp:
     post:
       tags: [Wholesale]
       operationId: confirmWholesaleContractOtp
-      summary: Nhập mã OTP để xác nhận giao kết hợp đồng sỉ (FR6.3)
+      summary: Khách sỉ nhập mã OTP ký hợp đồng sỉ; hợp đồng giao kết khi nhà cung cấp cũng đã ký (FR6.3)
       x-roles: [buyer_wholesale]
       parameters:
         - name: id
@@ -886,19 +939,21 @@ paths:
                 code: { type: string, description: Mã OTP 6 chữ số }
       responses:
         '200':
-          description: Hợp đồng đã được giao kết thành công
+          description: Đã ghi chữ ký của khách sỉ, hợp đồng chờ nhà cung cấp ký
           content:
             application/json:
               schema: { $ref: '#/components/schemas/QuoteRequest' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /wholesale/quote-requests/{id}/pay:
     post:
       tags: [Wholesale]
       operationId: payWholesaleOrder
       summary: Thanh toán đơn sỉ qua cổng thanh toán giả lập DemoPaymentGateway (FR6.3)
+      description: Chỉ thanh toán được khi hợp đồng đã đủ chữ ký của hai bên; chưa đủ thì `INVALID_STATE`.
       x-roles: [buyer_wholesale]
       parameters:
         - name: id
@@ -914,6 +969,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /wholesale/quote-requests/{id}/ship:
     post:
@@ -1845,7 +1901,7 @@ components:
         status:
           type: string
           enum: [sent, quoted, accepted, rejected, confirmed, paid, completed]
-          description: "Trạng thái: sent (chờ NCC), quoted (đã báo giá 1 lượt), accepted (chấp nhận giá), rejected (từ chối), confirmed (đã ký OTP), paid (đã thanh toán), completed (đã giao 1 đợt)"
+          description: "Trạng thái: sent (chờ NCC), quoted (đã báo giá 1 lượt), accepted (chấp nhận giá, chờ hai bên ký), rejected (từ chối), confirmed (hai bên đã ký OTP), paid (đã thanh toán), completed (đã giao 1 đợt)"
         rejectReason: { type: [string, 'null'] }
         createdAt: { type: string, format: date-time }
         quoteResponse:
@@ -1865,8 +1921,12 @@ components:
             totalAmount: { type: integer, description: Tổng giá trị hợp đồng }
             deliveryDate: { type: string, format: date, description: Ngày giao cam kết 1 đợt }
             documentHash: { type: string, description: Mã băm SHA-256 }
-            status: { type: string, enum: [draft, concluded] }
+            status: { type: string, enum: [draft, concluded], description: concluded khi đủ chữ ký của hai bên }
             concludedAt: { type: [string, 'null'], format: date-time }
+            buyerSignedAt: { type: [string, 'null'], format: date-time, description: Thời điểm khách sỉ ký bằng OTP }
+            buyerSignedBy: { type: [string, 'null'], description: Tài khoản khách sỉ đã ký }
+            supplierSignedAt: { type: [string, 'null'], format: date-time, description: Thời điểm nhà cung cấp ký bằng OTP }
+            supplierSignedBy: { type: [string, 'null'], description: Tài khoản nhà cung cấp đã ký }
         payment:
           type: object
           properties:
@@ -1893,6 +1953,13 @@ components:
             rejectedQty: { type: number }
         settlement:
           $ref: '#/components/schemas/CommissionSettlement'
+    ContractOtpSent:
+      type: object
+      required: [sent, message]
+      properties:
+        sent: { type: boolean }
+        message: { type: string }
+        devCode: { type: string, description: Chỉ có khi bật chế độ demo }
     CommissionSettlement:
       type: object
       required: [id, wholesaleOrderId, contractCode, supplierId, grossAmount, commissionRate, commissionAmount, netPayout, settledAt]
@@ -1904,9 +1971,7 @@ components:
         grossAmount: { type: integer, description: Tổng giá trị đơn sỉ }
         commissionRate: { type: number, description: Tỉ lệ hoa hồng sàn }
         commissionAmount: { type: integer, description: Tiền hoa hồng sàn }
-        withholdingRate: { type: [number, 'null'], description: Thuế khấu trừ nếu có }
-        withholdingAmount: { type: [integer, 'null'] }
-        netPayout: { type: integer, description: Thực nhận của nhà cung cấp }
+        netPayout: { type: integer, description: Thực nhận của nhà cung cấp (tổng giá trị trừ hoa hồng sàn) }
         settledAt: { type: string, format: date-time }
     SearchSuggest:
       type: object

@@ -8,13 +8,15 @@ import {
   CreditCard,
   FileCheck2,
   FileText,
+  KeyRound,
+  PenLine,
   Send,
   Truck,
   XCircle,
 } from "lucide-react";
 import type { Schema } from "@farmery/contract";
 import { Button } from "@/components/ui/button";
-import { sellerRespondQuote } from "@/lib/data/wholesale-actions";
+import { sellerConfirmContractOtp, sellerRequestContractOtp, sellerRespondQuote } from "@/lib/data/wholesale-actions";
 import { formatDateVi, formatQty, formatTimeVi, formatVnd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +31,10 @@ export function SellerQuotesClient({ initialQuotes }: { initialQuotes: QuoteRequ
   const [qty, setQty] = useState<string>("");
   const [deliveryDate, setDeliveryDate] = useState<string>("");
   const [note, setNote] = useState<string>("");
+
+  const [otpId, setOtpId] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpDevHint, setOtpDevHint] = useState<string | null>(null);
 
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ id: string; type: "success" | "error"; text: string } | null>(null);
@@ -65,6 +71,41 @@ export function SellerQuotesClient({ initialQuotes }: { initialQuotes: QuoteRequ
         setQuotes((prev) => prev.map((item) => (item.id === id ? res.data : item)));
         setActiveFormId(null);
         setFeedback({ id, type: "success", text: "Đã gửi báo giá phản hồi 1 lượt tới doanh nghiệp mua sỉ!" });
+      } else {
+        setFeedback({ id, type: "error", text: res.message });
+      }
+    });
+  };
+
+  const handleRequestOtp = (id: string) => {
+    setLoadingId(id);
+    setFeedback(null);
+    setOtpCode("");
+    startTransition(async () => {
+      const res = await sellerRequestContractOtp(id);
+      setLoadingId(null);
+      if (res.ok) {
+        setOtpId(id);
+        setOtpDevHint(res.data.devCode ?? null);
+        setFeedback({ id, type: "success", text: res.data.message });
+      } else {
+        setFeedback({ id, type: "error", text: res.message });
+      }
+    });
+  };
+
+  const handleConfirmOtp = (id: string) => {
+    if (!otpCode.trim()) return;
+    setLoadingId(id);
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await sellerConfirmContractOtp(id, otpCode);
+      setLoadingId(null);
+      if (res.ok) {
+        setQuotes((prev) => prev.map((item) => (item.id === id ? res.data : item)));
+        setOtpId(null);
+        setOtpCode("");
+        setFeedback({ id, type: "success", text: "Đã ký hợp đồng. Hai bên đã đủ chữ ký, chờ khách sỉ thanh toán." });
       } else {
         setFeedback({ id, type: "error", text: res.message });
       }
@@ -219,7 +260,60 @@ export function SellerQuotesClient({ initialQuotes }: { initialQuotes: QuoteRequ
               <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-ink-2">
                 <span>Mã hợp đồng: <strong className="text-ink">{q.contract.contractCode}</strong></span>
                 <span>Tổng giá trị: <strong className="text-ink">{formatVnd(q.contract.totalAmount ?? 0)}</strong></span>
-                <span>Trạng thái HĐ: <strong className="text-ink">{q.contract.status === "concluded" ? "Đã ký qua OTP" : "Bản nháp chờ khách ký"}</strong></span>
+                <span>Trạng thái HĐ: <strong className="text-ink">{q.contract.status === "concluded" ? "Đã giao kết (đủ hai chữ ký)" : "Bản nháp chờ ký"}</strong></span>
+              </div>
+            )}
+
+            {q.contract && <SignatureStatus contract={q.contract} />}
+
+            {/* Nhà cung cấp ký hợp đồng sau khi khách sỉ đã ký */}
+            {q.status === "accepted" && q.contract && !q.contract.supplierSignedAt && (
+              <div className="mt-3 rounded-card border border-blue-200 bg-blue-50/70 p-3">
+                {!q.contract.buyerSignedAt ? (
+                  <p className="text-small text-blue-900">Chờ khách sỉ ký trước, sau đó bạn ký xác nhận giao kết bằng mã OTP.</p>
+                ) : otpId === q.id ? (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-2">
+                      <KeyRound className="size-4 text-blue-900" aria-hidden />
+                      <span className="text-small font-semibold text-blue-900">Nhập mã OTP 6 số:</span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        placeholder="123456"
+                        className="w-28 rounded-btn border border-blue-300 bg-surface px-3 py-1.5 text-center font-mono font-bold tracking-widest text-ink outline-none focus:border-primary"
+                      />
+                    </label>
+                    <Button
+                      disabled={isLoading || otpCode.length < 6}
+                      onClick={() => handleConfirmOtp(q.id)}
+                      className="rounded-btn bg-blue-700 px-4 font-semibold text-white hover:bg-blue-800"
+                    >
+                      {isLoading ? "Đang xác thực…" : "Xác nhận ký hợp đồng"}
+                    </Button>
+                    <Button variant="ghost" onClick={() => setOtpId(null)} className="text-small">
+                      Hủy
+                    </Button>
+                    {otpDevHint && (
+                      <span className="text-caption text-blue-900/80 italic">
+                        (Mã demo: <strong>{otpDevHint}</strong>)
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-small text-blue-900">Khách sỉ đã ký. Bạn ký để hoàn tất giao kết, sau đó khách sỉ thanh toán.</span>
+                    <Button
+                      disabled={isLoading}
+                      onClick={() => handleRequestOtp(q.id)}
+                      className="rounded-btn bg-blue-700 px-4 font-semibold text-white hover:bg-blue-800"
+                    >
+                      <PenLine className="mr-1.5 size-4" aria-hidden /> Ký hợp đồng
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -247,6 +341,22 @@ export function SellerQuotesClient({ initialQuotes }: { initialQuotes: QuoteRequ
           </li>
         );
       })}
+    </ul>
+  );
+}
+
+function SignatureStatus({ contract }: { contract: NonNullable<QuoteRequest["contract"]> }) {
+  const parties = [
+    { label: "Khách sỉ", signedAt: contract.buyerSignedAt },
+    { label: "Nhà cung cấp", signedAt: contract.supplierSignedAt },
+  ];
+  return (
+    <ul aria-label="Chữ ký hợp đồng" className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-caption">
+      {parties.map((p) => (
+        <li key={p.label} className={p.signedAt ? "text-emerald-800" : "text-subtle"}>
+          {p.label}: {p.signedAt ? `đã ký lúc ${formatTimeVi(p.signedAt)}` : "chưa ký"}
+        </li>
+      ))}
     </ul>
   );
 }

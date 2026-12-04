@@ -39,6 +39,25 @@ export class WholesaleController {
     return this.wholesale.sellerRespondQuote(user?.id, id, body);
   }
 
+  @Post("seller/quote-requests/:id/request-otp")
+  @HttpCode(HttpStatus.OK)
+  requestSellerContractOtp(
+    @Param("id") id: string,
+    @CurrentUser() user?: AuthUser,
+  ): Promise<{ sent: boolean; message: string; devCode?: string }> {
+    return this.wholesale.sellerRequestContractOtp(user?.id, id);
+  }
+
+  @Post("seller/quote-requests/:id/confirm-otp")
+  @HttpCode(HttpStatus.OK)
+  confirmSellerContractOtp(
+    @Param("id") id: string,
+    @Body() body: { code: string },
+    @CurrentUser() user?: AuthUser,
+  ): Promise<QuoteRequest> {
+    return this.wholesale.sellerConfirmContractOtp(user?.id, id, body.code);
+  }
+
   @Post("wholesale/quote-requests/:id/respond")
   @HttpCode(HttpStatus.OK)
   respondBuyerQuoteDecision(
