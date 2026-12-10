@@ -112,17 +112,34 @@ export async function addToCartWith(
   );
 }
 
-/** Tên và số món trong giỏ cho đầu trang; lỗi API không làm hỏng đầu trang (coi như chưa đăng nhập). */
-export async function getHeaderAccount(): Promise<{ displayName: string; cartCount: number; isSeller: boolean; isWholesale: boolean } | null> {
+export type NotificationInbox = { items: Schema<"Notification">[]; unreadCount: number };
+
+export type HeaderAccountData = {
+  displayName: string;
+  cartCount: number;
+  isSeller: boolean;
+  isWholesale: boolean;
+  notifications: NotificationInbox | null;
+};
+
+const getInbox = (): Promise<NotificationInbox> =>
+  read((api) => api.GET("/me/notifications", { params: { query: { limit: 10 } } }));
+
+/** Tên, số món trong giỏ và thông báo cho đầu trang; lỗi API không làm hỏng đầu trang (coi như chưa đăng nhập). */
+export async function getHeaderAccount(): Promise<HeaderAccountData | null> {
   try {
     const viewer = await getViewer();
     if (!viewer) return null;
-    const cart = viewer.roles.includes("buyer_retail") ? await getCart().catch(() => null) : null;
+    const [cart, notifications] = await Promise.all([
+      viewer.roles.includes("buyer_retail") ? getCart().catch(() => null) : null,
+      getInbox().catch(() => null),
+    ]);
     return {
       displayName: viewer.displayName,
       cartCount: cart?.items.length ?? 0,
       isSeller: isSeller(viewer),
       isWholesale: viewer.roles.includes("buyer_wholesale"),
+      notifications,
     };
   } catch {
     return null;

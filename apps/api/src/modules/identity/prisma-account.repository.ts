@@ -35,6 +35,17 @@ export class PrismaAccountRepository extends AccountRepository {
     return row ? this.toAccount(row) : null;
   }
 
+  async findIdsByRole(role: RoleCode): Promise<string[]> {
+    const rows = await this.prisma.userRole.findMany({ where: { role, revokedAt: null }, select: { userId: true } });
+    return rows.map((r) => r.userId.toString());
+  }
+
+  async findIdsBySupplier(supplierId: string): Promise<string[]> {
+    if (!/^[0-9]{1,18}$/.test(supplierId)) return [];
+    const row = await this.prisma.supplier.findUnique({ where: { id: BigInt(supplierId) }, select: { userId: true } });
+    return row?.userId ? [row.userId.toString()] : [];
+  }
+
   async register(email: string, displayName: string, verifiedAt: Date): Promise<Account | null> {
     return this.prisma.$transaction(async (tx) => {
       const inserted = await tx.user.createMany({
