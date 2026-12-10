@@ -22,7 +22,6 @@ const HOUR_MS = 3600 * 1000;
 const FAILURE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_CHALLENGES = 10_000;
 const MAX_TRACKED_EMAILS = 10_000;
-const MAX_ADDRESSES_PER_USER = 20;
 
 interface OtpChallenge {
   email: string;
@@ -31,6 +30,7 @@ interface OtpChallenge {
   expiresAt: number;
   attemptsLeft: number;
   pendingTotpSecret?: Buffer;
+  paymentScope?: string;
 }
 
 /** Dấu vết theo email để chặn gửi dồn dập và dò mã, tính cả email không tồn tại để không lộ tài khoản nào có thật. */
@@ -75,10 +75,27 @@ export class IdentityService implements Resettable {
   }
 
   async requestOtp(rawEmail: string): Promise<{ challengeId: string; expiresAt: string; devCode?: string }> {
+    return this.issueEmailOtp(rawEmail);
+  }
+
+  async requestPaymentOtp(userId: string, orderRef: string, amount: number): Promise<{ challengeId: string; expiresAt: string; devCode?: string }> {
+    const account = await this.accounts.findById(userId);
+    const email = account?.emails[0];
+    if (!email) throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Tài khoản chưa có email xác thực");
+    return this.issueEmailOtp(email, JSON.stringify([userId, orderRef, amount]));
+  }
+
+  verifyPaymentOtp(userId: string, orderRef: string, amount: number, proof?: { challengeId: string; code: string }): void {
+    if (!proof) throw new ProblemException(HttpStatus.CONFLICT, "PAYMENT_OTP_REQUIRED", "Cần mã OTP để xác nhận thanh toán");
+    this.requireEmailOtp(proof.challengeId, proof.code, JSON.stringify([userId, orderRef, amount]));
+    this.challenges.delete(proof.challengeId);
+  }
+
+  private async issueEmailOtp(rawEmail: string, paymentScope?: string): Promise<{ challengeId: string; expiresAt: string; devCode?: string }> {
     const email = rawEmail.trim().toLowerCase();
     const now = this.clock.now().getTime();
     this.purge(now);
-    this.throttleRequest(email, now);
+    this.throttleRequest(paymentScope ? `payment:${email}` : email, now);
 
     const account = await this.accounts.findByEmail(email);
     const challengeId = randomUUID();
@@ -88,8 +105,8 @@ export class IdentityService implements Resettable {
       throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không có tài khoản với email này");
     }
 
-    const code = this.config.demoMode ? DEMO_OTP_CODE : String(randomInt(0, 1_000_000)).padStart(6, "0");
-    this.challenges.set(challengeId, { email, codeHash: this.hash(challengeId, code), expiresAt, attemptsLeft: OTP_MAX_ATTEMPTS });
+    const code = this.config.demoMode && !paymentScope ? DEMO_OTP_CODE : String(randomInt(0, 1_000_000)).padStart(6, "0");
+    this.challenges.set(challengeId, { email, codeHash: this.hash(challengeId, code), expiresAt, attemptsLeft: OTP_MAX_ATTEMPTS, paymentScope });
     this.evictOldestChallenges();
     try {
       await this.otpSender.send(email, code);
@@ -166,12 +183,15 @@ export class IdentityService implements Resettable {
     });
   }
 
-  private requireEmailOtp(challengeId: string, code: string): OtpChallenge {
+  private requireEmailOtp(challengeId: string, code: string, paymentScope?: string): OtpChallenge {
     const now = this.clock.now().getTime();
     const challenge = this.challenges.get(challengeId);
     if (!challenge || challenge.expiresAt <= now) {
       this.challenges.delete(challengeId);
       throw new ProblemException(HttpStatus.UNAUTHORIZED, "OTP_EXPIRED", "Mã OTP đã hết hạn hoặc không còn hiệu lực, hãy gửi lại mã");
+    }
+    if (challenge.paymentScope !== paymentScope) {
+      throw new ProblemException(HttpStatus.UNAUTHORIZED, "OTP_INVALID", "Mã OTP không dành cho thao tác này");
     }
     this.assertNotLockedOut(challenge.email, now);
 
@@ -216,14 +236,19 @@ export class IdentityService implements Resettable {
   }
 
   async createAddress(userId: string, input: AddressInput): Promise<Address> {
-    if ((await this.addresses.findByUserId(userId)).length >= MAX_ADDRESSES_PER_USER) {
-      throw new ProblemException(
-        HttpStatus.UNPROCESSABLE_ENTITY,
-        "ADDRESS_LIMIT_REACHED",
-        `Mỗi tài khoản lưu tối đa ${MAX_ADDRESSES_PER_USER} địa chỉ`,
-      );
-    }
     return this.addresses.create(userId, { ...input, phone: normalizePhone(input.phone) });
+  }
+
+  async updateAddress(userId: string, addressId: string, input: AddressInput): Promise<Address> {
+    const address = await this.addresses.update(userId, addressId, { ...input, phone: normalizePhone(input.phone) });
+    if (!address) throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy địa chỉ");
+    return address;
+  }
+
+  async removeAddress(userId: string, addressId: string): Promise<void> {
+    if (!await this.addresses.remove(userId, addressId)) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy địa chỉ");
+    }
   }
 
   /** Dành cho mô-đun khác (retail): địa chỉ phải thuộc đúng người dùng. */

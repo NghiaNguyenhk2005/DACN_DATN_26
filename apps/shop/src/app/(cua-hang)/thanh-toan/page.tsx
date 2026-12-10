@@ -13,17 +13,17 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/thanh-t
   const sp = await searchParams;
   let data;
   try {
-    await requireViewer("/thanh-toan");
+    const viewer = await requireViewer("/thanh-toan");
     const [cart, addresses] = await Promise.all([getCart(), getAddresses()]);
     const wanted = typeof sp["dia-chi"] === "string" ? sp["dia-chi"] : null;
     const address = addresses.find((a) => a.id === wanted) ?? addresses.find((a) => a.isDefault) ?? addresses[0] ?? null;
     const quote = address && cart.items.length > 0 ? await getQuote(address.id) : null;
-    data = { cart, addresses, address, quote };
+    data = { cart, addresses, address, quote, viewer };
   } catch (e) {
     if (isNotImplemented(e)) return <NotReadyState />;
     throw e;
   }
-  const { cart, addresses, address, quote } = data;
+  const { cart, addresses, address, quote, viewer } = data;
 
   return (
     <div className="pb-28 lg:pb-10">
@@ -40,6 +40,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/thanh-t
         <CheckoutForm
           key={addresses.length}
           cart={cart}
+          recipient={{ name: viewer.displayName, phone: viewer.phone ?? undefined }}
           addresses={addresses}
           selectedAddressId={address?.id ?? null}
           quote={quote}

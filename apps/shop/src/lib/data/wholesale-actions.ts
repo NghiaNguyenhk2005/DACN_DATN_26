@@ -120,9 +120,16 @@ export async function sellerConfirmContractOtp(
 }
 
 /** Thanh toán đơn sỉ qua PaymentService / DemoPaymentGateway (POST /wholesale/quote-requests/:id/pay). */
-export async function payWholesaleOrder(id: string): Promise<ActionResult<Schema<"QuoteRequest">>> {
+export async function requestWholesalePaymentOtp(id: string): Promise<ActionResult<Schema<"PaymentOtpChallenge">>> {
+  return mutate(
+    (api) => api.POST("/wholesale/quote-requests/{id}/pay/otp", { params: { path: { id } } }),
+    "Chưa gửi được OTP thanh toán.",
+  );
+}
+
+export async function payWholesaleOrder(id: string, proof: Schema<"PaymentOtpProof">): Promise<ActionResult<Schema<"QuoteRequest">>> {
   const result = await mutate(
-    (api) => api.POST("/wholesale/quote-requests/{id}/pay", { params: { path: { id } } }),
+    (api) => api.POST("/wholesale/quote-requests/{id}/pay/confirm", { params: { path: { id } }, body: proof }),
     "Chưa thanh toán được đơn hàng sỉ. Vui lòng thử lại.",
   );
   revalidatePath("/khach-si");

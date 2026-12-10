@@ -50,6 +50,7 @@ jobs:
           --health-retries 20
     env:
       STORAGE: prisma
+      LOADTEST_BUYERS: 10
       DATABASE_URL: postgresql://farmery:farmery@localhost:5432/farmery
     steps:
       - uses: actions/checkout@v7.0.1
@@ -71,7 +72,7 @@ jobs:
       - name: Seed lần 2 (phải chạy lại được)
         run: pnpm db:seed
       - name: Test trên PostgreSQL
-        run: pnpm --filter @farmery/api exec jest test/storage.e2e-spec.ts test/inventory-pg.e2e-spec.ts --coverage=false
+        run: pnpm --filter @farmery/api exec jest test/storage.e2e-spec.ts test/inventory-pg.e2e-spec.ts test/retail-pg.e2e-spec.ts test/address-book.e2e-spec.ts test/retail-week11.e2e-spec.ts test/payment-lifecycle.e2e-spec.ts --runInBand --coverage=false
 
   # Chưa chặn gộp: job đỏ vẫn để PR gộp được; xem báo cáo Playwright ở artifact.
   e2e:

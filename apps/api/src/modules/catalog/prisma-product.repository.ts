@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Inject, Injectable } from "@nestjs/common";
-import { PRISMA_CLIENT, type PrismaClient } from "../../core/prisma";
+import { PRISMA_CLIENT, currentPrisma, type PrismaClient } from "../../core/prisma";
 import {
   ProductRepository,
   type ProductCard,
@@ -10,6 +10,15 @@ import {
   type ProductSearchResult,
 } from "./product.repository";
 import { fold } from "./search/text-match";
+
+import type { Listing } from "../../generated/prisma/client";
+
+function useListing(product: ProductRecord, listing: Listing | null): ProductRecord {
+  if (!listing) return { ...product, listing: null };
+  return { ...product, listing: {
+    id: String(listing.id), saleUnit: listing.saleUnit, unitPrice: Number(listing.unitPrice), available: 0,
+  } };
+}
 
 const isPublic = (p: ProductRecord) => (p.status ?? "approved") === "approved";
 
@@ -40,12 +49,7 @@ function toRecord(row: any): ProductRecord {
     inSeason: true,
     status: row.status,
     referenceRetailPrice: unitPrice,
-    listing: {
-      id: `listing-${id}`,
-      saleUnit: row.unit,
-      unitPrice,
-      available: 100,
-    },
+    listing: null,
     batchesOnSale: [],
     similar: [],
   };
@@ -76,7 +80,7 @@ export class PrismaProductRepository extends ProductRepository {
       include: { category: true },
       orderBy: { id: "asc" },
     });
-    return rows.map(toRecord);
+    return this.withListings(rows.map(toRecord));
   }
 
   async search(filter: ProductFilter): Promise<ProductSearchResult> {
@@ -85,7 +89,7 @@ export class PrismaProductRepository extends ProductRepository {
       include: { category: true },
       orderBy: { id: "asc" },
     });
-    const records = rows.map(toRecord);
+    const records = await this.withListings(rows.map(toRecord));
     const byId = new Map(records.map((p) => [p.id, p]));
     const candidates = filter.rankedIds
       ? filter.rankedIds.map((id) => byId.get(id)).filter((p): p is ProductRecord => p !== undefined)
@@ -130,20 +134,33 @@ export class PrismaProductRepository extends ProductRepository {
 
   async findById(id: string): Promise<ProductDetail | null> {
     try {
-      const row = await this.prisma.product.findUnique({
+      const row = await currentPrisma(this.prisma).product.findUnique({
         where: { id: BigInt(id) },
         include: { category: true },
       });
       if (!row || row.status !== "approved") return null;
-      return toRecord(row);
+      return (await this.withListings([toRecord(row)]))[0] ?? null;
     } catch {
       return null;
     }
   }
 
   async findByListingId(listingId: string): Promise<ProductDetail | null> {
-    const rawId = listingId.replace("listing-", "");
-    return this.findById(rawId);
+    if (!/^\d{1,18}$/.test(listingId)) return null;
+    const prisma = currentPrisma(this.prisma);
+    const listing = await prisma.listing.findFirst({ where: { id: BigInt(listingId), status: "active" } });
+    if (!listing) return null;
+    const row = await prisma.product.findFirst({ where: { id: listing.productId, status: "approved" }, include: { category: true } });
+    return row ? useListing(toRecord(row), listing) : null;
+  }
+
+  private async withListings(products: ProductRecord[]): Promise<ProductRecord[]> {
+    const listings = await currentPrisma(this.prisma).listing.findMany({
+      where: { productId: { in: products.map((p) => BigInt(p.id)) }, status: "active" },
+      orderBy: { id: "asc" },
+    });
+    const byProduct = new Map(listings.map((listing) => [String(listing.productId), listing]));
+    return products.map((p) => useListing(p, byProduct.get(p.id) ?? null));
   }
 
   async findBySupplierId(supplierId: string): Promise<ProductCard[]> {
@@ -152,7 +169,7 @@ export class PrismaProductRepository extends ProductRepository {
         where: { supplierId: BigInt(supplierId), status: "approved" },
         include: { category: true },
       });
-      return rows.map(toRecord).map(toCard);
+      return (await this.withListings(rows.map(toRecord))).map(toCard);
     } catch {
       return [];
     }
@@ -169,7 +186,7 @@ export class PrismaProductRepository extends ProductRepository {
         include: { category: true },
         take: limit,
       });
-      return rows.map(toRecord).map(toCard);
+      return (await this.withListings(rows.map(toRecord))).map(toCard);
     } catch {
       return [];
     }
@@ -197,7 +214,7 @@ export class PrismaProductRepository extends ProductRepository {
         include: { category: true },
       });
       if (!row) return null;
-      return toRecord(row);
+      return (await this.withListings([toRecord(row)]))[0] ?? null;
     } catch {
       return null;
     }
@@ -210,7 +227,7 @@ export class PrismaProductRepository extends ProductRepository {
         include: { category: true },
         orderBy: { id: "desc" },
       });
-      return rows.map(toRecord);
+      return this.withListings(rows.map(toRecord));
     } catch {
       return [];
     }
@@ -248,7 +265,7 @@ export class PrismaProductRepository extends ProductRepository {
         data,
         include: { category: true },
       });
-      return toRecord(updated);
+      return (await this.withListings([toRecord(updated)]))[0] ?? null;
     } catch {
       return null;
     }

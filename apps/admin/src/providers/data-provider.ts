@@ -38,7 +38,7 @@ const resources: Record<string, ResourceHandlers> = {
     list: ({ filters, cursor, limit }) =>
       unwrap(
         api.GET("/admin/orders", {
-          params: { query: { status: filters.status as Schema<"OrderStatus"> | undefined, cursor, limit } },
+          params: { query: { status: filters.status as Schema<"OrderStatus"> | undefined, q: filters.q, cursor, limit } },
         }),
         "Không tải được danh sách đơn.",
       ),
