@@ -86,6 +86,12 @@ paths:
         - { name: inSeason, in: query, description: Đang vào mùa — trang chủ dùng, schema: { type: boolean } }
         - { name: minPrice, in: query, schema: { type: integer, minimum: 0 } }
         - { name: maxPrice, in: query, schema: { type: integer, minimum: 0 } }
+        - name: sort
+          in: query
+          description: >-
+            Bỏ trống thì giữ thứ tự liên quan (khi có `q`) hoặc thứ tự mặc định. `price_per_kg_asc` quy đổi theo khối
+            lượng ghi trong đơn vị bán; sản phẩm thiếu dữ liệu để sắp xếp nằm cuối.
+          schema: { $ref: '#/components/schemas/ProductSort' }
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
       responses:
@@ -97,11 +103,12 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/PageBase'
                   - type: object
-                    required: [items]
+                    required: [items, total]
                     properties:
                       items:
                         type: array
                         items: { $ref: '#/components/schemas/ProductCard' }
+                      total: { type: integer, minimum: 0, description: 'Tổng số sản phẩm khớp bộ lọc, không tính phân trang' }
 
   /products/{productId}:
     get:
@@ -1726,6 +1733,9 @@ components:
         saleUnit: { type: string, examples: ['kg', 'gói 500 g'] }
         unitPrice: { type: integer, description: VND }
         available: { type: number, description: Lượng còn bán được = tồn − đang giữ chỗ }
+    ProductSort:
+      type: string
+      enum: [price_asc, price_desc, price_per_kg_asc, harvest_desc, best_before_desc]
     ProductCard:
       type: object
       required: [id, name, imageUrl, supplier, certifications, inSeason, listing]
