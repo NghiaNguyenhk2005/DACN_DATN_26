@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { AlertCircle, ArrowRight, MessageSquareQuote, ShieldAlert, ShoppingBag } from "lucide-react";
+import { AlertCircle, MessageSquareQuote, ShieldAlert, ShoppingBag } from "lucide-react";
 import { ReviewStatusBadge } from "@/components/farmery/status-badge";
 import { getSellerBatches, getSellerCertifications, getSellerProducts, getSellerPurchaseOrders, getSellerQuoteRequests } from "@/lib/data/seller";
 import { certValidity, daysBetween, todayVn } from "@/lib/decision";
 import { formatDateVi, formatQty } from "@/lib/format";
 import { CERT_LABELS } from "@/lib/labels";
 
-type Todo = { href: string; tone: "danger" | "warning" | "info"; icon: typeof AlertCircle; title: string; detail: string };
+type Todo = { href: string; tone: "danger" | "warning" | "info"; icon: typeof AlertCircle; title: string; detail: string; action: string };
 
 const TODO_TONE = {
   danger: "border-danger-line bg-danger-soft text-danger-ink",
@@ -35,6 +35,7 @@ export default async function SellerOverviewPage() {
         icon: AlertCircle,
         title: `Lô ${b.batchCode} bị từ chối`,
         detail: b.rejectReason ?? "Xem lý do và bổ sung thông tin.",
+        action: "Xem lý do",
       })),
     ...certs
       .filter((c) => c.status === "approved" && certValidity(c, today) !== "valid")
@@ -46,6 +47,7 @@ export default async function SellerOverviewPage() {
           icon: ShieldAlert,
           title: `Chứng nhận ${CERT_LABELS[c.type]} ${days < 0 ? "đã hết hiệu lực" : `còn ${days} ngày hiệu lực`}`,
           detail: "Khai báo chứng nhận mới để nhãn chứng nhận tiếp tục hiện trên sản phẩm.",
+          action: "Xem chứng nhận",
         };
       }),
     ...(quotes.length > 0
@@ -54,6 +56,7 @@ export default async function SellerOverviewPage() {
             href: "/nha-cung-cap/bao-gia",
             tone: "info" as const,
             icon: MessageSquareQuote,
+            action: "Báo giá",
             title: `${quotes.length} yêu cầu báo giá sỉ`,
             detail: `Mới nhất: ${quotes[0]!.buyerName} hỏi ${formatQty(quotes[0]!.quantity)} ${quotes[0]!.saleUnit} ${quotes[0]!.productName}.`,
           },
@@ -65,6 +68,7 @@ export default async function SellerOverviewPage() {
         href: "/nha-cung-cap/don-thu-mua",
         tone: "warning",
         icon: ShoppingBag,
+        action: "Xử lý",
         title: `Đơn thu mua ${po.code} chờ xác nhận`,
         detail: `${po.productName} · ${formatQty(po.orderedQty)} ${po.unit} · hẹn giao ${formatDateVi(po.deliveryDue)}.`,
       })),
@@ -94,7 +98,9 @@ export default async function SellerOverviewPage() {
                     <span className="block text-title font-semibold">{t.title}</span>
                     <span className="mt-0.5 block text-small text-ink-2">{t.detail}</span>
                   </span>
-                  <ArrowRight className="mt-0.5 size-4 flex-none text-ink-2" aria-hidden />
+                  <span className="flex-none self-center rounded-btn border-[1.5px] border-current bg-white px-3 py-1.5 text-small font-semibold">
+                    {t.action}
+                  </span>
                 </Link>
               </li>
             ))}

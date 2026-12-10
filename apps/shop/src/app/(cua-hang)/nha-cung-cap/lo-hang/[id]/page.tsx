@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   AlertCircle,
-  ArrowLeft,
   CheckCircle2,
   Clock,
   Droplets,
@@ -15,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Schema } from "@farmery/contract";
+import { BackLink, linkButtonClass } from "@/components/farmery/link-button";
 import { SafeImage } from "@/components/farmery/safe-image";
 import { Badge, ReviewStatusBadge } from "@/components/farmery/status-badge";
 import { getSellerBatch, getSellerBatchLogs, getSellerProducts } from "@/lib/data/seller";
@@ -65,9 +65,7 @@ export default async function SellerBatchDetailPage({ params, searchParams }: Pa
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/nha-cung-cap/lo-hang" className="inline-flex items-center gap-1.5 self-start text-small font-medium text-ink-2 hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden /> Danh sách lô
-      </Link>
+      <BackLink href="/nha-cung-cap/lo-hang">Quay lại danh sách lô</BackLink>
 
       {created && (
         <p role="status" className="flex items-start gap-2.5 rounded-card border border-success-soft bg-success-soft px-4 py-3 text-small text-ink">
@@ -95,8 +93,8 @@ export default async function SellerBatchDetailPage({ params, searchParams }: Pa
           ))}
         </dl>
         {batch.status !== "pending_review" && (
-          <Link href={`/nha-cung-cap/lo-hang/tao-moi?productId=${batch.productId}`} className="mt-4 inline-block text-small font-semibold">
-            Khai báo lô khác cho sản phẩm này →
+          <Link href={`/nha-cung-cap/lo-hang/tao-moi?productId=${batch.productId}`} className={`${linkButtonClass.outline} mt-4`}>
+            Khai báo lô khác cho sản phẩm này
           </Link>
         )}
       </section>

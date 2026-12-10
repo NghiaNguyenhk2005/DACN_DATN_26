@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import type { Schema } from "@farmery/contract";
+import { BackLink } from "@/components/farmery/link-button";
 import { getCategories } from "@/lib/data";
 import { getSellerCertifications, getSellerProducts } from "@/lib/data/seller";
 import { suggestedShelfDays, todayVn } from "@/lib/decision";
@@ -34,9 +33,7 @@ export default async function NewBatchPage({ searchParams }: PageProps<"/nha-cun
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
-      <Link href="/nha-cung-cap/lo-hang" className="inline-flex items-center gap-1.5 self-start text-small font-medium text-ink-2 hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden /> Danh sách lô
-      </Link>
+      <BackLink href="/nha-cung-cap/lo-hang">Quay lại danh sách lô</BackLink>
       <section className="rounded-panel border border-line p-5 sm:p-7">
         <h2 className="text-h2-sm font-bold text-ink md:text-h2">Khai báo lô thu hoạch</h2>
         <p className="mb-5 mt-1 text-small text-ink-2">Mỗi đợt thu hoạch là một lô. Lô được duyệt có mã QR để in tem và mở bán.</p>

@@ -164,7 +164,7 @@ export function SettingsPage() {
               {(Object.keys(changes ?? {}) as (keyof PlatformSettings)[]).map((key) => (
                 <div key={key} style={{ marginBottom: 8 }}>
                   <dt>{LABELS[key]}</dt>
-                  <dd>{showValue(key, data[key])} → {showValue(key, changes![key]!)}</dd>
+                  <dd>Từ {showValue(key, data[key])} thành <strong>{showValue(key, changes![key]!)}</strong></dd>
                 </div>
               ))}
             </dl>

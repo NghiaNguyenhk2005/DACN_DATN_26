@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft,
   Award,
   CheckCircle2,
   Factory,
@@ -11,6 +9,7 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
+import { BackLink } from "@/components/farmery/link-button";
 import { ProductCard } from "@/components/farmery/product-card";
 import { SafeImage } from "@/components/farmery/safe-image";
 import { getSupplier } from "@/lib/data";
@@ -43,12 +42,7 @@ export default async function PublicSupplierProfilePage({ params }: PageProps) {
     <div className="mx-auto max-w-5xl py-6 md:py-8 space-y-8">
       {/* Nút quay lại */}
       <div>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-small font-medium text-ink-2 hover:text-ink transition-colors"
-        >
-          <ArrowLeft className="size-4" aria-hidden /> Trang chủ
-        </Link>
+        <BackLink href="/">Quay lại trang chủ</BackLink>
       </div>
 
       {/* Header Hồ sơ nhà cung cấp */}

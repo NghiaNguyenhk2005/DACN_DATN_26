@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, CircleX, PackageCheck, TimerOff } from "lucide-react";
 import type { Schema } from "@farmery/contract";
+import { BackLink } from "@/components/farmery/link-button";
 import { AutoRefresh } from "@/components/farmery/auto-refresh";
 import { CheckoutSteps } from "@/components/farmery/checkout-steps";
 import { isNotImplemented, NotReadyState } from "@/components/farmery/not-ready-state";
@@ -50,9 +51,9 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[ma]">)
       {justOrdered ? (
         <CheckoutSteps current={2} />
       ) : (
-        <Link href="/don-hang" className="flex min-h-11 items-center py-3 text-small font-semibold text-primary md:py-4">
-          ← Đơn hàng của tôi
-        </Link>
+        <div className="py-3 md:py-4">
+          <BackLink href="/don-hang">Quay lại đơn hàng của tôi</BackLink>
+        </div>
       )}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8">
         <div className="flex min-w-0 flex-col gap-5">
