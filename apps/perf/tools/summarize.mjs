@@ -1,4 +1,4 @@
-// Gộp kết quả thô của run-levels.sh (summary-export của k6 + top truy vấn pg_stat_statements) thành JSON/CSV tóm tắt.
+// Gộp kết quả thô của run-levels.sh và run-stress.sh (summary k6, CPU/RAM, top truy vấn pg_stat_statements) thành JSON/CSV tóm tắt.
 // Chạy: node apps/perf/tools/summarize.mjs <thư mục kết quả thô> [thư mục ra, mặc định report/data]
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -25,6 +25,25 @@ const topQuery = (tag) => {
 };
 const total = (rate) => (rate ? rate.passes + rate.fails : 0);
 const r = (x, d = 2) => (x == null ? null : Number(x.toFixed(d)));
+const ENDPOINTS = ["products_search", "products_list", "products_detail", "trace"];
+const latency = (t) =>
+  t ? { avg: r(t.avg), min: r(t.min), p50: r(t.med), p90: r(t["p(90)"]), p95: r(t["p(95)"]), p99: r(t["p(99)"]), max: r(t.max) } : null;
+// CPU tính theo % của một nhân, RSS theo MB; lấy từ CSV của monitor.ps1.
+const resources = (tag) => {
+  const f = resolve(RAW, `${tag}.res.csv`);
+  if (!existsSync(f)) return null;
+  const rows = readFileSync(f, "utf8").trim().split(/\r?\n/).slice(1).map((l) => l.split(",").map(Number));
+  if (!rows.length) return null;
+  const cpu = rows.map((x) => x[0]);
+  const rss = rows.map((x) => x[1]);
+  return {
+    cpuPercentAvg: Math.round(cpu.reduce((a, b) => a + b, 0) / cpu.length),
+    cpuPercentMax: Math.max(...cpu),
+    rssMBStart: rss[0],
+    rssMBEnd: rss[rss.length - 1],
+    rssMBMax: Math.max(...rss),
+  };
+};
 
 const browse = [];
 const oversell = [];
@@ -51,6 +70,10 @@ for (const f of files) {
       ordersCreated: total(m["http_req_failed{name:orders_create}"]),
       ordersP95Ms: r(order?.["p(95)"]),
       vusMax: m.vus_max?.max ?? m.vus_max?.value,
+      browseLatencyMs: latency(d),
+      ordersLatencyMs: latency(order),
+      endpoints: Object.fromEntries(ENDPOINTS.map((e) => [e, latency(m[`http_req_duration{name:${e}}`])])),
+      resources: resources(tag),
       topPgQuery: topQuery(tag),
     });
   } else {
@@ -78,6 +101,10 @@ const median = (xs) => {
   const k = Math.floor(v.length / 2);
   return v.length % 2 ? v[k] : (v[k - 1] + v[k]) / 2;
 };
+const medianOf = (objects) => {
+  const list = objects.filter(Boolean);
+  return list.length ? Object.fromEntries(Object.keys(list[0]).map((k) => [k, r(median(list.map((o) => o[k])))])) : null;
+};
 const levels = [...new Set(browse.map((b) => b.vus))].sort((a, b) => a - b).map((vus) => {
   const runs = browse.filter((b) => b.vus === vus);
   const pick = (k) => runs.map((x) => x[k]);
@@ -90,6 +117,10 @@ const levels = [...new Set(browse.map((b) => b.vus))].sort((a, b) => a - b).map(
     browseErrorRateMax: Math.max(...pick("browseErrorRate")),
     totalRpsMedian: r(median(pick("totalRps")), 1),
     allThresholdsPassed: runs.every((x) => x.k6Exit === 0),
+    browseLatencyMsMedian: medianOf(runs.map((x) => x.browseLatencyMs)),
+    ordersLatencyMsMedian: medianOf(runs.map((x) => x.ordersLatencyMs)),
+    endpointsMedian: Object.fromEntries(ENDPOINTS.map((e) => [e, medianOf(runs.map((x) => x.endpoints[e]))])),
+    resourcesMedian: medianOf(runs.map((x) => x.resources)),
   };
 });
 
@@ -125,5 +156,58 @@ const cols = ["vus", "run", "k6Exit", "browseRequests", "browseP95Ms", "browseMe
 writeFileSync(resolve(OUT, "k6-browse-levels.csv"), `${[cols.join(","), ...browse.map((b) => cols.map((c) => b[c]).join(","))].join("\n")}\n`);
 const ocols = ["run", "k6Exit", "accepted", "rejectedStockConflict", "unexpectedStatus", "oversellViolations", "reservedMatchesAccepted", "ordersP95Ms"];
 writeFileSync(resolve(OUT, "k6-oversell.csv"), `${[ocols.join(","), ...oversell.map((o) => ocols.map((c) => o[c]).join(","))].join("\n")}\n`);
+
+const optional = (tag) => (existsSync(resolve(RAW, `${tag}.json`)) ? read(`${tag}.json`) : null);
+const steps = readdirSync(RAW)
+  .filter((f) => /^stress-\d+rps\.json$/.test(f))
+  .map((f) => {
+    const tag = f.replace(/\.json$/, "");
+    const target = Number(tag.match(/\d+/)[0]);
+    const m = read(f);
+    const step = {
+      targetRps: target,
+      achievedRps: r(m.http_reqs.rate, 1),
+      requests: m.http_reqs.count,
+      errorRate: r(m.http_req_failed.value, 4),
+      droppedIterations: m.dropped_iterations?.count ?? 0,
+      vusMax: m.vus?.max ?? null,
+      latencyMs: latency(m.http_req_duration),
+      resources: resources(tag),
+    };
+    step.withinThresholds = step.latencyMs.p95 <= 2000 && step.errorRate <= 0.01 && step.achievedRps >= 0.9 * target;
+    return step;
+  })
+  .sort((a, b) => a.targetRps - b.targetRps);
+const spikeRaw = optional("spike");
+const spike = spikeRaw && {
+  requests: spikeRaw.http_reqs.count,
+  phases: Object.fromEntries(
+    ["before", "spike", "after"].map((p) => [p, { latencyMs: latency(spikeRaw[`latency_${p}`]), errorRate: r(spikeRaw[`errors_${p}`]?.value, 4) }]),
+  ),
+  resources: resources("spike"),
+};
+const soakRaw = optional("soak");
+const soak = soakRaw && {
+  requests: soakRaw.http_reqs.count,
+  rps: r(soakRaw.http_reqs.rate, 1),
+  errorRate: r(soakRaw["http_req_failed{scenario:browse}"].value, 4),
+  latencyMs: latency(soakRaw["http_req_duration{scenario:browse}"]),
+  resources: resources("soak"),
+};
+if (steps.length || spike || soak) {
+  const passed = steps.filter((s) => s.withinThresholds);
+  const stress = {
+    generatedAt: out.generatedAt,
+    commit: out.commit,
+    machine,
+    criteria: "đạt khi p95 <= 2000 ms, error rate <= 1% và throughput >= 90% mức yêu cầu",
+    maxSustainedRps: passed.length ? passed[passed.length - 1].achievedRps : null,
+    steps,
+    spike,
+    soak,
+  };
+  writeFileSync(resolve(OUT, "k6-stress.json"), `${JSON.stringify(stress, null, 2)}\n`);
+  console.log(JSON.stringify(stress, null, 1));
+}
 console.log(JSON.stringify(levels, null, 1));
 console.log(JSON.stringify(oversell.map(({ topPgQuery, ...o }) => o)));

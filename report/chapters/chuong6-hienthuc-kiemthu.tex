@@ -9,7 +9,7 @@ Chương này trình bày cách thiết kế ở Chương~\ref{chap:phantich} đ
 
 \subsection{Môi trường và công cụ phát triển}
 \label{sec:moitruong}
-Mã nguồn được quản lý trên GitHub. Mỗi lần đẩy mã, GitHub Actions chạy lần lượt: kiểm tra tệp hợp đồng OpenAPI, sinh kiểu TypeScript từ hợp đồng, phân tích tĩnh bằng ESLint, kiểm tra kiểu, kiểm thử Jest kèm đo độ phủ và build. Cổng độ phủ áp cho toàn bộ máy chủ nghiệp vụ, chặn hợp nhất khi độ phủ dưới 88\% câu lệnh, 70\% nhánh, 90\% hàm hoặc 89\% dòng. Ba job chạy song song với job chính: áp migration và nạp dữ liệu mẫu hai lần liên tiếp lên PostgreSQL (lần hai phải chạy lại được) rồi chạy các ca kiểm thử cần cơ sở dữ liệu thật; chạy Playwright trên giao diện (không chặn hợp nhất); phân tích tĩnh và pytest cho dịch vụ AI. Kiểm thử tải bằng Grafana k6 và đo giao diện bằng Lighthouse chạy riêng theo đợt vì tốn thời gian.
+Mã nguồn được quản lý trên GitHub. Mỗi lần đẩy mã, GitHub Actions chạy lần lượt: kiểm tra tệp hợp đồng OpenAPI, sinh kiểu TypeScript từ hợp đồng, phân tích tĩnh bằng ESLint, kiểm tra kiểu, kiểm thử Jest kèm đo coverage và build. Cổng coverage áp cho toàn bộ máy chủ nghiệp vụ, chặn hợp nhất khi coverage dưới 88\% câu lệnh, 70\% nhánh, 90\% hàm hoặc 89\% dòng. Ba job chạy song song với job chính: áp migration và nạp dữ liệu mẫu hai lần liên tiếp lên PostgreSQL (lần hai phải chạy lại được) rồi chạy các ca kiểm thử cần cơ sở dữ liệu thật; chạy Playwright trên giao diện (không chặn hợp nhất); phân tích tĩnh và pytest cho dịch vụ AI. Kiểm thử tải bằng Grafana k6 và đo giao diện bằng Lighthouse chạy riêng theo đợt vì tốn thời gian.
 
 Công nghệ dùng khi hiện thực bám các lựa chọn tại mục~\ref{sec:giaiphapcongnghe}:
 \begin{itemize}
@@ -250,7 +250,7 @@ Kiểm thử được tổ chức theo năm mức; mức dưới chạy nhanh, c
     \item \textbf{Tích hợp mức API (Jest):} mỗi bộ dựng nguyên ứng dụng NestJS trong tiến trình, gọi qua HTTP thật, đi qua bộ kiểm hợp đồng, cổng phân quyền và bộ định dạng lỗi; cổng thanh toán, việc gửi mã và dịch vụ nhúng được thay bằng bản giả ép được lỗi, chậm, mất kết nối. Có 180 ca trong 17 tệp: 161 ca chạy trên lưu trữ bộ nhớ ở mọi lần đẩy mã, 19 ca cần PostgreSQL hoặc dịch vụ AI thật nên chạy ở job PostgreSQL hoặc khi đo AI. Lượt chạy lại ngày 04/12 trên máy không có cơ sở dữ liệu cho 161 ca đạt, 19 ca được bỏ qua đúng thiết kế.
     \item \textbf{Hộp đen:} chạy trên bản build như môi trường thật: token sai, header bảo mật, hành trình mua hàng, dữ liệu vào ngẫu nhiên.
     \item \textbf{Đầu--cuối (Playwright):} kịch bản trên giao diện thật trong trình duyệt, tự khởi động máy chủ nghiệp vụ và hai ứng dụng giao diện.
-    \item \textbf{Tải và giao diện:} k6 cho kịch bản duyệt, tìm ở nhiều mức người dùng đồng thời và kịch bản tranh phần tồn cuối; Lighthouse trên bản build ở chế độ điện thoại và máy tính. Bộ đo AI chạy riêng theo cách chia tập ở mục~\ref{subsec:ai-chiatap}.
+    \item \textbf{Tải và giao diện:} k6 cho kịch bản duyệt, tìm ở nhiều mức concurrent users và kịch bản tranh phần tồn cuối; Lighthouse trên bản build ở chế độ điện thoại và máy tính. Bộ đo AI chạy riêng theo cách chia tập ở mục~\ref{subsec:ai-chiatap}.
 \end{itemize}
 
 Ca kiểm thử được thiết kế bằng bốn kỹ thuật hộp đen \parencite{myers2011art,iso29119-4}, chọn theo bản chất của từng yêu cầu:

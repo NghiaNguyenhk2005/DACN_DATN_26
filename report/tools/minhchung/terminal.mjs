@@ -1,3 +1,4 @@
+// MC_DATE đặt ngày của lượt đo ghi trên ảnh.
 // Dựng ảnh kiểu cửa sổ terminal từ đầu ra đã lưu của các lượt đo (đọc thẳng tệp nguồn, không gõ số). Chạy:
 // node terminal.mjs k6 <thư mục k6> | pg <.pg.tsv> <run-levels.sh> | ai <ai-eval-at-k.json> <log jest>
 //   | forecast <SUMMARY.md> <thời điểm> | jest <log> <thời điểm> | ci <log gh> <thời điểm>
@@ -6,6 +7,7 @@ import { basename, resolve } from "node:path";
 import { fitWidth, HERE, redact, renderTerminal } from "./lib.mjs";
 
 const [kind, ...src] = process.argv.slice(2);
+const MEASURED = process.env.MC_DATE ?? "10/12/2026";
 const read = (p) => redact(readFileSync(p, "utf8")).replace(/\r/g, "");
 const trimBlank = (ls) => {
   while (ls.length && !ls[0].trim()) ls.shift();
@@ -15,10 +17,10 @@ const trimBlank = (ls) => {
 
 if (kind === "k6") {
   const dir = src[0];
-  const runLog = read(resolve(dir, "../m1-k6-run.log"));
+  const runLog = read(src[1] ?? resolve(dir, "run-levels.log"));
   const at = (tag) => runLog.match(new RegExp(`== ${tag} (\\d\\d:\\d\\d:\\d\\d)`))?.[1] ?? "?";
   for (const [tag, out, label] of [
-    ["browse-200vu-r1", "mc-k6-200vu.png", "kịch bản duyệt + đặt đơn, 200 người dùng đồng thời, lượt 1/3"],
+    ["browse-200vu-r1", "mc-k6-200vu.png", "kịch bản duyệt + đặt đơn, 200 concurrent users, lượt 1/3"],
     ["oversell-r1", "mc-k6-oversell.png", "kịch bản chống bán vượt, 50 vòng × 50 yêu cầu, lượt 1/3"],
   ]) {
     // Gộp các dòng trống liên tiếp thành một để ảnh vừa một trang; nội dung chữ giữ nguyên.
@@ -29,7 +31,7 @@ if (kind === "k6") {
       lines,
       width: fitWidth(lines),
       highlight: [/✓ '/, /http_req_failed\.+:/, /oversell_violations\.+:/, /orders_accepted\.+:/, /orders_rejected/, /\{ scenario:browse \}\.+: avg/, /\{ name:orders_create \}\.+: avg/],
-      note: `Đầu ra tổng kết k6 lưu lại của lượt đo ngày 03/12/2026, bắt đầu ${at(tag)} (tệp ${tag}.txt).`,
+      note: `Đầu ra tổng kết k6 lưu lại của lượt đo ngày ${MEASURED}, bắt đầu ${at(tag)} (tệp ${tag}.txt).`,
     });
   }
 } else if (kind === "pg") {
@@ -43,7 +45,7 @@ if (kind === "k6") {
     lines: ["farmery=# " + sql],
     table: { head: ["calls", "mean_exec_time", "total_exec_time", "query (160 ký tự đầu); thời gian tính bằng ms"], rows, hlRow: (r) => /FOR UPDATE/.test(r[3]) },
     width: 960,
-    note: `Đầu ra lưu lại của lượt đo ngày 03/12/2026 (tệp ${basename(tsv)}); thống kê được xóa trước mỗi lượt.`,
+    note: `Đầu ra lưu lại của lượt đo ngày ${MEASURED} (tệp ${basename(tsv)}); thống kê được xóa trước mỗi lượt.`,
   });
 } else if (kind === "ai") {
   const [jsonPath, logPath] = src;
@@ -51,7 +53,7 @@ if (kind === "k6") {
   const f = (v) => (v == null ? "  —  " : v.toFixed(4));
   const pad = (s, n) => String(s).padEnd(n);
   const lines = [
-    `$ jest test/search-eval.e2e-spec.ts test/ai-eval.e2e-spec.ts   (embedder ${d.embedder.model}, ${d.corpus.products} sản phẩm)`,
+    `$ jest test/ai-eval.e2e-spec.ts   (embedder ${d.embedder.model}, ${d.corpus.products} sản phẩm)`,
     `generatedAt ${d.generatedAt}`,
     "",
     "TÌM KIẾM — trung bình trên câu trong danh mục; P@k = trúng trong k đầu / k (precisionStrict)",
@@ -76,12 +78,12 @@ if (kind === "k6") {
   lines.push("", ...trimBlank(read(logPath).split("\n")));
   await renderTerminal({
     file: "mc-ai-eval.png",
-    title: "Bộ đo AI (Jest, dịch vụ nhúng BGE-M3 thật) — lượt ngày 03/12/2026",
+    title: `Bộ đo AI (Jest, dịch vụ nhúng BGE-M3 thật) — lượt ngày ${MEASURED}`,
     lines,
     width: 960,
     fontPx: 15,
     highlight: [/^ +hybrid/, /^hybrid/],
-    note: "Bảng in lại nguyên giá trị (4 chữ số) từ tệp kết quả JSON bộ đo ghi ra ở lượt 03/12/2026; các dòng cuối là tổng kết Jest của cùng lượt (tỷ lệ rỗng ngoài DM: tỷ lệ câu ngoài danh mục trả rỗng).",
+    note: `Bảng in lại nguyên giá trị (4 chữ số) từ tệp kết quả JSON bộ đo ghi ra ở lượt ${MEASURED}; các dòng cuối là tổng kết Jest của cùng lượt (tỷ lệ rỗng ngoài DM: tỷ lệ câu ngoài danh mục trả rỗng).`,
   });
 } else if (kind === "forecast") {
   const [summary, when] = src;

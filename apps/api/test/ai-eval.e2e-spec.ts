@@ -53,6 +53,8 @@ const DEFINITIONS = {
   hitRate: "1 nếu có ≥1 kết quả liên quan trong k đầu",
   ndcg: "DCG@k nhị phân / IDCG@k với min(k,|R|) kết quả lý tưởng",
   mrr: "MRR@k: 1/hạng kết quả liên quan đầu tiên nếu hạng ≤ k, không thì 0; trường mrr ngoài atK là MRR không cắt",
+  f1: "F1@k = 2·P·R/(P+R) với P là precisionStrict",
+  map: "MAP@k: trung bình average precision tại k, chia cho min(k,|R|)",
   averaging: "trung bình trên các câu/sản phẩm có |R| > 0; câu ngoài danh mục chỉ tính outOfCatalogEmpty",
 };
 // Multilingual-E5 cần tiền tố theo model card: câu tìm "query: ", văn bản sản phẩm "passage: ".

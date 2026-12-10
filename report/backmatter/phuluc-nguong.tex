@@ -30,8 +30,8 @@ khi đánh giá kết quả tại Chương~\ref{chap:danhgia}.
 \bottomrule
 \endfoot
 \textbf{NFR1.1} &
-Thời gian phản hồi tại percentile 95 (p95) dưới 2 giây với tải truy cập thông thường, đo bằng k6; phía trình duyệt đạt ngưỡng ``tốt'' của cả ba chỉ số Core Web Vitals (LCP $\le$ 2,5 giây, INP $\le$ 200 ms, CLS $\le$ 0,1) trên trang chủ, trang sản phẩm và trang truy xuất; số đo thực tế đối chiếu tại mục~\ref{sec:danhgiahieunang}. Ở mức 100 người dùng đồng thời thao tác tìm kiếm và đặt hàng, thời gian phản hồi trung vị dưới 3 giây và tỷ lệ lỗi dưới 1\%, đo bằng công cụ kiểm thử tải. &
-Xuất phát từ nhà cung cấp: họ dùng điện thoại tầm trung với mạng 4G không ổn định ở vùng trồng (persona 1, mục~\ref{sec:doituongnguoidung}), nên mọi độ trễ từ phía máy chủ đều cộng dồn lên độ trễ đường truyền vốn đã cao. Nếu thao tác đăng sản phẩm bị chậm, họ sẽ bỏ dở --- đúng điểm đau ``sợ quy trình rườm rà mất thời gian canh tác''. Chọn 2 giây vì đây là ngưỡng người dùng bắt đầu cảm nhận được là chậm; đo ở p95 thay vì trung bình vì chính nhóm mạng yếu nằm ở phần đuôi phân bố, nếu lấy trung bình thì trải nghiệm của họ bị che mất. Mốc 100 người đồng thời xuất phát từ đặc thù hành vi mua nông sản: nhu cầu dồn vào khung sáng sớm, chiều tối và lúc mở bán một lô hàng mới --- vì hàng tươi có số lượng giới hạn nên khách lẻ có xu hướng vào cùng lúc để tranh mua --- ước lượng cho địa bàn thí điểm, không phải quy mô của Shopee hay Lazada đã dẫn ở Chương~\ref{chap:lienquan}. \\
+Response time tại percentile 95 (p95) dưới 2 giây với tải truy cập thông thường, đo bằng k6; phía trình duyệt đạt ngưỡng ``tốt'' của cả ba chỉ số Core Web Vitals (LCP $\le$ 2,5 giây, INP $\le$ 200 ms, CLS $\le$ 0,1) trên trang chủ, trang sản phẩm và trang truy xuất; số đo thực tế đối chiếu tại mục~\ref{sec:danhgiahieunang}. Ở mức 100 concurrent users thao tác tìm kiếm và đặt hàng, median response time dưới 3 giây và error rate dưới 1\%, đo bằng công cụ kiểm thử tải. &
+Xuất phát từ nhà cung cấp: họ dùng điện thoại tầm trung với mạng 4G không ổn định ở vùng trồng (persona 1, mục~\ref{sec:doituongnguoidung}), nên mọi latency từ phía máy chủ đều cộng dồn lên latency đường truyền vốn đã cao. Nếu thao tác đăng sản phẩm bị chậm, họ sẽ bỏ dở --- đúng điểm đau ``sợ quy trình rườm rà mất thời gian canh tác''. Chọn 2 giây vì đây là ngưỡng người dùng bắt đầu cảm nhận được là chậm; đo ở p95 thay vì trung bình vì chính nhóm mạng yếu nằm ở phần đuôi phân bố, nếu lấy trung bình thì trải nghiệm của họ bị che mất. Mốc 100 người đồng thời xuất phát từ đặc thù hành vi mua nông sản: nhu cầu dồn vào khung sáng sớm, chiều tối và lúc mở bán một lô hàng mới --- vì hàng tươi có số lượng giới hạn nên khách lẻ có xu hướng vào cùng lúc để tranh mua --- ước lượng cho địa bàn thí điểm, không phải quy mô của Shopee hay Lazada đã dẫn ở Chương~\ref{chap:lienquan}. \\
 \textbf{NFR1.2} &
 Kiểm thử với tối thiểu 50 yêu cầu đặt hàng đồng thời trên cùng một dòng tồn có số lượng giới hạn; tỷ lệ đơn hàng gây vượt tồn kho phải bằng 0\%. &
 Đây là ràng buộc nghiệp vụ cứng, không có mức ``sai số nhỏ chấp nhận được'' -- oversell lớn hơn 0\% gây thiệt hại tài chính và uy tín trực tiếp cho nhà cung cấp (liên hệ mục~\ref{subsec:danhgianghiepvu}). \\
@@ -69,10 +69,10 @@ Xuất phát từ thiệt hại thực tế nếu mất dữ liệu: nhật ký 
 100\% endpoint thuộc các nhóm FR1--FR13 (mục~\ref{sec:yeucauchucnang}) được document hóa theo OpenAPI/Swagger. &
 Xuất phát từ nhu cầu của đội vận hành nội bộ: nhân viên thu mua, nhân viên kho và nhân viên vận hành phải tra cứu và đối soát dữ liệu hằng ngày, endpoint không có tài liệu là chỗ họ phải hỏi lại đội kỹ thuật. Dùng chính danh sách FRx.x đã đặc tả làm checklist đối chiếu, tránh bỏ sót các endpoint ít được chú ý nhưng vẫn được sử dụng thường xuyên. \\
 \textbf{NFR6.1--6.3} &
-\emph{Đã thiết kế, chưa hiện thực} (đồ án không tổ chức buổi thử; bộ công cụ ở Phụ lục~A). Trong usability test với đại diện nhóm nông dân/HTX (mục~\ref{sec:danhgiaux}), tỷ lệ hoàn thành không cần hỗ trợ cho ba tác vụ --- đăng lô hàng, ghi nhật ký canh tác, tìm và mở mã QR --- đạt tối thiểu 80\%; báo cáo kèm trung vị thời gian hoàn thành, số lần nhờ giúp và số lỗi phải làm lại cho từng tác vụ (Phụ lục A). Không có lỗi tiếp cận mức nghiêm trọng trong kiểm tra axe-core theo WCAG mức AA. &
+\emph{Đã thiết kế, chưa hiện thực} (đồ án không tổ chức buổi thử; bộ công cụ ở Phụ lục~A). Trong usability test với đại diện nhóm nông dân/HTX (mục~\ref{sec:danhgiaux}), tỷ lệ hoàn thành không cần hỗ trợ cho ba tác vụ --- đăng lô hàng, ghi nhật ký canh tác, tìm và mở mã QR --- đạt tối thiểu 80\%; báo cáo kèm median thời gian hoàn thành, số lần nhờ giúp và số lỗi phải làm lại cho từng tác vụ (Phụ lục A). Không có lỗi tiếp cận mức nghiêm trọng trong kiểm tra axe-core theo WCAG mức AA. &
 Xuất phát từ điểm đau đã xác định của nhà cung cấp: họ ngại biểu mẫu phần mềm phức tạp và lo tốn thời gian canh tác (persona 1, mục~\ref{sec:doituongnguoidung}), nên chỉ cần một lần thất bại là họ bỏ hẳn, quay về bán cho thương lái. Chọn ba tác vụ đăng lô hàng, ghi nhật ký canh tác và tìm, mở mã QR làm phép đo vì đó là việc họ phải làm lặp đi lặp lại; ngưỡng 80\% nghĩa là cứ năm người thì nhiều nhất một người cần trợ giúp --- mức mà đội hỗ trợ vùng còn kham được. \\
 \textbf{NFR7.1} &
-100\% tích hợp với bên thứ ba (đơn vị vận chuyển 3PL, cổng thanh toán) thực hiện qua REST API có tài liệu; mỗi lần gọi có thời gian chờ tối đa 5 giây và có cơ chế thử lại khi gặp lỗi tạm thời. Trong đồ án, đo trên lớp tích hợp với bản giả lập cổng thanh toán và hóa đơn điện tử, giả độ trễ để kiểm thời gian chờ và thử lại; kết nối đơn vị vận chuyển \emph{đã thiết kế, chưa hiện thực}. &
+100\% tích hợp với bên thứ ba (đơn vị vận chuyển 3PL, cổng thanh toán) thực hiện qua REST API có tài liệu; mỗi lần gọi có thời gian chờ tối đa 5 giây và có cơ chế thử lại khi gặp lỗi tạm thời. Trong đồ án, đo trên lớp tích hợp với bản giả lập cổng thanh toán và hóa đơn điện tử, giả latency để kiểm thời gian chờ và thử lại; kết nối đơn vị vận chuyển \emph{đã thiết kế, chưa hiện thực}. &
 Hệ thống phụ thuộc vào đối tác bên ngoài mà nhóm không kiểm soát được chất lượng dịch vụ, nên phải chặn thời gian chờ để một API chậm không kéo theo cả luồng đặt hàng vượt ngưỡng NFR1.1. \\
 \textbf{NFR7.2} &
 Giao diện hiển thị đúng bố cục (không vỡ layout, không cuộn ngang) trên tối thiểu 3 kích thước màn hình đại diện (điện thoại, máy tính bảng, máy tính để bàn) và 2 trình duyệt phổ biến nhất tại Việt Nam. &
@@ -104,7 +104,7 @@ Mục tiêu là tính bất biến sau khi công khai nên chỉ tiêu đo phả
 \bottomrule
 \endfoot
 \textbf{Tìm kiếm theo ngữ nghĩa} &
-nDCG@10 cao hơn tối thiểu 15\% và Recall@10 không thấp hơn so với tìm kiếm từ khóa, trên bộ tối thiểu 50 truy vấn do nhóm gán nhãn tay; thời gian phản hồi p95 dưới 1 giây. &
+nDCG@10 cao hơn tối thiểu 15\% và Recall@10 không thấp hơn so với tìm kiếm từ khóa, trên bộ tối thiểu 50 truy vấn do nhóm gán nhãn tay; response time p95 dưới 1 giây. &
 Mục đích của mô-đun là tìm ra sản phẩm mà tìm kiếm từ khóa bỏ sót, nên chỉ số chính phải đo mức cải thiện so với chính tìm kiếm từ khóa; Recall@10 được yêu cầu không giảm để bảo đảm việc thêm tìm theo vector không làm mất các kết quả khớp chính xác. Ngưỡng 15\% được đặt ở mức thận trọng vì bộ truy vấn nhỏ và do chính nhóm gán nhãn; ngưỡng thời gian 1 giây là phần của NFR1.1 dành cho bước tìm kiếm. \\
 \textbf{Sản phẩm tương tự} &
 Precision@5 trung bình từ 0,6 trở lên (ít nhất 3 trong 5 sản phẩm gợi ý được người gán nhãn đánh giá là phù hợp thay thế hoặc mua kèm), trên tập tối thiểu 50 sản phẩm gán nhãn tay. Khi bật gợi ý cá nhân hóa (hướng phát triển), đo thêm mức tăng click-through rate (CTR) tối thiểu 20\% so với danh sách không cá nhân hóa. &
@@ -119,7 +119,7 @@ Chưa có truy vấn của người dùng thật nên không đặt ngưỡng hi
 \endgroup
 
 \vspace{1em}
-\noindent Bảng~\ref{tab:thangdoAI} chi tiết hóa từng mô-đun AI thành ba chỉ số thuộc ba khía cạnh (chất lượng, hiệu năng hoặc so với mốc, độ phủ hoặc độ bền), mỗi chỉ số có thang ba mức. Mức \lq\lq Đạt\rq\rq{} lấy từ Bảng~\ref{tab:nguongAI} hoặc từ mốc so sánh đã nêu; mức \lq\lq Tốt\rq\rq{} được đặt sau khi có số đo thật (Chương~\ref{chap:danhgia}) nên chỉ là mục tiêu cao hơn, không dùng để nghiệm thu.
+\noindent Bảng~\ref{tab:thangdoAI} chi tiết hóa từng mô-đun AI thành ba chỉ số thuộc ba khía cạnh (chất lượng, hiệu năng hoặc so với mốc, coverage hoặc độ bền), mỗi chỉ số có thang ba mức. Mức \lq\lq Đạt\rq\rq{} lấy từ Bảng~\ref{tab:nguongAI} hoặc từ mốc so sánh đã nêu; mức \lq\lq Tốt\rq\rq{} được đặt sau khi có số đo thật (Chương~\ref{chap:danhgia}) nên chỉ là mục tiêu cao hơn, không dùng để nghiệm thu.
 
 \begingroup
 \tblsetup\tblzebra
@@ -139,13 +139,13 @@ Chưa có truy vấn của người dùng thật nên không đặt ngưỡng hi
 \bottomrule
 \endfoot
 \multirow{3}{=}{Tìm kiếm ngữ nghĩa} & nDCG@10 hơn từ khóa (chất lượng) & dưới 15\% & từ 15\% & từ 30\% & +62\% (dev), +111\% (test): \textbf{Tốt} \\
- & p95 của truy vấn tìm kiếm (hiệu năng) & từ 1 s & dưới 1 s & dưới 300 ms & 173 ms: \textbf{Tốt} \\
- & Câu ngoài danh mục trả rỗng (độ phủ) & kém bản không vector & không kém bản không vector & từ 90\% & 3/3 (dev), 2/5 (test): \textbf{Đạt} \\
+ & p95 của truy vấn tìm kiếm (hiệu năng) & từ 1 s & dưới 1 s & dưới 300 ms & 183 ms: \textbf{Tốt} \\
+ & Câu ngoài danh mục trả rỗng (coverage) & kém bản không vector & không kém bản không vector & từ 90\% & 3/3 (dev), 2/5 (test): \textbf{Đạt} \\
 \multirow{3}{=}{Sản phẩm tương tự} & Precision@5 (chất lượng) & dưới 0,6 & từ 0,6 & từ 0,8 & 0,56 (trần 0,85): \textbf{Chưa đạt} \\
- & Sản phẩm nhận đủ 5 gợi ý (độ phủ) & dưới 80\% & từ 80\% & 100\% & 100\%: \textbf{Tốt} \\
+ & Sản phẩm nhận đủ 5 gợi ý (coverage) & dưới 80\% & từ 80\% & 100\% & 100\%: \textbf{Tốt} \\
  & Gợi ý còn hàng (độ bền) & dưới 95\% & từ 95\% & 100\% & 100\%: \textbf{Tốt} \\
 \multirow{3}{=}{Dự báo giá} & MAPE của mô hình tốt nhất (chất lượng) & từ 20\% & dưới 20\% & dưới 10\% & 1,06--3,35\% (tập test): \textbf{Tốt} \\
  & MASE so với seasonal naive (so với mốc) & từ 1 & dưới 1 & dưới 0,5 & 0,19--0,46 (tập test): \textbf{Tốt} \\
- & Độ phủ khoảng 80\% (độ bền) & ngoài 60--95\% & 60--70\% hoặc 90--95\% & 70--90\% & cà phê 83\% (\textbf{Tốt}); chè, khoai tây 100\%, khoảng quá rộng (\textbf{Chưa đạt}); nấm 42\% (\textbf{Chưa đạt}) \\
+ & Coverage khoảng 80\% (độ bền) & ngoài 60--95\% & 60--70\% hoặc 90--95\% & 70--90\% & cà phê 83\% (\textbf{Tốt}); chè, khoai tây 100\%, khoảng quá rộng (\textbf{Chưa đạt}); nấm 42\% (\textbf{Chưa đạt}) \\
 \end{longtable}
 \endgroup
