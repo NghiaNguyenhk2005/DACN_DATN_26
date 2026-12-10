@@ -110,3 +110,21 @@ Hình~\ref{fig:mc-dubao} là hai bảng MAPE, MASE và coverage khoảng 80\% tr
 \caption{MAPE (\%), MASE và coverage khoảng 80\% của bốn mô hình trên khúc validation và khúc test, chuỗi nối điểm gãy; ảnh chụp đầu ra lần chạy lại ngày 04/12/2026}
 \label{fig:mc-dubao}
 \end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Chỉ số tải trang trên mobile (median 3 lượt); hai cột cuối đo khi mã giao diện đã có trong cache}
+\label{tab:taiTrang}
+\tblsetup\tblzebra\setlength{\tabcolsep}{2.5pt}\footnotesize
+\begin{tabular}{L{2.90cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.10cm} L{1.20cm} L{1.00cm} L{1.00cm}}
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Metric} & \textbf{Trang chủ} & \textbf{Tìm kiếm} & \textbf{Chi tiết} & \textbf{Giỏ hàng} & \textbf{Truy xuất} & \textbf{Đăng nhập} & \textbf{Đăng nhập nội bộ} & \textbf{Duyệt lô} & \textbf{Đơn} \\
+\midrule
+TTFB (ms) & 38 & 16 & 27 & 19 & 9 & 12 & 3 & 2 & 3 \\
+Page weight (KB) & 836 & 585 & 611 & 445 & 544 & 448 & 540 & 3 & 3 \\
+Số request & 72 & 62 & 58 & 50 & 51 & 54 & 4 & 7 & 7 \\
+Time to Interactive (s) & 4,91 & 4,62 & 4,63 & 4,33 & 4,66 & 4,29 & 4,10 & 2,13 & 1,94 \\
+\bottomrule
+\end{tabular}
+\end{table}

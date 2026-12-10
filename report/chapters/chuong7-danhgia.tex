@@ -23,12 +23,12 @@ Mọi số đo phía máy chủ và giao diện chạy trên một laptop phát 
 
 Kiểm thử chức năng gồm hai lớp. Lớp thứ nhất là các bộ Jest gọi API thật của máy chủ (có một bộ chạy trên PostgreSQL thật cho tồn kho) theo bộ test case ở Phụ lục~H. Lần chạy ngày 04/12/2026 gồm 17 tệp Jest với 180 ca: 161 ca đạt, 19 ca bỏ qua vì cần PostgreSQL hoặc dịch vụ AI thật; dịch vụ AI có thêm 14 ca pytest. Lớp thứ hai là Playwright điều khiển trình duyệt qua giao diện, gồm ba kịch bản trọng tâm: nhà cung cấp đăng lô, ghi nhật ký, kiểm duyệt viên duyệt rồi khách mở trang truy xuất; khách tìm, thêm giỏ, đặt đơn trả trước, nhân viên vận hành chuyển bước giao và khách thấy dòng thời gian; và doanh nghiệp mua sỉ gửi yêu cầu báo giá.
 
-\noindent\textbf{Kết quả Playwright.} Lần chạy toàn bộ gần nhất ngày 04/12/2026 (Playwright 1.63, 28 ca, 2,6 phút) đạt 28/28 ca: ứng dụng mua hàng 12/12, ứng dụng nội bộ 10/10, nhóm kịch bản đầu--cuối 6/6. Lần chạy trước đó ngày 03/12 đạt 27/28: kịch bản mua hàng đầu--cuối vượt giới hạn 30 giây mặc định của Playwright (30,7 giây) và chạy lại riêng vẫn hết giờ ở khoảng 31 giây, trong khi lần 04/12 cùng ca này chỉ mất 11,9 giây. Ảnh chụp lúc hết giờ cho thấy luồng đã tới bước cuối (dòng thời gian hiện ``Lên chuyến trung chuyển''), nên đây là lỗi thời gian chứ không phải lỗi chức năng. Nguyên nhân là kịch bản dài (một ca đi qua tìm kiếm, đăng nhập, giỏ, thanh toán, rồi chuyển sang ứng dụng nội bộ để chuyển bước) cộng với việc bộ kiểm thử chạy trên máy chủ phát triển, nơi mỗi trang được biên dịch ở lần mở đầu tiên, nên thời gian chạy ca này dao động mạnh theo tình trạng máy. Cách khắc phục là tách ca thành hai phần hoặc nâng giới hạn thời gian riêng cho ca này và chạy trên bản build. Ảnh báo cáo Playwright, tổng kết Jest và các lần chạy tích hợp liên tục ở Phụ lục~K.
+\noindent\textbf{Kết quả Playwright.} Lần chạy toàn bộ gần nhất ngày 04/12/2026 (Playwright 1.63, 28 ca, 2,6 phút) đạt 28/28 ca: ứng dụng mua hàng 12/12, ứng dụng nội bộ 10/10, nhóm kịch bản đầu--cuối 6/6. Lần chạy ngày 03/12 đạt 27/28 vì kịch bản mua hàng đầu--cuối, ca dài nhất, vượt giới hạn 30 giây trên máy chủ phát triển; luồng đã tới bước cuối, nên đây là lỗi thời gian chứ không phải lỗi chức năng. Ảnh báo cáo Playwright, tổng kết Jest và các lần chạy tích hợp liên tục ở Phụ lục~K.
 
 Bảng~\ref{tab:datFR} tổng hợp kết quả theo nhóm yêu cầu chức năng; mã ca kiểm tham chiếu Bảng~\ref{tab:testcase}.
 
 \begingroup
-\tblsetup\tblzebra
+\tblsetup\tblzebra\footnotesize
 \begin{longtable}{L{1.55cm} L{9.50cm} L{3.85cm}}
 \caption{Kết quả đánh giá theo nhóm yêu cầu chức năng}
 \label{tab:datFR} \\
@@ -80,6 +80,7 @@ FR13 & Dòng tồn và sổ nhập xuất, đặt vượt một lô (TC-33, TC-3
 \textbf{Metric} & \textbf{25 VUs} & \textbf{50 VUs} & \textbf{100 VUs} & \textbf{200 VUs} & \textbf{Ngưỡng} \\
 \midrule
 Throughput (req/s) & 33,2 & 60,6 & 114,4 & 221,7 & --- \\
+Tổng request mỗi lượt & 3\,062 & 5\,604 & 10\,616 & 20\,573 & --- \\
 Error rate & 0\% & 0\% & 0\% & 0\% & $<1\%$ \\
 \midrule
 Latency luồng duyệt: average & 4,9 & 4,8 & 7,9 & 12,9 & --- \\
@@ -119,11 +120,14 @@ RAM (RSS) cao nhất (MB) & 302 & 303 & 239 & 269 & --- \\
 \textbf{Mức tải yêu cầu (req/s)} & \textbf{100} & \textbf{200} & \textbf{250} & \textbf{300} & \textbf{350} & \textbf{400} \\
 \midrule
 Throughput đạt được (req/s) & 100 & 200 & 248 & 300 & 346 & 370 \\
+Tổng request & 3\,001 & 6\,002 & 7\,502 & 9\,002 & 10\,386 & 11\,327 \\
 Latency p50 (ms) & 3,2 & 2,8 & 4,2 & 5,4 & 13,2 & 2\,074 \\
 Latency p95 (ms) & 7 & 9 & 37 & 204 & 1\,416 & 2\,863 \\
 Latency p99 (ms) & 9 & 21 & 288 & 501 & 1\,580 & 3\,074 \\
+Latency max (ms) & 36 & 230 & 479 & 588 & 1\,637 & 3\,132 \\
 Error rate & 0\% & 0\% & 0\% & 0\% & 0\% & 0\% \\
 Dropped requests & 0 & 0 & 0 & 0 & 115 & 674 \\
+Số VUs k6 phải dùng & 1 & 2 & 95 & 91 & 449 & 1\,014 \\
 CPU average (\% một nhân) & 35 & 57 & 78 & 90 & 102 & 109 \\
 RAM cao nhất (MB) & 205 & 339 & 223 & 277 & 315 & 450 \\
 Trong ngưỡng & Có & Có & Có & Có & Có & Không \\
@@ -137,18 +141,19 @@ Trong ngưỡng & Có & Có & Có & Có & Có & Không \\
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả spike test và soak test (latency tính bằng ms)}
+\caption{Kết quả spike test và soak test (latency ms, CPU \% một nhân dạng average / max, RAM cao nhất MB)}
 \label{tab:ketquaSpikeSoak}
-\tblsetup\tblzebra\footnotesize
-\begin{tabular}{L{5.40cm} L{1.40cm} L{1.40cm} L{1.40cm} L{1.40cm} L{1.80cm}}
+\tblsetup\tblzebra\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{3.50cm} L{0.85cm} L{0.85cm} L{0.85cm} L{0.85cm} L{0.90cm} L{1.15cm} L{0.80cm} L{1.35cm} L{0.80cm}}
 \toprule
 \rowcolor{tblheadbg}
-\textbf{Giai đoạn} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{max} & \textbf{Error rate} \\
+\textbf{Giai đoạn} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{max} & \textbf{Error rate} & \textbf{Request} & \textbf{req/s} & \textbf{CPU} & \textbf{RAM} \\
 \midrule
-Spike: trước đỉnh (20 VUs) & 6 & 8 & 10 & 33 & 0\% \\
-Spike: tại đỉnh (300 VUs) & 1\,041 & 1\,162 & 1\,172 & 1\,180 & 0\% \\
-Spike: sau đỉnh (20 VUs) & 14 & 43 & 51 & 58 & 0\% \\
-Soak: 50 VUs trong 10 phút (40\,768 request duyệt) & 4 & 16 & 24 & 132 & 0\% \\
+Spike: trước đỉnh (20 VUs) & 6 & 8 & 10 & 33 & 0\% & --- & --- & --- & --- \\
+Spike: tại đỉnh (300 VUs) & 1\,041 & 1\,162 & 1\,172 & 1\,180 & 0\% & --- & --- & --- & --- \\
+Spike: sau đỉnh (20 VUs) & 14 & 43 & 51 & 58 & 0\% & --- & --- & --- & --- \\
+Spike: cả lượt & --- & --- & --- & --- & 0\% & 7\,696 & 63,6 & 29 / 107 & 347 \\
+Soak: 50 VUs, 10 phút & 4 & 16 & 24 & 132 & 0\% & 44\,050 & 69,6 & 20 / 31 & 204 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -164,20 +169,23 @@ Số liệu \texttt{pg\_stat\_statements} cho thấy câu khóa dòng tồn \tex
 \caption{Kết quả tranh chấp tồn kho trên PostgreSQL: 50 người mua đồng thời, tồn ban đầu 8 đơn vị}
 \label{tab:ketquaOversell}
 \tblsetup\tblzebra
-\begin{tabular}{L{6.80cm} L{1.60cm} L{1.60cm} L{1.60cm}}
+\begin{tabular}{L{6.60cm} L{2.30cm} L{2.30cm} L{2.30cm}}
 \toprule
 \rowcolor{tblheadbg}
 \textbf{Chỉ số} & \textbf{Lượt 1} & \textbf{Lượt 2} & \textbf{Lượt 3} \\
 \midrule
 Số vòng, mỗi vòng 50 yêu cầu & 50 & 50 & 50 \\
+Tổng HTTP request & 12\,752 & 12\,752 & 12\,752 \\
+Throughput (req/s) & 357 & 357 & 350 \\
+Error rate (409 do hết tồn không tính) & 0\% & 0\% & 0\% \\
 Đơn được nhận & 181 & 189 & 192 \\
 Đơn bị từ chối vì hết tồn (409) & 2\,319 & 2\,311 & 2\,308 \\
 Mã trạng thái ngoài dự kiến & 0 & 0 & 0 \\
-Số vòng bán vượt tồn & 0 & 0 & 0 \\
+Số vòng bán vượt tồn (oversell rate) & 0 (0\%) & 0 (0\%) & 0 (0\%) \\
 Tồn giữ chỗ khớp tổng đơn được nhận & mọi vòng & mọi vòng & mọi vòng \\
 Số lần gọi câu khóa \texttt{FOR UPDATE} & 2\,500 & 2\,500 & 2\,500 \\
 Thời gian trung bình câu khóa (ms) & 12,3 & 14,2 & 12,9 \\
-p95 latency, mọi request (ms) & 166 & 166 & 178 \\
+Latency mọi request: p50 / p95 / max (ms) & 2,5 / 166 / 388 & 2,5 / 166 / 532 & 2,6 / 178 / 381 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -228,7 +236,7 @@ Hàng đợi kiểm duyệt & 83 & 99 & 91 & 96 & 82 & 1,09 & 1,59 & 2,13 & 0,56
 \end{tabular}
 \end{table}
 
-Bảng~\ref{tab:ketquaLighthouse} cho thấy ứng dụng mua hàng đạt Performance score 93--100 trên mobile và 100 trên desktop, CLS mọi trang dưới 0,1, FCP không quá 1,2 giây. Tuy vậy \textbf{LCP trên mobile chưa đạt}: bốn trang khách xem nhiều nhất (trang chủ, tìm kiếm, chi tiết sản phẩm, truy xuất) có LCP 2,6--3,0 giây, vượt ngưỡng 2,5 giây của NFR1.1, dù điểm tổng vẫn cao vì điểm Lighthouse gộp nhiều metric. Hướng cải thiện là giảm tài nguyên phải tải trước khi vẽ phần nội dung chính (ảnh và mã giao diện đầu trang) cho màn hình nhỏ. Trên desktop, LCP mọi trang dưới 1 giây.
+Bảng~\ref{tab:ketquaLighthouse} cho thấy ứng dụng mua hàng đạt Performance score 93--100 trên mobile và 100 trên desktop, CLS mọi trang dưới 0,1, FCP không quá 1,2 giây. Tuy vậy \textbf{LCP trên mobile chưa đạt}: bốn trang khách xem nhiều nhất (trang chủ, tìm kiếm, chi tiết sản phẩm, truy xuất) có LCP 2,6--3,0 giây, vượt ngưỡng 2,5 giây của NFR1.1, dù điểm tổng vẫn cao vì điểm Lighthouse gộp nhiều metric. Hướng cải thiện là giảm tài nguyên phải tải trước khi vẽ phần nội dung chính (ảnh và mã giao diện đầu trang) cho màn hình nhỏ. Trên desktop, LCP mọi trang dưới 1 giây. TTFB, page weight và Time to Interactive ở Bảng~\ref{tab:taiTrang} (Phụ lục~K).
 
 Ứng dụng nội bộ dùng chủ yếu trên desktop, nơi Performance score đạt 99--100. Trên mobile điểm là 78--85: trang đăng nhập có LCP 3,7 giây, còn hai trang làm việc có TBT 530--627 ms vì CPU giả lập chậm 4 lần phải chạy nhiều mã giao diện quản trị. NFR7.3 chỉ yêu cầu dùng được trên điện thoại cho thao tác ngắn, nên đây là điểm cần tối ưu (tách gói mã theo trang) chứ không chặn nghiệm thu. Accessibility của ứng dụng nội bộ là 89--92, thấp hơn ứng dụng mua hàng (96--100); SEO chỉ 82 nhưng không quan trọng với trang nội bộ.
 
@@ -274,7 +282,7 @@ Test, 25 câu & Từ khóa & 0,40 & 0,14 & 0,37 & 0,37 & 0,18 & 0,37 & 0,38 & 0,
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{image/comparison/ai-at-k-ch7-search.png}
+\includegraphics[width=0.60\textwidth]{image/comparison/ai-at-k-ch7-search.png}
 \caption{nDCG@k, Recall@k và Precision@k theo $k$ trên tập dev và tập test; đường đứt nét xám là trần của Precision@k do số sản phẩm liên quan của mỗi câu}
 \label{fig:timkiem-k}
 \end{figure}
@@ -290,24 +298,28 @@ Test, 25 câu & Từ khóa & 0,40 & 0,14 & 0,37 & 0,37 & 0,18 & 0,37 & 0,38 & 0,
 
 Hai phần của tập test cho thấy vai trò khác nhau của hai nhánh. Ở bộ 18 câu, nhánh vector đứng riêng kém cả từ khóa (nDCG@10 0,42 so với 0,62) vì nhiều câu là tên sản phẩm, nơi khớp từ đã đủ; bản lai vẫn hơn nhờ từ điển. Ở bộ mở rộng, nơi từ điển không có khóa, từ khóa gần như bằng 0 (0,02) còn vector đạt 0,52 và đưa bản lai lên 0,67: đây là phần đóng góp thật của tìm kiếm ngữ nghĩa với khái niệm chưa ai khai báo.
 
-\noindent\textbf{Hiệu năng suy luận (inference).} Dịch vụ nhúng được đo riêng ngày 10/12/2026 trên CPU, thay đổi số câu trong một request (batch size) và số request đồng thời (concurrency). Mô hình nạp mất 36,6 giây, RAM cao nhất khoảng 2 GB, mọi request đều thành công (Bảng~\ref{tab:hieunangAI}).
+\noindent\textbf{Hiệu năng suy luận (inference).} Dịch vụ nhúng được đo riêng ngày 10/12/2026 trên CPU, thay đổi số câu trong một request (batch size) và số request đồng thời (concurrency). BGE-M3 nạp mất 36,6 giây và dùng RAM cao nhất khoảng 2 GB (đối chứng Multilingual-E5 khoảng 3 GB), mọi request đều thành công (Bảng~\ref{tab:hieunangAI}).
 
 \begin{table}[htbp]
 \centering
-\caption{Latency và throughput của dịch vụ nhúng BGE-M3 trên CPU}
+\caption{Latency (ms) và throughput của dịch vụ nhúng trên CPU, BGE-M3 và đối chứng}
 \label{tab:hieunangAI}
 \tblsetup\tblzebra\footnotesize
-\begin{tabular}{L{2.20cm} L{2.20cm} L{1.60cm} L{1.60cm} L{1.60cm} L{2.40cm}}
+\begin{tabular}{L{1.10cm} L{1.80cm} L{1.30cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.90cm}}
 \toprule
 \rowcolor{tblheadbg}
-\textbf{Batch size} & \textbf{Concurrency} & \textbf{p50 (ms)} & \textbf{p95 (ms)} & \textbf{p99 (ms)} & \textbf{Throughput (câu/s)} \\
+\textbf{Batch size} & \textbf{Concurrency} & \textbf{Average (ms)} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{max} & \textbf{Error rate} & \textbf{Throughput (câu/s)} \\
 \midrule
-1 & 1 & 134 & 169 & 188 & 7,4 \\
-1 & 4 & 525 & 598 & 690 & 7,5 \\
-1 & 8 & 1\,041 & 1\,131 & 1\,180 & 7,7 \\
-1 & 16 & 2\,201 & 2\,461 & 2\,769 & 7,1 \\
-16 & 1 & 449 & 500 & 500 & 35,1 \\
-64 & 1 & 1\,713 & 1\,800 & 1\,800 & 37,2 \\
+1 & 1 & 136 & 134 & 169 & 188 & 188 & 0\% & 7,4 \\
+1 & 4 & 522 & 525 & 598 & 690 & 690 & 0\% & 7,5 \\
+1 & 8 & 1\,012 & 1\,041 & 1\,131 & 1\,180 & 1\,192 & 0\% & 7,7 \\
+1 & 16 & 2\,128 & 2\,201 & 2\,461 & 2\,769 & 2\,792 & 0\% & 7,1 \\
+16 & 1 & 456 & 449 & 500 & 500 & 500 & 0\% & 35,1 \\
+64 & 1 & 1\,719 & 1\,713 & 1\,800 & 1\,800 & 1\,800 & 0\% & 37,2 \\
+\midrule
+\multicolumn{9}{l}{\textit{Đối chứng Multilingual-E5}} \\
+1 & 1 & 158 & 152 & 208 & 237 & 237 & 0\% & 6,3 \\
+64 & 1 & 1\,940 & 1\,941 & 2\,088 & 2\,088 & 2\,088 & 0\% & 33,0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -318,22 +330,22 @@ Throughput đứng quanh 7,5 câu mỗi giây dù tăng concurrency, còn latenc
 
 \begin{table}[htbp]
 \centering
-\caption{BGE-M3 và Multilingual-E5 trên cùng bộ câu: nDCG@10, Recall@10 và số câu ngoài danh mục trả rỗng}
+\caption{BGE-M3 và Multilingual-E5 trên cùng bộ câu: nDCG@10, Recall@10, Precision@5, MRR và số câu ngoài danh mục trả rỗng}
 \label{tab:ketquaE5}
-\tblsetup\tblzebra
-\begin{tabular}{L{4.80cm} L{1.40cm} L{1.40cm} L{1.40cm} L{1.40cm} L{1.40cm} L{1.40cm}}
+\tblsetup\tblzebra\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{L{3.90cm} L{0.88cm} L{0.92cm} L{0.80cm} L{0.80cm} L{0.80cm} L{0.88cm} L{0.92cm} L{0.80cm} L{0.80cm} L{0.80cm}}
 \toprule
 \rowcolor{tblheadbg}
-& \multicolumn{3}{l}{\textbf{Tập dev}} & \multicolumn{3}{l}{\textbf{Tập test}} \\
+& \multicolumn{5}{l}{\textbf{Tập dev}} & \multicolumn{5}{l}{\textbf{Tập test}} \\
 \rowcolor{tblheadbg}
-\textbf{Mô hình, chế độ, ngưỡng} & nDCG & Recall & Rỗng & nDCG & Recall & Rỗng \\
+\textbf{Mô hình, chế độ, ngưỡng} & nDCG & Recall & P@5 & MRR & Rỗng & nDCG & Recall & P@5 & MRR & Rỗng \\
 \midrule
-BGE-M3, vector, 0,45 & 0,53 & 0,52 & 3/3 & 0,46 & 0,53 & 5/5 \\
-\textbf{BGE-M3, lai, 0,45 (bản chốt)} & \textbf{0,95} & \textbf{0,97} & \textbf{3/3} & \textbf{0,80} & \textbf{0,85} & \textbf{2/5} \\
-E5, vector, 0,45 & 0,72 & 0,76 & 0/3 & 0,72 & 0,79 & 0/5 \\
-E5, lai, 0,45 & 0,94 & 0,97 & 0/3 & 0,88 & 0,94 & 0/5 \\
-E5, vector, 0,84 & 0,24 & 0,23 & 3/3 & 0,24 & 0,23 & 5/5 \\
-E5, lai, 0,84 & 1,00 & 1,00 & 3/3 & 0,82 & 0,84 & 2/5 \\
+BGE-M3, vector, 0,45 & 0,53 & 0,52 & 0,30 & 0,66 & 3/3 & 0,46 & 0,53 & 0,24 & 0,46 & 5/5 \\
+\textbf{BGE-M3, lai, 0,45 (bản chốt)} & \textbf{0,95} & \textbf{0,97} & \textbf{0,63} & \textbf{0,98} & \textbf{3/3} & \textbf{0,80} & \textbf{0,85} & \textbf{0,46} & \textbf{0,84} & \textbf{2/5} \\
+E5, vector, 0,45 & 0,72 & 0,76 & 0,44 & 0,82 & 0/3 & 0,72 & 0,79 & 0,34 & 0,77 & 0/5 \\
+E5, lai, 0,45 & 0,94 & 0,97 & 0,65 & 0,95 & 0/3 & 0,88 & 0,94 & 0,50 & 0,91 & 0/5 \\
+E5, vector, 0,84 & 0,24 & 0,23 & 0,13 & 0,27 & 3/3 & 0,24 & 0,23 & 0,13 & 0,28 & 5/5 \\
+E5, lai, 0,84 & 1,00 & 1,00 & 0,67 & 1,00 & 3/3 & 0,82 & 0,84 & 0,50 & 0,83 & 2/5 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -348,7 +360,7 @@ Với mỗi sản phẩm trong 39 sản phẩm mẫu, người gán nhãn ghi da
 
 \begin{table}[htbp]
 \centering
-\caption{Metric sản phẩm tương tự theo $k$ trên 39 sản phẩm gán nhãn tay (N@k là nDCG@k, HR là HitRate@5, MAP là MAP@10; lần đo E5 chưa ghi F1 và MAP)}
+\caption{Metric sản phẩm tương tự theo $k$ trên 39 sản phẩm gán nhãn tay (N@k là nDCG@k, HR là HitRate@5, MAP là MAP@10)}
 \label{tab:ketquaTuongTu}
 \tblsetup\tblzebra\setlength{\tabcolsep}{2pt}\footnotesize
 \begin{tabular}{L{2.60cm} L{0.98cm} L{0.98cm} L{0.98cm} L{0.98cm} L{0.98cm} L{0.98cm} L{1.38cm} L{0.98cm} L{0.98cm} L{0.98cm} L{0.98cm}}
@@ -358,7 +370,7 @@ Với mỗi sản phẩm trong 39 sản phẩm mẫu, người gán nhãn ghi da
 \midrule
 Chỉ cùng danh mục (bản đầu) & 0,85 & 0,65 & 0,47 & 0,54 & 0,54 & 0,49 & 0,49 & 0,63 & 0,60 & 0,97 & 0,89 \\
 \textbf{Láng giềng BGE-M3 (bản chốt)} & \textbf{0,85} & \textbf{0,77} & \textbf{0,56} & \textbf{0,62} & \textbf{0,84} & \textbf{0,57} & \textbf{0,70} & \textbf{0,72} & \textbf{0,80} & \textbf{0,97} & \textbf{0,90} \\
-Láng giềng Multilingual-E5 & 0,82 & 0,70 & 0,54 & 0,61 & 0,85 & --- & --- & 0,69 & 0,79 & 0,97 & 0,90 \\
+Láng giềng Multilingual-E5 & 0,82 & 0,70 & 0,54 & 0,61 & 0,85 & 0,55 & 0,67 & 0,69 & 0,79 & 0,97 & 0,90 \\
 Trần của P@k theo nhãn & 1,00 & 0,98 & 0,85 & --- & --- & --- & --- & --- & --- & --- & --- \\
 \bottomrule
 \end{tabular}
@@ -372,7 +384,7 @@ Láng giềng vector hơn bản cùng danh mục ở mọi chỉ số từ $k = 
 
 \begin{table}[htbp]
 \centering
-\caption{MAPE (\%) của bốn mô hình trên khúc validation và khúc test, chuỗi đã nối điểm gãy}
+\caption{MAPE (\%) của bốn mô hình trên khúc validation và khúc test, chuỗi đã nối điểm gãy; ba dòng cuối là trung bình bốn mặt hàng trên khúc test (Coverage của khoảng 80\%)}
 \label{tab:ketquaDuBao}
 \tblsetup\tblzebra\setlength{\tabcolsep}{4pt}
 \begin{tabular}{L{1.80cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{2.10cm}}
@@ -387,6 +399,10 @@ Cà phê & 8,45 & 12,01 & \textbf{2,08} & \textbf{3,35} & 5,87 & 5,51 & 2,31 & 3
 Khoai tây & 15,04 & 1,73 & \textbf{4,63} & \textbf{2,47} & 11,22 & 6,06 & 5,03 & 2,65 & SARIMA \\
 Nấm & 23,76 & 4,31 & 2,12 & 1,45 & 16,63 & 3,19 & \textbf{1,66} & \textbf{1,56} & LightGBM \\
 Trung bình & 13,28 & 5,42 & 2,72 & 2,08 & 9,15 & 4,33 & 2,90 & 2,34 & --- \\
+\midrule
+sMAPE & \multicolumn{2}{l}{5,78} & \multicolumn{2}{l}{2,12} & \multicolumn{2}{l}{4,35} & \multicolumn{2}{l}{2,39} & --- \\
+MASE & \multicolumn{2}{l}{0,77} & \multicolumn{2}{l}{0,29} & \multicolumn{2}{l}{0,61} & \multicolumn{2}{l}{0,33} & --- \\
+Coverage & \multicolumn{2}{l}{---} & \multicolumn{2}{l}{95,8\%} & \multicolumn{2}{l}{57,3\%} & \multicolumn{2}{l}{65,6\%} & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -411,7 +427,7 @@ Nấm & LightGBM & 1,56 & 1,58 & 1,94 & 2,66 & 0,19 & 42\% & 1,31 & 1,17 & 2,21 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{image/comparison/du-bao-gia-test.png}
+\includegraphics[width=0.58\textwidth]{image/comparison/du-bao-gia-test.png}
 \caption{Giá thực tế và dự báo 3 tháng của mô hình được chọn qua 8 lần dự báo trên khúc test (02/2023--01/2025), chuỗi đã nối điểm gãy; vùng tô là khoảng 80\%}
 \label{fig:dubaigia-kiemtra}
 \end{figure}
@@ -435,7 +451,7 @@ Trung bình bốn mặt hàng, SARIMA có MAPE thấp nhất trên cả hai khú
 Bảng~\ref{tab:datNFR} gom kết quả theo yêu cầu phi chức năng và chỉ số AI, đối chiếu với ngưỡng ở Phụ lục~E. Mức Tốt chỉ dùng cho chỉ số AI có thang ba mức ở Bảng~\ref{tab:thangdoAI}; các yêu cầu khác ghi Đạt hoặc Chưa đạt, ``chưa đo'' khi chưa có số đo, và giữ nhãn đã thiết kế, chưa hiện thực, hướng phát triển, đã bỏ theo Chương~\ref{chap:hethong}.
 
 \begingroup
-\tblsetup\tblzebra
+\tblsetup\tblzebra\footnotesize
 \begin{longtable}{L{2.50cm} L{8.90cm} L{3.50cm}}
 \caption{Kết quả đánh giá yêu cầu phi chức năng và chỉ số AI so với ngưỡng}
 \label{tab:datNFR} \\
@@ -474,7 +490,7 @@ Dự báo giá & MAPE test 1,06--3,35\%; MASE 0,19--0,46; coverage 80\%: cà ph�
 \end{longtable}
 \endgroup
 
-\noindent\textbf{Ưu điểm.} Phần lõi của hai luồng bán đã được kiểm bằng cả kiểm thử API và kiểm thử qua trình duyệt, với 28/28 ca Playwright đạt ở lần chạy gần nhất; kịch bản mua hàng đầu--cuối dài nhất từng hết giờ ở một lần chạy trước do thời gian chạy dao động, không phải do lỗi chức năng. Ràng buộc nghiệp vụ cứng nhất là không bán vượt tồn được chứng minh bằng 7\,500 yêu cầu tranh chấp trên PostgreSQL thật, kèm bằng chứng mọi yêu cầu đều đi qua khóa dòng và bài kiểm đỏ khi bỏ khóa. Máy chủ giữ p95 khoảng 50 ms ở 200 concurrent users và chịu được khoảng 345 req/s trên một laptop dùng chung với công cụ đo. Phân quyền được khai báo cùng chỗ với tài liệu API nên không có thao tác nào lọt khỏi tài liệu hay khỏi kiểm tra quyền. Ở phần AI, tìm kiếm lai cải thiện rõ so với tìm từ khóa trên cả tập dev lẫn tập test, đặc biệt với câu chứa khái niệm chưa khai báo; các quyết định chọn mô hình (BGE-M3 thay vì E5, SARIMA hoặc LightGBM theo mặt hàng) đều có số đo đối chứng.
+\noindent\textbf{Ưu điểm.} Phần lõi của hai luồng bán đã được kiểm bằng cả kiểm thử API và kiểm thử qua trình duyệt, với 28/28 ca Playwright đạt ở lần chạy gần nhất. Ràng buộc nghiệp vụ cứng nhất là không bán vượt tồn được chứng minh bằng 7\,500 yêu cầu tranh chấp trên PostgreSQL thật, kèm bằng chứng mọi yêu cầu đều đi qua khóa dòng và bài kiểm đỏ khi bỏ khóa. Máy chủ giữ p95 khoảng 50 ms ở 200 concurrent users và chịu được khoảng 345 req/s trên một laptop dùng chung với công cụ đo. Phân quyền được khai báo cùng chỗ với tài liệu API nên không có thao tác nào lọt khỏi tài liệu hay khỏi kiểm tra quyền. Ở phần AI, tìm kiếm lai cải thiện rõ so với tìm từ khóa trên cả tập dev lẫn tập test, đặc biệt với câu chứa khái niệm chưa khai báo; các quyết định chọn mô hình (BGE-M3 thay vì E5, SARIMA hoặc LightGBM theo mặt hàng) đều có số đo đối chứng.
 
 \noindent\textbf{Hạn chế và các chỉ số chưa đạt.} Hội đồng nên đọc phần này cùng các số đã đạt, vì đây là chỗ kết quả còn yếu:
 \begin{itemize}
