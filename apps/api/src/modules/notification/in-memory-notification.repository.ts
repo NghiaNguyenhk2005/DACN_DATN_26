@@ -3,7 +3,11 @@ import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.regist
 import { NotificationRepository, type NewNotification, type NotificationItem } from "./notification.repository";
 
 type Row = NotificationItem & { userId: string };
-const toItem = ({ userId: _, ...item }: Row): NotificationItem => ({ ...item });
+const toItem = (row: Row): NotificationItem => {
+  const item: NotificationItem & { userId?: string } = { ...row };
+  delete item.userId;
+  return item;
+};
 
 @Injectable()
 export class InMemoryNotificationRepository extends NotificationRepository implements Resettable {
