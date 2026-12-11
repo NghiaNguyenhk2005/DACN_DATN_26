@@ -1,4 +1,4 @@
-import { AuditOutlined, DashboardOutlined, InboxOutlined, SettingOutlined, ShoppingCartOutlined } from "@ant-design/icons";
+import { AuditOutlined, DashboardOutlined, InboxOutlined, SearchOutlined, SettingOutlined, ShoppingCartOutlined } from "@ant-design/icons";
 import { ErrorComponent, ThemedLayout, ThemedTitle, useNotificationProvider } from "@refinedev/antd";
 import { Authenticated, CanAccess, Refine } from "@refinedev/core";
 import routerProvider, {
@@ -19,6 +19,7 @@ import { OrderList } from "./pages/orders/list";
 import { OrderShow } from "./pages/orders/show";
 import { ReviewTaskList } from "./pages/review-tasks/list";
 import { ReviewTaskShow } from "./pages/review-tasks/show";
+import { SearchDictionaryPage } from "./pages/search-dictionary";
 import { SettingsPage } from "./pages/settings";
 import { accessControlProvider } from "./providers/access-control-provider";
 import { AdminSessionExpiry, authProvider } from "./providers/auth-provider";
@@ -74,6 +75,11 @@ export function App() {
                 meta: { label: "Tồn kho", icon: <InboxOutlined />, roles: ["staff_warehouse", "staff_operations"] },
               },
               {
+                name: "search-dictionary",
+                list: "/tu-dien-tim-kiem",
+                meta: { label: "Từ điển tìm kiếm", icon: <SearchOutlined />, roles: ["platform_owner", "staff_operations"] },
+              },
+              {
                 name: "settings",
                 list: "/cau-hinh",
                 meta: { label: "Cấu hình", icon: <SettingOutlined />, roles: ["platform_owner", "staff_operations"] },
@@ -111,6 +117,7 @@ export function App() {
                   <Route path=":id" element={<OrderShow />} />
                 </Route>
                 <Route path="/kho" element={<InventoryList />} />
+                <Route path="/tu-dien-tim-kiem" element={<SearchDictionaryPage />} />
                 <Route path="/cau-hinh" element={<SettingsPage />} />
                 <Route path="*" element={<ErrorComponent />} />
               </Route>

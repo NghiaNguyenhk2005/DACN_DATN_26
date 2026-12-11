@@ -1790,6 +1790,120 @@ paths:
               schema: { $ref: '#/components/schemas/PlatformSettings' }
         '400': { $ref: '#/components/responses/BadRequest' }
 
+  /admin/search-concepts:
+    get:
+      tags: [Operations]
+      operationId: listSearchConcepts
+      summary: Các cặp từ khóa mà từ điển tìm kiếm đã tự thêm, đã loại hoặc đã gỡ (FR12.4)
+      x-roles: [platform_owner, staff_operations]
+      parameters:
+        - in: query
+          name: status
+          required: false
+          schema: { $ref: '#/components/schemas/SearchConceptStatus' }
+      responses:
+        '200':
+          description: Mới nhất đứng trước
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SearchConcept' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/search-concepts/run:
+    post:
+      tags: [Operations]
+      operationId: runSearchDictionary
+      summary: Chạy ngay một vòng đề xuất khái niệm (FR12.4)
+      x-roles: [platform_owner]
+      responses:
+        '200':
+          description: Kết quả vòng chạy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchDictionaryRun' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/search-concepts/{conceptId}/remove:
+    post:
+      tags: [Operations]
+      operationId: removeSearchConcept
+      summary: Gỡ một cặp thêm sai và chặn không cho thêm lại
+      x-roles: [platform_owner]
+      parameters:
+        - in: path
+          name: conceptId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 3, maxLength: 300 }
+      responses:
+        '200':
+          description: Cặp đã gỡ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchConcept' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/search-dictionary:
+    get:
+      tags: [Operations]
+      operationId: getSearchDictionary
+      summary: Công tắc, danh sách chặn và cảnh báo đang mở của từ điển tìm kiếm (FR12.4)
+      x-roles: [platform_owner, staff_operations]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchDictionaryState' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Operations]
+      operationId: updateSearchDictionary
+      summary: Bật, tắt cơ chế tự bổ sung hoặc đổi danh sách chặn
+      x-roles: [platform_owner]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SearchDictionaryUpdate' }
+      responses:
+        '200':
+          description: Trạng thái sau khi đổi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchDictionaryState' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/search-dictionary/alerts/{alertId}/acknowledge:
+    post:
+      tags: [Operations]
+      operationId: acknowledgeSearchAlert
+      summary: Xác nhận đã xem một cảnh báo của từ điển tìm kiếm
+      x-roles: [platform_owner, staff_operations]
+      parameters:
+        - in: path
+          name: alertId
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Đã xác nhận }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   # ---------------------------------------------------------------- Media
   /media/presigned:
     post:
@@ -2949,6 +3063,66 @@ components:
             Thuế suất GTGT khi Farmery bán nông sản chưa chế biến hoặc chỉ sơ chế thông thường cho cá nhân
             (Luật 48/2024/QH15; Nghị định 181/2025, sửa bởi Nghị định 359/2025). Hàng đã chế biến theo
             nhóm thuế riêng của sản phẩm, ngoài phạm vi prototype.
+    SearchConceptStatus:
+      type: string
+      enum: [proposed, applied, rejected, blocked, removed]
+
+    SearchConcept:
+      type: object
+      required: [id, keyPhrase, targetType, targetValue, status, source, confidence, queryCount, rejectReason, decidedBy, createdAt, decidedAt]
+      properties:
+        id: { type: string }
+        keyPhrase: { type: string }
+        targetType: { type: string, enum: [category, term, certification, none] }
+        targetValue: { type: string }
+        status: { $ref: '#/components/schemas/SearchConceptStatus' }
+        source: { type: string, enum: [handwritten, auto, admin] }
+        confidence: { type: [number, 'null'], description: Cosine với sản phẩm gần nhất }
+        queryCount: { type: [integer, 'null'] }
+        rejectReason:
+          type: [string, 'null']
+          description: 'Bị loại: duplicate_key, blocked_term, too_few_repeats, below_similarity, daily_quota. Đã gỡ: lý do người gỡ ghi.'
+        decidedBy: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        decidedAt: { type: [string, 'null'], format: date-time }
+
+    SearchAlert:
+      type: object
+      required: [id, rule, observedValue, thresholdValue, createdAt]
+      properties:
+        id: { type: string }
+        rule: { type: string, enum: [empty_rate_spike, quota_exceeded, ai_unavailable] }
+        observedValue: { type: number }
+        thresholdValue: { type: number }
+        createdAt: { type: string, format: date-time }
+
+    SearchDictionaryState:
+      type: object
+      required: [enabled, blockedTerms, alerts]
+      properties:
+        enabled: { type: boolean }
+        blockedTerms: { type: array, items: { type: string } }
+        alerts: { type: array, items: { $ref: '#/components/schemas/SearchAlert' } }
+
+    SearchDictionaryUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        enabled: { type: boolean }
+        blockedTerms:
+          type: array
+          maxItems: 200
+          items: { type: string, minLength: 1, maxLength: 60 }
+
+    SearchDictionaryRun:
+      type: object
+      required: [ran, applied, rejected]
+      properties:
+        ran: { type: boolean, description: false khi công tắc tắt hoặc dịch vụ AI không phản hồi }
+        applied: { type: integer }
+        rejected: { type: integer }
+
     PlatformSettingsUpdate:
       type: object
       description: |

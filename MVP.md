@@ -122,6 +122,9 @@ bản hoàn chỉnh. Khác biệt chỉ nằm ở các phần giả lập dướ
 | Ứng dụng mua hàng | Web | PWA cài được, lưu nháp nhật ký khi mất sóng; đồng bộ ngoại tuyến *(chỉ thiết kế)* (NFR7.3) |
 | Bán sỉ, đổi trả, đánh giá | Không có | FR6.1–6.4, FR8.3, FR5.5 |
 
+Mốc prototype: M1 tối 15/10 chốt hợp đồng API · M2 tối 18/10 luồng khách lẻ chạy trên API thật · M3 tối 19/10 kịch
+bản demo xuyên hai ứng dụng · đóng băng mã 18:00 ngày 20/10 · demo 21/10.
+
 **Cách giữ để không phải viết lại**
 
 - Code nghiệp vụ chỉ đọc ghi qua repository của mô-đun mình; mô-đun khác gọi qua service (RB3). Mẫu: mô-đun

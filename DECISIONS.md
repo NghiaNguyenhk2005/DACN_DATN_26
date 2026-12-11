@@ -1619,3 +1619,15 @@ cả cho phần chỉ nhắc tới hoặc đã bỏ.
 không có bước xem lại, trang quản trị thừa khoảng trắng và không cho biết còn bao nhiêu việc.
 **Đánh đổi:** khu nhà cung cấp không còn đường tắt tới danh mục mua (về trang chủ qua logo); ô tìm kiếm trên điện thoại
 thu thành biểu tượng. Chuyển bước hàng loạt có thể thành công một phần, nên phải báo kết quả từng đơn.
+
+### README rút theo khung cửa vào; phạm vi chỉ ghi ở MVP.md và báo cáo — 2026-12-11
+**Quyết định:**
+- `README.md` chỉ giữ: giới thiệu, cài và chạy (pnpm, Docker), kiến trúc tổng quan kèm bảng nhóm API, link sang tài liệu,
+  quy trình git. Các bảng phạm vi theo FR, AI, NFR, giới hạn kỹ thuật, hướng phát triển và mục "Hiện trạng mã nguồn" bỏ khỏi README.
+- Phạm vi hiện thực: `MVP.md` (theo mã) cùng báo cáo mục 1.3.4 và Chương 4; giới hạn kỹ thuật và hướng phát triển: báo
+  cáo Chương 1 và Chương 8; tính năng AI và ngưỡng đạt: báo cáo Phụ lục E, J, K và `apps/ai/README.md`.
+- Dòng mốc prototype (M1–M3, đóng băng 20/10, demo 21/10) chuyển nguyên văn sang `MVP.md` mục 6.
+**Bối cảnh:** các bảng phạm vi trong README trùng `MVP.md` và đã lệch sau đợt siết phạm vi 28/11 (còn ghi VNPay, GHN,
+Web Push, đóng gói một bước là hiện thực; còn mô tả nhãn *(để sau prototype)* đã bỏ từ 06/11; trỏ ngưỡng đạt sang Phụ
+lục L trong khi đó là danh mục API). Mục "Hiện trạng" dừng ở 06/11. Đây là bước 3 của mục `2026-11-27-c` trong quy ước chung.
+**Đánh đổi:** người mới vào repo phải mở thêm `MVP.md` để thấy phạm vi; bù lại chỉ còn một nơi phải sửa khi đổi phạm vi.

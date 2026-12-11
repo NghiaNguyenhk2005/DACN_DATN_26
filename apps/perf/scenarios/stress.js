@@ -31,7 +31,7 @@ export function setup() {
 export default function (ids) {
   const roll = Math.random();
   let res;
-  if (roll < 0.4) res = http.get(`${BASE}/products?q=${encodeURIComponent(pick(QUERIES))}&limit=20`, { tags: { name: "products_search" } });
+  if (roll < 0.4) res = http.get(`${BASE}/products?q=${encodeURIComponent(pick(QUERIES))}&limit=20`, { tags: { name: "products_search" }, headers: { "X-Search-Log": "off" } });
   else if (roll < 0.65) res = http.get(`${BASE}/products?limit=20`, { tags: { name: "products_list" } });
   else if (roll < 0.9) res = http.get(`${BASE}/products/${pick(ids)}`, { tags: { name: "products_detail" } });
   else res = http.get(`${BASE}/public/trace/${pick(TRACE_CODES)}`, { tags: { name: "trace" } });

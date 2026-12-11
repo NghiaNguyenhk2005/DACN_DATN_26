@@ -1,6 +1,7 @@
 # INDEX.md — Chỉ mục file/thư mục
 
-Cập nhật lần cuối: 2026-11-23 (tinh giản báo cáo: thân Ch.1–8 từ 149 xuống khoảng 78 trang, tổng 290 xuống 160 trang,
+Cập nhật lần cuối: 2026-12-11 (README rút theo khung cửa vào: cài và chạy, kiến trúc, nhóm API, link tài liệu; phạm vi chỉ còn ghi ở `MVP.md`
+và báo cáo). Trước đó: 2026-11-23 (tinh giản báo cáo: thân Ch.1–8 từ 149 xuống khoảng 78 trang, tổng 290 xuống 160 trang,
 phụ lục từ A–W xuống A–G). Trước đó: 2026-11-05 (thư mục `design/`; khu nhà cung cấp chia tab Tổng quan · Lô hàng · Sản phẩm · Hồ sơ;
 tìm kiếm có gợi ý, mua sỉ, chứng nhận của nhà cung cấp; mô-đun `wholesale` của API).
 Trước đó: 2026-10-21 (khu nhà cung cấp trong shop; endpoint `/seller/*`, `identity`, `operations` của API).
@@ -18,7 +19,7 @@ Gốc repo chứa tài liệu dự án dùng chung cho cả báo cáo lẫn mã 
 
 | File | Vai trò |
 |---|---|
-| `README.md` | Giới thiệu, bố cục repo, phạm vi (hiện thực / chỉ thiết kế theo nhóm FR, AI, NFR, hướng phát triển), hiện trạng mã nguồn theo mô-đun, cách chạy, quy trình git |
+| `README.md` | Cửa vào cho người clone repo: cài và chạy (pnpm, Docker), kiến trúc tổng quan, bảng nhóm API, link sang `MVP.md` (phạm vi), báo cáo, `design/`, `DECISIONS.md`, `NOTES.md`, `INDEX.md`; quy trình git. Không chép phạm vi, hiện trạng hay lịch sử (để ở `MVP.md`, báo cáo, `DECISIONS.md`) |
 | `DECISIONS.md` | Log quyết định kỹ thuật/nội dung đã chốt (append-only) |
 | `MVP.md` | Phạm vi MVP chi tiết theo mã FR/NFR; báo cáo ghi phạm vi hiện thực ở mục 1.3.4 và đánh dấu *(chỉ thiết kế)* trong từng FR — ba chỗ phải khớp nhau. Mục 6: phần giả lập ở prototype và bản thật ở MVP, bốn điều kiện rà ở mốc 21/10 |
 | `NOTES.md` | Việc đang mở, chưa chốt |

@@ -20,6 +20,12 @@ import { ConceptSemanticSearch, SemanticSearch } from "./search/semantic-search"
 import { InMemoryKeywordSearch, KeywordSearch } from "./search/keyword-search";
 import { SearchCorpus } from "./search/search-corpus";
 import { ProductEmbeddingIndex } from "./search/product-embedding-index";
+import { InMemorySearchDictionaryRepository } from "./search/dictionary/in-memory-search-dictionary.repository";
+import { LearnedConcepts } from "./search/dictionary/learned-concepts";
+import { PrismaSearchDictionaryRepository } from "./search/dictionary/prisma-search-dictionary.repository";
+import { SearchDictionaryController } from "./search/dictionary/search-dictionary.controller";
+import { SearchDictionaryRepository } from "./search/dictionary/search-dictionary.repository";
+import { SearchDictionaryService } from "./search/dictionary/search-dictionary.service";
 import { VectorSemanticSearch } from "./search/vector-semantic-search";
 import { EmbeddingProvider } from "../../integrations/embedding-provider";
 
@@ -31,13 +37,16 @@ import { EmbeddingProvider } from "../../integrations/embedding-provider";
     CoreModule,
     InventoryModule,
   ],
-  controllers: [CatalogController, SellerBatchController],
+  controllers: [CatalogController, SellerBatchController, SearchDictionaryController],
   providers: [
     CatalogService,
     storageProvider(CategoryRepository, InMemoryCategoryRepository, PrismaCategoryRepository),
     storageProvider(ProductRepository, InMemoryProductRepository, PrismaProductRepository),
     storageProvider(BatchRepository, InMemoryBatchRepository, PrismaBatchRepository),
     SearchCorpus,
+    storageProvider(SearchDictionaryRepository, InMemorySearchDictionaryRepository, PrismaSearchDictionaryRepository),
+    LearnedConcepts,
+    SearchDictionaryService,
     { provide: KeywordSearch, useClass: InMemoryKeywordSearch },
     ProductEmbeddingIndex,
     ConceptSemanticSearch,
