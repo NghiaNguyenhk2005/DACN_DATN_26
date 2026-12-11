@@ -38,11 +38,13 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \midrule
 \textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}auth/\allowbreak{}totp/\allowbreak{}setup} \newline \textit{công khai} & Lấy mã thiết lập ứng dụng xác thực cho tài khoản nội bộ, ở lần đăng nhập đầu. & Mã phiên OTP, mã 6 số & Đường dẫn thiết lập để quét bằng ứng dụng \\
 \midrule
-\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}me} \newline \textit{đã đăng nhập} & Lấy thông tin người đang đăng nhập. Gọi khi mở trang để biết hiện menu và quyền nào. & Không & Tên, email, vai trò, mã nhà cung cấp nếu có \\
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}me} \newline \textit{đã đăng nhập} & Lấy thông tin người đang đăng nhập. Gọi khi mở trang để biết hiện menu và quyền nào. & Không & Tên, email, vai trò, mã nhà cung cấp nếu có, đã bật xác thực hai lớp hay chưa \\
 \midrule
-\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}me/\allowbreak{}totp/\allowbreak{}setup} \newline \textit{đã đăng nhập} \newline \textit{(sẽ bổ sung)} & Khách hoặc nhà cung cấp tự bật xác thực hai lớp trong trang tài khoản (FR1.7). & Mã OTP email để xác nhận & Đường dẫn thiết lập TOTP \\
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}me/\allowbreak{}totp/\allowbreak{}setup} \newline \textit{đã đăng nhập} & Khách hoặc nhà cung cấp bắt đầu bật xác thực hai lớp trong trang tài khoản (FR1.7). & Mã OTP gửi tới email của tài khoản & Đường dẫn thiết lập TOTP để quét mã QR \\
 \midrule
-\cellcolor{tblaltbg}\textbf{\texttt{DELETE}} \newline \texttt{/\allowbreak{}me/\allowbreak{}totp} \newline \textit{đã đăng nhập} \newline \textit{(sẽ bổ sung)} & Tắt xác thực hai lớp đã bật. & Mã TOTP hiện tại & Không \\
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}me/\allowbreak{}totp/\allowbreak{}confirm} \newline \textit{đã đăng nhập} & Nhập mã đầu tiên từ ứng dụng xác thực để hoàn tất bật xác thực hai lớp. & Mã TOTP & Không \\
+\midrule
+\textbf{\texttt{DELETE}} \newline \texttt{/\allowbreak{}me/\allowbreak{}totp} \newline \textit{đã đăng nhập} & Tắt xác thực hai lớp đã bật; tài khoản nội bộ không tắt được. & Mã TOTP hiện tại & Không \\
 \midrule
 \end{longtable}
 \endgroup
