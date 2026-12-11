@@ -4,7 +4,8 @@ import type { Schema } from "@farmery/contract";
 import { BackLink } from "@/components/farmery/link-button";
 import { getCategories } from "@/lib/data";
 import { getSellerCertifications } from "@/lib/data/seller";
-import { CreateProductForm, type CategoryOption } from "./create-product-form";
+import type { CategoryOption } from "./category-combobox";
+import { CreateProductForm } from "./create-product-form";
 
 export const metadata: Metadata = { title: "Đăng sản phẩm" };
 
@@ -20,7 +21,7 @@ export default async function NewProductPage() {
   const [categories, certifications] = await Promise.all([getCategories(), getSellerCertifications().catch(() => [])]);
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+    <div className="mx-auto flex max-w-5xl flex-col gap-4">
       <BackLink href="/nha-cung-cap/san-pham">Quay lại sản phẩm của tôi</BackLink>
       <section className="rounded-panel border border-line p-5 sm:p-7">
         <h2 className="text-h2-sm font-bold text-ink md:text-h2">Đăng sản phẩm</h2>

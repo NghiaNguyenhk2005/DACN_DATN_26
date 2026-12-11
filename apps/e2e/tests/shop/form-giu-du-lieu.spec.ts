@@ -18,8 +18,12 @@ test.describe("Shop — server báo lỗi thì form giữ nguyên dữ liệu đ
     await page.goto("/nha-cung-cap/san-pham/tao-moi");
     const form = formWith(page, "name");
     await form.locator("[name=name]").fill("A");
-    await form.locator("[name=categoryId]").selectOption({ index: 1 });
+    const categoryBox = form.getByRole("combobox", { name: /Danh mục/ });
+    await categoryBox.fill("dâu");
+    await page.getByRole("option").first().click();
     const category = await form.locator("[name=categoryId]").inputValue();
+    expect(category).not.toBe("");
+    const categoryText = await categoryBox.inputValue();
     await form.locator("[name=unit]").fill("hộp 125g");
     await form.locator("[name=description]").fill("Trồng trong nhà màng.");
     await form.getByRole("checkbox", { name: /VietGAP/ }).check();
@@ -29,6 +33,7 @@ test.describe("Shop — server báo lỗi thì form giữ nguyên dữ liệu đ
     await expect(page.getByText("Tên sản phẩm cần từ 2 đến 200 ký tự.")).toBeVisible();
     await expect(form.locator("[name=name]")).toHaveValue("A");
     await expect(form.locator("[name=categoryId]")).toHaveValue(category);
+    await expect(categoryBox).toHaveValue(categoryText);
     await expect(form.locator("[name=unit]")).toHaveValue("hộp 125g");
     await expect(form.locator("[name=description]")).toHaveValue("Trồng trong nhà màng.");
     await expect(form.getByRole("checkbox", { name: /VietGAP/ })).toBeChecked();
