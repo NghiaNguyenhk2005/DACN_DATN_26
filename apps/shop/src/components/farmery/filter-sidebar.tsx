@@ -14,7 +14,10 @@ import {
   countFilters,
   filtersToSearch,
   REGION_OPTIONS,
+  SORT_LABELS,
+  SORT_OPTIONS,
   type Filters,
+  type ProductSort,
 } from "@/lib/filters";
 import { CERT_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -25,6 +28,8 @@ interface Props {
   basePath: string;
   q?: string;
   filters: Filters;
+  /** Tổng số sản phẩm khớp, hiện cạnh ô sắp xếp. */
+  total: number;
   children: React.ReactNode;
 }
 
@@ -166,7 +171,7 @@ function SheetFilters({ value, onApply }: { value: Filters; onApply: (next: Filt
           <SheetTitle className="text-[17px] font-bold">Bộ lọc</SheetTitle>
           <button
             type="button"
-            onClick={() => setDraft({ inStock: draft.inStock, inSeason: draft.inSeason })}
+            onClick={() => setDraft({ inStock: draft.inStock, inSeason: draft.inSeason, sort: draft.sort })}
             className="-mr-2 min-h-11 px-2 text-small text-muted-foreground"
           >
             Xóa lọc
@@ -222,7 +227,7 @@ function SheetFilters({ value, onApply }: { value: Filters; onApply: (next: Filt
  * <lg: hàng [Bộ lọc (n)] [Còn hàng] cao 44px + chip đã áp dụng cuộn ngang.
  * Bộ lọc nằm trên URL; đổi bộ lọc → trang được dựng lại phía máy chủ.
  */
-export function ProductFilters({ basePath, q, filters, children }: Props) {
+export function ProductFilters({ basePath, q, filters, total, children }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const apply = (next: Filters) =>
@@ -249,13 +254,33 @@ export function ProductFilters({ basePath, q, filters, children }: Props) {
             ))}
             <button
               type="button"
-              onClick={() => apply({})}
+              onClick={() => apply({ sort: filters.sort })}
               className="min-h-10 flex-none px-1 text-caption text-muted-foreground"
             >
               Xóa lọc
             </button>
           </div>
         )}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-small text-muted-foreground" role="status">
+            {total} sản phẩm
+          </p>
+          <label className="flex items-center gap-2 text-small text-ink-2">
+            Sắp xếp
+            <select
+              value={filters.sort ?? ""}
+              onChange={(e) => apply({ ...filters, sort: (e.target.value || undefined) as ProductSort | undefined })}
+              className="h-11 rounded-btn border border-chip bg-background px-3 text-small font-semibold text-primary lg:h-9"
+            >
+              <option value="">{q ? "Liên quan nhất" : "Mặc định"}</option>
+              {SORT_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {SORT_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <div className={cn("transition-opacity", pending && "pointer-events-none opacity-60")} aria-busy={pending}>
           {children}
         </div>
