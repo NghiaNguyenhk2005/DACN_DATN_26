@@ -1,13 +1,17 @@
-import { Controller, Get, Param, Query } from "@nestjs/common";
+import { Controller, Get, Headers, Param, Query } from "@nestjs/common";
 import type { Schema } from "@farmery/contract";
 import type { Category } from "./category.repository";
 import type { ProductDetail, ProductSearchResult } from "./product.repository";
 import { CatalogService, type TraceView } from "./catalog.service";
 import type { ProductSort } from "./product-sort";
+import { SearchDictionaryService } from "./search/dictionary/search-dictionary.service";
 
 @Controller()
 export class CatalogController {
-  constructor(private readonly catalog: CatalogService) {}
+  constructor(
+    private readonly catalog: CatalogService,
+    private readonly dictionary: SearchDictionaryService,
+  ) {}
 
   @Get("categories")
   listCategories(): Promise<Category[]> {
@@ -15,7 +19,7 @@ export class CatalogController {
   }
 
   @Get("products")
-  searchProducts(
+  async searchProducts(
     @Query("q") q?: string,
     @Query("categoryId") categoryId?: string,
     @Query("region") region?: string,
@@ -27,6 +31,7 @@ export class CatalogController {
     @Query("sort") sort?: ProductSort,
     @Query("cursor") cursor?: string,
     @Query("limit") limit?: string | number,
+    @Headers("x-search-log") searchLog?: string,
   ): Promise<ProductSearchResult> {
     const parseBool = (v: unknown): boolean | undefined => {
       if (v === undefined || v === "") return undefined;
@@ -38,8 +43,7 @@ export class CatalogController {
       return Number.isNaN(parsed) ? undefined : parsed;
     };
 
-    return this.catalog.searchProducts({
-      q,
+    const filters = {
       categoryId,
       region,
       cert,
@@ -47,10 +51,12 @@ export class CatalogController {
       inSeason: parseBool(inSeason),
       minPrice: parseNum(minPrice),
       maxPrice: parseNum(maxPrice),
-      sort,
-      cursor,
-      limit: parseNum(limit),
-    });
+    };
+    const result = await this.catalog.searchProducts({ q, ...filters, sort, cursor, limit: parseNum(limit) });
+    // Chỉ ghi lượt tìm thật: trang đầu, không bộ lọc; bộ đo và test tải gửi X-Search-Log: off.
+    const unfiltered = Object.values(filters).every((v) => v === undefined || v === "");
+    if (q?.trim() && !cursor && unfiltered && searchLog !== "off") await this.dictionary.recordSearch(q, result.total ?? result.items.length);
+    return result;
   }
 
   @Get("search/suggest")

@@ -69,7 +69,7 @@ export function setup() {
 
 export function browse() {
   const q = QUERIES[Math.floor(Math.random() * QUERIES.length)];
-  const search = http.get(`${BASE}/products?q=${encodeURIComponent(q)}&limit=20`, { tags: { name: "products_search" } });
+  const search = http.get(`${BASE}/products?q=${encodeURIComponent(q)}&limit=20`, { tags: { name: "products_search" }, headers: { "X-Search-Log": "off" } });
   check(search, { "tìm kiếm 200": (r) => r.status === 200 });
   sleep(1);
 

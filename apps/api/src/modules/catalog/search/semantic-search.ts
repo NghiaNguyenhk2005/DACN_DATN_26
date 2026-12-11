@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { LearnedConcepts } from "./dictionary/learned-concepts";
 import { categoryKey, SearchCorpus, type SearchHit } from "./search-corpus";
 import { fold } from "./text-match";
 
@@ -60,6 +61,9 @@ const CONCEPTS: Concept[] = [
 
 const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
+/** Mọi khóa viết tay, dạng bỏ dấu; từ điển tự bổ sung không được thêm trùng. */
+export const staticConceptKeys = () => new Set(CONCEPTS.flatMap((c) => c.keys.map((k) => words(k).join(" "))));
+
 /** Cụm `phrase` nằm liền mạch, đúng ranh giới từ trong `target` (cả hai đã bỏ dấu, tách từ). */
 function hasPhrase(target: string[], phrase: string[]): boolean {
   for (let i = 0; i + phrase.length <= target.length; i++) {
@@ -70,15 +74,19 @@ function hasPhrase(target: string[], phrase: string[]): boolean {
 
 @Injectable()
 export class ConceptSemanticSearch extends SemanticSearch {
-  constructor(private readonly corpus: SearchCorpus) {
+  constructor(
+    private readonly corpus: SearchCorpus,
+    private readonly learned: LearnedConcepts,
+  ) {
     super();
   }
 
   async rank(query: string): Promise<SearchHit[]> {
     const q = words(query);
     const hit = CONCEPTS.filter((c) => c.keys.some((k) => hasPhrase(q, words(k))));
-    if (!hit.length) return [];
-    const categories = new Set(hit.flatMap((c) => c.categories ?? []).map(categoryKey));
+    const learned = await this.learned.categoriesFor(query);
+    if (!hit.length && !learned.length) return [];
+    const categories = new Set([...hit.flatMap((c) => c.categories ?? []), ...learned].map(categoryKey));
     const terms = hit.flatMap((c) => c.terms ?? []).map(words);
     const certs = new Set(hit.flatMap((c) => c.certs ?? []).map((c) => c.toLowerCase()));
 

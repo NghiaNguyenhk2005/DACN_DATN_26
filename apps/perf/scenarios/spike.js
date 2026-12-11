@@ -35,7 +35,7 @@ function phase() {
 export default function () {
   const q = QUERIES[Math.floor(Math.random() * QUERIES.length)];
   const p = phase();
-  const res = http.get(`${BASE}/products?q=${encodeURIComponent(q)}&limit=20`);
+  const res = http.get(`${BASE}/products?q=${encodeURIComponent(q)}&limit=20`, { headers: { "X-Search-Log": "off" } });
   check(res, { "status 200": (r) => r.status === 200 });
   if (p) {
     latency[p].add(res.timings.duration);
