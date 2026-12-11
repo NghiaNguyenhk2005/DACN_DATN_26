@@ -14,6 +14,7 @@ export function PaymentOtpField({ requestOtp, onChange, disabled }: {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [sending, startSending] = useTransition();
+  const totp = challenge?.method === "totp";
 
   return (
     <div className="mb-3 grid gap-2">
@@ -24,10 +25,10 @@ export function PaymentOtpField({ requestOtp, onChange, disabled }: {
         setChallenge(result.data);
         setCode("");
         onChange(undefined);
-      })}>{challenge ? "Gửi lại OTP thanh toán" : "Gửi OTP thanh toán"}</Button>
+      })}>{challenge ? (totp ? "Xác thực lại" : "Gửi lại OTP thanh toán") : "Gửi OTP thanh toán"}</Button>
       {challenge && (
         <label className="grid gap-1 text-small">
-          Mã OTP thanh toán
+          {totp ? "Mã từ ứng dụng xác thực" : "Mã OTP thanh toán"}
           <input className="h-11 rounded-btn border border-border px-3" autoComplete="one-time-code" inputMode="numeric"
             disabled={disabled || sending} maxLength={6} value={code} onChange={(event) => {
               const value = event.target.value.replace(/[^0-9]/g, "");

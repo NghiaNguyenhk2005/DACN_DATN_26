@@ -320,7 +320,7 @@ export class WholesaleService {
 
   async payWholesaleOrder(userId: string, id: string, proof?: Schema<"PaymentOtpProof">): Promise<QuoteRequest> {
     const { req, contract, orderRef: orderId, amount } = await this.requirePayable(userId, id);
-    this.identity.verifyPaymentOtp(userId, orderId, amount, proof);
+    await this.identity.verifyPaymentOtp(userId, orderId, amount, proof);
 
     // Kiểm tra tồn kho trước khi gọi PaymentService, sau đó giữ chỗ thực qua InventoryService (FR6.4)
     const wholesaleRef = String(800000 + Number(req.id));
