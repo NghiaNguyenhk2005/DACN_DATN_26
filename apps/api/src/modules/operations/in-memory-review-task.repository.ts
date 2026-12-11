@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { createSeed } from "@farmery/mock-data";
 import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.registry";
 import {
   ReviewTaskRepository,
@@ -7,7 +8,11 @@ import {
   type ReviewTaskSearchResult,
 } from "./review-task.repository";
 
+const REVIEW_SLA_MS = 48 * 3_600_000;
+
 function getInitialTasks(): ReviewTaskRecord[] {
+  // Ngày của việc duyệt đi theo ngày khai lô mẫu (createSeed dời theo ngày chạy).
+  const declaredAt = createSeed().batches.find((b) => b.id === "1016")!.createdAt;
   return [
     {
       id: "7001",
@@ -15,8 +20,8 @@ function getInitialTasks(): ReviewTaskRecord[] {
       targetId: "1016",
       status: "open",
       title: "Lô DTDL-2610-16 — Dâu tây Hana Đà Lạt (Hộp 500g)",
-      dueAt: "2026-10-19T12:00:00Z",
-      createdAt: "2026-10-17T06:00:00Z",
+      dueAt: new Date(Date.parse(declaredAt) + REVIEW_SLA_MS).toISOString(),
+      createdAt: declaredAt,
       decisionReason: null,
       decidedAt: null,
     },
