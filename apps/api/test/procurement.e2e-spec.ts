@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { createTestApp, login, type TestApp } from "./support";
 
+const dueIn = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+
 describe("Đơn thu mua từ Farmery (FR13.1)", () => {
   let t: TestApp;
   let sourcing: string;
@@ -37,7 +39,7 @@ describe("Đơn thu mua từ Farmery (FR13.1)", () => {
       batchId: "1001",
       orderedQty: 50,
       unitPrice: 75000,
-      deliveryDue: "2026-12-28",
+      deliveryDue: dueIn(14),
     }).expect(403);
 
     // 2. Nhân viên thu mua lập đơn trên lô 1001 (khai báo 300, đã giữ chỗ seed 60 ở đơn completed)
@@ -46,7 +48,7 @@ describe("Đơn thu mua từ Farmery (FR13.1)", () => {
         batchId: "1001",
         orderedQty: 150,
         unitPrice: 76000,
-        deliveryDue: "2026-12-28",
+        deliveryDue: dueIn(14),
         note: "Đơn thu mua kiểm thử FR13.1",
       }).expect(201)
     ).body;
@@ -79,7 +81,7 @@ describe("Đơn thu mua từ Farmery (FR13.1)", () => {
       batchId: "1001",
       orderedQty: 100,
       unitPrice: 76000,
-      deliveryDue: "2026-12-30",
+      deliveryDue: dueIn(16),
     }).expect(422);
 
     // 6. Nhân viên thu mua xem danh sách tổng hợp
@@ -101,7 +103,7 @@ describe("Đơn thu mua từ Farmery (FR13.1)", () => {
       batchId: "999999",
       orderedQty: 20,
       unitPrice: 80000,
-      deliveryDue: "2026-12-28",
+      deliveryDue: dueIn(14),
     }).expect(404);
 
     // Từ chối đơn đang chờ xác nhận (đơn seed 7003)

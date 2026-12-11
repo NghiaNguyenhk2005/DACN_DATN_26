@@ -4,7 +4,12 @@ import { ProcurementRepository, type PurchaseOrder } from "./procurement.reposit
 
 const FIRST_PO_ID = 7004;
 
-const SEED_PURCHASE_ORDERS: PurchaseOrder[] = [
+const fromNow = (days: number) => new Date(Date.now() + days * 86_400_000);
+const timeFromNow = (days: number) => fromNow(days).toISOString();
+const dateFromNow = (days: number) => fromNow(days).toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+
+// Đơn còn hiệu lực lấy ngày theo lúc nạp dữ liệu mẫu, để không bị quá hạn.
+const seedPurchaseOrders = (): PurchaseOrder[] => [
   {
     id: "7001",
     code: "PO-2026-7001",
@@ -43,15 +48,15 @@ const SEED_PURCHASE_ORDERS: PurchaseOrder[] = [
     orderedQty: 80,
     unitPrice: 85000,
     totalAmount: 6800000,
-    deliveryDue: "2026-12-20",
+    deliveryDue: dateFromNow(7),
     warehouseName: "Kho trung tâm Farmery (TP. Hồ Chí Minh)",
     status: "supplier_confirmed",
-    confirmDeadline: "2026-12-10T10:15:00.000Z",
-    supplierConfirmedAt: "2026-12-01T09:00:00.000Z",
+    confirmDeadline: timeFromNow(-2),
+    supplierConfirmedAt: timeFromNow(-3),
     rejectReason: null,
     note: "Đã xác nhận giữ chỗ sản lượng. Vận chuyển xe lạnh chuyên dụng.",
     createdBy: "304",
-    createdAt: "2026-11-30T10:15:00.000Z",
+    createdAt: timeFromNow(-4),
   },
   {
     id: "7003",
@@ -67,21 +72,21 @@ const SEED_PURCHASE_ORDERS: PurchaseOrder[] = [
     orderedQty: 90,
     unitPrice: 72000,
     totalAmount: 6480000,
-    deliveryDue: "2026-12-25",
+    deliveryDue: dateFromNow(12),
     warehouseName: "Kho trung chuyển Đà Lạt - Farmery",
     status: "sent",
-    confirmDeadline: "2026-12-15T14:00:00.000Z",
+    confirmDeadline: timeFromNow(1),
     supplierConfirmedAt: null,
     rejectReason: null,
     note: "Đơn đặt hàng thu mua sản lượng đợt mới. Vui lòng xác nhận giữ chỗ.",
     createdBy: "304",
-    createdAt: "2026-12-01T14:00:00.000Z",
+    createdAt: timeFromNow(-1),
   },
 ];
 
 @Injectable()
 export class InMemoryProcurementRepository extends ProcurementRepository implements Resettable {
-  private orders: PurchaseOrder[] = structuredClone(SEED_PURCHASE_ORDERS);
+  private orders: PurchaseOrder[] = seedPurchaseOrders();
   private nextId = FIRST_PO_ID;
 
   constructor(registry: DemoResetRegistry) {
@@ -90,7 +95,7 @@ export class InMemoryProcurementRepository extends ProcurementRepository impleme
   }
 
   reset(): void {
-    this.orders = structuredClone(SEED_PURCHASE_ORDERS);
+    this.orders = seedPurchaseOrders();
     this.nextId = FIRST_PO_ID;
   }
 
