@@ -1037,8 +1037,7 @@ EERD_FIGS = [
         'W': 1000, 'H': 880,
         'entities': [
             _e('concept', 'KHÁI NIỆM TÌM KIẾM', 'search_concepts', [('id', K), ('key_phrase', A), ('status', A),
-                                                                  ('source', A), ('confidence', A)], X0, 10,
-               kind='design'),
+                                                                  ('source', A), ('confidence', A)], X0, 10),
             _e('sup', 'NHÀ CUNG CẤP', 'suppliers', [], X1, 10, kind='ref'),
             _e('cert', 'CHỨNG NHẬN', 'certifications', [('id', K), ('type', A), ('expiry_date', A),
                                                        ('approval_status', A)], X2, 10, block='cung'),
@@ -1048,14 +1047,13 @@ EERD_FIGS = [
             _e('emb', 'VECTOR SẢN PHẨM', 'product_embeddings', [('embedding', A), ('model_version', A)], X2, 333,
                kind='weak', block='cung'),
             _e('qlog', 'NHẬT KÝ TRUY VẤN', 'search_query_logs', [('id', K), ('normalized_query', A),
-                                                               ('result_count', A), ('searched_at', A)], X0, 610,
-               kind='design'),
+                                                               ('result_count', A), ('searched_at', A)], X0, 610),
             _e('batch', 'LÔ HÀNG', 'batches', [('id', K), ('batch_code', A), ('qr_token', A), ('best_before', A),
                                               ('recalled_at', A)], X1, 600, block='cung'),
             _e('flog', 'NHẬT KÝ CANH TÁC', 'farming_logs', [('id', K), ('activity_date', A), ('activity', A),
                                                            ('published_at', A)], X2, 611, block='cung'),
         ],
-        'rels': [_r('r_cert', 'có', 688.5, 41), _r('r_cc', 'trỏ tới', 123, 245, design=True),
+        'rels': [_r('r_cert', 'có', 688.5, 41), _r('r_cc', 'trỏ tới', 123, 245),
                  _r('r_post', 'đăng', 500, 245), _r('r_in', 'thuộc', 311.5, 386), _r('r_emb', 'nhúng', 688.5, 386,
                                                                                      ident=True),
                  _r('r_par', 'cha của', 123, 520, hw=56), _r('r_has', 'gồm', 500, 540),
@@ -1409,7 +1407,7 @@ _shift(dict(EERD_FIGS)['eerd-ban-si.html'], 240)
 
 # Vai trò là thuộc tính đa trị của TÀI KHOẢN nên không có thực thể riêng.
 EERD_SKIP = {'user_roles'}
-EERD_EXTRA = {'step_up_tokens', 'search_query_logs', 'search_concepts'}
+EERD_EXTRA = {'step_up_tokens'}
 
 
 def check_eerd():

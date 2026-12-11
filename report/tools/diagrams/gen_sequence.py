@@ -365,43 +365,43 @@ Seq([('kh', 'Khách', 'ứng dụng mua hàng', 'person'), ('cs', 'Sản phẩm,
 
 # ======================= 5. VÒNG TỰ BỔ SUNG TỪ ĐIỂN (FR12.4) =======================
 Seq([('kh', 'Khách', 'ứng dụng mua hàng', 'person'), ('tk', 'Tìm kiếm', 'catalog', 'mod:cung'),
-     ('td', 'Từ điển tự bổ sung', 'thiết kế', 'des'), ('ai', 'Dịch vụ AI', 'BGE-M3', 'ext'),
+     ('td', 'Từ điển tự bổ sung', 'catalog', 'mod:cung'), ('ai', 'Dịch vụ AI', 'BGE-M3', 'ext'),
      ('op', 'Vận hành', 'operations', 'mod:vh'), ('nv', 'Vận hành, quản trị', 'ứng dụng nội bộ', 'staff')]).draw([
     ('call', 'kh', 'tk', 'Tìm kiếm'),
     ('ret', 'tk', 'kh', 'Kết quả (sơ đồ tìm kiếm lai)'),
     ('frag', 'opt', [
-        ('công tắc bật, không phải lượt chạy bộ đo', [
-            ('dcall', 'tk', 'td', 'Ghi câu đã chuẩn hóa, số kết quả, thời điểm; không ghi tài khoản'),
+        ('công tắc bật; lượt tìm trang đầu, không bộ lọc, không phải bộ đo', [
+            ('call', 'tk', 'td', 'Ghi câu đã chuẩn hóa, số kết quả, thời điểm; không ghi tài khoản'),
         ]),
     ]),
     ('frag', 'loop', [
         ('định kỳ, hoặc quản trị viên bấm chạy ngay', [
-            ('self', 'td', 'Gom câu lặp nhiều lần mà rỗng hoặc ít kết quả'),
-            ('dcall', 'td', 'ai', 'Nhúng các câu ứng viên'),
+            ('self', 'td', 'Gom câu lặp nhiều lần mà ít kết quả'),
+            ('call', 'td', 'ai', 'Nhúng các câu ứng viên'),
             ('frag', 'alt', [
                 ('dịch vụ AI không phản hồi', [
-                    ('dcall', 'td', 'op', 'Cảnh báo: dịch vụ AI không phản hồi'),
+                    ('call', 'td', 'op', 'Cảnh báo: dịch vụ AI không phản hồi'),
                 ]),
                 ('có vector', [
-                    ('dret', 'ai', 'td', 'Vector câu ứng viên'),
+                    ('ret', 'ai', 'td', 'Vector câu ứng viên'),
                     ('self', 'td', 'So với vector sản phẩm: danh mục của láng giềng gần thành đề xuất'),
                     ('self', 'td', 'Kiểm ràng buộc: cosine, tần suất, hạn mức ngày, danh sách chặn, không trùng'),
                     ('frag', 'alt', [
                         ('qua đủ', [('self', 'td', 'Thêm vào từ điển, ghi lịch sử để gỡ lại được')]),
                         ('bị loại', [('self', 'td', 'Ghi đề xuất kèm lý do')]),
-                        ('vượt hạn mức ngày', [('dcall', 'td', 'op', 'Cảnh báo: đề xuất vượt hạn mức')]),
+                        ('vượt hạn mức ngày', [('call', 'td', 'op', 'Cảnh báo: đề xuất vượt hạn mức')]),
                     ]),
                 ]),
             ]),
             ('frag', 'opt', [
-                ('tỷ lệ truy vấn rỗng tăng đột biến', [('dcall', 'td', 'op', 'Cảnh báo bất thường')]),
+                ('tỷ lệ truy vấn rỗng tăng đột biến', [('call', 'td', 'op', 'Cảnh báo bất thường')]),
             ]),
         ]),
     ]),
-    ('dcall', 'nv', 'op', 'Xem cảnh báo tìm kiếm, lịch sử thay đổi; gỡ khái niệm sai'),
-    ('dcall', 'nv', 'td', 'Quản trị viên: sửa danh sách chặn, bật hoặc tắt công tắc'),
+    ('call', 'nv', 'op', 'Xem cảnh báo tìm kiếm, lịch sử thay đổi; gỡ khái niệm sai'),
+    ('call', 'nv', 'td', 'Quản trị viên: bật hoặc tắt công tắc, sửa danh sách chặn'),
 ], 'seq-tu-dien.html',
-    'Vòng tự bổ sung và cảnh báo: thiết kế, sẽ hoàn thiện. Công tắc tắt: ngừng ghi nhật ký và ngừng tự áp dụng; tìm kiếm chỉ dùng từ điển gốc. Ngưỡng và hạn mức là cấu hình của bản cài đặt.')
+    'Vòng tự bổ sung và cảnh báo của từ điển tìm kiếm. Công tắc tắt: ngừng ghi nhật ký và ngừng tự áp dụng; tìm kiếm chỉ dùng từ điển gốc. Mặc định: cosine từ 0,45, lặp từ 5 lần trong 7 ngày, tối đa 5 khái niệm mỗi ngày.')
 
 # ======================= 6. KẾT NỐI THẬT VNPAY VÀ GHN (chưa hiện thực) =======================
 Seq([('kh', 'Khách lẻ', 'ứng dụng mua hàng', 'person'), ('pm', 'Thanh toán', 'payment', 'mod:gd'),

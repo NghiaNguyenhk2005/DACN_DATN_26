@@ -222,8 +222,8 @@ Diagram({
     'SearchCorpus': ('catalog', (0, 2), [], ['docs(): SearchDoc[]'], 'cung', False),
     'EmbeddingProvider': ('«abstract» integrations', (1, 2), [], ['embed(texts): vector[]'], 'chung', False),
     'ProductEmbeddingIndex': ('catalog', (2, 2), ['ready: bool'], ['build()', 'refresh(productId)', 'nearest(v, k, minSim)', 'neighbors(id, k, minSim)'], 'cung', False),
-    'Từ điển tự bổ sung': ('«thiết kế»', (3, 2), ['nhật ký truy vấn ẩn danh', 'đề xuất, lịch sử thay đổi', 'công tắc, danh sách chặn'],
-                           ['ghi nhật ký(câu, số kết quả)', 'đề xuất()', 'kiểm ràng buộc, áp dụng()'], 'cung', True),
+    'SearchDictionaryService': ('catalog', (3, 2), ['nhật ký truy vấn ẩn danh', 'khái niệm đã học: LearnedConcepts', 'công tắc, danh sách chặn'],
+                                ['recordSearch(q, n)', 'run()', 'remove(id, reason)'], 'cung', False),
     'HttpEmbeddingProvider': ('integrations', (1, 3), ['POST /embed, chờ 2 giây'], ['embed(texts)'], 'chung', False),
 }, [
     ('CatalogService', 'KeywordSearch', 'dep', '', ''),
@@ -238,11 +238,11 @@ Diagram({
     ('VectorSemanticSearch', 'EmbeddingProvider', 'dep', '', ''),
     ('ProductEmbeddingIndex', 'EmbeddingProvider', 'dep', '', ''),
     ('HttpEmbeddingProvider', 'EmbeddingProvider', 'inh', '', ''),
-    ('Từ điển tự bổ sung', 'ConceptSemanticSearch', 'dep', '', ''),
+    ('SearchDictionaryService', 'ConceptSemanticSearch', 'dep', '', ''),
 ], BW2, PX2).draw(
     'class-tim-kiem.html',
-    sw('cung', 'Mô-đun catalog') + sw('chung', 'Lớp tích hợp') + L_INH + L_DEP + L_DES,
-    'ConceptSemanticSearch cũng dùng SearchCorpus. Chưa cấu hình dịch vụ AI thì SemanticSearch được gắn thẳng ConceptSemanticSearch.')
+    sw('cung', 'Mô-đun catalog') + sw('chung', 'Lớp tích hợp') + L_INH + L_DEP,
+    'ConceptSemanticSearch cũng dùng SearchCorpus; SearchDictionaryService cấp cho nó khái niệm đã học qua LearnedConcepts. Chưa cấu hình dịch vụ AI thì SemanticSearch được gắn thẳng ConceptSemanticSearch.')
 
 # ----- 3. tài khoản (identity); bám apps/api/src/modules/identity
 Diagram({
