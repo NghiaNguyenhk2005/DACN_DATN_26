@@ -260,6 +260,14 @@ export class IdentityService implements Resettable {
     return (await this.accounts.findById(userId))?.displayName ?? null;
   }
 
+  userIdsByRole(role: Schema<"RoleCode">): Promise<string[]> {
+    return this.accounts.findIdsByRole(role);
+  }
+
+  userIdsBySupplier(supplierId: string): Promise<string[]> {
+    return this.accounts.findIdsBySupplier(supplierId);
+  }
+
   async supplierIdOf(userId: string): Promise<string | null> {
     return (await this.accounts.findById(userId))?.supplierId ?? null;
   }
