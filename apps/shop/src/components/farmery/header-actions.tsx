@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChevronDown, Factory, LogOut, ReceiptText, Search, ShoppingBag, User } from "lucide-react";
+import { Building2, ChevronDown, Factory, LogOut, ReceiptText, Search, ShieldCheck, ShoppingBag, User } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -84,6 +84,12 @@ function AccountMenu({
           className="min-h-11 gap-2.5 px-2.5 text-title text-ink-2"
         >
           <ReceiptText className="size-[18px]" aria-hidden /> Đơn hàng
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          render={<Link href="/tai-khoan/bao-mat" />}
+          className="min-h-11 gap-2.5 px-2.5 text-title text-ink-2"
+        >
+          <ShieldCheck className="size-[18px]" aria-hidden /> Bảo mật tài khoản
         </DropdownMenuItem>
         {isWholesale && (
           <DropdownMenuItem

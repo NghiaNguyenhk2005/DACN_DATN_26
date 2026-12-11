@@ -5,6 +5,11 @@ export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; messag
 
 const MESSAGES: Record<string, string> = {
   OTP_INVALID: "Mã OTP không đúng.",
+  TOTP_REQUIRED: "Tài khoản đã bật xác thực hai lớp: nhập mã từ ứng dụng xác thực.",
+  TOTP_INVALID: "Mã xác thực không đúng hoặc đã dùng, hãy chờ mã mới trong ứng dụng.",
+  TOTP_SETUP_REQUIRED: "Phiên thiết lập đã hết hạn, hãy bắt đầu lại.",
+  TOTP_ALREADY_ENABLED: "Tài khoản đã bật xác thực hai lớp.",
+  TOTP_NOT_ENABLED: "Tài khoản chưa bật xác thực hai lớp.",
   OTP_EXPIRED: "Mã OTP đã hết hạn, vui lòng gửi lại mã.",
   CART_QTY_EXCEEDS_STOCK: "Số lượng vượt quá lượng còn bán được.",
   STOCK_CONFLICT: "Một số sản phẩm vừa hết hàng trong lúc đặt. Vui lòng kiểm tra lại giỏ hàng.",
