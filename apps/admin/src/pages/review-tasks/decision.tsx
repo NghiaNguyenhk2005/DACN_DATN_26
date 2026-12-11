@@ -34,6 +34,8 @@ export function DecisionBar({
   decidedLabel,
   onApprove,
   onReject,
+  onNext,
+  findingNext,
 }: {
   checks: Check[];
   pending: boolean;
@@ -42,6 +44,8 @@ export function DecisionBar({
   decidedLabel: React.ReactNode;
   onApprove: () => void;
   onReject: () => void;
+  onNext: () => void;
+  findingNext: boolean;
 }) {
   const { token } = theme.useToken();
   const passed = checks.filter((c) => c.ok).length;
@@ -88,7 +92,12 @@ export function DecisionBar({
           </Space>
         </Flex>
       ) : (
-        <Typography.Text>Đã có quyết định: {decidedLabel}</Typography.Text>
+        <Flex wrap gap={12} align="center" justify="space-between">
+          <Typography.Text>Đã có quyết định: {decidedLabel}</Typography.Text>
+          <Button type="primary" loading={findingNext} onClick={onNext}>
+            Việc kế tiếp
+          </Button>
+        </Flex>
       )}
     </div>
   );
