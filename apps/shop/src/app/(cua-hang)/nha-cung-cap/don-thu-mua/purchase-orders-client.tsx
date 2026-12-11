@@ -9,54 +9,26 @@ import {
   Clock,
   DollarSign,
   FileCheck,
+  type LucideIcon,
   ShoppingBag,
   Truck,
   XCircle,
 } from "lucide-react";
-import { confirmSellerPurchaseOrder, rejectSellerPurchaseOrder } from "@/lib/data/procurement-actions";
+import { Badge, type Tone } from "@/components/farmery/status-badge";
 import { formatDateVi, formatQty, formatVnd } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { PurchaseOrderActions } from "./purchase-order-actions";
 
 type PurchaseOrder = Schema<"PurchaseOrder">;
 
-const STATUS_CONFIG: Record<
-  PurchaseOrder["status"],
-  { label: string; badgeClass: string; icon: typeof CheckCircle2 }
-> = {
-  draft: {
-    label: "Bản nháp",
-    badgeClass: "bg-surface-2 text-subtle border-line",
-    icon: Clock,
-  },
-  sent: {
-    label: "Chờ xác nhận",
-    badgeClass: "bg-warning-soft text-warning-dot border-warning-line/60",
-    icon: Clock,
-  },
-  supplier_confirmed: {
-    label: "Đã xác nhận",
-    badgeClass: "bg-primary/10 text-primary border-primary/20",
-    icon: CheckCircle2,
-  },
-  receiving: {
-    label: "Đang giao nhận",
-    badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
-    icon: Truck,
-  },
-  completed: {
-    label: "Đã hoàn tất",
-    badgeClass: "bg-leaf-soft text-primary border-leaf-soft",
-    icon: FileCheck,
-  },
-  cancelled: {
-    label: "Đã từ chối / Hủy",
-    badgeClass: "bg-danger-soft text-danger-ink border-danger-line",
-    icon: XCircle,
-  },
-  expired: {
-    label: "Quá hạn xác nhận",
-    badgeClass: "bg-surface-2 text-subtle border-line",
-    icon: Clock,
-  },
+const STATUS_CONFIG: Record<PurchaseOrder["status"], { label: string; tone: Tone; icon: LucideIcon }> = {
+  draft: { label: "Bản nháp", tone: "neutral", icon: Clock },
+  sent: { label: "Chờ xác nhận", tone: "warning", icon: Clock },
+  supplier_confirmed: { label: "Đã xác nhận", tone: "success", icon: CheckCircle2 },
+  receiving: { label: "Đang giao nhận", tone: "neutral", icon: Truck },
+  completed: { label: "Đã hoàn tất", tone: "success", icon: FileCheck },
+  cancelled: { label: "Đã từ chối / Hủy", tone: "danger", icon: XCircle },
+  expired: { label: "Quá hạn xác nhận", tone: "neutral", icon: Clock },
 };
 
 export function PurchaseOrdersClient({
@@ -64,33 +36,11 @@ export function PurchaseOrdersClient({
 }: {
   initialOrders: PurchaseOrder[];
 }) {
-  const [orders, setOrders] = useState<PurchaseOrder[]>(initialOrders);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const handleConfirm = async (id: string) => {
-    setBusyId(id);
-    setErrorMsg(null);
-    const res = await confirmSellerPurchaseOrder(id);
-    setBusyId(null);
-    if (!res.ok) {
-      setErrorMsg(res.message);
-      return;
-    }
-    setOrders((prev) => prev.map((po) => (po.id === id ? res.data : po)));
-  };
-
-  const handleReject = async (id: string) => {
-    setBusyId(id);
-    setErrorMsg(null);
-    const res = await rejectSellerPurchaseOrder(id, "Nhà cung cấp không đủ sản lượng giao đợt này.");
-    setBusyId(null);
-    if (!res.ok) {
-      setErrorMsg(res.message);
-      return;
-    }
-    setOrders((prev) => prev.map((po) => (po.id === id ? res.data : po)));
-  };
+  // Chỉ xếp lúc mở trang để thẻ không nhảy chỗ sau khi xử lý
+  const [orders, setOrders] = useState<PurchaseOrder[]>(() =>
+    [...initialOrders].sort((a, b) => Number(b.status === "sent") - Number(a.status === "sent")),
+  );
+  const update = (next: PurchaseOrder) => setOrders((prev) => prev.map((po) => (po.id === next.id ? next : po)));
 
   // Tổng giá trị các đơn còn hiệu lực (không tính đã hủy/quá hạn)
   const activeOrders = orders.filter((po) => po.status !== "cancelled" && po.status !== "expired");
@@ -152,18 +102,12 @@ export function PurchaseOrdersClient({
         </div>
       </section>
 
-      {errorMsg && (
-        <div className="rounded-card border border-danger-line bg-danger-soft px-4 py-3 text-small text-danger-ink">
-          {errorMsg}
-        </div>
-      )}
-
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-title font-bold text-ink">
             Danh sách đơn thu mua ({orders.length})
           </h3>
-          <span className="text-small text-subtle">Sắp xếp theo ngày mới nhất</span>
+          <span className="text-small text-subtle">Đơn chờ xác nhận xếp trên cùng</span>
         </div>
 
         {orders.length === 0 ? (
@@ -176,22 +120,19 @@ export function PurchaseOrdersClient({
               const statusConfig = STATUS_CONFIG[po.status];
               const StatusIcon = statusConfig.icon;
               const isPending = po.status === "sent";
-              const isBusy = busyId === po.id;
 
               return (
                 <div
                   key={po.id}
-                  className="space-y-4 rounded-panel border border-line bg-surface p-5 transition-all hover:border-line-strong"
+                  data-po={po.code}
+                  className={cn("space-y-4 rounded-panel border p-5", isPending ? "border-warning-line bg-warning-soft" : "border-line bg-surface")}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/60 pb-3.5">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-mono text-title font-bold text-ink">{po.code}</span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-micro font-semibold ${statusConfig.badgeClass}`}
-                      >
-                        <StatusIcon className="size-3.5" />
+                      <Badge tone={statusConfig.tone} icon={StatusIcon} className={isPending ? "bg-popover" : undefined}>
                         {statusConfig.label}
-                      </span>
+                      </Badge>
                       <span className="rounded bg-surface-2 px-2 py-0.5 font-mono text-micro text-subtle">
                         Lô: {po.batchCode}
                       </span>
@@ -249,35 +190,14 @@ export function PurchaseOrdersClient({
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      {isPending ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleReject(po.id)}
-                            disabled={isBusy}
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-btn border border-danger-line px-3.5 py-2 text-small font-semibold text-danger-ink transition-colors hover:bg-danger-soft disabled:opacity-50"
-                          >
-                            <XCircle className="size-4" />
-                            Từ chối
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleConfirm(po.id)}
-                            disabled={isBusy}
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-btn bg-primary px-4 py-2 text-small font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
-                          >
-                            <CheckCircle2 className="size-4" />
-                            {isBusy ? "Đang xử lý..." : "Xác nhận đơn thu mua"}
-                          </button>
-                        </>
-                      ) : po.supplierConfirmedAt ? (
-                        <span className="inline-flex items-center gap-1.5 text-small text-primary">
-                          <DollarSign className="size-4" />
-                          Đã xác nhận giữ chỗ ngày {formatDateVi(po.supplierConfirmedAt.slice(0, 10))}
-                        </span>
-                      ) : null}
-                    </div>
+                    {isPending ? (
+                      <PurchaseOrderActions po={po} onUpdated={update} />
+                    ) : po.supplierConfirmedAt ? (
+                      <span className="inline-flex items-center gap-1.5 text-small text-primary">
+                        <DollarSign className="size-4" aria-hidden />
+                        Đã xác nhận giữ chỗ ngày {formatDateVi(po.supplierConfirmedAt.slice(0, 10))}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
               );
