@@ -546,4 +546,5 @@ Status: open
 Yêu cầu báo giá mẫu ghi cứng ngày cần hàng và ngày giao trong khoảng 05–20/12/2026
 (`apps/api/src/modules/wholesale/quote-request.repository.ts`), nên lúc bảo vệ 06/01/2027 đều đã quá hạn. Đơn thu mua
 mẫu đã chuyển sang ngày tương đối; phần báo giá nên làm tương tự.
-Status: open
+CẬP NHẬT 2026-12-11: đã đổi sang ngày tính theo lúc nạp dữ liệu mẫu.
+Status: resolved
