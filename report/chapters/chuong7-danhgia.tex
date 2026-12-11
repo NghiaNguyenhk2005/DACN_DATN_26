@@ -25,7 +25,7 @@ Kiểm thử chức năng gồm hai lớp: các bộ Jest gọi API thật của
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả kiểm thử tự động và coverage của máy chủ API (đo ngày 11/12/2026)}
+\caption{Kết quả kiểm thử tự động và coverage của máy chủ API (đo ngày 12/12/2026)}
 \label{tab:ketquaKiemThu}
 \tblsetup\tblzebra\footnotesize
 \begin{tabular}{L{6.20cm} L{1.90cm} L{1.90cm} L{1.90cm} L{1.90cm}}
@@ -33,15 +33,15 @@ Kiểm thử chức năng gồm hai lớp: các bộ Jest gọi API thật của
 \rowcolor{tblheadbg}
 \textbf{Bộ kiểm thử} & \textbf{Test cases} & \textbf{Passed} & \textbf{Failed} & \textbf{Skipped} \\
 \midrule
-Jest, tích hợp mức API (26 tệp) & 230 & 206 & 0 & 24 \\
-Jest trên PostgreSQL thật (7 tệp) & 39 & 38 & 0 & 1 \\
-Playwright, qua trình duyệt & 35 & 35 & 0 & 0 \\
+Jest, tích hợp mức API (29 tệp) & 242 & 217 & 0 & 25 \\
+Jest trên PostgreSQL thật (8 tệp) & 40 & 39 & 0 & 1 \\
+Playwright, qua trình duyệt (CI; 1 ca đạt ở lần chạy lại) & 72 & 72 & 0 & 0 \\
 pytest, dịch vụ AI & 13 & 13 & 0 & 0 \\
 \midrule
 \rowcolor{tblheadbg}
 \textbf{Coverage} & \textbf{Statements} & \textbf{Branches} & \textbf{Functions} & \textbf{Lines} \\
 \midrule
-Đo được & 90,0\% & 72,6\% & 92,6\% & 91,2\% \\
+Đo được & 91,1\% & 73,5\% & 93,6\% & 92,5\% \\
 Ngưỡng chặn trong CI & $\geq$ 88\% & $\geq$ 70\% & $\geq$ 90\% & $\geq$ 89\% \\
 \bottomrule
 \end{tabular}
@@ -66,13 +66,12 @@ Bảng~\ref{tab:datFR} tổng hợp kết quả theo nhóm yêu cầu chức nă
 \endhead
 \bottomrule
 \endfoot
-FR1 & Đăng nhập bằng mã một lần qua email, khóa mã khi sai nhiều lần, sổ địa chỉ (TC-01--TC-04, TC-06; Playwright đăng nhập ở cả hai ứng dụng). TOTP tùy chọn cho khách và nhà cung cấp (FR1.7, TC-69) sẽ hoàn thiện trước bảo vệ. & Đạt; FR1.7 chưa đo; duyệt doanh nghiệp, eKYC thủ công, ghi nhận đồng ý (FR1.3, FR1.4, FR1.6): đã thiết kế, chưa hiện thực; đăng nhập mạng xã hội: hướng phát triển \\
-% SO-DO: kết quả kiểm FR1.7 (bật TOTP thì đăng nhập cần mã TOTP) sau khi hiện thực
+FR1 & Đăng nhập bằng mã một lần qua email, khóa mã khi sai nhiều lần, sổ địa chỉ (TC-01--TC-04, TC-06; Playwright đăng nhập ở cả hai ứng dụng). TOTP tùy chọn cho khách và nhà cung cấp (FR1.7, TC-69; Playwright bật rồi đăng nhập lại cần mã). & Đạt, kể cả FR1.7; duyệt doanh nghiệp, eKYC thủ công, ghi nhận đồng ý (FR1.3, FR1.4, FR1.6): đã thiết kế, chưa hiện thực; đăng nhập mạng xã hội: hướng phát triển \\
 FR2, FR3 & Hồ sơ nhà cung cấp công khai, khai báo và duyệt chứng nhận (TC-13, TC-14, TC-17). & Đạt; nhắc gia hạn (FR3.3): đã thiết kế, chưa hiện thực; báo cáo doanh thu (FR2.2): hướng phát triển \\
 FR4 & Đăng bán có ràng buộc danh mục, lô và nhật ký canh tác có đính chính, mã QR truy xuất, tìm kiếm không dấu, gõ sai, có cụm lọc (TC-08--TC-23). & Đạt; báo sai danh mục (FR4.7): hướng phát triển \\
 FR5 & Giỏ hàng, báo giá đơn, giờ chốt, giữ chỗ và tự nhả, hủy đơn, theo dõi tám trạng thái (TC-24--TC-36). Kịch bản mua hàng đầu--cuối bằng Playwright đạt. Đánh giá sau đơn và mua lại (FR5.5, FR5.6, hiện thực tối giản) chưa có ca. & Đạt; mã giảm giá, phản hồi đánh giá, báo có hàng: hướng phát triển \\
 FR6 & Yêu cầu báo giá, một vòng báo giá, chấp nhận hoặc từ chối, xác nhận giao kết hợp đồng bằng mã một lần, thanh toán toàn bộ (TC-41--TC-43, Playwright mua sỉ). & Đạt; thương lượng nhiều vòng, giao nhiều đợt (FR6.5): đã bỏ \\
-FR7 & Thanh toán qua cổng giả lập, COD có điều kiện, thanh toán thất bại và quá hạn, xác thực nâng bằng mã email (TC-26, TC-29, TC-30, TC-66, TC-70--TC-73). & Đạt phần đã kiểm; TOTP, chỉnh ngưỡng: chưa có; ký quỹ, khấu trừ thuế: đã bỏ \\
+FR7 & Thanh toán qua cổng giả lập, COD có điều kiện, thanh toán thất bại và quá hạn, xác thực nâng bằng mã email hoặc TOTP (TC-26, TC-29, TC-30, TC-66, TC-70--TC-73). & Đạt phần đã kiểm; chỉnh ngưỡng: chưa có; ký quỹ, khấu trừ thuế: đã bỏ \\
 FR8 & Nhân viên kho và vận hành chuyển đơn qua đủ các bước giao ba chặng (TC-37). Đổi trả và hoàn tiền (FR8.3, hiện thực tối giản) đạt ở kiểm thử API và Playwright; phí giao (FR8.2) chưa có ca. & Đạt phần chuyển bước; kết nối GHN: đã thiết kế, chưa hiện thực \\
 FR9 & Trao đổi theo đơn, yêu thích. & Hướng phát triển \\
 FR10 & Duyệt lô, danh sách đơn theo trạng thái và dòng tồn, cấu hình theo vai (TC-20, TC-37, TC-38, TC-40). Khóa, mở khóa tài khoản (hiện thực tối giản) chưa có ca. & Đạt phần đã kiểm; bảng cảnh báo giám sát (FR10.5), giám sát vi phạm bằng luật ngưỡng, hàng đợi khiếu nại, nhật ký thao tác (FR10.2, FR10.3, FR10.7): đã thiết kế, chưa hiện thực; báo cáo thống kê (FR10.4): hướng phát triển \\
@@ -523,7 +522,7 @@ Dự báo giá & MAPE test 1,06--3,35\%; MASE 0,19--0,46; coverage 80\%: cà ph�
 \end{longtable}
 \endgroup
 
-\noindent\textbf{Ưu điểm.} Phần lõi của hai luồng bán đã được kiểm bằng cả kiểm thử API và kiểm thử qua trình duyệt, với 35/35 ca Playwright đạt ở lần chạy gần nhất. Ràng buộc nghiệp vụ cứng nhất là không bán vượt tồn được chứng minh bằng 7\,500 yêu cầu tranh chấp trên PostgreSQL thật, kèm bằng chứng mọi yêu cầu đều đi qua khóa dòng và bài kiểm đỏ khi bỏ khóa. Máy chủ giữ p95 khoảng 50 ms ở 200 concurrent users và chịu được khoảng 345 req/s trên một laptop dùng chung với công cụ đo. Phân quyền được khai báo cùng chỗ với tài liệu API nên không có thao tác nào lọt khỏi tài liệu hay khỏi kiểm tra quyền. Ở phần AI, tìm kiếm lai cải thiện rõ so với tìm từ khóa trên cả tập dev lẫn tập test, đặc biệt với câu chứa khái niệm chưa khai báo; các quyết định chọn mô hình (BGE-M3 thay vì E5, SARIMA hoặc LightGBM theo mặt hàng) đều có số đo đối chứng.
+\noindent\textbf{Ưu điểm.} Phần lõi của hai luồng bán đã được kiểm bằng cả kiểm thử API và kiểm thử qua trình duyệt, với 72/72 ca Playwright đạt ở lần chạy CI gần nhất (1 ca đạt sau khi chạy lại). Ràng buộc nghiệp vụ cứng nhất là không bán vượt tồn được chứng minh bằng 7\,500 yêu cầu tranh chấp trên PostgreSQL thật, kèm bằng chứng mọi yêu cầu đều đi qua khóa dòng và bài kiểm đỏ khi bỏ khóa. Máy chủ giữ p95 khoảng 50 ms ở 200 concurrent users và chịu được khoảng 345 req/s trên một laptop dùng chung với công cụ đo. Phân quyền được khai báo cùng chỗ với tài liệu API nên không có thao tác nào lọt khỏi tài liệu hay khỏi kiểm tra quyền. Ở phần AI, tìm kiếm lai cải thiện rõ so với tìm từ khóa trên cả tập dev lẫn tập test, đặc biệt với câu chứa khái niệm chưa khai báo; các quyết định chọn mô hình (BGE-M3 thay vì E5, SARIMA hoặc LightGBM theo mặt hàng) đều có số đo đối chứng.
 
 \noindent\textbf{Hạn chế và các chỉ số chưa đạt.} Hội đồng nên đọc phần này cùng các số đã đạt, vì đây là chỗ kết quả còn yếu:
 \begin{itemize}
@@ -531,5 +530,5 @@ Dự báo giá & MAPE test 1,06--3,35\%; MASE 0,19--0,46; coverage 80\%: cà ph�
     \item \textbf{Precision@5 của sản phẩm tương tự} là 0,56, dưới ngưỡng 0,6; một phần do nhãn (17/39 sản phẩm có ít hơn 5 sản phẩm tương tự hợp lệ), một phần do xếp hạng các vị trí cuối chưa tốt. Tập đo chỉ 39 sản phẩm, dưới mức tối thiểu 50.
     \item \textbf{Câu ngoài danh mục}: bản lai chỉ trả rỗng 2/5 câu trên tập test, vì cosine của câu ngoài danh mục chồng lên cosine của câu trừu tượng; mô hình E5 xếp hạng tốt hơn ở cùng ngưỡng lại không chặn được câu nào.
     \item \textbf{Khoảng dự báo 80\%} chỉ đáng tin với cà phê; với khoai tây, mô hình chọn theo validation còn thua seasonal naive trên test, và cà phê sau khi chỉnh tham số kém hơn bản tham số cố định. Dữ liệu là giá quốc gia công khai, chưa phải giá Đà Lạt hay giá giao dịch.
-    \item \textbf{Phạm vi đo còn hẹp}: tranh chấp giữa hợp đồng sỉ và đơn thu mua chưa đo; chưa thử giao diện với người dùng thật; TOTP tùy chọn chưa có số đo; nhiều ca thủ công (đáp ứng, PWA trên công cụ giả lập, xác thực hai lớp nội bộ, khôi phục sao lưu); chưa quét lỗ hổng tự động; mọi số đo chạy trên một laptop với công cụ đo cùng máy. Tập test tìm kiếm không hoàn toàn chưa nhìn thấy nên số test có thể hơi lạc quan.
+    \item \textbf{Phạm vi đo còn hẹp}: tranh chấp giữa hợp đồng sỉ và đơn thu mua chưa đo; chưa thử giao diện với người dùng thật; TOTP tùy chọn chưa có mã khôi phục khi mất thiết bị; nhiều ca thủ công (đáp ứng, PWA trên công cụ giả lập, xác thực hai lớp nội bộ, khôi phục sao lưu); chưa quét lỗ hổng tự động; mọi số đo chạy trên một laptop với công cụ đo cùng máy. Tập test tìm kiếm không hoàn toàn chưa nhìn thấy nên số test có thể hơi lạc quan.
 \end{itemize}
