@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   AlertCircle,
-  ArrowLeft,
   CheckCircle2,
   Clock,
   Droplets,
@@ -15,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Schema } from "@farmery/contract";
+import { BackLink, linkButtonClass } from "@/components/farmery/link-button";
 import { SafeImage } from "@/components/farmery/safe-image";
 import { Badge, ReviewStatusBadge } from "@/components/farmery/status-badge";
 import { getSellerBatch, getSellerBatchLogs, getSellerProducts } from "@/lib/data/seller";
@@ -52,11 +52,7 @@ export default async function SellerBatchDetailPage({ params, searchParams }: Pa
     { label: "Ngày thu hoạch", value: formatDateVi(batch.harvestDate) },
     { label: "Hạn sử dụng", value: formatDateVi(batch.bestBefore) },
     { label: "Sản lượng khai báo", value: `${formatQty(batch.declaredQuantity)} ${unit}` },
-    {
-      label: "Thu hồi",
-      value: batch.recalledAt ? `Đã thu hồi ${formatTimeVi(batch.recalledAt)}` : "Không",
-      danger: Boolean(batch.recalledAt),
-    },
+    ...(batch.recalledAt ? [{ label: "Thu hồi", value: `Đã thu hồi ${formatTimeVi(batch.recalledAt)}`, danger: true }] : []),
   ];
 
   /** Dòng đang hiển thị (không bị superseded) */
@@ -66,16 +62,14 @@ export default async function SellerBatchDetailPage({ params, searchParams }: Pa
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/nha-cung-cap/lo-hang" className="inline-flex items-center gap-1.5 self-start text-small font-medium text-ink-2 hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden /> Danh sách lô
-      </Link>
+      <BackLink href="/nha-cung-cap/lo-hang">Quay lại danh sách lô</BackLink>
 
       {created && (
         <p role="status" className="flex items-start gap-2.5 rounded-card border border-success-soft bg-success-soft px-4 py-3 text-small text-ink">
           <CheckCircle2 className="mt-0.5 size-5 flex-none text-success" aria-hidden />
           <span>
-            Đã gửi duyệt lô <strong className="font-mono">{batch.batchCode}</strong>. Thường có kết quả trong 48 giờ; trong lúc chờ,
-            hãy ghi nhật ký canh tác bên dưới.
+            Đã gửi duyệt lô <strong className="font-mono">{batch.batchCode}</strong>. Thường có kết quả trong 48 giờ. Việc tiếp theo: ghi
+            nhật ký thu hoạch ở form đã mở sẵn bên dưới, kiểm duyệt viên dựa vào đó để duyệt.
           </span>
         </p>
       )}
@@ -87,7 +81,7 @@ export default async function SellerBatchDetailPage({ params, searchParams }: Pa
         </div>
         <h2 className="mt-1 text-h2-sm font-bold text-ink md:text-h2">{batch.productName}</h2>
         <p className="mt-0.5 text-small text-ink-2">Khai báo ngày {formatDateVi(batch.createdAt.slice(0, 10))}</p>
-        <dl className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        <dl className={`mt-4 grid grid-cols-2 gap-2.5 ${batch.recalledAt ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
           {facts.map((f) => (
             <div key={f.label} className="rounded-tile border border-line px-3.5 py-2.5">
               <dt className="text-small text-subtle">{f.label}</dt>
@@ -96,8 +90,8 @@ export default async function SellerBatchDetailPage({ params, searchParams }: Pa
           ))}
         </dl>
         {batch.status !== "pending_review" && (
-          <Link href={`/nha-cung-cap/lo-hang/tao-moi?productId=${batch.productId}`} className="mt-4 inline-block text-small font-semibold">
-            Khai báo lô khác cho sản phẩm này →
+          <Link href={`/nha-cung-cap/lo-hang/tao-moi?productId=${batch.productId}`} className={`${linkButtonClass.outline} mt-4`}>
+            Khai báo lô khác cho sản phẩm này
           </Link>
         )}
       </section>
@@ -166,6 +160,7 @@ export default async function SellerBatchDetailPage({ params, searchParams }: Pa
           productName={batch.productName}
           existingLogs={logs}
           initialEditLogId={editLogId}
+          openWith={created ? "harvest" : undefined}
         />
 
         {activeLogs.length === 0 ? (

@@ -10,7 +10,7 @@ export const farmingLogs: Schema<"FarmingLog">[] = [
     activity: "planting",
     description: "Xuống giống cây mô dâu tây Hana F1 Nhật Bản trên giàn treo cao 1.2m, sử dụng giá thể xơ dừa phối trộn phân trùn quế đã ủ hoai vi sinh.",
     imageUrls: [
-      "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=600",
+      "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=600",
     ],
     supersedesId: null,
     superseded: false,
@@ -168,7 +168,7 @@ export const farmingLogs: Schema<"FarmingLog">[] = [
     activity: "planting",
     description: "Xuống giống dâu tây Hana đợt mới trong nhà màng công nghệ cao, giá thể phối trộn xơ dừa vi sinh.",
     imageUrls: [
-      "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=600",
+      "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=600",
     ],
     supersedesId: null,
     superseded: false,

@@ -1,4 +1,4 @@
-import type { Schema } from "@farmery/contract";
+import type { RoleCode, Schema } from "@farmery/contract";
 
 export const TASK_TYPE_LABELS: Record<Schema<"TaskType">, string> = {
   batch: "Lô hàng",
@@ -72,6 +72,24 @@ export function nextOrderStep(status: Schema<"OrderStatus">): Schema<"OrderStatu
   const i = (ORDER_STEPS as readonly string[]).indexOf(status);
   return i >= 0 ? (ORDER_STEPS[i + 1] ?? null) : null;
 }
+
+/** Bước kế tiếp mà vai này được bấm: vận hành mọi bước, kho chỉ tới lúc bàn giao vận chuyển. */
+export function allowedNextStep(status: Schema<"OrderStatus">, roles: readonly RoleCode[]): Schema<"OrderStatus"> | null {
+  const next = nextOrderStep(status);
+  if (!next || roles.includes("staff_operations")) return next;
+  return roles.includes("staff_warehouse") && ["packing", "on_trip", "handed_to_3pl"].includes(next) ? next : null;
+}
+
+/** Hàng việc ở trang Vận hành đơn (`/van-hanh?hang=<key>`); `statuses` rỗng là mọi trạng thái. */
+export const ORDER_QUEUES: readonly { key: string; label: string; statuses: readonly Schema<"OrderStatus">[] }[] = [
+  { key: "can-dong-goi", label: "Cần đóng gói", statuses: ["paid"] },
+  { key: "dang-dong-goi", label: "Đang đóng gói", statuses: ["packing"] },
+  { key: "cho-ban-giao", label: "Chờ bàn giao vận chuyển", statuses: ["on_trip"] },
+  { key: "dang-giao", label: "Đang giao", statuses: ["handed_to_3pl", "delivering"] },
+  { key: "cho-hoan-tat", label: "Đã giao, chờ hoàn tất", statuses: ["delivered"] },
+  { key: "khieu-nai", label: "Khiếu nại", statuses: ["disputed"] },
+  { key: "tat-ca", label: "Tất cả", statuses: [] },
+];
 
 export const EVENT_SOURCE_LABELS: Record<Schema<"OrderStatusEvent">["source"], string> = {
   system: "Hệ thống",

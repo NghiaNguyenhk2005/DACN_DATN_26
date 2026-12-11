@@ -33,6 +33,8 @@ import { buildVocabulary, correctQuery, interpretQuery, PILOT_REGIONS } from "./
 export type TraceView = Schema<"TraceView">;
 export type PublicFarmingLog = Schema<"PublicFarmingLog">;
 
+const MAX_HARVEST_AHEAD_DAYS = 2;
+
 /** Ngày hôm nay theo giờ Việt Nam (UTC+7), dạng "YYYY-MM-DD". */
 function todayVN(): string {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
@@ -521,6 +523,17 @@ export class CatalogService {
     return batch;
   }
 
+  private assertHarvestNotTooFar(harvestDate: string) {
+    const latest = new Date(Date.parse(`${todayVN()}T00:00:00Z`) + MAX_HARVEST_AHEAD_DAYS * 86_400_000).toISOString().slice(0, 10);
+    if (harvestDate > latest) {
+      throw new ProblemException(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        "VALIDATION_FAILED",
+        `Ngày thu hoạch chỉ được khai trước tối đa ${MAX_HARVEST_AHEAD_DAYS} ngày`,
+      );
+    }
+  }
+
   async createBatch(input: Schema<"BatchInput">, user?: AuthUser): Promise<Batch> {
     const supplierId = user ? await this.supplierService.requireSupplierId(user.id) : undefined;
     const product = await this.products.findById(input.productId);
@@ -542,6 +555,8 @@ export class CatalogService {
         throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "PRODUCT_NOT_APPROVED", "Chỉ được khai báo lô cho sản phẩm đã được duyệt");
       }
     }
+
+    this.assertHarvestNotTooFar(input.harvestDate);
 
     if (input.bestBefore <= input.harvestDate) {
       throw new ProblemException(
@@ -757,6 +772,7 @@ export class CatalogService {
       );
     }
 
+    if (input.harvestDate) this.assertHarvestNotTooFar(input.harvestDate);
     const harvestDate = input.harvestDate ?? batch.harvestDate;
     const bestBefore = input.bestBefore ?? batch.bestBefore;
     if (bestBefore <= harvestDate) {

@@ -2579,7 +2579,7 @@ components:
         harvestDate:
           type: string
           format: date
-          description: Ngày thu hoạch (dự kiến nếu khai lô trước khi thu hoạch); bestBefore phải sau ngày này
+          description: Ngày thu hoạch (dự kiến nếu khai lô trước khi thu hoạch, muộn nhất là hôm nay + 2 ngày theo giờ Việt Nam, quá thì trả 422 VALIDATION_FAILED); bestBefore phải sau ngày này
         bestBefore: { type: string, format: date }
         declaredQuantity: { type: number, exclusiveMinimum: 0, maximum: 10000000, description: Theo đơn vị của sản phẩm }
     Batch:

@@ -7,7 +7,8 @@ import routerProvider, {
   NavigateToResource,
   UnsavedChangesNotifier,
 } from "@refinedev/react-router";
-import { App as AntdApp, ConfigProvider, Result } from "antd";
+import type { ReactNode } from "react";
+import { App as AntdApp, ConfigProvider, Grid, Result } from "antd";
 import viVN from "antd/locale/vi_VN";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router";
 import { NotificationHeader } from "./components/notification-header";
@@ -27,6 +28,12 @@ import { i18nProvider } from "./providers/i18n-provider";
 import { adminTheme } from "./theme";
 
 import "@refinedev/antd/dist/reset.css";
+
+/** Màn hẹp: chừa chỗ cho nút mở menu cố định ở góc trên trái, để không đè tiêu đề trang. */
+function MenuButtonSpace({ children }: { children: ReactNode }) {
+  const wide = Grid.useBreakpoint().lg;
+  return <div style={{ paddingTop: wide === false ? 40 : 0 }}>{children}</div>;
+}
 
 export function App() {
   return (
@@ -89,11 +96,13 @@ export function App() {
                       Header={NotificationHeader}
                       Title={({ collapsed }) => <ThemedTitle collapsed={collapsed} text="Farmery" />}
                     >
-                      <CanAccess
-                        fallback={<Result status="403" title="Không có quyền" subTitle="Tài khoản của bạn không có quyền vào mục này." />}
-                      >
-                        <Outlet />
-                      </CanAccess>
+                      <MenuButtonSpace>
+                        <CanAccess
+                          fallback={<Result status="403" title="Không có quyền" subTitle="Tài khoản của bạn không có quyền vào mục này." />}
+                        >
+                          <Outlet />
+                        </CanAccess>
+                      </MenuButtonSpace>
                     </ThemedLayout>
                   </Authenticated>
                 }

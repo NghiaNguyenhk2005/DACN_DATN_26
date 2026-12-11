@@ -185,3 +185,14 @@ PR sửa `openapi.yaml` riêng.
 | RA14 | Gửi OTP bị 429 hiện "Email chưa có tài khoản Farmery."; không có nút gửi lại mã; `CONFLICT` luôn báo "Việc duyệt này đã có quyết định" kể cả lỗi từ đơn hàng | `login/index.tsx:21-22`, `problem.ts:7` | TB | T6 · Khải (luồng), Nghĩa (câu báo, R1) |
 | RA15 | Không tự làm mới hàng đợi; tổng quan chỉ có số liệu kiểm duyệt, vai trò khác vào thấy trang trống | `dashboard/index.tsx:100-147` | TB | Mở |
 | RA16 | Quyền menu chép tay từ `x-roles`, chưa có test đối chiếu (hiện đang khớp) | `App.tsx:41-65` | Thấp | Mở |
+
+## 10. Cập nhật sau đợt cải thiện UX (10–11/12)
+
+| # | Trạng thái |
+|---|---|
+| RN16 | Đã sửa: bỏ trần 60 ngày, có chip ngày thu hoạch; ngưỡng hôm nay + 2 giữ nguyên và áp cả ở API |
+| RN15 | Sửa một phần: Tổng quan đã nhắc chứng nhận bị từ chối; "Khai lại từ bản này" vẫn mở |
+| RA4 | Đã sửa: có nút "Việc kế tiếp" |
+| RA6 | Đã sửa: chỉ hiện bước đúng vai trò |
+| RA8 | Sửa một phần: chọn nhiều để chuyển bước |
+| RA15 | Sửa một phần: Tổng quan có khối theo vai trò; tự làm mới hàng đợi vẫn mở |

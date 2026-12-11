@@ -18,6 +18,7 @@ import {
 import { appendFarmingLogAction } from "@/lib/data/seller-actions";
 import { todayVn } from "@/lib/decision";
 import { formatDateVi } from "@/lib/format";
+import { submitKeepingValues } from "@/lib/keep-form-values";
 import { ACTIVITY_LABELS } from "@/lib/labels";
 
 interface FarmingLogFormProps {
@@ -26,6 +27,8 @@ interface FarmingLogFormProps {
   existingLogs: Schema<"FarmingLog">[];
   /** Khi được set, form tự mở ở chế độ đính chính cho dòng này */
   initialEditLogId?: string;
+  /** Khi được set, form mở sẵn với loại hoạt động này */
+  openWith?: Schema<"FarmingActivity">;
 }
 
 function getActivitiesForProduct(productName?: string): {
@@ -222,13 +225,13 @@ function newKey() {
     : `${Date.now()}-${Math.random()}`;
 }
 
-export function FarmingLogForm({ batchId, productName, existingLogs, initialEditLogId }: FarmingLogFormProps) {
-  const [isOpen, setIsOpen] = useState(!!initialEditLogId);
+export function FarmingLogForm({ batchId, productName, existingLogs, initialEditLogId, openWith }: FarmingLogFormProps) {
+  const [isOpen, setIsOpen] = useState(!!initialEditLogId || !!openWith);
   const [state, formAction, isPending] = useActionState(appendFarmingLogAction, null);
   const today = todayVn();
   const activities = getActivitiesForProduct(productName);
 
-  const [selectedActivity, setSelectedActivity] = useState<Schema<"FarmingActivity">>("care");
+  const [selectedActivity, setSelectedActivity] = useState<Schema<"FarmingActivity">>(openWith ?? "care");
   const formRef = useRef<HTMLFormElement>(null);
   const descRef = useRef<HTMLTextAreaElement>(null);
   const lastStateRef = useRef<typeof state>(null);
@@ -271,6 +274,13 @@ export function FarmingLogForm({ batchId, productName, existingLogs, initialEdit
       return () => clearTimeout(timer);
     }
   }, [initialEditLogId]);
+
+  // Form mở sẵn thì không qua openForm, nên khôi phục bản nháp ở đây
+  useEffect(() => {
+    if (openWith && descRef.current && !descRef.current.value) {
+      descRef.current.value = localStorage.getItem(draftKey) ?? "";
+    }
+  }, [openWith, draftKey]);
 
   const closeForm = useCallback(() => {
     setIsOpen(false);
@@ -334,7 +344,7 @@ export function FarmingLogForm({ batchId, productName, existingLogs, initialEdit
           </button>
         </div>
       ) : (
-        <form ref={formRef} action={formAction} className="space-y-4">
+        <form ref={formRef} action={formAction} onSubmit={submitKeepingValues(formAction)} className="space-y-4">
           <div className="flex items-center justify-between border-b border-line pb-3">
             <div className="flex items-center gap-2">
               <div className="flex size-7 items-center justify-center rounded-btn bg-primary/10 text-primary">

@@ -4,6 +4,7 @@ import { Leaf } from "lucide-react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Schema } from "@farmery/contract";
+import { linkButtonClass } from "@/components/farmery/link-button";
 import { Breadcrumb, type Crumb } from "@/components/farmery/breadcrumb";
 import { BuyBox } from "@/components/farmery/buy-box";
 import { CertificateList } from "@/components/farmery/certificate-list";
@@ -210,7 +211,7 @@ function TraceTab({
 
   return (
     <>
-      <div className="mb-[18px] flex gap-4 md:gap-5">
+      <div className="mb-3 flex gap-4 md:gap-5">
         <div className="grid size-[110px] flex-none place-items-center rounded-tile border border-border p-2">
           <TraceQr value={`${origin}${href}`} />
         </div>
@@ -230,12 +231,12 @@ function TraceTab({
                 Cập nhật {formatDateVi(lastLog.activityDate)}
               </span>
             )}
-            <Link href={href} className="text-caption font-semibold">
-              Mở trang truy xuất →
-            </Link>
           </div>
         </div>
       </div>
+      <Link href={href} className={`${linkButtonClass.outline} mb-[18px] w-full`}>
+        Mở trang truy xuất
+      </Link>
       {trace ? (
         trace.logs.length > 0 ? (
           <TraceTimeline items={trace.logs} compact />

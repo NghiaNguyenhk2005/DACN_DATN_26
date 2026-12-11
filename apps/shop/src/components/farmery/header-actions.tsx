@@ -24,6 +24,11 @@ export function useCompactHeader() {
   return pathname.startsWith("/danh-muc/") || pathname.startsWith("/san-pham/");
 }
 
+export function useSellerArea() {
+  const pathname = usePathname();
+  return pathname === "/nha-cung-cap" || pathname.startsWith("/nha-cung-cap/");
+}
+
 const accountClass = "flex min-h-11 min-w-11 items-center justify-center gap-[7px] text-title font-medium text-ink-2 md:min-w-0";
 
 function LoginLink({ compact }: { compact: boolean }) {
@@ -122,6 +127,7 @@ export function HeaderActions({
   isWholesale?: boolean;
 }) {
   const compact = useCompactHeader();
+  const sellerArea = useSellerArea();
   return (
     <div className="flex items-center gap-1 md:ml-auto md:gap-5">
       {isWholesale && (
@@ -142,7 +148,7 @@ export function HeaderActions({
           <span>Khu nhà cung cấp</span>
         </Link>
       )}
-      {compact && (
+      {(compact || sellerArea) && (
         <Link href="/tim-kiem" aria-label="Tìm kiếm" className="grid size-11 place-items-center text-ink-2 md:hidden">
           <Search className="size-[22px]" aria-hidden />
         </Link>
@@ -155,7 +161,7 @@ export function HeaderActions({
       )}
       <Link
         href="/gio-hang"
-        className="relative flex min-h-11 min-w-11 items-center justify-center md:min-w-0"
+        className={cn("relative flex min-h-11 min-w-11 items-center justify-center md:min-w-0", sellerArea && "max-md:hidden")}
         aria-label={`Giỏ hàng, ${cartCount} sản phẩm`}
       >
         <ShoppingBag className="size-6 text-primary md:size-[21px]" aria-hidden />

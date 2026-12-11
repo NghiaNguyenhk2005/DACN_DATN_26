@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Show } from "@refinedev/antd";
 import { useInvalidate, useShow } from "@refinedev/core";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Alert,
   App,
   Button,
   Card,
+  Col,
   Descriptions,
   Empty,
   Flex,
@@ -15,6 +16,7 @@ import {
   Input,
   List as AntList,
   Modal,
+  Row,
   Space,
   Tag,
   Timeline,
@@ -26,6 +28,7 @@ import { api } from "../../lib/api";
 import { ACTIVITY_LABELS, CERT_LABELS, REVIEW_STATUS, TASK_STATUS, TASK_TYPE_LABELS } from "../../lib/labels";
 import { unwrap } from "../../lib/problem";
 import { ChecklistCard, DecisionBar } from "./decision";
+import { findOldestOpenTask } from "./next-task";
 import { REJECT_TEMPLATES, reviewChecks } from "./review-checks";
 
 type ReviewTaskDetail = Schema<"ReviewTaskDetail">;
@@ -48,6 +51,21 @@ export function ReviewTaskShow() {
   const [reason, setReason] = useState("");
   const [recallOpen, setRecallOpen] = useState(false);
   const [recallReason, setRecallReason] = useState("");
+  const [findingNext, setFindingNext] = useState(false);
+  const navigate = useNavigate();
+
+  const openNext = async () => {
+    setFindingNext(true);
+    try {
+      const next = await findOldestOpenTask(id);
+      if (!next) message.info("Đã hết việc chờ duyệt.");
+      navigate(next ? `/kiem-duyet/${next}` : "/kiem-duyet");
+    } catch (e) {
+      message.error((e as { message: string }).message);
+    } finally {
+      setFindingNext(false);
+    }
+  };
 
   const decide = async (kind: "approve" | "reject") => {
     setBusy(kind);
@@ -130,19 +148,29 @@ export function ReviewTaskShow() {
             )}
           </Descriptions>
 
-          {task.batch ? (
-            <BatchSection review={task.batch} />
-          ) : task.product ? (
-            <ProductSection review={task.product} />
-          ) : task.supplierProfile ? (
-            <SupplierProfileSection review={task.supplierProfile} />
-          ) : task.certification ? (
-            <CertificationSection review={task.certification} />
-          ) : (
-            <Alert type="info" showIcon message="Màn hình chưa hiển thị chi tiết cho loại việc duyệt này." />
-          )}
+          <Row gutter={[16, 16]}>
+            <Col xs={{ span: 24, order: 2 }} lg={{ span: checks.length > 0 ? 16 : 24, order: 1 }}>
+              {task.batch ? (
+                <BatchSection review={task.batch} />
+              ) : task.product ? (
+                <ProductSection review={task.product} />
+              ) : task.supplierProfile ? (
+                <SupplierProfileSection review={task.supplierProfile} />
+              ) : task.certification ? (
+                <CertificationSection review={task.certification} />
+              ) : (
+                <Alert type="info" showIcon message="Màn hình chưa hiển thị chi tiết cho loại việc duyệt này." />
+              )}
+            </Col>
+            {checks.length > 0 && (
+              <Col xs={{ span: 24, order: 1 }} lg={{ span: 8, order: 2 }}>
+                <div style={{ position: "sticky", top: 80 }}>
+                  <ChecklistCard checks={checks} />
+                </div>
+              </Col>
+            )}
+          </Row>
 
-          <ChecklistCard checks={checks} />
           {canRecallBatch && (
             <Alert
               type="warning"
@@ -164,6 +192,8 @@ export function ReviewTaskShow() {
             decidedLabel={<Tag color={TASK_STATUS[task.status].color}>{TASK_STATUS[task.status].label}</Tag>}
             onApprove={() => decide("approve")}
             onReject={() => setRejectOpen(true)}
+            onNext={openNext}
+            findingNext={findingNext}
           />
         </Flex>
       )}
@@ -227,8 +257,27 @@ export function ReviewTaskShow() {
   );
 }
 
+/** Đơn vị bán của sản phẩm; undefined khi chưa tải được (vd sản phẩm chưa công khai). */
+function useProductUnit(productId: string) {
+  const [loaded, setLoaded] = useState<{ productId: string; unit: string }>();
+  useEffect(() => {
+    let live = true;
+    api
+      .GET("/products/{productId}", { params: { path: { productId } } })
+      .then(({ data }) => {
+        if (live && data) setLoaded({ productId, unit: data.unit });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [productId]);
+  return loaded?.productId === productId ? loaded.unit : undefined;
+}
+
 function BatchSection({ review }: { review: BatchReview }) {
   const { batch, supplier, logs, certifications } = review;
+  const unit = useProductUnit(batch.productId);
   const sortedLogs = [...logs].sort((a, b) => a.activityDate.localeCompare(b.activityDate));
 
   return (
@@ -244,7 +293,10 @@ function BatchSection({ review }: { review: BatchReview }) {
             <Tag color={REVIEW_STATUS[batch.status].color}>{REVIEW_STATUS[batch.status].label}</Tag>
           </Descriptions.Item>
           <Descriptions.Item label="Sản phẩm">{batch.productName}</Descriptions.Item>
-          <Descriptions.Item label="Sản lượng khai báo">{batch.declaredQuantity.toLocaleString("vi-VN")}</Descriptions.Item>
+          <Descriptions.Item label="Sản lượng khai báo">
+            {batch.declaredQuantity.toLocaleString("vi-VN")}
+            {unit ? ` ${unit}` : ""}
+          </Descriptions.Item>
           <Descriptions.Item label="Ngày thu hoạch">{fmtDate(batch.harvestDate)}</Descriptions.Item>
           <Descriptions.Item label="Hạn sử dụng">{fmtDate(batch.bestBefore)}</Descriptions.Item>
           <Descriptions.Item label="Nhà cung cấp">{supplier.displayName}</Descriptions.Item>

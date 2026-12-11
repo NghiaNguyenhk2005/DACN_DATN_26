@@ -4,7 +4,9 @@ import type { Schema } from "@farmery/contract";
 type Detail = Schema<"ReviewTaskDetail">;
 export type Check = { label: string; ok: boolean };
 
-const today = () => dayjs().format("YYYY-MM-DD");
+// Cùng giới hạn với form khai lô và API: khai trước tối đa 2 ngày, tính theo giờ Việt Nam.
+const latestHarvestDate = () =>
+  new Date(Date.now() + 2 * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
 
 /** Mục đối chiếu tự tính theo loại việc duyệt (design/05 A2); chỉ để tham khảo, quyết định vẫn do kiểm duyệt viên. */
 export function reviewChecks(task: Detail): Check[] {
@@ -12,7 +14,7 @@ export function reviewChecks(task: Detail): Check[] {
     const { batch, logs, certifications } = task.batch;
     const live = logs.filter((l) => !l.superseded);
     return [
-      { label: "Ngày thu hoạch không ở tương lai", ok: batch.harvestDate <= today() },
+      { label: "Ngày thu hoạch không muộn quá 2 ngày tới", ok: batch.harvestDate <= latestHarvestDate() },
       { label: "Nhật ký có lần thu hoạch", ok: live.some((l) => l.activity === "harvest") },
       { label: "Nhật ký có ảnh minh chứng", ok: live.some((l) => l.imageUrls.length > 0) },
       {
