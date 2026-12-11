@@ -52,7 +52,7 @@ Ba nơi ghi phạm vi phải khớp nhau: báo cáo mục 1.3.4, nhãn trong dan
 | FR9 Tương tác | Trao đổi gắn với đơn hoặc khiếu nại | Danh sách yêu thích (FR9.2) |
 | FR10 Vận hành | Duyệt hồ sơ, sản phẩm, chứng nhận; khóa tài khoản; giám sát vi phạm; xử lý khiếu nại; bảng giám sát tồn kho và giao hàng; cấu hình nền tảng; nhật ký thao tác nội bộ | Báo cáo thống kê tổng quan (FR10.4) |
 | FR11 Thông báo | Trên web, thông báo đẩy (Web Push), email | SMS |
-| FR12 AI | Tìm sản phẩm theo ngữ nghĩa; sản phẩm tương tự; dự báo giá chạy offline | Gợi ý cá nhân hóa theo hành vi; tìm nhà cung cấp theo ngữ nghĩa |
+| FR12 AI | Tìm sản phẩm theo ngữ nghĩa; từ điển tìm kiếm tự bổ sung; sản phẩm tương tự; dự báo giá chạy offline | Gợi ý cá nhân hóa theo hành vi; tìm nhà cung cấp theo ngữ nghĩa |
 | FR13 Thu mua, kho | Đơn thu mua có nhà cung cấp xác nhận; nghiệm thu; dòng tồn và sổ nhập xuất; đóng gói một bước kèm tem QR; thu hồi lô | Sơ chế, phân loại nhiều bước; kiểm kê định kỳ |
 
 **Ghi chú:** FR11.2 (cảnh báo chứng nhận sắp hết hạn, tồn thấp, kèm phần nhắc gia hạn của FR3.3) đang mang nhãn
@@ -63,10 +63,19 @@ Ba nơi ghi phạm vi phải khớp nhau: báo cáo mục 1.3.4, nhãn trong dan
 | Tính năng | Cách làm | Chỉ số đánh giá |
 |---|---|---|
 | Tìm theo ngữ nghĩa (FR12.3) | Tìm lai: từ khóa (`unaccent` + `pg_trgm`) và vector BGE-M3 (pgvector), hợp nhất bằng RRF | nDCG@10, Recall@10 so với chỉ tìm từ khóa; p95 dưới 1 giây |
+| Từ điển tự bổ sung (FR12.4) | Ghi nhật ký truy vấn ẩn danh; câu lặp lại mà ít kết quả được nhúng BGE-M3, ghép với danh mục của sản phẩm gần nhất và tự áp dụng khi qua đủ năm ràng buộc | Số cặp đề xuất, áp dụng, bị loại; cảnh báo cho vận hành |
 | Sản phẩm tương tự (FR12.1) | Láng giềng gần nhất theo cosine trên vector sản phẩm, lọc còn hàng | Precision@5 trên tập gán nhãn tay |
 | Dự báo giá (FR12.2) | SARIMA, Prophet, đối chứng gradient boosting; chạy offline hằng tháng trên giá FAOSTAT của bốn mặt hàng khớp; hiển thị cho nhân viên thu mua | MAPE trên tập kiểm tra tách theo thời gian |
 
 Ngưỡng đạt ở Phụ lục L của báo cáo. Dịch vụ AI viết bằng Python (FastAPI), tách khỏi API nghiệp vụ.
+
+**Ghi chú về từ điển tự bổ sung (FR12.4):**
+
+- **Cơ sở dữ liệu:** thêm hai bảng `catalog.search_query_logs` và `catalog.search_concepts`. Chạy `pnpm db:migrate` khi dùng PostgreSQL.
+- **Nhật ký:** chỉ ghi lượt tìm ở trang đầu, không bộ lọc; gợi ý khi gõ không được ghi. Mọi bộ đo và kịch bản tải gọi `/products?q=` phải gửi header `X-Search-Log: off`, nếu không câu của bộ đo lọt vào nhật ký và có thể bị học thành khái niệm.
+- **Chạy đề xuất:** cần dịch vụ AI. Không có dịch vụ AI thì vòng chạy chỉ sinh cảnh báo, tìm kiếm không bị ảnh hưởng. Chủ nền tảng bật, tắt, chạy ngay và gỡ từng cặp ở trang "Từ điển tìm kiếm" của trang quản trị; nhân viên vận hành chỉ xem và xác nhận cảnh báo.
+- **Lưu trữ:** công tắc và danh sách chặn nằm ở bảng cấu hình nền tảng. Ở chế độ bộ nhớ chúng trở về mặc định khi khởi động lại; danh sách chặn chỉ sửa được qua API.
+- **Hạn chế đã đo (BGE-M3, 39 sản phẩm mẫu):** cosine của câu ngoài danh mục (0,34 đến 0,47) và câu hợp lệ (0,40 đến 0,54) chồng lên nhau, nên ngưỡng áp dụng là 0,45. Hệ quả: câu không ra kết quả nào gần như không được học, danh mục ghép đôi khi chưa hợp lý, thỉnh thoảng có câu rác lọt qua. Người vận hành nên rà bảng từ khóa định kỳ và gỡ cặp sai.
 
 ### Yêu cầu phi chức năng
 
@@ -102,7 +111,7 @@ trong bộ nhớ, dịch vụ ngoài là bản giả. Danh sách phần giả l�
 |---|---|
 | `identity` | Tài khoản, địa chỉ, đăng nhập OTP (mã cố định khi `DEMO_MODE`, email khi có SMTP), JWT |
 | `supplier` | Hồ sơ nhà cung cấp, chứng nhận kèm trạng thái duyệt |
-| `catalog` | Sản phẩm, danh mục, lô, nhật ký canh tác, mã QR, trang truy xuất; tìm kiếm gộp bộ tìm từ khóa và từ điển khái niệm bằng RRF; sản phẩm tương tự theo cùng danh mục |
+| `catalog` | Sản phẩm, danh mục, lô, nhật ký canh tác, mã QR, trang truy xuất; tìm kiếm gộp bộ tìm từ khóa và từ điển khái niệm bằng RRF (từ điển tự bổ sung từ câu khách tìm); sản phẩm tương tự theo cùng danh mục |
 | `inventory` | Dòng tồn, giữ chỗ |
 | `retail` | Giỏ hàng, đơn lẻ, máy trạng thái đơn, vận hành đơn phía admin |
 | `wholesale` | Yêu cầu báo giá |
