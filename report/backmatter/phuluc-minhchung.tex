@@ -128,3 +128,47 @@ Time to Interactive (s) & 4,91 & 4,62 & 4,63 & 4,33 & 4,66 & 4,29 & 4,10 & 2,13 
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection*{K.5. Từ điển tìm kiếm tự bổ sung}
+
+Bảng~\ref{tab:cosineTuDien} liệt kê từng câu trong lượt đo với BGE-M3 (nạp ở bfloat16) trên 39 sản phẩm mẫu; đầu ra lưu lại của lượt đo ngày 11/12/2026. Mười bốn câu hợp lệ được tìm lặp năm lần rồi chạy vòng đề xuất ở ngưỡng 0,45; tám câu ngoài danh mục chỉ đo cosine, cột kết quả của chúng suy ra từ ngưỡng.
+
+\begin{table}[htbp]
+\centering
+\caption{Cosine với sản phẩm gần nhất, số kết quả trước khi học và kết quả vòng đề xuất của 22 câu}
+\label{tab:cosineTuDien}
+\tblsetup\tblzebra\footnotesize
+\begin{tabular}{L{3.90cm} L{1.40cm} L{1.30cm} L{8.40cm}}
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Câu} & \textbf{Kết quả} & \textbf{Cosine} & \textbf{Kết quả vòng đề xuất} \\
+\midrule
+\multicolumn{4}{l}{\textit{Câu hợp lệ, đã chạy vòng}} \\
+quà tết & 2 & 0,473 & Áp dụng; ghép vào ``Dâu tây Đà Lạt'' \\
+ăn sáng & 1 & 0,508 & Áp dụng; ghép vào ``Ớt chuông \& Củ ôn đới'' \\
+đồ nhắm & 1 & 0,452 & Áp dụng; ghép vào ``Ớt chuông \& Củ ôn đới'' \\
+ăn vặt cho bé & 2 & 0,529 & Áp dụng; ghép vào ``Ớt chuông \& Củ ôn đới'' \\
+làm mứt & 1 & 0,451 & Áp dụng; ghép vào ``Ớt chuông \& Củ ôn đới'' \\
+bổ mắt & 2 & 0,398 & Bị loại: cosine dưới ngưỡng \\
+tráng miệng & 5 & 0,502 & Không được xét (từ 3 kết quả) \\
+giải nhiệt ngày nóng & 3 & 0,459 & Không được xét \\
+món cuốn & 3 & 0,464 & Không được xét \\
+nấu canh & 7 & 0,509 & Không được xét \\
+tốt cho tim mạch & 6 & 0,537 & Không được xét \\
+trộn gỏi & 3 & 0,471 & Không được xét \\
+pha uống buổi sáng & 4 & 0,494 & Không được xét \\
+đặc sản cao nguyên & 13 & 0,491 & Không được xét \\
+\midrule
+\multicolumn{4}{l}{\textit{Câu ngoài danh mục, chỉ đo cosine}} \\
+điện thoại iphone & 0 & 0,367 & Bị loại (suy ra: cosine dưới ngưỡng) \\
+xe máy honda & 0 & 0,343 & Bị loại (suy ra) \\
+áo thun nam & 0 & 0,429 & Bị loại (suy ra) \\
+sửa ống nước & 0 & 0,435 & Bị loại (suy ra) \\
+vé máy bay & 0 & 0,373 & Bị loại (suy ra) \\
+máy giặt & 1 & 0,425 & Bị loại (suy ra) \\
+phân bón & 1 & 0,400 & Bị loại (suy ra) \\
+thức ăn cho chó & 2 & 0,470 & Qua ngưỡng (suy ra); cần người gỡ \\
+\bottomrule
+\end{tabular}
+\end{table}
+

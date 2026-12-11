@@ -45,7 +45,7 @@ ROWS = [
         'Danh sách sản phẩm xếp hạng cho ô tìm kiếm và trang kết quả',
         'Nhật ký truy vấn ẩn danh (câu đã chuẩn hóa, số kết quả); kết quả bộ đo'], [
         'Câu mới gán nhãn → bổ sung tập đánh giá',
-        'Truy vấn rỗng lặp lại → tự bổ sung khái niệm vào từ điển',
+        'Câu lặp lại mà ít kết quả → tự bổ sung khái niệm vào từ điển',
         'Kết quả lệch, ít kết quả → chỉnh ngưỡng cosine, trọng số hợp nhất']),
     ('Sản phẩm tương tự (FR12.1)', [
         'Sản phẩm đang xem; vector dùng chung với tìm kiếm; tập gán nhãn tay',

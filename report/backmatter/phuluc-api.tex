@@ -216,7 +216,13 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \midrule
 \textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}batches} \newline \textit{nhà cung cấp} & Khai báo lô mới sau thu hoạch; lô vào hàng đợi duyệt. & Sản phẩm, ngày thu hoạch, hạn dùng, sản lượng & Lô chờ duyệt \\
 \midrule
+\textbf{\texttt{PATCH}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}products/\allowbreak{}\{productId\}} \newline \textit{nhà cung cấp} & Sửa sản phẩm bị từ chối rồi gửi duyệt lại (FR4.1). & Các trường cần sửa & Sản phẩm chờ duyệt \\
+\midrule
 \textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}batches/\allowbreak{}\{batchId\}} \newline \textit{nhà cung cấp} & Mở chi tiết một lô; sau khi duyệt sẽ có mã QR. & Mã lô & Thông tin lô, lý do từ chối, mã truy xuất \\
+\midrule
+\textbf{\texttt{PATCH}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}batches/\allowbreak{}\{batchId\}} \newline \textit{nhà cung cấp} & Sửa lô đang chờ duyệt hoặc nộp lại lô bị từ chối; nhật ký canh tác được giữ. & Các trường cần sửa & Lô chờ duyệt \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}batches/\allowbreak{}\{batchId\}/\allowbreak{}withdraw} \newline \textit{nhà cung cấp} & Rút lô đang chờ duyệt; lô chuyển sang trạng thái ẩn. & Mã lô & Lô đã ẩn \\
 \midrule
 \textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}batches/\allowbreak{}\{batchId\}/\allowbreak{}logs} \newline \textit{nhà cung cấp} & Xem nhật ký canh tác của lô. & Mã lô & Các dòng nhật ký \\
 \midrule
@@ -300,7 +306,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \endhead
 \bottomrule
 \endfoot
-\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}purchase-\allowbreak{}orders} \newline \textit{NV thu mua, quản trị viên} & Nhân viên thu mua xem các đơn thu mua đã lập. & Không & Danh sách đơn thu mua \\
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}purchase-\allowbreak{}orders} \newline \textit{NV thu mua, NV kho, quản trị viên} & Nhân viên thu mua xem các đơn thu mua đã lập. & Không & Danh sách đơn thu mua \\
 \midrule
 \textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}purchase-\allowbreak{}orders} \newline \textit{NV thu mua, quản trị viên} & Lập đơn thu mua từ một lô đã duyệt. & Lô, chào giá, số lượng, đơn giá, hạn giao, kho nhận, ghi chú & Đơn thu mua chờ xác nhận \\
 \midrule
@@ -310,7 +316,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \midrule
 \textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}purchase-\allowbreak{}orders/\allowbreak{}\{id\}/\allowbreak{}reject} \newline \textit{nhà cung cấp} & Nhà cung cấp từ chối đơn. & Lý do & Đơn đã từ chối \\
 \midrule
-\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}purchase-\allowbreak{}orders/\allowbreak{}\{id\}/\allowbreak{}receipts} \newline \textit{NV kho} \newline \textit{(sẽ bổ sung)} & Nhân viên kho nghiệm thu khi hàng về; phần đạt thành tồn của Farmery (FR13.2). & Số đạt, số từ chối, hao hụt, ghi chú, ảnh & Phiếu nghiệm thu, dòng tồn mới \\
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}purchase-\allowbreak{}orders/\allowbreak{}\{id\}/\allowbreak{}receive} \newline \textit{NV kho, quản trị viên} & Nhân viên kho nghiệm thu khi hàng về; phần đạt thành tồn của Farmery (FR13.2, FR13.3). & Số đạt, số từ chối, hao hụt, ghi chú & Đơn thu mua đã nghiệm thu, sổ nhập xuất \\
 \midrule
 \end{longtable}
 \endgroup
@@ -404,7 +410,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \midrule
 \textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}inventory/\allowbreak{}holdings/\allowbreak{}\{holdingId\}/\allowbreak{}movements} \newline \textit{NV kho, NV vận hành} & Xem vì sao số tồn của một dòng thay đổi. & Mã dòng tồn & Sổ nhập xuất \\
 \midrule
-\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}batches/\allowbreak{}\{batchId\}/\allowbreak{}recall} \newline \textit{NV vận hành} \newline \textit{(sẽ bổ sung)} & Thu hồi một lô có vấn đề: khóa tồn và hiện cảnh báo ở trang truy xuất (FR13.6). & Lý do & Kết quả thu hồi, số dòng tồn bị khóa \\
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}batches/\allowbreak{}\{batchId\}/\allowbreak{}recall} \newline \textit{kiểm duyệt viên, quản trị viên} & Thu hồi một lô có vấn đề: khóa tồn và hiện cảnh báo ở trang truy xuất (FR13.6). & Lý do & Kết quả thu hồi, số dòng tồn bị khóa \\
 \midrule
 \textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}settings} \newline \textit{quản trị viên, NV vận hành} & Xem cấu hình nền tảng. & Không & Trần COD, giờ chốt, khung giờ, phí giao, hoa hồng, hạn giữ chỗ, thuế \\
 \midrule
@@ -414,9 +420,17 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \midrule
 \cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}users/\allowbreak{}\{userId\}/\allowbreak{}unlock} \newline \textit{quản trị viên} \newline \textit{(sẽ bổ sung)} & Mở khóa tài khoản. & Lý do & Tài khoản hoạt động lại \\
 \midrule
-\cellcolor{tblaltbg}\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}search-\allowbreak{}concepts} \newline \textit{quản trị viên} \newline \textit{(sẽ bổ sung)} & Xem các cặp từ khóa mà từ điển tìm kiếm đã tự thêm hoặc đã loại (FR12.4). & Trạng thái & Danh sách cặp kèm độ tương đồng \\
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}search-\allowbreak{}concepts} \newline \textit{quản trị viên, NV vận hành} & Xem các cặp từ khóa mà từ điển tìm kiếm đã tự thêm, đã loại hoặc đã gỡ (FR12.4). & Trạng thái & Danh sách cặp kèm độ tương đồng và lý do \\
 \midrule
-\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}search-\allowbreak{}concepts/\allowbreak{}\{id\}/\allowbreak{}remove} \newline \textit{quản trị viên} \newline \textit{(sẽ bổ sung)} & Gỡ một cặp thêm sai và chặn không cho thêm lại. & Lý do & Cặp đã gỡ \\
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}search-\allowbreak{}concepts/\allowbreak{}run} \newline \textit{quản trị viên} & Chạy ngay một vòng đề xuất khái niệm thay vì chờ chu kỳ 24 giờ. & Không & Số cặp được áp dụng, số cặp bị loại \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}search-\allowbreak{}concepts/\allowbreak{}\{conceptId\}/\allowbreak{}remove} \newline \textit{quản trị viên} & Gỡ một cặp thêm sai và chặn không cho thêm lại. & Lý do & Cặp đã gỡ \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}search-\allowbreak{}dictionary} \newline \textit{quản trị viên, NV vận hành} & Xem công tắc, danh sách chặn và cảnh báo đang mở của từ điển tìm kiếm. & Không & Công tắc, từ bị chặn, cảnh báo \\
+\midrule
+\textbf{\texttt{PUT}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}search-\allowbreak{}dictionary} \newline \textit{quản trị viên} & Bật hoặc tắt tự bổ sung từ khóa, đổi danh sách chặn. & Công tắc, từ bị chặn & Trạng thái sau khi đổi \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}search-\allowbreak{}dictionary/\allowbreak{}alerts/\allowbreak{}\{alertId\}/\allowbreak{}acknowledge} \newline \textit{quản trị viên, NV vận hành} & Xác nhận đã xem một cảnh báo của từ điển tìm kiếm. & Mã cảnh báo & Không \\
 \midrule
 \end{longtable}
 \endgroup

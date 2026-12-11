@@ -437,6 +437,36 @@ Table catalog.product_embeddings {
   Note: 'Vector mô tả sản phẩm cho tìm kiếm ngữ nghĩa (FR12.3) và sản phẩm tương tự (FR12.1); bản hiện thực giữ vector trong bộ nhớ, lưu bằng pgvector: đã thiết kế, chưa hiện thực'
 }
 
+Table catalog.search_query_logs {
+  id bigint [pk, increment]
+  normalized_query varchar [not null, note: 'Chữ thường, gộp khoảng trắng, giữ dấu; không gắn tài khoản hay phiên']
+  result_count int [not null, note: 'Số kết quả trả về, từ 0; căn cứ chọn câu ít kết quả']
+  searched_at timestamp [not null, default: `now()`]
+
+  Note: 'Nhật ký truy vấn tìm kiếm ẩn danh (FR12.4); chỉ ghi lượt tìm ở trang đầu và không có bộ lọc, lượt chạy bộ đo không được ghi'
+}
+
+Table catalog.search_concepts {
+  id bigint [pk, increment]
+  key_phrase varchar [not null, note: 'Câu ứng viên đã chuẩn hóa; chỉ khớp nguyên câu']
+  target_type varchar [not null, note: 'Danh mục, cụm từ trong tên sản phẩm, chứng nhận hoặc none khi không có đích']
+  target_value varchar [not null, note: 'Tên danh mục đích; rỗng khi target_type là none']
+  status varchar [not null, default: 'proposed', note: 'Đề xuất, đã áp dụng, bị loại, bị chặn, đã gỡ']
+  source varchar [not null, note: 'Nhóm viết tay, tự đề xuất hoặc quản trị viên thêm']
+  confidence decimal(5,4) [note: 'Cosine với sản phẩm gần nhất, từ 0 đến 1']
+  query_count int [note: 'Số lần câu lặp trong cửa sổ khi đề xuất']
+  reject_reason text [note: 'Ràng buộc không đạt khi bị loại hoặc bị chặn; lý do khi quản trị viên gỡ']
+  decided_by bigint [note: '→ identity.users | Trống khi hệ thống tự áp dụng']
+  created_at timestamp [not null, default: `now()`]
+  decided_at timestamp [note: 'Lúc áp dụng, loại hoặc gỡ']
+
+  indexes {
+    (key_phrase, target_type, target_value) [unique]
+  }
+
+  Note: 'Cặp khóa - đích của từ điển khái niệm tự bổ sung, kèm lịch sử đề xuất (FR12.4); đích là tên danh mục, không có khóa ngoại'
+}
+
 
 // ==============================================================================
 // NGUỒN CUNG — inventory (FR4.3, FR13.2–FR13.6)
@@ -1291,7 +1321,7 @@ Table operations.threshold_alerts {
   acknowledged_by bigint [note: '→ identity.users']
   created_at timestamp [not null, default: `now()`]
 
-  Note: 'Cảnh báo do luật ngưỡng sinh ra; giám sát bất thường không dùng học máy; luật giám sát vi phạm (FR10.2) và bảng giám sát (FR10.5): đã thiết kế, chưa hiện thực'
+  Note: 'Cảnh báo do luật ngưỡng sinh ra; giám sát bất thường không dùng học máy; luật giám sát vi phạm (FR10.2) và bảng giám sát (FR10.5): đã thiết kế, chưa hiện thực; riêng ba cảnh báo của từ điển tìm kiếm (FR12.4) đã ghi vào bảng này (bảng giám sát chung: đã thiết kế, chưa hiện thực)'
 }
 
 Table operations.staff_audit_logs {
