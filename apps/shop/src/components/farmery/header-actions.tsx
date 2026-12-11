@@ -161,7 +161,7 @@ export function HeaderActions({
       )}
       <Link
         href="/gio-hang"
-        className="relative flex min-h-11 min-w-11 items-center justify-center md:min-w-0"
+        className={cn("relative flex min-h-11 min-w-11 items-center justify-center md:min-w-0", sellerArea && "max-md:hidden")}
         aria-label={`Giỏ hàng, ${cartCount} sản phẩm`}
       >
         <ShoppingBag className="size-6 text-primary md:size-[21px]" aria-hidden />

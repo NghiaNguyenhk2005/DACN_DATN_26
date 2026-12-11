@@ -20,7 +20,7 @@ async function createPaidOrder(request: APIRequestContext) {
       phone: "0987654321",
       addressLine: "12 Phan Đình Phùng",
       ward: "Phường 1",
-      province: "Lâm Đồng",
+      province: "TP. Hồ Chí Minh",
     },
   });
   const addressId = (await address.json()).id;

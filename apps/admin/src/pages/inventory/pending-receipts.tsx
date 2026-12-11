@@ -72,13 +72,9 @@ export function PendingReceipts() {
   return (
     <>
       {pendingReceipts.length > 0 && (
-        <Card
-          size="small"
-          title={`Đơn thu mua chờ nghiệm thu nhập kho (${pendingReceipts.length})`}
-          style={{ marginBottom: 12 }}
-          styles={{ body: { maxHeight: 120, overflowY: "auto" } }}
-        >
-          <Flex vertical gap={8}>
+        <Card size="small" style={{ marginBottom: 12 }} styles={{ body: { maxHeight: 110, overflowY: "auto" } }}>
+          <Flex vertical gap={6}>
+            <Typography.Text strong>Đơn thu mua chờ nghiệm thu nhập kho ({pendingReceipts.length})</Typography.Text>
             {pendingReceipts.map((po) => (
               <Flex key={po.id} justify="space-between" align="center" gap={12} wrap>
                 <span>
