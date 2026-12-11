@@ -33,6 +33,25 @@ export class IdentityController {
     return this.identity.setupTotp(body.challengeId, body.code);
   }
 
+  @Post("me/totp/setup")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  setupMyTotp(@CurrentUser() user: AuthUser, @Body() body: { challengeId: string; code: string }): Promise<{ provisioningUri: string }> {
+    return this.identity.setupMyTotp(user.id, body.challengeId, body.code);
+  }
+
+  @Post("me/totp/confirm")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  confirmMyTotp(@CurrentUser() user: AuthUser, @Body() body: { code: string }): Promise<void> {
+    return this.identity.confirmMyTotp(user.id, body.code);
+  }
+
+  @Delete("me/totp")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  disableMyTotp(@CurrentUser() user: AuthUser, @Body() body: { code: string }): Promise<void> {
+    return this.identity.disableMyTotp(user.id, body.code);
+  }
+
   @Get("me")
   getMe(@CurrentUser() user?: AuthUser): Promise<Schema<"Me">> {
     return this.identity.getMe(user?.id);

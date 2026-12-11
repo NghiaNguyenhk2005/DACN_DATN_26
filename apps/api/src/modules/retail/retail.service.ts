@@ -370,7 +370,7 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
         throw problem(HttpStatus.CONFLICT, "ORDER_NOT_PAYABLE", "Đơn này không ở trạng thái chờ thanh toán");
       }
       if (order.totalAmount >= RETAIL_OTP_THRESHOLD) {
-        this.identity.verifyPaymentOtp(userId, `retail:${order.id}`, order.totalAmount, proof);
+        await this.identity.verifyPaymentOtp(userId, `retail:${order.id}`, order.totalAmount, proof);
       }
       const charge = await this.payments.charge(order.id, order.totalAmount);
       if (charge.status !== "succeeded") {

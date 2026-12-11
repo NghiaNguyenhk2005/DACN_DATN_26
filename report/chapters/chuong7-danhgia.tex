@@ -33,15 +33,15 @@ Kiểm thử chức năng gồm hai lớp: các bộ Jest gọi API thật của
 \rowcolor{tblheadbg}
 \textbf{Bộ kiểm thử} & \textbf{Test cases} & \textbf{Passed} & \textbf{Failed} & \textbf{Skipped} \\
 \midrule
-Jest, tích hợp mức API (23 tệp) & 211 & 189 & 0 & 22 \\
-Jest trên PostgreSQL thật (6 tệp) & 37 & 36 & 0 & 1 \\
+Jest, tích hợp mức API (26 tệp) & 230 & 206 & 0 & 24 \\
+Jest trên PostgreSQL thật (7 tệp) & 39 & 38 & 0 & 1 \\
 Playwright, qua trình duyệt & 35 & 35 & 0 & 0 \\
 pytest, dịch vụ AI & 13 & 13 & 0 & 0 \\
 \midrule
 \rowcolor{tblheadbg}
 \textbf{Coverage} & \textbf{Statements} & \textbf{Branches} & \textbf{Functions} & \textbf{Lines} \\
 \midrule
-Đo được & 89,8\% & 71,8\% & 92,5\% & 91,1\% \\
+Đo được & 90,0\% & 72,6\% & 92,6\% & 91,2\% \\
 Ngưỡng chặn trong CI & $\geq$ 88\% & $\geq$ 70\% & $\geq$ 90\% & $\geq$ 89\% \\
 \bottomrule
 \end{tabular}
@@ -77,8 +77,7 @@ FR8 & Nhân viên kho và vận hành chuyển đơn qua đủ các bước giao
 FR9 & Trao đổi theo đơn, yêu thích. & Hướng phát triển \\
 FR10 & Duyệt lô, danh sách đơn theo trạng thái và dòng tồn, cấu hình theo vai (TC-20, TC-37, TC-38, TC-40). Khóa, mở khóa tài khoản (hiện thực tối giản) chưa có ca. & Đạt phần đã kiểm; bảng cảnh báo giám sát (FR10.5), giám sát vi phạm bằng luật ngưỡng, hàng đợi khiếu nại, nhật ký thao tác (FR10.2, FR10.3, FR10.7): đã thiết kế, chưa hiện thực; báo cáo thống kê (FR10.4): hướng phát triển \\
 FR11 & Thông báo trong web ở hai ứng dụng (FR11.1, hiện thực tối giản): sinh từ sự kiện, đếm chưa đọc, mở đúng trang (kiểm thử API và Playwright). & Đạt phần đã kiểm; email theo trạng thái, thông báo đẩy, SMS: hướng phát triển; cảnh báo chứng nhận (FR11.2): đã thiết kế, chưa hiện thực; tồn thấp: hướng phát triển \\
-FR12 & Tìm kiếm ngữ nghĩa, sản phẩm tương tự, dự báo giá offline (TC-44--TC-53; số đo ở mục~\ref{sec:danhgiaAI}). Từ điển tự bổ sung (FR12.4, TC-74--TC-78) sẽ hoàn thiện trước bảo vệ. & Tìm kiếm: Tốt; tương tự: Chưa đạt Precision@5; dự báo: Đạt MAPE; FR12.4 chưa đo \\
-% SO-DO: kết quả kiểm FR12.4 (tỷ lệ cặp vi phạm ràng buộc bị chặn, cảnh báo sinh đúng, tắt công tắc thì số đo tìm kiếm không đổi)
+FR12 & Tìm kiếm ngữ nghĩa, sản phẩm tương tự, dự báo giá offline (TC-44--TC-53; số đo ở mục~\ref{sec:danhgiaAI}). Từ điển tự bổ sung (TC-74--TC-78; mục~\ref{subsec:danhgiaTuDien}). & Tìm kiếm: Tốt; tương tự: Chưa đạt Precision@5; dự báo: Đạt MAPE; từ điển: đạt chức năng \\
 FR13 & Dòng tồn và sổ nhập xuất, đặt vượt một lô (TC-33, TC-39). Đơn thu mua (FR13.1, hiện thực tối giản): lập đơn, nhà cung cấp xác nhận hoặc từ chối, chặn lập vượt sản lượng (kiểm thử tích hợp mức API). Nghiệm thu, thu hồi lô (FR13.2, FR13.6; hiện thực tối giản) chưa có ca. & Đạt phần đã kiểm; đóng gói (FR13.4): đã thiết kế, chưa hiện thực; sơ chế nhiều bước, kiểm kê: đã bỏ \\
 \end{longtable}
 \endgroup
@@ -309,7 +308,7 @@ Test, 25 câu & Từ khóa & 0,40 & 0,14 & 0,37 & 0,37 & 0,18 & 0,37 & 0,38 & 0,
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.76\textwidth]{image/comparison/ai-at-k-ch7-search.png}
+\includegraphics[width=0.66\textwidth]{image/comparison/ai-at-k-ch7-search.png}
 \caption{nDCG@k, Recall@k và Precision@k theo $k$ trên tập dev và tập test; đường đứt nét xám là trần của Precision@k do số sản phẩm liên quan của mỗi câu}
 \label{fig:timkiem-k}
 \end{figure}
@@ -454,7 +453,7 @@ Nấm & LightGBM & 1,56 & 1,58 & 1,94 & 2,66 & 0,19 & 42\% & 1,31 & 1,17 & 2,21 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.74\textwidth]{image/comparison/du-bao-gia-test.png}
+\includegraphics[width=0.64\textwidth]{image/comparison/du-bao-gia-test.png}
 \caption{Giá thực tế và dự báo 3 tháng của mô hình được chọn qua 8 lần dự báo trên khúc test (02/2023--01/2025), chuỗi đã nối điểm gãy; vùng tô là khoảng 80\%}
 \label{fig:dubaigia-kiemtra}
 \end{figure}
@@ -471,6 +470,13 @@ Nấm & LightGBM & 1,56 & 1,58 & 1,94 & 2,66 & 0,19 & 42\% & 1,31 & 1,17 & 2,21 
 Trung bình bốn mặt hàng, SARIMA có MAPE thấp nhất trên cả hai khúc (2,72\% và 2,08\%), LightGBM theo sát (2,90\% và 2,34\%), Prophet kém hơn nhiều và chỉ hơn seasonal naive trung bình (Bảng~\ref{tab:ketquaDuBao}). Không mô hình nào thắng ở mọi mặt hàng, nên cách chọn theo từng mặt hàng (mục~\ref{sec:giaiphapcongnghe}) vẫn hợp lý; nếu chỉ triển khai một mô hình cho mọi mặt hàng, SARIMA là lựa chọn an toàn nhờ sai số thấp và ổn định giữa validation và test.
 
 \noindent\textbf{Giới hạn của kết quả dự báo giá.} Chỉ mười trong 39 sản phẩm mẫu (khoai tây, nấm, chè, cà phê) có mặt hàng tương ứng; dâu tây, cà chua, xà lách, ớt chuông, bơ không có trong FAOSTAT nên không đo được. Dữ liệu là giá nhà sản xuất cấp quốc gia, dừng ở 01/2025, không phải giá Đà Lạt hay giá giao dịch của nền tảng. Nối chuỗi tại điểm gãy làm số đo thuận lợi hơn chuỗi thô, và nguyên nhân gãy chưa tra được. Khúc test chỉ 24 điểm mỗi mặt hàng nên chênh lệch dưới 0,5 điểm phần trăm giữa hai mô hình chưa đủ để kết luận mô hình nào tốt hơn. Bản tin giá tuần của Trung tâm Khuyến nông Lâm Đồng \parencite{khuyennong_lamdong_gia} chỉ có sáu kỳ liên tục nên không đủ để đo.
+
+\subsection{Từ điển tìm kiếm tự bổ sung}
+\label{subsec:danhgiaTuDien}
+
+\noindent\textbf{Kiểm thử chức năng.} Năm ca TC-74--TC-78 (Phụ lục~H) đều đạt, kèm các ca gỡ cặp, sửa danh sách chặn và lỗi ghi nhật ký; hai ca trên PostgreSQL kiểm dữ liệu còn nguyên sau khi khởi động lại; trang quản trị mở bằng trình duyệt thật với hai vai trò, 9/9 kiểm tra đạt. Các ca dùng bộ nhúng giả điều khiển được cosine nên chỉ kiểm logic, không kiểm chất lượng mô hình.
+
+\noindent\textbf{Chất lượng với BGE-M3 thật.} Vòng đề xuất chạy với BGE-M3 (nạp ở bfloat16 để vừa bộ nhớ) trên 39 sản phẩm mẫu: 14 câu hợp lệ được tìm lặp năm lần, 8 câu ngoài danh mục chỉ đo cosine (từng câu ở Bảng~\ref{tab:cosineTuDien}, Phụ lục~K). Câu hợp lệ có cosine 0,40--0,54, câu ngoài danh mục 0,34--0,47; hai khoảng chồng lên nhau nên không có ngưỡng nào tách sạch. Ngưỡng 0,45 loại 7 trong 8 câu ngoài danh mục và học được 5 trong 6 câu hợp lệ ra ít kết quả; hạ xuống 0,35 thì hầu như câu ngoài danh mục nào cũng qua. Hệ quả: câu không ra kết quả nào gần như không được học (tìm kiếm vector đã trả mọi sản phẩm có cosine từ 0,45, nên từ điển chủ yếu học từ câu ra một, hai kết quả); danh mục ghép còn thô, bốn trong năm khái niệm đã học cùng về nhóm ớt chuông và củ ôn đới vì với 39 sản phẩm láng giềng gần thường lẫn nhiều nhóm; và chưa đo được ảnh hưởng lên nDCG do không có nhãn cho các câu mới học. Vì vậy ràng buộc, công tắc và nút gỡ từng cặp là phần giữ an toàn của tính năng, người vận hành cần rà bảng từ khóa đã học định kỳ.
 
 \section{Tổng hợp kết quả đánh giá}
 \label{sec:tonghopdanhgia}
@@ -525,5 +531,5 @@ Dự báo giá & MAPE test 1,06--3,35\%; MASE 0,19--0,46; coverage 80\%: cà ph�
     \item \textbf{Precision@5 của sản phẩm tương tự} là 0,56, dưới ngưỡng 0,6; một phần do nhãn (17/39 sản phẩm có ít hơn 5 sản phẩm tương tự hợp lệ), một phần do xếp hạng các vị trí cuối chưa tốt. Tập đo chỉ 39 sản phẩm, dưới mức tối thiểu 50.
     \item \textbf{Câu ngoài danh mục}: bản lai chỉ trả rỗng 2/5 câu trên tập test, vì cosine của câu ngoài danh mục chồng lên cosine của câu trừu tượng; mô hình E5 xếp hạng tốt hơn ở cùng ngưỡng lại không chặn được câu nào.
     \item \textbf{Khoảng dự báo 80\%} chỉ đáng tin với cà phê; với khoai tây, mô hình chọn theo validation còn thua seasonal naive trên test, và cà phê sau khi chỉnh tham số kém hơn bản tham số cố định. Dữ liệu là giá quốc gia công khai, chưa phải giá Đà Lạt hay giá giao dịch.
-    \item \textbf{Phạm vi đo còn hẹp}: tranh chấp giữa hợp đồng sỉ và đơn thu mua chưa đo; chưa thử giao diện với người dùng thật; TOTP tùy chọn và từ điển tự bổ sung chưa có số đo; nhiều ca thủ công (đáp ứng, PWA trên công cụ giả lập, xác thực hai lớp nội bộ, khôi phục sao lưu); chưa quét lỗ hổng tự động; mọi số đo chạy trên một laptop với công cụ đo cùng máy. Tập test tìm kiếm không hoàn toàn chưa nhìn thấy nên số test có thể hơi lạc quan.
+    \item \textbf{Phạm vi đo còn hẹp}: tranh chấp giữa hợp đồng sỉ và đơn thu mua chưa đo; chưa thử giao diện với người dùng thật; TOTP tùy chọn chưa có số đo; nhiều ca thủ công (đáp ứng, PWA trên công cụ giả lập, xác thực hai lớp nội bộ, khôi phục sao lưu); chưa quét lỗ hổng tự động; mọi số đo chạy trên một laptop với công cụ đo cùng máy. Tập test tìm kiếm không hoàn toàn chưa nhìn thấy nên số test có thể hơi lạc quan.
 \end{itemize}

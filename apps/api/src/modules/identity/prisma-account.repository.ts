@@ -67,6 +67,14 @@ export class PrismaAccountRepository extends AccountRepository {
     return updated.count === 1;
   }
 
+  async disableTotp(id: string): Promise<boolean> {
+    const updated = await this.prisma.user.updateMany({
+      where: { id: BigInt(id), totpSecretEnc: { not: null } },
+      data: { totpSecretEnc: null, totpLastStep: null },
+    });
+    return updated.count === 1;
+  }
+
   async consumeTotp(id: string, step: bigint): Promise<boolean> {
     const updated = await this.prisma.user.updateMany({
       where: {

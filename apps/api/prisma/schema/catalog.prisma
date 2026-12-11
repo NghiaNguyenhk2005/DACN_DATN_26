@@ -117,3 +117,37 @@ model ProductEmbedding {
   @@map("product_embeddings")
   @@schema("catalog")
 }
+
+/// Nhật ký truy vấn tìm kiếm ẩn danh (FR12.4): không gắn tài khoản hay phiên
+model SearchQueryLog {
+  id              BigInt   @id @default(autoincrement())
+  normalizedQuery String   @map("normalized_query") @db.VarChar
+  resultCount     Int      @map("result_count")
+  searchedAt      DateTime @default(now()) @map("searched_at") @db.Timestamp(6)
+
+  @@index([normalizedQuery])
+  @@index([searchedAt])
+  @@map("search_query_logs")
+  @@schema("catalog")
+}
+
+/// Cặp khóa - đích của từ điển khái niệm tự bổ sung, kèm lịch sử đề xuất (FR12.4)
+model SearchConcept {
+  id           BigInt    @id @default(autoincrement())
+  keyPhrase    String    @map("key_phrase") @db.VarChar
+  targetType   String    @map("target_type") @db.VarChar
+  targetValue  String    @map("target_value") @db.VarChar
+  status       String    @default("proposed") @db.VarChar
+  source       String    @db.VarChar
+  confidence   Decimal?  @db.Decimal(5, 4)
+  queryCount   Int?      @map("query_count")
+  rejectReason String?   @map("reject_reason") @db.Text
+  decidedBy    BigInt?   @map("decided_by")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  decidedAt    DateTime? @map("decided_at") @db.Timestamp(6)
+
+  @@unique([keyPhrase, targetType, targetValue])
+  @@index([status])
+  @@map("search_concepts")
+  @@schema("catalog")
+}

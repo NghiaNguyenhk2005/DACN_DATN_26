@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { Schema } from "@farmery/contract";
 import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.registry";
+import { vnClock } from "../../core/vn-time";
 
 export type QuoteRequest = Schema<"QuoteRequest">;
 export type CommissionSettlement = Schema<"CommissionSettlement">;
@@ -16,6 +17,9 @@ export abstract class QuoteRequestRepository {
 
 const FIRST_ID = 8001;
 
+// Ngày cần hàng và ngày giao của dữ liệu mẫu tính theo lúc nạp, để không bị quá hạn.
+const dateFromNow = (days: number) => vnClock(new Date(Date.now() + days * 86_400_000)).date;
+
 /** Dữ liệu mẫu phong phú bao gồm các giai đoạn của quy trình bán sỉ: gửi RFQ -> báo giá 1 lượt -> hai bên ký OTP -> thanh toán -> giao 1 đợt. */
 function seed(): QuoteRequest[] {
   return [
@@ -30,7 +34,7 @@ function seed(): QuoteRequest[] {
       buyerEmail: "thumua@greenmart.example.com",
       quantity: 60,
       saleUnit: "kg",
-      neededBy: "2026-12-20",
+      neededBy: dateFromNow(9),
       note: "Giao kho Thủ Đức, đóng thùng xốp 5 kg, cần hóa đơn VAT.",
       estimatedUnitPrice: 195000,
       status: "sent",
@@ -47,7 +51,7 @@ function seed(): QuoteRequest[] {
       buyerEmail: "thumua@greenmart.example.com",
       quantity: 300,
       saleUnit: "kg",
-      neededBy: "2026-12-15",
+      neededBy: dateFromNow(4),
       note: "Quả đều từ 400g trở lên, độ chín 75%, đóng sọt nhựa có lót rơm.",
       estimatedUnitPrice: 55000,
       status: "quoted",
@@ -55,7 +59,7 @@ function seed(): QuoteRequest[] {
       quoteResponse: {
         proposedPrice: 52000,
         proposedQty: 300,
-        proposedDelivery: "2026-12-14",
+        proposedDelivery: dateFromNow(3),
         note: "HTX đáp ứng đủ 300kg bơ sáp 034 đạt chuẩn VietGAP, giá ưu đãi 52.000đ/kg đã gồm sọt nhựa và kiểm định.",
         respondedAt: new Date(Date.now() - 12 * 3_600_000).toISOString(),
       },
@@ -71,7 +75,7 @@ function seed(): QuoteRequest[] {
       buyerEmail: "thumua@greenmart.example.com",
       quantity: 200,
       saleUnit: "kg",
-      neededBy: "2026-12-18",
+      neededBy: dateFromNow(7),
       note: "Cắt sát gốc sáng sớm, chuyển xe lạnh về kho trung chuyển.",
       estimatedUnitPrice: 40000,
       status: "accepted",
@@ -79,7 +83,7 @@ function seed(): QuoteRequest[] {
       quoteResponse: {
         proposedPrice: 38000,
         proposedQty: 200,
-        proposedDelivery: "2026-12-18",
+        proposedDelivery: dateFromNow(7),
         note: "Đồng ý cung cấp 200kg xà lách thủy canh thu hoạch cùng ngày.",
         respondedAt: new Date(Date.now() - 36 * 3_600_000).toISOString(),
       },
@@ -88,7 +92,7 @@ function seed(): QuoteRequest[] {
         agreedQty: 200,
         agreedUnitPrice: 38000,
         totalAmount: 7600000,
-        deliveryDate: "2026-12-18",
+        deliveryDate: dateFromNow(7),
         documentHash: "a7c8d9e0f123456789abcdef0123456789abcdef0123456789abcdef01234567",
         status: "draft",
         concludedAt: null,
@@ -109,7 +113,7 @@ function seed(): QuoteRequest[] {
       buyerEmail: "thumua@greenmart.example.com",
       quantity: 150,
       saleUnit: "kg",
-      neededBy: "2026-12-10",
+      neededBy: dateFromNow(5),
       note: "Hộp 1kg hoặc sọt 5kg.",
       estimatedUnitPrice: 48000,
       status: "confirmed",
@@ -117,7 +121,7 @@ function seed(): QuoteRequest[] {
       quoteResponse: {
         proposedPrice: 45000,
         proposedQty: 150,
-        proposedDelivery: "2026-12-10",
+        proposedDelivery: dateFromNow(5),
         note: "Cà chua bi hái đúng độ chín, đóng hộp 1kg có quai xách.",
         respondedAt: new Date(Date.now() - 60 * 3_600_000).toISOString(),
       },
@@ -126,7 +130,7 @@ function seed(): QuoteRequest[] {
         agreedQty: 150,
         agreedUnitPrice: 45000,
         totalAmount: 6750000,
-        deliveryDate: "2026-12-10",
+        deliveryDate: dateFromNow(5),
         documentHash: "b855e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852",
         status: "concluded",
         concludedAt: new Date(Date.now() - 48 * 3_600_000).toISOString(),
@@ -147,7 +151,7 @@ function seed(): QuoteRequest[] {
       buyerEmail: "thumua@greenmart.example.com",
       quantity: 500,
       saleUnit: "kg",
-      neededBy: "2026-12-05",
+      neededBy: dateFromNow(3),
       note: "Khoai ủ mật, củ đều 200g-300g, rửa sạch phơi ráo.",
       estimatedUnitPrice: 32000,
       status: "paid",
@@ -155,7 +159,7 @@ function seed(): QuoteRequest[] {
       quoteResponse: {
         proposedPrice: 30000,
         proposedQty: 500,
-        proposedDelivery: "2026-12-05",
+        proposedDelivery: dateFromNow(3),
         note: "Khoai lang mật chuẩn Đà Lạt, bao ngọt dẻo.",
         respondedAt: new Date(Date.now() - 80 * 3_600_000).toISOString(),
       },
@@ -164,7 +168,7 @@ function seed(): QuoteRequest[] {
         agreedQty: 500,
         agreedUnitPrice: 30000,
         totalAmount: 15000000,
-        deliveryDate: "2026-12-05",
+        deliveryDate: dateFromNow(3),
         documentHash: "c966f4c1d553a98ea2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5",
         status: "concluded",
         concludedAt: new Date(Date.now() - 70 * 3_600_000).toISOString(),
@@ -181,7 +185,7 @@ function seed(): QuoteRequest[] {
         paidAt: new Date(Date.now() - 65 * 3_600_000).toISOString(),
       },
       delivery: {
-        deliveryDate: "2026-12-05",
+        deliveryDate: dateFromNow(3),
         deliveryType: "single_batch",
         status: "awaiting_delivery",
         warehouseHub: "Kho trung chuyển Farmery Đức Trọng, Lâm Đồng",

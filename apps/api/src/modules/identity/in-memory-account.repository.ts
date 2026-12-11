@@ -62,6 +62,14 @@ export class InMemoryAccountRepository extends AccountRepository implements Rese
     return true;
   }
 
+  async disableTotp(id: string): Promise<boolean> {
+    const account = this.accounts.find((candidate) => candidate.id === id);
+    if (!account?.totpSecretEnc) return false;
+    account.totpSecretEnc = null;
+    this.totpSteps.delete(id);
+    return true;
+  }
+
   async consumeTotp(id: string, step: bigint): Promise<boolean> {
     const last = this.totpSteps.get(id);
     if (last === undefined || step <= last) return false;

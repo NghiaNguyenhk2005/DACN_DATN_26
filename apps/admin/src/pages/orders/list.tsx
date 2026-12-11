@@ -1,170 +1,176 @@
-import { useEffect, useState } from "react";
-import { List, useTable } from "@refinedev/antd";
-import { useInvalidate, type CrudFilter } from "@refinedev/core";
-import { Link } from "react-router";
-import { App, Button, Card, Flex, Input, Select, Table, Tag } from "antd";
+import { useState, type MouseEvent } from "react";
+import { List } from "@refinedev/antd";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { Alert, List as AntList, Card, Checkbox, Flex, Grid, Input, Select, Table, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import type { Schema } from "@farmery/contract";
-import { api } from "../../lib/api";
-import { unwrap } from "../../lib/problem";
+import { allowedNextStep, ORDER_QUEUES, ORDER_STATUS } from "../../lib/labels";
 import { currentRoles } from "../../providers/auth-provider";
-import { nextOrderStep, ORDER_STATUS } from "../../lib/labels";
+import { BulkAdvance } from "./bulk-advance";
+import { ALL_ORDERS_KEY, loadOrders } from "./load-orders";
+import { TransferTrips } from "./transfer-trips";
 
 type OrderSummary = Schema<"OrderSummary">;
 
-const vnd = (n: number) => `${n.toLocaleString("vi-VN")}₫`;
+const EMPTY_TEXT = "Không có đơn nào trong hàng này.";
 
-function filterValue(filters: CrudFilter[], field: string): string | undefined {
-  const f = filters.find((x) => "field" in x && x.field === field);
-  return f?.value as string | undefined;
-}
+const vnd = (n: number) => `${n.toLocaleString("vi-VN")}₫`;
+const fmtTime = (v: string) => dayjs(v).format("HH:mm DD/MM/YYYY");
+const payment = (o: OrderSummary) => (o.paymentOption === "cod" ? "COD" : o.paymentOption ? "Trả trước" : null);
+const deliveryWindow = (o: OrderSummary) => (o.deliveryDate ? `${dayjs(o.deliveryDate).format("DD/MM")} · ${o.deliverySlot}` : null);
+const statusTag = (s: OrderSummary["status"]) => <Tag color={ORDER_STATUS[s].color}>{ORDER_STATUS[s].label}</Tag>;
 
 export function OrderList() {
-  const { tableProps, filters, setFilters } = useTable<OrderSummary>({
-    resource: "orders",
-    pagination: { pageSize: 20 },
-    sorters: { mode: "off" },
-    syncWithLocation: true,
-  });
-
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const screens = Grid.useBreakpoint();
   const roles = currentRoles();
-  const warehouse = roles.includes("staff_warehouse");
-  const operations = roles.includes("staff_operations");
-  const [selection, setSelection] = useState<string[]>([]);
-  const [trips, setTrips] = useState<Schema<"RetailTransferTrip">[]>([]);
-  const [busy, setBusy] = useState(false);
-  const invalidate = useInvalidate();
-  const { message } = App.useApp();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const q = params.get("q") ?? "";
+  const orders = useQuery({ queryKey: [...ALL_ORDERS_KEY, q], queryFn: () => loadOrders(q) });
 
-  useEffect(() => {
-    if (!warehouse) return;
-    let cancelled = false;
-    void unwrap(api.GET("/admin/transfer-trips"), "Chưa tải được danh sách chuyến.").then((data) => {
-      if (!cancelled) setTrips(data);
-    }).catch((error: Error) => {
-      if (!cancelled) message.error(error.message);
-    });
-    return () => { cancelled = true; };
-  }, [warehouse, message]);
+  const warehouseOnly = roles.includes("staff_warehouse") && !roles.includes("staff_operations");
+  const defaultKey = warehouseOnly ? "can-dong-goi" : "tat-ca";
+  const queue = ORDER_QUEUES.find((q) => q.key === params.get("hang")) ?? ORDER_QUEUES.find((q) => q.key === defaultKey)!;
+  const status = queue.statuses.length ? null : params.get("trangThai");
 
-  async function changeTrip(tripId?: string) {
-    setBusy(true);
-    try {
-      const result = await unwrap(tripId
-        ? api.POST("/admin/transfer-trips/{tripId}/handover", { params: { path: { tripId } } })
-        : api.POST("/admin/transfer-trips", { body: { orderIds: selection } }), "Chưa cập nhật được chuyến.");
-      setTrips((current) => [result, ...current.filter((trip) => trip.id !== result.id)]);
-      setSelection([]);
-      await invalidate({ resource: "orders", invalidates: ["list"] });
-    } catch (error) {
-      message.error((error as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
+  const all = orders.data ?? [];
+  const inQueue = (statuses: readonly OrderSummary["status"][]) => all.filter((o) => !statuses.length || statuses.includes(o.status));
+  const rows = inQueue(queue.statuses).filter((o) => !status || o.status === status);
+  const canAdvance = (o: OrderSummary) => allowedNextStep(o.status, roles) !== null;
+  const selected = rows.filter((o) => selectedIds.includes(o.id) && canAdvance(o));
+  const selectable = rows.some(canAdvance);
 
-  async function advanceSelected() {
-    const orders = (tableProps.dataSource ?? []).filter((order) => selection.includes(order.id));
-    setBusy(true);
-    try {
-      const results = await Promise.allSettled(orders.map((order) => unwrap(api.POST("/admin/orders/{orderId}/advance", {
-        params: { path: { orderId: order.id } }, body: { expectedStatus: order.status },
-      }), `Không chuyển được đơn ${order.orderCode}.`)));
-      const updated = results.filter((result) => result.status === "fulfilled").length;
-      if (updated === orders.length) message.success(`Đã chuyển bước cho ${updated} đơn.`);
-      else message.warning(`Đã chuyển ${updated}/${orders.length} đơn. Tải lại và kiểm tra các đơn còn lại.`);
-      setSelection([]);
-      await invalidate({ resource: "orders", invalidates: ["list"] });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const canAdvance = (order: OrderSummary) => {
-    const next = nextOrderStep(order.status);
-    return !!next && (operations || (warehouse && ["packing", "on_trip", "handed_to_3pl"].includes(next)));
+  const show = (next: Record<string, string>, keyword = q) => {
+    setSelectedIds([]);
+    setParams(keyword ? { ...next, q: keyword } : next);
   };
-  const canDepart = selection.length > 0 && selection.every((id) =>
-    (tableProps.dataSource ?? []).some((order) => order.id === id && order.status === "packing"),
+  const refresh = () => {
+    setSelectedIds([]);
+    void orders.refetch();
+  };
+  const open = (o: OrderSummary) => (e: MouseEvent) => {
+    if (!(e.target as HTMLElement).closest("a, label, input, .ant-table-selection-column")) navigate(`/van-hanh/${o.id}`);
+  };
+  const codeLink = (o: OrderSummary) => (
+    <Link to={`/van-hanh/${o.id}`} style={{ whiteSpace: "nowrap" }}>
+      {o.orderCode}
+    </Link>
   );
 
   return (
     <List title="Vận hành đơn">
-      {warehouse && (
-        <Card size="small" title="Chuyến trung chuyển" style={{ marginBottom: 16 }}>
-          <Flex vertical gap={8}>
-            <Button disabled={!canDepart || busy} onClick={() => void changeTrip()}>Cho các đơn đã chọn khởi hành</Button>
-            {trips.map((trip) => (
-              <Flex key={trip.id} gap={8} align="center" wrap>
-                <span>{trip.code} · {trip.orderIds.length} đơn</span>
-                {trip.status === "departed"
-                  ? <Button disabled={busy} onClick={() => void changeTrip(trip.id)}>Bàn giao chặng cuối</Button>
-                  : <Tag>Đã bàn giao</Tag>}
-              </Flex>
-            ))}
-          </Flex>
-        </Card>
-      )}
-      <Flex wrap gap={8} style={{ marginBottom: 16 }}>
-        <Input.Search
-          aria-label="Tìm đơn"
-          placeholder="Mã đơn hoặc số điện thoại"
-          defaultValue={filterValue(filters, "q")}
-          maxLength={40}
-          allowClear
-          style={{ maxWidth: 240 }}
-          onSearch={(value) => { setSelection([]); setFilters([{ field: "q", operator: "eq", value: value.trim() }], "merge"); }}
-        />
-        <Button disabled={busy || !selection.length} onClick={() => void advanceSelected()}>Chuyển bước các đơn đã chọn</Button>
-        <Select
-          allowClear
-          placeholder="Trạng thái"
-          style={{ minWidth: 220 }}
-          value={filterValue(filters, "status")}
-          onChange={(value) => setFilters([{ field: "status", operator: "eq", value }], "merge")}
-          options={Object.entries(ORDER_STATUS).map(([value, s]) => ({ value, label: s.label }))}
-        />
+      <Tabs
+        activeKey={queue.key}
+        onChange={(hang) => show({ hang })}
+        items={ORDER_QUEUES.map((q) => ({ key: q.key, label: orders.data ? `${q.label} (${inQueue(q.statuses).length})` : q.label }))}
+      />
+      {orders.isError && <Alert type="error" showIcon message={(orders.error as { message: string }).message} style={{ marginBottom: 16 }} />}
+      <Flex wrap gap={8} justify="space-between" style={{ marginBottom: 12 }}>
+        <Flex wrap gap={8}>
+          <Input.Search
+            key={q}
+            aria-label="Tìm đơn"
+            placeholder="Mã đơn hoặc số điện thoại"
+            defaultValue={q}
+            maxLength={40}
+            allowClear
+            style={{ width: 260 }}
+            onSearch={(value) => show(status ? { hang: queue.key, trangThai: status } : { hang: queue.key }, value.trim())}
+          />
+          {!queue.statuses.length && (
+            <Select
+              allowClear
+              placeholder="Trạng thái"
+              style={{ minWidth: 220 }}
+              value={status ?? undefined}
+              onChange={(value?: string) => show(value ? { hang: queue.key, trangThai: value } : { hang: queue.key })}
+              options={Object.entries(ORDER_STATUS).map(([value, s]) => ({ value, label: s.label }))}
+            />
+          )}
+        </Flex>
+        {/* Luôn gắn trên trang: hàng việc rỗng sau khi chuyển thì hộp kết quả vẫn còn. */}
+        <BulkAdvance selected={selected} showButton={selectable} roles={roles} onDone={refresh} />
       </Flex>
-      <Table
-        {...tableProps}
-        rowKey="id"
-        rowSelection={operations || warehouse ? {
-          selectedRowKeys: selection,
-          onChange: (keys) => setSelection(keys.map(String)),
-          getCheckboxProps: (order) => ({ disabled: !canAdvance(order) || busy }),
-        } : undefined}
-        scroll={{ x: 760 }}
-        pagination={tableProps.pagination && { ...tableProps.pagination, simple: true, showSizeChanger: false }}
-      >
-        <Table.Column<OrderSummary>
-          dataIndex="orderCode"
-          title="Mã đơn"
-          render={(code: string, row) => <Link to={`/van-hanh/${row.id}`}>{code}</Link>}
+
+      {roles.includes("staff_warehouse") && <TransferTrips queueKey={queue.key} selected={selected} onChanged={refresh} />}
+
+      {screens.md === false ? (
+        <AntList
+          key={queue.key}
+          loading={orders.isLoading}
+          dataSource={rows}
+          locale={{ emptyText: EMPTY_TEXT }}
+          pagination={rows.length > 20 ? { pageSize: 20, simple: true } : false}
+          renderItem={(o) => (
+            <Card key={o.id} size="small" style={{ marginBottom: 8, cursor: "pointer" }} onClick={open(o)}>
+              <Flex justify="space-between" align="center" gap={8}>
+                <Flex align="center" gap={8}>
+                  {canAdvance(o) && (
+                    <Checkbox
+                      aria-label={`Chọn đơn ${o.orderCode}`}
+                      checked={selectedIds.includes(o.id)}
+                      onChange={(e) => setSelectedIds((ids) => (e.target.checked ? [...ids, o.id] : ids.filter((id) => id !== o.id)))}
+                    />
+                  )}
+                  {codeLink(o)}
+                </Flex>
+                <Typography.Text strong>{vnd(o.totalAmount)}</Typography.Text>
+              </Flex>
+              <Flex vertical gap={4} align="start" style={{ marginTop: 8 }}>
+                {statusTag(o.status)}
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  {o.buyerName ?? "—"} · {o.itemCount} món · {fmtTime(o.placedAt)}
+                </Typography.Text>
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  {[deliveryWindow(o) && `Giao ${deliveryWindow(o)}`, payment(o)].filter(Boolean).join(" · ")}
+                </Typography.Text>
+              </Flex>
+            </Card>
+          )}
         />
-        <Table.Column<OrderSummary> dataIndex="buyerName" title="Khách" render={(v?: string) => v ?? "—"} />
-        <Table.Column<OrderSummary>
-          dataIndex="status"
-          title="Trạng thái"
-          width={200}
-          render={(s: OrderSummary["status"]) => <Tag color={ORDER_STATUS[s].color}>{ORDER_STATUS[s].label}</Tag>}
-        />
-        <Table.Column<OrderSummary> title="Thanh toán" dataIndex="paymentOption" render={(value?: OrderSummary["paymentOption"]) => value === "cod" ? "COD" : value ? "Trả trước" : "—"} />
-        <Table.Column<OrderSummary> title="Khung giao" render={(_, row: OrderSummary) => row.deliveryDate ? `${dayjs(row.deliveryDate).format("DD/MM")} · ${row.deliverySlot}` : "—"} />
-        <Table.Column<OrderSummary> dataIndex="itemCount" title="Số món" width={90} align="right" />
-        <Table.Column<OrderSummary>
-          dataIndex="totalAmount"
-          title="Tổng tiền"
-          width={130}
-          align="right"
-          render={(v: number) => vnd(v)}
-        />
-        <Table.Column<OrderSummary>
-          dataIndex="placedAt"
-          title="Đặt lúc"
-          width={150}
-          render={(v: string) => dayjs(v).format("HH:mm DD/MM/YYYY")}
-        />
-      </Table>
+      ) : (
+        <Table<OrderSummary>
+          key={queue.key}
+          loading={orders.isLoading}
+          dataSource={rows}
+          locale={{ emptyText: EMPTY_TEXT }}
+          rowKey="id"
+          scroll={{ x: 900 }}
+          pagination={{ pageSize: 20, simple: true, showSizeChanger: false, hideOnSinglePage: true }}
+          onRow={(o) => ({ onClick: open(o), style: { cursor: "pointer" } })}
+          rowSelection={
+            selectable
+              ? {
+                  selectedRowKeys: selected.map((o) => o.id),
+                  onChange: (keys) => setSelectedIds(keys as string[]),
+                  getCheckboxProps: (o) => ({ disabled: !canAdvance(o), "aria-label": `Chọn đơn ${o.orderCode}` }),
+                }
+              : undefined
+          }
+        >
+          <Table.Column<OrderSummary> title="Mã đơn" render={(_, o) => codeLink(o)} />
+          <Table.Column<OrderSummary> dataIndex="buyerName" title="Khách" render={(v?: string) => v ?? "—"} />
+          <Table.Column<OrderSummary> dataIndex="status" title="Trạng thái" width={200} render={statusTag} />
+          <Table.Column<OrderSummary> title="Khung giao" width={150} render={(_, o) => deliveryWindow(o) ?? "—"} />
+          <Table.Column<OrderSummary> dataIndex="itemCount" title="Số món" width={80} align="right" />
+          <Table.Column<OrderSummary>
+            title="Tổng tiền"
+            width={130}
+            align="right"
+            render={(_, o) => (
+              <Flex vertical>
+                {vnd(o.totalAmount)}
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  {payment(o)}
+                </Typography.Text>
+              </Flex>
+            )}
+          />
+          <Table.Column<OrderSummary> dataIndex="placedAt" title="Đặt lúc" width={150} render={fmtTime} />
+        </Table>
+      )}
     </List>
   );
 }

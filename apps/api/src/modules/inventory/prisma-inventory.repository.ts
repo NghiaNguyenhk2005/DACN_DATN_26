@@ -327,4 +327,90 @@ export class PrismaInventoryRepository extends InventoryRepository implements Re
       await tx.$queryRaw(Prisma.sql`SELECT setval(pg_get_serial_sequence('inventory.stock_movements', 'id'), (SELECT COALESCE(MAX(id), 1) FROM inventory.stock_movements))`);
     }, TX);
   }
+
+  async receiveFromProcurement(
+    input: OpenFromBatchInput & { sourceId: string; reason: string },
+    now: string,
+  ): Promise<string> {
+    const batchId = toBigInt(input.batchId, "Mã lô");
+    const sourceId = toBigInt(input.sourceId, "Mã đơn thu mua");
+    const quantity = round3(input.quantity);
+    const at = new Date(now);
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.stockHolding.findFirst({ where: { batchId, ownerType: "farmery" } });
+      if (existing) {
+        const updatedQty = round3(Number(existing.qtyOnHand) + quantity);
+        await tx.stockHolding.update({
+          where: { id: existing.id },
+          data: { qtyOnHand: updatedQty, updatedAt: at },
+        });
+        await tx.stockMovement.create({
+          data: {
+            holdingId: existing.id,
+            movementType: "ownership_transfer",
+            quantity,
+            sourceType: "procurement_order",
+            sourceId,
+            reason: input.reason,
+            createdAt: at,
+          },
+        });
+        return existing.id.toString();
+      }
+      const created = await tx.stockHolding.create({
+        data: {
+          batchId,
+          productId: toBigInt(input.productId, "Mã sản phẩm"),
+          listingId: toBigInt(input.listingId, "Mã tin bán"),
+          batchCode: input.batchCode,
+          productName: input.productName,
+          harvestDate: new Date(input.harvestDate),
+          bestBefore: new Date(input.bestBefore),
+          ownerType: "farmery",
+          locationType: "farmery_warehouse",
+          saleUnit: input.saleUnit,
+          qtyOnHand: quantity,
+          qtyReserved: 0,
+          isLocked: false,
+          updatedAt: at,
+        },
+      });
+      await tx.stockMovement.create({
+        data: {
+          holdingId: created.id,
+          movementType: "open_from_batch",
+          quantity,
+          sourceType: "procurement_order",
+          sourceId,
+          reason: input.reason,
+          createdAt: at,
+        },
+      });
+      return created.id.toString();
+    }, TX);
+  }
+
+  async lockByBatch(batchId: string, reason: string, now: string): Promise<void> {
+    const bId = toBigInt(batchId, "Mã lô");
+    const at = new Date(now);
+    await this.prisma.$transaction(async (tx) => {
+      const unlocked = await tx.stockHolding.findMany({ where: { batchId: bId, isLocked: false } });
+      if (unlocked.length === 0) return;
+      await tx.stockHolding.updateMany({
+        where: { batchId: bId, isLocked: false },
+        data: { isLocked: true, updatedAt: at },
+      });
+      await tx.stockMovement.createMany({
+        data: unlocked.map((h) => ({
+          holdingId: h.id,
+          movementType: "recall_lock" as const,
+          quantity: 0,
+          sourceType: "batch",
+          sourceId: bId,
+          reason,
+          createdAt: at,
+        })),
+      });
+    }, TX);
+  }
 }

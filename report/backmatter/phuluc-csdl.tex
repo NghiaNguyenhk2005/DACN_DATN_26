@@ -4,7 +4,7 @@
 \label{apdx:tudien}
 \addcontentsline{toc}{section}{Phụ lục D. Từ điển dữ liệu và sơ đồ ERD}
 
-Cơ sở dữ liệu gồm 65 bảng nghiệp vụ (không tính bảng phụ trợ sinh số thứ tự mã đơn theo ngày), 572 cột, chia thành 13 schema trùng tên và ranh giới với 13 mô-đun tại Bảng~\ref{tab:module-io}; sơ đồ quan hệ ở Hình~\ref{fig:erd-tong-quan} và các hình ERD theo miền cuối phụ lục này. Các Bảng~\ref{tab:db-identity} đến~\ref{tab:db-operations} ghi, với mỗi bảng, mục đích, số cột và các cột khóa. Danh sách đầy đủ từng cột (kiểu, ràng buộc, giá trị hợp lệ) nằm trong tệp lược đồ của dự án, nguồn sinh duy nhất của bảng này và các hình ERD nên luôn khớp nhau. Quy ước cột cuối:
+Cơ sở dữ liệu gồm 67 bảng, 588 cột, chia thành 13 schema trùng tên và ranh giới với 13 mô-đun tại Bảng~\ref{tab:module-io}; sơ đồ quan hệ ở Hình~\ref{fig:erd-tong-quan} và các hình ERD theo miền cuối phụ lục này. Các Bảng~\ref{tab:db-identity} đến~\ref{tab:db-operations} ghi, với mỗi bảng, mục đích, số cột và các cột khóa. Danh sách đầy đủ từng cột (kiểu, ràng buộc, giá trị hợp lệ) nằm trong tệp lược đồ của dự án, nguồn sinh duy nhất của bảng này và các hình ERD nên luôn khớp nhau. Quy ước cột cuối:
 \begin{itemize}
     \item \textbf{PK} --- khóa chính; \textbf{FK $\to$ bảng} --- khóa ngoại tới bảng trong cùng schema (48 khóa ngoại);
     \item \textbf{$\to$ schema.bảng} --- tham chiếu sang schema khác bằng định danh, không tạo khóa ngoại vật lý, theo ràng buộc RB3 tại mục~\ref{sec:kientruc}; tính nhất quán do mô-đun sở hữu bảng đích bảo đảm qua giao diện công khai và sự kiện.
@@ -114,7 +114,7 @@ Bảng có ghi chú \emph{đã thiết kế, chưa hiện thực}, \emph{hướn
 \begingroup
 \tblsetup\footnotesize\renewcommand{\arraystretch}{1.1}
 \begin{longtable}{L{3.20cm} L{5.60cm} L{1.10cm} L{5.00cm}}
-\caption{Các bảng của schema \texttt{catalog} (5 bảng)}
+\caption{Các bảng của schema \texttt{catalog} (7 bảng)}
 \label{tab:db-catalog} \\
 \toprule
 \rowcolor{tblheadbg}
@@ -133,6 +133,8 @@ Bảng có ghi chú \emph{đã thiết kế, chưa hiện thực}, \emph{hướn
 \texttt{batches} & Lô hàng — đơn vị truy xuất nguồn gốc & 11 & PK \texttt{id}; \texttt{product\_\allowbreak{}id} FK $\to$ \texttt{products}; \texttt{approved\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{farming\_\allowbreak{}logs} & Nhật ký canh tác theo lô (FR4.2) & 10 & PK \texttt{id}; \texttt{batch\_\allowbreak{}id} FK $\to$ \texttt{batches}; \texttt{image\_\allowbreak{}ids} $\to$ \texttt{media.media\_\allowbreak{}files}; \texttt{supersedes\_\allowbreak{}id} FK $\to$ \texttt{farming\_\allowbreak{}logs}; \texttt{entered\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{product\_\allowbreak{}embeddings} & Vector mô tả sản phẩm cho tìm kiếm ngữ nghĩa (FR12.3) và sản phẩm tương tự (FR12.1); bản hiện thực giữ vector trong bộ nhớ, lưu bằng pgvector: đã thiết kế, chưa hiện thực & 4 & PK \texttt{product\_\allowbreak{}id} \\
+\texttt{search\_\allowbreak{}query\_\allowbreak{}logs} & Nhật ký truy vấn tìm kiếm ẩn danh (FR12.4); chỉ ghi lượt tìm ở trang đầu và không có bộ lọc, lượt chạy bộ đo không được ghi & 4 & PK \texttt{id} \\
+\texttt{search\_\allowbreak{}concepts} & Cặp khóa - đích của từ điển khái niệm tự bổ sung, kèm lịch sử đề xuất (FR12.4); đích là tên danh mục, không có khóa ngoại & 12 & PK \texttt{id}; \texttt{decided\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \end{longtable}
 \endgroup
 
@@ -341,7 +343,7 @@ Bảng có ghi chú \emph{đã thiết kế, chưa hiện thực}, \emph{hướn
 \texttt{platform\_\allowbreak{}settings} & Cấu hình nền tảng (FR10.6); ghi mỗi lần đổi vào staff\_audit\_logs: đã thiết kế, chưa hiện thực & 5 & PK \texttt{key}; \texttt{updated\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{review\_\allowbreak{}tasks} & Hàng đợi duyệt chung của kiểm duyệt viên (FR10.1, FR10.2) & 10 & PK \texttt{id}; \texttt{reporter\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{assigned\_\allowbreak{}to} $\to$ \texttt{identity.users} \\
 \texttt{violation\_\allowbreak{}records} & Hồ sơ vi phạm và chế tài phân cấp (FR10.2); đã thiết kế, chưa hiện thực & 10 & PK \texttt{id}; \texttt{review\_\allowbreak{}task\_\allowbreak{}id} FK $\to$ \texttt{review\_\allowbreak{}tasks}; \texttt{decided\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
-\texttt{threshold\_\allowbreak{}alerts} & Cảnh báo do luật ngưỡng sinh ra; giám sát bất thường không dùng học máy; luật giám sát vi phạm (FR10.2) và bảng giám sát (FR10.5): đã thiết kế, chưa hiện thực & 9 & PK \texttt{id}; \texttt{acknowledged\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
+\texttt{threshold\_\allowbreak{}alerts} & Cảnh báo do luật ngưỡng sinh ra; giám sát bất thường không dùng học máy; luật giám sát vi phạm (FR10.2) và bảng giám sát (FR10.5): đã thiết kế, chưa hiện thực; riêng ba cảnh báo của từ điển tìm kiếm (FR12.4) đã ghi vào bảng này (bảng giám sát chung: đã thiết kế, chưa hiện thực) & 9 & PK \texttt{id}; \texttt{acknowledged\_\allowbreak{}by} $\to$ \texttt{identity.users} \\
 \texttt{staff\_\allowbreak{}audit\_\allowbreak{}logs} & Nhật ký thao tác nội bộ; chỉ thêm, không sửa (FR10.7, NFR9.1); đã thiết kế, chưa hiện thực & 13 & PK \texttt{id}; \texttt{staff\_\allowbreak{}user\_\allowbreak{}id} $\to$ \texttt{identity.users}; \texttt{on\_\allowbreak{}behalf\_\allowbreak{}of\_\allowbreak{}supplier\_\allowbreak{}id} $\to$ \texttt{supplier.suppliers} \\
 \end{longtable}
 \endgroup

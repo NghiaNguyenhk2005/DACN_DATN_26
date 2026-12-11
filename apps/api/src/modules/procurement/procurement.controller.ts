@@ -46,4 +46,14 @@ export class ProcurementController {
   ): Promise<PurchaseOrder> {
     return this.procurement.createPurchaseOrder(user?.id, body);
   }
+
+  @Post("admin/purchase-orders/:id/receive")
+  @HttpCode(HttpStatus.OK)
+  receivePurchaseOrder(
+    @Param("id") id: string,
+    @Body() body: Schema<"PurchaseOrderReceiptInput">,
+    @CurrentUser() user?: AuthUser,
+  ): Promise<PurchaseOrder> {
+    return this.procurement.receivePurchaseOrder(user?.id, id, body);
+  }
 }

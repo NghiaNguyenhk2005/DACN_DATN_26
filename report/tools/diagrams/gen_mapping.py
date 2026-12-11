@@ -26,18 +26,13 @@ def col(name, pk=False, ref=None, phys=True):
     return {'name': name, 'pk': pk, 'ref': ref, 'phys': phys}
 
 
-# Ba bảng của chức năng sẽ hoàn thiện: đã thiết kế, chưa có trong schema.dbml.
+# Bảng của bước xác thực nâng: đã thiết kế, chưa có trong schema.dbml.
 EXTRA = {
     'identity.step_up_tokens': [
         col('id', True), col('user_id', ref='identity.users'),
         col('otp_challenge_id', ref='identity.otp_challenges'), col('session_ref'), col('subject_type'),
         col('subject_id'), col('amount'), col('method'), col('token_hash'), col('expires_at'),
         col('consumed_at'), col('created_at')],
-    'catalog.search_query_logs': [col('id', True), col('normalized_query'), col('result_count'), col('searched_at')],
-    'catalog.search_concepts': [
-        col('id', True), col('decided_by', ref='identity.users', phys=False), col('key_phrase'),
-        col('target_type'), col('target_value'), col('status'), col('source'), col('confidence'),
-        col('query_count'), col('reject_reason'), col('created_at'), col('decided_at')],
 }
 
 # Tham chiếu đa hình: cột nguồn trỏ thêm tới bảng thứ hai ngoài bảng ghi trong note.
@@ -46,8 +41,7 @@ MORE_REFS = {('payment.payments', 'source_id'): ['wholesale.wholesale_orders']}
 DESIGN = {'identity.businesses', 'identity.ekyc_documents', 'identity.consent_records', 'identity.data_requests',
           'supplier.support_assignments', 'inventory.packing_runs', 'procurement.price_forecasts',
           'payment.supplier_payouts', 'engagement.supplier_reputation', 'operations.violation_records',
-          'operations.threshold_alerts', 'operations.staff_audit_logs', 'identity.step_up_tokens',
-          'catalog.search_query_logs', 'catalog.search_concepts'}
+          'operations.threshold_alerts', 'operations.staff_audit_logs', 'identity.step_up_tokens'}
 FUTURE = {'notification.deliveries', 'notification.preferences', 'notification.push_subscriptions',
           'retail.vouchers', 'retail.restock_subscriptions', 'fulfillment.messages', 'engagement.review_replies',
           'engagement.wishlist_items'}

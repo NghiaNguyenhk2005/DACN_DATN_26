@@ -8,6 +8,7 @@ import { vnClock } from "../../core/vn-time";
 import { OtpSender } from "../../integrations/otp-sender";
 import { CatalogService } from "../catalog/catalog.service";
 import { IdentityService } from "../identity/identity.service";
+import { InventoryService } from "../inventory/inventory.service";
 import { SettingsService } from "../operations/settings.service";
 import { PaymentService } from "../payment/payment.service";
 import { SupplierService } from "../supplier/supplier.service";
@@ -36,6 +37,7 @@ export class WholesaleService {
     private readonly requests: QuoteRequestRepository,
     private readonly catalog: CatalogService,
     private readonly identity: IdentityService,
+    private readonly inventory: InventoryService,
     private readonly suppliers: SupplierService,
     private readonly payments: PaymentService,
     private readonly settings: SettingsService,
@@ -318,10 +320,37 @@ export class WholesaleService {
 
   async payWholesaleOrder(userId: string, id: string, proof?: Schema<"PaymentOtpProof">): Promise<QuoteRequest> {
     const { req, contract, orderRef: orderId, amount } = await this.requirePayable(userId, id);
-    this.identity.verifyPaymentOtp(userId, orderId, amount, proof);
+    await this.identity.verifyPaymentOtp(userId, orderId, amount, proof);
+
+    // Kiểm tra tồn kho trước khi gọi PaymentService, sau đó giữ chỗ thực qua InventoryService (FR6.4)
+    const wholesaleRef = String(800000 + Number(req.id));
+    const agreedQty = contract.agreedQty ?? req.quantity;
+    const product = await this.catalog.getProduct(req.productId).catch(() => null);
+    let canReserve = false;
+    if (product?.listing?.id) {
+      const holdings = await this.inventory.listHoldings({ productId: req.productId });
+      const availableQty = holdings.reduce((sum, h) => sum + (h.isLocked ? 0 : Math.max(0, h.qtyOnHand - h.qtyReserved)), 0);
+      canReserve = availableQty >= agreedQty;
+    }
+
     const chargeResult = await this.payments.charge(orderId, amount);
     if (chargeResult.status !== "succeeded") {
       throw new ProblemException(HttpStatus.CONFLICT, "PAYMENT_FAILED", "Cổng thanh toán chưa xác nhận giao dịch");
+    }
+
+    let holdingId = `HOLD-${req.supplier.id}-${req.productId}`;
+    if (canReserve && product?.listing?.id) {
+      const allocations = await this.inventory.reserve(wholesaleRef, [
+        {
+          listingId: product.listing.id,
+          quantity: agreedQty,
+          productName: req.productName,
+          saleUnit: req.saleUnit,
+        },
+      ]);
+      if (allocations[0]?.holdingId) {
+        holdingId = allocations[0].holdingId;
+      }
     }
 
     req.payment = {
@@ -342,7 +371,7 @@ export class WholesaleService {
 
     req.wholesaleOrder = {
       orderId,
-      holdingId: `HOLD-${req.supplier.id}-${req.productId}`,
+      holdingId,
       status: "awaiting_delivery",
       shippedAt: null,
       receivedAt: null,
@@ -380,6 +409,9 @@ export class WholesaleService {
     if (!req.wholesaleOrder || req.wholesaleOrder.status !== "shipping") {
       throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Đơn hàng sỉ chưa được xuất kho vận chuyển.");
     }
+
+    const wholesaleRef = String(800000 + Number(req.id));
+    await this.inventory.consume(wholesaleRef);
 
     const now = this.clock.now().toISOString();
     req.wholesaleOrder.status = "delivered";

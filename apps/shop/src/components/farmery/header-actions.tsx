@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChevronDown, Factory, LogOut, ReceiptText, Search, ShoppingBag, User } from "lucide-react";
+import { Building2, ChevronDown, Factory, LogOut, ReceiptText, Search, ShieldCheck, ShoppingBag, User } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +22,11 @@ import { NotificationMenu } from "./notification-menu";
 export function useCompactHeader() {
   const pathname = usePathname();
   return pathname.startsWith("/danh-muc/") || pathname.startsWith("/san-pham/");
+}
+
+export function useSellerArea() {
+  const pathname = usePathname();
+  return pathname === "/nha-cung-cap" || pathname.startsWith("/nha-cung-cap/");
 }
 
 const accountClass = "flex min-h-11 min-w-11 items-center justify-center gap-[7px] text-title font-medium text-ink-2 md:min-w-0";
@@ -80,6 +85,12 @@ function AccountMenu({
         >
           <ReceiptText className="size-[18px]" aria-hidden /> Đơn hàng
         </DropdownMenuItem>
+        <DropdownMenuItem
+          render={<Link href="/tai-khoan/bao-mat" />}
+          className="min-h-11 gap-2.5 px-2.5 text-title text-ink-2"
+        >
+          <ShieldCheck className="size-[18px]" aria-hidden /> Bảo mật tài khoản
+        </DropdownMenuItem>
         {isWholesale && (
           <DropdownMenuItem
             render={<Link href="/khach-si" />}
@@ -122,6 +133,7 @@ export function HeaderActions({
   isWholesale?: boolean;
 }) {
   const compact = useCompactHeader();
+  const sellerArea = useSellerArea();
   return (
     <div className="flex items-center gap-1 md:ml-auto md:gap-5">
       {isWholesale && (
@@ -142,7 +154,7 @@ export function HeaderActions({
           <span>Khu nhà cung cấp</span>
         </Link>
       )}
-      {compact && (
+      {(compact || sellerArea) && (
         <Link href="/tim-kiem" aria-label="Tìm kiếm" className="grid size-11 place-items-center text-ink-2 md:hidden">
           <Search className="size-[22px]" aria-hidden />
         </Link>
@@ -155,7 +167,7 @@ export function HeaderActions({
       )}
       <Link
         href="/gio-hang"
-        className="relative flex min-h-11 min-w-11 items-center justify-center md:min-w-0"
+        className={cn("relative flex min-h-11 min-w-11 items-center justify-center md:min-w-0", sellerArea && "max-md:hidden")}
         aria-label={`Giỏ hàng, ${cartCount} sản phẩm`}
       >
         <ShoppingBag className="size-6 text-primary md:size-[21px]" aria-hidden />

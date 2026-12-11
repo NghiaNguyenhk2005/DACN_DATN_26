@@ -99,7 +99,7 @@ describeReal("Đo tìm kiếm ngữ nghĩa với mô hình nhúng thật (BGE-M3
       const ms: number[] = [];
       for (const q of queries) {
         const start = performance.now();
-        await request(t.http()).get("/api/products").query({ q, limit: 100 }).expect(200);
+        await request(t.http()).get("/api/products").set("X-Search-Log", "off").query({ q, limit: 100 }).expect(200);
         ms.push(performance.now() - start);
       }
       return ms.sort((a, b) => a - b);

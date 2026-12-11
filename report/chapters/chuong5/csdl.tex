@@ -2,7 +2,7 @@
 \label{sec:csdl}
 
 \label{subsec:dacta-csdl}
-Cơ sở dữ liệu được thiết kế theo bốn bước quen thuộc: xác định dữ liệu cần lưu, gom chúng thành thực thể theo từng miền, vẽ lược đồ thực thể -- liên kết mở rộng (EERD), rồi ánh xạ EERD sang lược đồ quan hệ \parencite{elmasri2016fundamentals}. Kết quả là một cơ sở dữ liệu PostgreSQL gồm 13 schema, 65 bảng, 572 cột và 48 khóa ngoại (không tính bảng phụ trợ sinh số thứ tự mã đơn theo ngày). Mỗi schema trùng với một mô-đun (Bảng~\ref{tab:module-io}) và do mô-đun đó sở hữu; muốn trỏ sang dữ liệu của mô-đun khác thì chỉ lưu định danh, không tạo khóa ngoại (RB3, mục~\ref{sec:kientruc}).
+Cơ sở dữ liệu được thiết kế theo bốn bước quen thuộc: xác định dữ liệu cần lưu, gom chúng thành thực thể theo từng miền, vẽ lược đồ thực thể -- liên kết mở rộng (EERD), rồi ánh xạ EERD sang lược đồ quan hệ \parencite{elmasri2016fundamentals}. Kết quả là một cơ sở dữ liệu PostgreSQL gồm 13 schema, 67 bảng, 588 cột và 48 khóa ngoại. Mỗi schema trùng với một mô-đun (Bảng~\ref{tab:module-io}) và do mô-đun đó sở hữu; muốn trỏ sang dữ liệu của mô-đun khác thì chỉ lưu định danh, không tạo khóa ngoại (RB3, mục~\ref{sec:kientruc}).
 
 Mục này chỉ giữ những gì cần để hiểu thiết kế. Chi tiết nằm ở phụ lục: từ điển dữ liệu và các sơ đồ ở Phụ lục~D, lược đồ quan hệ của toàn bộ bảng ở Phụ lục~I.
 
@@ -46,7 +46,7 @@ Thu mua (\texttt{procurement}) & Chào giá, đơn thu mua, phiếu nghiệm thu
 Thanh toán (\texttt{payment}) & Giao dịch thanh toán, hoàn tiền, hóa đơn, đối soát hoa hồng; chi trả nhà cung cấp (đã thiết kế, chưa hiện thực) & Chỉ lưu trạng thái và mã đối soát, không lưu thông tin thẻ \\
 Giao hàng, sau bán (\texttt{fulfillment}, \texttt{engagement}) & Chuyến trung chuyển, vận đơn, sự kiện vận đơn, khiếu nại, đánh giá; điểm uy tín (đã thiết kế, chưa hiện thực) & Khiếu nại có hạn theo nhóm hàng; mỗi dòng đơn một đánh giá \\
 Vận hành, thông báo, tệp (\texttt{operations}, \texttt{notification}, \texttt{media}) & Cấu hình, hàng đợi duyệt; hồ sơ vi phạm, cảnh báo luật ngưỡng, nhật ký thao tác (đã thiết kế, chưa hiện thực); thông báo; tệp & Cấu hình và nhật ký thao tác dùng chung cho mọi mô-đun \\
-Tìm kiếm (\texttt{catalog}, đã thiết kế, chưa hiện thực) & Nhật ký truy vấn ẩn danh, khái niệm từ điển đề xuất & Thiết kế ở mục~\ref{subsec:csdl-moi} \\
+Tìm kiếm (\texttt{catalog}) & Nhật ký truy vấn ẩn danh, khái niệm của từ điển tự bổ sung kèm lịch sử đề xuất & Nhật ký không có tài khoản, phiên hay địa chỉ IP (mục~\ref{subsec:csdl-moi}) \\
 \end{longtable}
 \endgroup
 
@@ -148,13 +148,13 @@ Trục bán lẻ, tức đường đi từ tài khoản và sản phẩm tới �
     \item Ràng buộc duy nhất trên cặp nguồn của thanh toán khiến cổng thanh toán có gửi lại kết quả nhiều lần cũng không tạo ra hai giao dịch cho một đơn.
 \end{itemize}
 
-\subsubsection{Dữ liệu cho bước xác thực nâng và từ điển tự bổ sung}
+\subsubsection{Dữ liệu của từ điển tìm kiếm và bước xác thực nâng}
 \label{subsec:csdl-moi}
 
-Bước xác thực nâng khi thanh toán (FR7.5) và từ điển tìm kiếm tự bổ sung (FR12.4) cần thêm ba bảng chưa có trong lược đồ hiện tại (Bảng~\ref{tab:csdl-moi}, Phụ lục~D):
+Từ điển tìm kiếm tự bổ sung (FR12.4) thêm hai bảng đã hiện thực trong \texttt{catalog}; bước xác thực nâng khi thanh toán (FR7.5) cần thêm một bảng chưa có trong lược đồ hiện tại (Bảng~\ref{tab:csdl-moi}, Phụ lục~D):
 \begin{itemize}
+    \item \texttt{search\_query\_logs} ghi câu tìm đã chuẩn hóa (chữ thường, giữ dấu để embedding model đọc đúng) và số kết quả. Bảng cố ý không có tài khoản, phiên hay địa chỉ IP nên không truy ngược được người tìm.
+    \item \texttt{search\_concepts} giữ các cặp từ khóa -- đích (tên danh mục, không có khóa ngoại); ràng buộc duy nhất trên cặp này khiến vòng đề xuất chạy lại không tạo dòng trùng. Cặp đã áp dụng không bị xóa mà chuyển sang ``đã gỡ'' kèm người gỡ và lý do, để còn xem lại và không bị thêm lại.
     \item \texttt{step\_up\_tokens} lưu kết quả xác thực nâng, gắn đúng người mua, phiên, đơn và số tiền. Kết quả chỉ dùng được một lần vì việc đánh dấu đã dùng là một câu cập nhật nguyên tử: hai yêu cầu thanh toán đến cùng lúc thì chỉ một yêu cầu thành công. Mã gửi qua email dùng lại bảng mã OTP sẵn có. Bản hiện thực đang giữ trạng thái này trong bộ nhớ máy chủ; bảng dùng khi chuyển sang lưu bền.
-    \item \texttt{search\_query\_logs} ghi câu tìm kiếm đã chuẩn hóa và số kết quả. Bảng cố ý không có tài khoản, phiên hay địa chỉ IP nên không truy ngược được người tìm.
-    \item \texttt{search\_concepts} giữ các cặp từ khóa -- đích của từ điển. Cặp đã áp dụng không bị xóa mà chuyển sang trạng thái ``đã gỡ'', để còn xem lại vì sao nó từng được thêm.
 \end{itemize}
-Phần cấu hình, cảnh báo và nhật ký thao tác của hai chức năng dùng lại các bảng vận hành đã có.
+Công tắc và danh sách chặn nằm trong bảng cấu hình nền tảng, cảnh báo ghi vào bảng cảnh báo ngưỡng; thao tác của quản trị viên lưu trong lịch sử của bảng khái niệm vì nhật ký thao tác nội bộ chưa hiện thực.

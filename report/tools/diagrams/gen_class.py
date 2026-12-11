@@ -222,8 +222,8 @@ Diagram({
     'SearchCorpus': ('catalog', (0, 2), [], ['docs(): SearchDoc[]'], 'cung', False),
     'EmbeddingProvider': ('«abstract» integrations', (1, 2), [], ['embed(texts): vector[]'], 'chung', False),
     'ProductEmbeddingIndex': ('catalog', (2, 2), ['ready: bool'], ['build()', 'refresh(productId)', 'nearest(v, k, minSim)', 'neighbors(id, k, minSim)'], 'cung', False),
-    'Từ điển tự bổ sung': ('«thiết kế»', (3, 2), ['nhật ký truy vấn ẩn danh', 'đề xuất, lịch sử thay đổi', 'công tắc, danh sách chặn'],
-                           ['ghi nhật ký(câu, số kết quả)', 'đề xuất()', 'kiểm ràng buộc, áp dụng()'], 'cung', True),
+    'SearchDictionaryService': ('catalog', (3, 2), ['nhật ký truy vấn ẩn danh', 'khái niệm đã học: LearnedConcepts', 'công tắc, danh sách chặn'],
+                                ['recordSearch(q, n)', 'run()', 'remove(id, reason)'], 'cung', False),
     'HttpEmbeddingProvider': ('integrations', (1, 3), ['POST /embed, chờ 2 giây'], ['embed(texts)'], 'chung', False),
 }, [
     ('CatalogService', 'KeywordSearch', 'dep', '', ''),
@@ -238,11 +238,11 @@ Diagram({
     ('VectorSemanticSearch', 'EmbeddingProvider', 'dep', '', ''),
     ('ProductEmbeddingIndex', 'EmbeddingProvider', 'dep', '', ''),
     ('HttpEmbeddingProvider', 'EmbeddingProvider', 'inh', '', ''),
-    ('Từ điển tự bổ sung', 'ConceptSemanticSearch', 'dep', '', ''),
+    ('SearchDictionaryService', 'ConceptSemanticSearch', 'dep', '', ''),
 ], BW2, PX2).draw(
     'class-tim-kiem.html',
-    sw('cung', 'Mô-đun catalog') + sw('chung', 'Lớp tích hợp') + L_INH + L_DEP + L_DES,
-    'ConceptSemanticSearch cũng dùng SearchCorpus. Chưa cấu hình dịch vụ AI thì SemanticSearch được gắn thẳng ConceptSemanticSearch.')
+    sw('cung', 'Mô-đun catalog') + sw('chung', 'Lớp tích hợp') + L_INH + L_DEP,
+    'ConceptSemanticSearch cũng dùng SearchCorpus; SearchDictionaryService cấp cho nó khái niệm đã học qua LearnedConcepts. Chưa cấu hình dịch vụ AI thì SemanticSearch được gắn thẳng ConceptSemanticSearch.')
 
 # ----- 3. tài khoản (identity); bám apps/api/src/modules/identity
 Diagram({
@@ -251,13 +251,13 @@ Diagram({
     'IdentityService': ('identity', (1, 0), [], ['requestOtp(email)', 'login(challengeId, code, totpCode?)', 'register(challengeId, code, tên)',
                                                   'setupTotp(challengeId, code)', 'getMe(userId)'], 'chung', False),
     'TokenService': ('core', (2, 0), [], ['cấp và kiểm phiên đăng nhập'], 'chung', False),
-    'Bước xác thực nâng': ('«thiết kế»', (3, 0), ['ngưỡng 2.000.000 đ, mọi đơn sỉ', 'cách: mã email hoặc TOTP'],
-                           ['yêu cầu(phiên, đơn)', 'xác minh(mã)', 'dùng(phiên, đơn)'], 'chung', True),
+    'Bước xác thực nâng': ('identity', (3, 0), ['ngưỡng 2.000.000 đ, mọi đơn sỉ', 'cách: mã email hoặc TOTP'],
+                           ['yêu cầu(phiên, đơn)', 'xác minh(mã)', 'dùng(phiên, đơn)'], 'chung', False),
     'AccountRepository': ('«abstract»', (0, 1), [], ['findByEmail(email)', 'findById(id)', 'register(...)', 'enableTotp(id, khóa, bước)',
                                                      'consumeTotp(id, bước)'], 'chung', False),
     'OtpChallenge': ('«nội bộ» identity', (1, 1), ['email', 'codeHash (HMAC)', 'expiresAt', 'attemptsLeft'], [], 'chung', False),
     'OtpSender': ('«abstract» integrations', (2, 1), [], ['send(email, code)'], 'chung', False),
-    'Kết quả bước nâng': ('«thiết kế»', (3, 1), ['phiên, đơn', 'hết hạn sau thời gian ngắn', 'đã dùng: bool'], [], 'chung', True),
+    'Kết quả bước nâng': ('identity', (3, 1), ['phiên, đơn', 'hết hạn sau thời gian ngắn', 'đã dùng: bool'], [], 'chung', False),
     'PrismaAccountRepository': ('identity', (0, 2), ['bảng users, user_roles'], [], 'chung', False),
     'Account': ('identity', (1, 2), ['emails', 'roles: RoleCode[]', 'supplierId', 'refusedCod', 'totpSecretEnc (mã hóa)'], [], 'chung', False),
     'SmtpOtpSender': ('integrations', (2, 2), ['gửi thư qua SMTP'], [], 'chung', False),

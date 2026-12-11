@@ -31,7 +31,17 @@ interface OtpChallenge {
   attemptsLeft: number;
   pendingTotpSecret?: Buffer;
   paymentScope?: string;
+  /** Bước xác thực nâng của tài khoản đã bật TOTP: không gửi email, chỉ ràng buộc phiên, đơn và số tiền. */
+  totp?: boolean;
 }
+
+interface PendingTotp {
+  secret: Buffer;
+  expiresAt: number;
+  attemptsLeft: number;
+}
+
+type PaymentChallenge = { challengeId: string; expiresAt: string; devCode?: string; method: "email" | "totp" };
 
 /** Dấu vết theo email để chặn gửi dồn dập và dò mã, tính cả email không tồn tại để không lộ tài khoản nào có thật. */
 interface EmailActivity {
@@ -55,6 +65,8 @@ export class IdentityService implements Resettable {
   private readonly challengeMutex = new KeyedMutex();
   /** Email vừa dùng để đăng nhập mỗi tài khoản: GET /me trả đúng email đó dù tài khoản có nhiều bí danh. */
   private loginEmails = new Map<string, string>();
+  /** Khóa TOTP đang chờ người dùng xác nhận bằng mã đầu tiên, theo tài khoản. */
+  private pendingTotp = new Map<string, PendingTotp>();
 
   constructor(
     private readonly accounts: AccountRepository,
@@ -72,23 +84,58 @@ export class IdentityService implements Resettable {
     this.challenges.clear();
     this.activity.clear();
     this.loginEmails.clear();
+    this.pendingTotp.clear();
   }
 
   async requestOtp(rawEmail: string): Promise<{ challengeId: string; expiresAt: string; devCode?: string }> {
     return this.issueEmailOtp(rawEmail);
   }
 
-  async requestPaymentOtp(userId: string, orderRef: string, amount: number): Promise<{ challengeId: string; expiresAt: string; devCode?: string }> {
+  async requestPaymentOtp(userId: string, orderRef: string, amount: number): Promise<PaymentChallenge> {
     const account = await this.accounts.findById(userId);
     const email = account?.emails[0];
-    if (!email) throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Tài khoản chưa có email xác thực");
-    return this.issueEmailOtp(email, JSON.stringify([userId, orderRef, amount]));
+    if (!account || !email) throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Tài khoản chưa có email xác thực");
+    const scope = JSON.stringify([userId, orderRef, amount]);
+    if (account.totpSecretEnc) return this.issueTotpChallenge(email, scope);
+    return { ...(await this.issueEmailOtp(email, scope)), method: "email" };
   }
 
-  verifyPaymentOtp(userId: string, orderRef: string, amount: number, proof?: { challengeId: string; code: string }): void {
+  verifyPaymentOtp(userId: string, orderRef: string, amount: number, proof?: { challengeId: string; code: string }): Promise<void> {
     if (!proof) throw new ProblemException(HttpStatus.CONFLICT, "PAYMENT_OTP_REQUIRED", "Cần mã OTP để xác nhận thanh toán");
-    this.requireEmailOtp(proof.challengeId, proof.code, JSON.stringify([userId, orderRef, amount]));
-    this.challenges.delete(proof.challengeId);
+    const scope = JSON.stringify([userId, orderRef, amount]);
+    return this.challengeMutex.runExclusive(proof.challengeId, async () => {
+      const account = await this.accounts.findById(userId);
+      if (account?.totpSecretEnc) {
+        const challenge = this.liveChallenge(proof.challengeId, scope);
+        if (!challenge.totp) {
+          throw new ProblemException(HttpStatus.UNAUTHORIZED, "OTP_INVALID", "Tài khoản đã bật xác thực hai lớp, hãy xin mã xác thực mới");
+        }
+        await this.requireAccountTotp(account, proof.code, () => this.rejectCode(proof.challengeId, challenge, "TOTP_INVALID", "Mã xác thực không đúng hoặc đã dùng"));
+      } else {
+        this.requireEmailOtp(proof.challengeId, proof.code, scope);
+      }
+      this.challenges.delete(proof.challengeId);
+    });
+  }
+
+  private issueTotpChallenge(email: string, paymentScope: string): PaymentChallenge {
+    const now = this.clock.now().getTime();
+    this.purge(now);
+    this.throttleRequest(`payment:${email}`, now);
+    const challengeId = randomUUID();
+    const expiresAt = now + OTP_TTL_MS;
+    this.challenges.set(challengeId, {
+      email, codeHash: this.hash(challengeId, randomUUID()), expiresAt, attemptsLeft: OTP_MAX_ATTEMPTS, paymentScope, totp: true,
+    });
+    this.evictOldestChallenges();
+    return { challengeId, expiresAt: new Date(expiresAt).toISOString(), method: "totp" };
+  }
+
+  /** Kiểm mã TOTP của tài khoản đã bật; mã đã dùng ở bước thời gian này hoặc sai thì gọi `reject` (luôn ném lỗi). */
+  private async requireAccountTotp(account: Account, code: string, reject: () => never): Promise<void> {
+    const secret = decryptTotp(account.totpSecretEnc!, account.id, this.config.jwtSecret);
+    const step = verifyTotp(secret, code, this.clock.now().getTime());
+    if (step === null || !(await this.accounts.consumeTotp(account.id, step))) reject();
   }
 
   private async issueEmailOtp(rawEmail: string, paymentScope?: string): Promise<{ challengeId: string; expiresAt: string; devCode?: string }> {
@@ -148,6 +195,10 @@ export class IdentityService implements Resettable {
           if (!accepted) this.rejectCode(challengeId, challenge, "TOTP_INVALID", "Mã xác thực không đúng hoặc đã dùng");
         }
       }
+      if (!this.isStaff(account) && account.totpSecretEnc) {
+        if (!totpCode) throw new ProblemException(HttpStatus.UNAUTHORIZED, "TOTP_REQUIRED", "Nhập mã từ ứng dụng xác thực");
+        await this.requireAccountTotp(account, totpCode, () => this.rejectCode(challengeId, challenge, "TOTP_INVALID", "Mã xác thực không đúng hoặc đã dùng"));
+      }
       return this.finishLogin(challengeId, challenge, account);
     });
   }
@@ -183,7 +234,58 @@ export class IdentityService implements Resettable {
     });
   }
 
-  private requireEmailOtp(challengeId: string, code: string, paymentScope?: string): OtpChallenge {
+  /** Bước 1 bật TOTP trong trang tài khoản: xác nhận bằng mã gửi tới email của chính tài khoản, rồi cấp khóa chờ xác nhận. */
+  setupMyTotp(userId: string, challengeId: string, code: string): Promise<{ provisioningUri: string }> {
+    return this.challengeMutex.runExclusive(challengeId, async () => {
+      const challenge = this.requireEmailOtp(challengeId, code);
+      const account = await this.accounts.findById(userId);
+      if (!account || !account.emails.includes(challenge.email)) {
+        throw new ProblemException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Mã OTP không được gửi tới email của tài khoản này");
+      }
+      if (account.totpSecretEnc) throw new ProblemException(HttpStatus.CONFLICT, "TOTP_ALREADY_ENABLED", "Tài khoản đã bật ứng dụng xác thực");
+      this.challenges.delete(challengeId);
+      const secret = newTotpSecret();
+      this.pendingTotp.set(userId, { secret, expiresAt: this.clock.now().getTime() + OTP_TTL_MS, attemptsLeft: OTP_MAX_ATTEMPTS });
+      return { provisioningUri: provisioningUri(challenge.email, secret) };
+    });
+  }
+
+  /** Bước 2: mã đầu tiên từ ứng dụng chứng tỏ người dùng đã quét khóa; từ đây đăng nhập và thanh toán đơn lớn cần mã TOTP. */
+  async confirmMyTotp(userId: string, code: string): Promise<void> {
+    const now = this.clock.now().getTime();
+    const pending = this.pendingTotp.get(userId);
+    if (!pending || pending.expiresAt <= now) {
+      this.pendingTotp.delete(userId);
+      throw new ProblemException(HttpStatus.CONFLICT, "TOTP_SETUP_REQUIRED", "Phiên thiết lập đã hết hạn, hãy thiết lập lại");
+    }
+    const step = verifyTotp(pending.secret, code, now);
+    if (step === null) {
+      pending.attemptsLeft -= 1;
+      if (pending.attemptsLeft <= 0) this.pendingTotp.delete(userId);
+      throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "TOTP_INVALID", "Mã xác thực không đúng");
+    }
+    this.pendingTotp.delete(userId);
+    if (!(await this.accounts.enableTotp(userId, encryptTotp(pending.secret, userId, this.config.jwtSecret), step))) {
+      throw new ProblemException(HttpStatus.CONFLICT, "TOTP_ALREADY_ENABLED", "Tài khoản đã bật ứng dụng xác thực");
+    }
+  }
+
+  /** Tắt TOTP cần mã hiện tại; nhân sự nội bộ bắt buộc dùng TOTP nên không tắt được. */
+  async disableMyTotp(userId: string, code: string): Promise<void> {
+    const account = await this.accounts.findById(userId);
+    if (!account) throw new ProblemException(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Tài khoản không còn tồn tại");
+    if (this.isStaff(account)) throw new ProblemException(HttpStatus.FORBIDDEN, "FORBIDDEN_ROLE", "Tài khoản nội bộ bắt buộc dùng xác thực hai lớp");
+    if (!account.totpSecretEnc) throw new ProblemException(HttpStatus.CONFLICT, "TOTP_NOT_ENABLED", "Tài khoản chưa bật ứng dụng xác thực");
+    const key = account.emails[0] ?? account.id;
+    this.assertNotLockedOut(key, this.clock.now().getTime());
+    await this.requireAccountTotp(account, code, () => {
+      this.recordFailure(key, this.clock.now().getTime());
+      throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "TOTP_INVALID", "Mã xác thực không đúng hoặc đã dùng");
+    });
+    await this.accounts.disableTotp(userId);
+  }
+
+  private liveChallenge(challengeId: string, paymentScope?: string): OtpChallenge {
     const now = this.clock.now().getTime();
     const challenge = this.challenges.get(challengeId);
     if (!challenge || challenge.expiresAt <= now) {
@@ -194,8 +296,12 @@ export class IdentityService implements Resettable {
       throw new ProblemException(HttpStatus.UNAUTHORIZED, "OTP_INVALID", "Mã OTP không dành cho thao tác này");
     }
     this.assertNotLockedOut(challenge.email, now);
+    return challenge;
+  }
 
-    if (!this.matches(challengeId, code, challenge.codeHash)) {
+  private requireEmailOtp(challengeId: string, code: string, paymentScope?: string): OtpChallenge {
+    const challenge = this.liveChallenge(challengeId, paymentScope);
+    if (challenge.totp || !this.matches(challengeId, code, challenge.codeHash)) {
       this.rejectCode(challengeId, challenge, "OTP_INVALID", "Mã OTP không đúng");
     }
     return challenge;
@@ -356,6 +462,7 @@ export class IdentityService implements Resettable {
       phone: account.phone,
       roles: account.roles,
       supplierId: account.supplierId,
+      totpEnabled: Boolean(account.totpSecretEnc),
     };
   }
 }

@@ -9,7 +9,7 @@ import { appliedFilters, filtersFromInterpretation, filtersToSearch } from "@/li
 import { formatVnd } from "@/lib/format";
 import { categoryHref, productHref } from "@/lib/slug";
 import { cn } from "@/lib/utils";
-import { useCompactHeader } from "./header-actions";
+import { useCompactHeader, useSellerArea } from "./header-actions";
 import { SafeImage } from "./safe-image";
 
 const RECENT_KEY = "farmery:tim-gan-day";
@@ -41,6 +41,7 @@ type Item = { key: string; href: string; label: React.ReactNode; icon: React.Rea
 export function SearchBox() {
   const q = useSearchParams().get("q") ?? "";
   const compact = useCompactHeader();
+  const sellerArea = useSellerArea();
   const router = useRouter();
   const listId = useId();
   const [value, setValue] = useState(q);
@@ -193,7 +194,7 @@ export function SearchBox() {
       onSubmit={() => remember(term)}
       className={cn(
         "relative order-last flex h-11 w-full items-center gap-2.5 rounded-search border border-border bg-surface px-3.5 md:order-none md:h-auto md:max-w-[520px] md:flex-1 md:py-2.5",
-        compact && "max-md:hidden",
+        (compact || sellerArea) && "max-md:hidden",
       )}
     >
       <Search className="size-4 flex-none text-[#7a8a72]" aria-hidden />

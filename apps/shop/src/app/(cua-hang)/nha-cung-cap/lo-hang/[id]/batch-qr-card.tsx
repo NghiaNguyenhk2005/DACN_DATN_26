@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
-import { CheckCircle2, Download, ExternalLink, Printer } from "lucide-react";
+import { CheckCircle2, Download, Eye, Printer } from "lucide-react";
 import type { Schema } from "@farmery/contract";
 import { formatDateVi } from "@/lib/format";
 
@@ -149,7 +149,7 @@ export function BatchQrCard({ batch, traceUrl }: BatchQrCardProps) {
                 target="_blank"
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-btn bg-primary px-4 text-small font-semibold text-white transition-colors hover:bg-primary-hover"
               >
-                <ExternalLink className="size-4" />
+                <Eye className="size-4" />
                 <span>Xem trang truy xuất</span>
               </Link>
 

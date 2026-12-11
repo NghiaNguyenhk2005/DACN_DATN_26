@@ -125,6 +125,51 @@ export class InMemoryInventoryRepository extends InventoryRepository implements 
     });
   }
 
+  receiveFromProcurement(
+    input: OpenFromBatchInput & { sourceId: string; reason: string },
+    now: string,
+  ): Promise<string> {
+    return this.mutex.runExclusive(LOCK, async () => {
+      const quantity = round3(input.quantity);
+      const existing = this.holdings.find((h) => h.batchId === input.batchId && h.ownerType === "farmery");
+      if (existing) {
+        existing.qtyOnHand = round3(existing.qtyOnHand + quantity);
+        this.addMovement(existing.id, "ownership_transfer", quantity, "procurement_order", input.sourceId, input.reason, now);
+        return existing.id;
+      }
+      const id = String(this.nextHolding++);
+      this.holdings.push({
+        id,
+        batchId: input.batchId,
+        batchCode: input.batchCode,
+        productName: input.productName,
+        productId: input.productId,
+        listingId: input.listingId,
+        ownerType: "farmery",
+        locationType: "farmery_warehouse",
+        saleUnit: input.saleUnit,
+        qtyOnHand: quantity,
+        qtyReserved: 0,
+        isLocked: false,
+        harvestDate: input.harvestDate,
+        bestBefore: input.bestBefore,
+      });
+      this.addMovement(id, "open_from_batch", quantity, "procurement_order", input.sourceId, input.reason, now);
+      return id;
+    });
+  }
+
+  lockByBatch(batchId: string, reason: string, now: string): Promise<void> {
+    return this.mutex.runExclusive(LOCK, async () => {
+      for (const h of this.holdings) {
+        if (h.batchId === batchId && !h.isLocked) {
+          h.isLocked = true;
+          this.addMovement(h.id, "recall_lock", 0, "batch", batchId, reason, now);
+        }
+      }
+    });
+  }
+
   private addMovement(
     holdingId: string,
     movementType: MovementRecord["movementType"],

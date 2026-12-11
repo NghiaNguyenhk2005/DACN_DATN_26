@@ -23,4 +23,5 @@ export abstract class AccountRepository {
   abstract register(email: string, displayName: string, verifiedAt: Date): Promise<Account | null>;
   abstract enableTotp(id: string, encryptedSecret: string, step: bigint): Promise<boolean>;
   abstract consumeTotp(id: string, step: bigint): Promise<boolean>;
+  abstract disableTotp(id: string): Promise<boolean>;
 }
