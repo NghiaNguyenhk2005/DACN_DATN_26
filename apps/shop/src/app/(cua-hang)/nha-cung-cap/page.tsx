@@ -1,129 +1,72 @@
 import Link from "next/link";
-import { AlertCircle, MessageSquareQuote, ShieldAlert, ShoppingBag } from "lucide-react";
+import { linkButtonClass } from "@/components/farmery/link-button";
 import { ReviewStatusBadge } from "@/components/farmery/status-badge";
 import { getSellerBatches, getSellerCertifications, getSellerProducts, getSellerPurchaseOrders, getSellerQuoteRequests } from "@/lib/data/seller";
-import { certValidity, daysBetween, todayVn } from "@/lib/decision";
+import { todayVn } from "@/lib/decision";
 import { formatDateVi, formatQty } from "@/lib/format";
-import { CERT_LABELS } from "@/lib/labels";
+import { quoteNeedsSupplier } from "@/lib/quotes";
+import { cn } from "@/lib/utils";
+import { overviewCards, type OverviewCard } from "./overview-cards";
 
-type Todo = { href: string; tone: "danger" | "warning" | "info"; icon: typeof AlertCircle; title: string; detail: string; action: string };
-
-const TODO_TONE = {
-  danger: "border-danger-line bg-danger-soft text-danger-ink",
-  warning: "border-warning-line bg-warning-soft text-ink",
-  info: "border-line bg-surface text-ink",
+const CARD_TONE: Record<OverviewCard["tone"], { card: string; button: string }> = {
+  bad: { card: "border-danger-line bg-danger-soft", button: "bg-danger text-white hover:text-white hover:opacity-90" },
+  warn: { card: "border-warning-line bg-warning-soft", button: "bg-warning text-white hover:text-white hover:opacity-90" },
+  plain: { card: "border-line-strong", button: "border-[1.5px] border-primary text-primary hover:bg-surface hover:text-primary" },
 };
 
-/** Tổng quan khu nhà cung cấp (design/05 N1): việc cần làm → số liệu nhanh → lô gần đây → quy trình (khi chưa có lô). */
+/** Tổng quan khu nhà cung cấp: lưới ô theo mục (đổi màu khi có việc) → lô gần đây → quy trình (khi chưa có lô). */
 export default async function SellerOverviewPage() {
-  const [products, batches, certs, quotes, purchaseOrders] = await Promise.all([
+  const [products, batches, certifications, quotes, orders] = await Promise.all([
     getSellerProducts(),
     getSellerBatches(),
     getSellerCertifications().catch(() => []),
     getSellerQuoteRequests().catch(() => []),
     getSellerPurchaseOrders().catch(() => []),
   ]);
-  const today = todayVn();
   const units = new Map(products.map((p) => [p.id, p.unit]));
-
-  const todos: Todo[] = [
-    ...batches
-      .filter((b) => b.status === "rejected")
-      .map((b): Todo => ({
-        href: `/nha-cung-cap/lo-hang/${b.id}`,
-        tone: "danger",
-        icon: AlertCircle,
-        title: `Lô ${b.batchCode} bị từ chối`,
-        detail: b.rejectReason ?? "Xem lý do và bổ sung thông tin.",
-        action: "Xem lý do",
-      })),
-    ...certs
-      .filter((c) => c.status === "approved" && certValidity(c, today) !== "valid")
-      .map((c): Todo => {
-        const days = daysBetween(today, c.expiryDate);
-        return {
-          href: "/nha-cung-cap/ho-so",
-          tone: days < 0 ? "danger" : "warning",
-          icon: ShieldAlert,
-          title: `Chứng nhận ${CERT_LABELS[c.type]} ${days < 0 ? "đã hết hiệu lực" : `còn ${days} ngày hiệu lực`}`,
-          detail: "Khai báo chứng nhận mới để nhãn chứng nhận tiếp tục hiện trên sản phẩm.",
-          action: "Xem chứng nhận",
-        };
-      }),
-    ...(quotes.length > 0
-      ? [
-          {
-            href: "/nha-cung-cap/bao-gia",
-            tone: "info" as const,
-            icon: MessageSquareQuote,
-            action: "Báo giá",
-            title: `${quotes.length} yêu cầu báo giá sỉ`,
-            detail: `Mới nhất: ${quotes[0]!.buyerName} hỏi ${formatQty(quotes[0]!.quantity)} ${quotes[0]!.saleUnit} ${quotes[0]!.productName}.`,
-          },
-        ]
-      : []),
-    ...purchaseOrders
-      .filter((po) => po.status === "sent")
-      .map((po): Todo => ({
-        href: "/nha-cung-cap/don-thu-mua",
-        tone: "warning",
-        icon: ShoppingBag,
-        action: "Xử lý",
-        title: `Đơn thu mua ${po.code} chờ xác nhận`,
-        detail: `${po.productName} · ${formatQty(po.orderedQty)} ${po.unit} · hẹn giao ${formatDateVi(po.deliveryDue)}.`,
-      })),
-  ];
-
-  const stats = [
-    { label: "Sản phẩm", value: products.length, href: "/nha-cung-cap/san-pham" },
-    { label: "Lô đang bán", value: batches.filter((b) => b.status === "approved" && !b.recalledAt).length, href: "/nha-cung-cap/lo-hang?status=approved" },
-    { label: "Chờ duyệt", value: batches.filter((b) => b.status === "pending_review").length, href: "/nha-cung-cap/lo-hang?status=pending_review" },
-    { label: "Bị từ chối", value: batches.filter((b) => b.status === "rejected").length, href: "/nha-cung-cap/lo-hang?status=rejected" },
-    { label: "Đơn thu mua", value: purchaseOrders.length, href: "/nha-cung-cap/don-thu-mua" },
-  ];
+  const cards = overviewCards({
+    products,
+    batches,
+    certifications,
+    quotes,
+    waitingQuotes: quotes.filter(quoteNeedsSupplier),
+    orders,
+    today: todayVn(),
+  });
 
   return (
     <div className="flex flex-col gap-7">
-      {todos.length > 0 && (
-        <section aria-labelledby="viec-can-lam">
-          <h2 id="viec-can-lam" className="mb-3 text-h2-sm font-bold text-ink md:text-h2">
-            Việc cần làm
-          </h2>
-          <ul className="flex flex-col gap-2.5">
-            {todos.map((t) => (
-              <li key={t.href + t.title}>
-                <Link href={t.href} className={`flex items-start gap-3 rounded-card border px-4 py-3.5 hover:text-inherit ${TODO_TONE[t.tone]}`}>
-                  <t.icon className="mt-0.5 size-5 flex-none" aria-hidden />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-title font-semibold">{t.title}</span>
-                    <span className="mt-0.5 block text-small text-ink-2">{t.detail}</span>
-                  </span>
-                  <span className="flex-none self-center rounded-btn border-[1.5px] border-current bg-white px-3 py-1.5 text-small font-semibold">
-                    {t.action}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-label="Số liệu nhanh" className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-        {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="rounded-card border border-line px-4 py-3.5 text-ink hover:border-primary hover:text-ink">
-            <span className="block text-small text-ink-2">{s.label}</span>
-            <span className="mt-1 block text-h1 font-bold">{s.value}</span>
-          </Link>
-        ))}
+      <section aria-labelledby="viec-can-lam">
+        <h2 id="viec-can-lam" className="sr-only">
+          Việc cần làm
+        </h2>
+        <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-3.5">
+          {cards.map((c) => (
+            <li key={c.title} data-tone={c.tone} className={cn("flex flex-col gap-1.5 rounded-card border p-3 sm:p-4", CARD_TONE[c.tone].card)}>
+              <h3 className="text-title font-semibold text-ink">{c.title}</h3>
+              <p className="text-ink">
+                <span className="mr-1.5 text-h1 font-bold">{c.value}</span>
+                <span className="text-small text-ink-2">{c.unit}</span>
+              </p>
+              <p className="line-clamp-2 text-small text-ink-2">{c.note}</p>
+              <Link
+                href={c.href}
+                className={cn("mt-auto inline-flex min-h-11 items-center justify-center rounded-btn px-3.5 text-center text-small font-semibold sm:self-start", CARD_TONE[c.tone].button)}
+              >
+                {c.action}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="lo-gan-day">
-        <div className="mb-3 flex items-baseline justify-between">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <h2 id="lo-gan-day" className="text-h2-sm font-bold text-ink md:text-h2">
             Lô gần đây
           </h2>
-          <Link href="/nha-cung-cap/lo-hang" className="text-small font-semibold">
-            Xem tất cả
+          <Link href="/nha-cung-cap/lo-hang" className={linkButtonClass.neutral}>
+            Xem tất cả lô
           </Link>
         </div>
         {batches.length === 0 ? (

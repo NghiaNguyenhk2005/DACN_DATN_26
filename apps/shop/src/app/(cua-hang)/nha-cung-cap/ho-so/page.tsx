@@ -74,10 +74,11 @@ export default async function SellerProfilePage() {
                       </p>
                       {c.status === "rejected" && c.rejectReason && <p className="mt-1.5 text-small text-danger">Lý do: {c.rejectReason}</p>}
                     </div>
-                    <div className="flex flex-col items-end gap-1.5">
+                    {c.status === "approved" ? (
+                      <Badge tone={VALIDITY_TONE[validity]}>{CERT_VALIDITY_LABELS[validity]}</Badge>
+                    ) : (
                       <ReviewStatusBadge status={c.status} />
-                      {c.status === "approved" && <Badge tone={VALIDITY_TONE[validity]}>{CERT_VALIDITY_LABELS[validity]}</Badge>}
-                    </div>
+                    )}
                   </li>
                 );
               })}
