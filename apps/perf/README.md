@@ -16,7 +16,13 @@
   - `VALIDATE_RESPONSES=false`: bỏ bước kiểm phản hồi theo openapi, vốn chỉ dành cho dev.
   - `DEMO_MODE=true`: cần cho OTP cố định `123456` và `POST /api/dev/reset`.
 
-## Chạy với tồn kho trên PostgreSQL (chế độ hỗn hợp)
+## Chạy bán lẻ trên PostgreSQL
+
+Tạo cơ sở dữ liệu riêng cho kiểm thử, đặt `STORAGE=prisma` và trỏ `DATABASE_URL` vào đó. Chạy `pnpm db:migrate` rồi `pnpm db:seed`. Nạp `LOADTEST_BUYERS=50` khi chạy seed để có đủ tài khoản giả cho thử tranh chấp 50 khách. Chạy API bằng bản build ở chế độ demo; các endpoint đo sẽ đặt lại dữ liệu mẫu trong cơ sở dữ liệu này.
+
+Chạy `browse.js` với `-e VUS=25`, `50`, `100` và `200`, mỗi mức một lần chạy độc lập. `-e HOLD=60` giữ mức đỉnh 60 giây. Để đếm phản hồi 5xx, xuất `--out json=...` rồi đếm các điểm `http_reqs` có thẻ trạng thái từ 500 đến 599. Bật và đặt lại `pg_stat_statements` trước mỗi lượt để đối chiếu 5 truy vấn đứng đầu theo tổng thời gian.
+
+## Chạy với tồn kho trên PostgreSQL (chế độ hỗn hợp cũ)
 
 Chỉ mô-đun tồn kho dùng PostgreSQL, catalog, giỏ và đơn vẫn ở bộ nhớ (chống bán vượt bằng `SELECT ... FOR UPDATE`):
 
@@ -40,7 +46,7 @@ Bản 50 người mua: `LOADTEST_BUYERS=50` khi chạy API, rồi `k6 run -e BUY
 
 ## Giới hạn hiện tại
 
-- Với `STORAGE=memory` thuần, chống bán vượt dựa vào khóa trong tiến trình, không phải khóa dòng của PostgreSQL; chỉ chế độ hỗn hợp ở trên mới đo được khóa PostgreSQL. Ngay cả khi đó catalog, giỏ và đơn vẫn ở bộ nhớ.
+- Với `STORAGE=memory` thuần, chống bán vượt dựa vào khóa trong tiến trình. Dùng `STORAGE=prisma` để đo cả giỏ, đơn và khóa tồn trên PostgreSQL; dùng chế độ hỗn hợp cũ khi cần đối chiếu dữ liệu lịch sử.
 - Mặc định chỉ có 4 tài khoản người mua nên mỗi vòng `oversell` chỉ có 4 yêu cầu tranh nhau. Để đạt 50 yêu cầu đồng thời của NFR1.2: chạy API với `LOADTEST_BUYERS=50` (chỉ khi `DEMO_MODE=true`) và k6 với `-e BUYERS=50`.
 - Chưa có kịch bản hợp đồng sỉ hoặc đơn thu mua cùng giành tồn vì các mô-đun này chưa trừ tồn qua `InventoryService`.
 - `browse.js` và `oversell.js` đều gọi `POST /dev/reset`; không chạy chung lúc có người dùng thật trên cùng API.

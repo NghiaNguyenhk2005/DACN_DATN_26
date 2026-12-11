@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { APP_CONFIG, type AppConfig } from "../../core/app-config";
-import { PRISMA_CLIENT, type PrismaClient } from "../../core/prisma";
+import { PRISMA_CLIENT, currentPrisma, type PrismaClient } from "../../core/prisma";
 import { AccountRepository, type Account, type RoleCode } from "./account.repository";
 import { SEED_ACCOUNTS } from "./seed-accounts";
 
@@ -28,7 +28,7 @@ export class PrismaAccountRepository extends AccountRepository {
 
   async findById(id: string): Promise<Account | null> {
     if (!/^[0-9]{1,18}$/.test(id)) return null;
-    const row = await this.prisma.user.findFirst({
+    const row = await currentPrisma(this.prisma).user.findFirst({
       where: { id: BigInt(id), status: "active" },
       include: { userRoles: activeRoles },
     });
@@ -79,7 +79,7 @@ export class PrismaAccountRepository extends AccountRepository {
     const roles = row.userRoles.map(({ role }) => role);
     const demoAccount = this.config.demoMode ? SEED_ACCOUNTS.find((account) => account.id === id) : undefined;
     const supplier = roles.includes("seller")
-      ? await this.prisma.supplier.findUnique({ where: { userId: row.id }, select: { id: true } })
+      ? await currentPrisma(this.prisma).supplier.findUnique({ where: { userId: row.id }, select: { id: true } })
       : null;
     return {
       id,

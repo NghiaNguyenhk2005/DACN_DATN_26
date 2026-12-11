@@ -50,7 +50,7 @@ export const ADDRESS = {
   phone: "0987654321",
   addressLine: "12 Phan Đình Phùng",
   ward: "Phường 1",
-  province: "Lâm Đồng",
+  province: "TP. Hồ Chí Minh",
 };
 
 export async function addAddress(t: TestApp, token: string): Promise<string> {

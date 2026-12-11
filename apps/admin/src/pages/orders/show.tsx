@@ -56,6 +56,22 @@ export function OrderShow() {
     }
   };
 
+  async function resolveReturn(decision: Schema<"RetailReturnDecision">) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await unwrap(api.POST("/admin/orders/{orderId}/return-request/resolve", {
+        params: { path: { orderId: id } }, body: { decision },
+      }), "Chưa xử lý được yêu cầu đổi trả.");
+      message.success("Đã xử lý yêu cầu đổi trả");
+      await invalidate({ resource: "orders", invalidates: ["list", "detail"], id });
+    } catch (error) {
+      message.error((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const stepIndex = order ? ORDER_STEPS.reduce((last, s, i) => (order.timeline.some((e) => e.toStatus === s) ? i : last), 0) : 0;
   const branch = order && !(ORDER_STEPS as readonly string[]).includes(order.status);
 
@@ -98,6 +114,19 @@ export function OrderShow() {
             />
           </Card>
 
+          {order.returnCase && (
+            <Card size="small" title="Yêu cầu đổi trả">
+              <Typography.Paragraph>{order.returnCase.reason}</Typography.Paragraph>
+              {order.returnCase.photoUrl && <a href={order.returnCase.photoUrl} target="_blank" rel="noopener noreferrer">Xem ảnh đính kèm</a>}
+              {order.returnCase.decision ? <p>Đã xử lý yêu cầu đổi trả</p> : roles.includes("staff_operations") && (
+                <Flex gap={8} wrap style={{ marginTop: 12 }}>
+                  <Button type="primary" disabled={busy} onClick={() => void resolveReturn("full_refund")}>Hoàn tiền</Button>
+                  <Button disabled={busy} onClick={() => void resolveReturn("replacement")}>Đổi hàng</Button>
+                  <Button danger disabled={busy} onClick={() => void resolveReturn("rejected")}>Từ chối</Button>
+                </Flex>
+              )}
+            </Card>
+          )}
           <Descriptions size="small" column={{ xs: 1, md: 2 }} bordered>
             <Descriptions.Item label="Trạng thái">
               <Tag color={ORDER_STATUS[order.status].color}>{ORDER_STATUS[order.status].label}</Tag>
@@ -109,6 +138,7 @@ export function OrderShow() {
             <Descriptions.Item label="Giao">
               {dayjs(order.deliveryDate).format("DD/MM/YYYY")} · {order.deliverySlot}
             </Descriptions.Item>
+            {order.deliveryNote && <Descriptions.Item label="Ghi chú giao hàng">{order.deliveryNote}</Descriptions.Item>}
             <Descriptions.Item label="Người nhận">
               {order.address.recipientName} · {order.address.phone}
             </Descriptions.Item>

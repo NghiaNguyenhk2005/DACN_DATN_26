@@ -91,7 +91,7 @@ model Cart {
 model CartItem {
   cartId    BigInt  @map("cart_id")
   listingId BigInt  @map("listing_id")
-  quantity  Decimal @db.Decimal(12, 2)
+  quantity  Decimal @db.Decimal(12, 3)
 
   cart    Cart    @relation("CartItem_cart", fields: [cartId], references: [id])
   listing Listing @relation("CartItem_listing", fields: [listingId], references: [id])
@@ -109,6 +109,7 @@ model Order {
   addressSnapshot  Json          @map("address_snapshot") @db.JsonB
   deliveryDate     DateTime      @map("delivery_date") @db.Date
   deliverySlot     String        @map("delivery_slot") @db.VarChar
+  deliveryNote     String?       @map("delivery_note") @db.VarChar(300)
   paymentOption    PaymentOption @map("payment_option")
   voucherId        BigInt?       @map("voucher_id")
   subtotal         Decimal       @db.Decimal(14, 2)
@@ -121,6 +122,8 @@ model Order {
   codRefusedAt     DateTime?     @map("cod_refused_at") @db.Timestamp(6)
   reorderOf        BigInt?       @map("reorder_of")
   placedAt         DateTime      @default(now()) @map("placed_at") @db.Timestamp(6)
+  lineCount        Int?          @map("line_count")
+  cancelReason     String?       @map("cancel_reason") @db.VarChar
   completedAt      DateTime?     @map("completed_at") @db.Timestamp(6)
 
   voucher           Voucher?           @relation("Order_voucher", fields: [voucherId], references: [id])
@@ -129,7 +132,17 @@ model Order {
   orderItems        OrderItem[]        @relation("OrderItem_order")
   orderStatusEvents OrderStatusEvent[] @relation("OrderStatusEvent_order")
 
+  @@index([buyerUserId, id])
+  @@index([status, reserveExpiresAt])
   @@map("orders")
+  @@schema("retail")
+}
+
+model OrderDaySequence {
+  dayKey     String @id @map("day_key") @db.VarChar
+  lastNumber Int    @map("last_number")
+
+  @@map("order_day_sequences")
   @@schema("retail")
 }
 
@@ -140,7 +153,10 @@ model OrderItem {
   holdingId   BigInt  @map("holding_id")
   batchId     BigInt  @map("batch_id")
   productName String  @map("product_name") @db.VarChar
-  quantity    Decimal @db.Decimal(12, 2)
+  saleUnit    String? @map("sale_unit") @db.VarChar
+  batchCode   String  @default("") @map("batch_code") @db.VarChar
+  traceCode   String  @default("") @map("trace_code") @db.VarChar
+  quantity    Decimal @db.Decimal(12, 3)
   unitPrice   Decimal @map("unit_price") @db.Decimal(14, 2)
   lineTotal   Decimal @map("line_total") @db.Decimal(14, 2)
 

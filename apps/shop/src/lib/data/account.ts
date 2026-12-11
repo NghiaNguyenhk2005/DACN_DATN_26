@@ -88,8 +88,10 @@ export async function mutate<T>(
   try {
     const { data, error, response } = await call(api);
     if (data !== undefined) return { ok: true, data };
-    if (response.status === 401) return { ok: false, code: "UNAUTHENTICATED", message: "Phiên đăng nhập đã hết hạn." };
     const problem = error as Partial<Schema<"Problem">> | undefined;
+    if (response.status === 401 && (!problem?.code || problem.code === "UNAUTHENTICATED")) {
+      return { ok: false, code: "UNAUTHENTICATED", message: "Phiên đăng nhập đã hết hạn." };
+    }
     return { ok: false, code: problem?.code, message: problemMessage(problem, response.status, fallback) };
   } catch {
     return { ok: false, code: "NETWORK", message: NETWORK_MESSAGE };

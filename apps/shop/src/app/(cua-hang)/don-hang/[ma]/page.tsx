@@ -6,8 +6,9 @@ import type { Schema } from "@farmery/contract";
 import { AutoRefresh } from "@/components/farmery/auto-refresh";
 import { CheckoutSteps } from "@/components/farmery/checkout-steps";
 import { isNotImplemented, NotReadyState } from "@/components/farmery/not-ready-state";
+import { ReturnRequestPanel } from "@/components/farmery/return-request-panel";
 import { OrderTimeline } from "@/components/farmery/order-timeline";
-import { CancelOrderButton, PaymentPanel } from "@/components/farmery/payment-panel";
+import { RestoreCartButton, CancelOrderButton, PaymentPanel } from "@/components/farmery/payment-panel";
 import { getOrder, requireViewer } from "@/lib/data/account";
 import { formatDayVi, formatQty, formatSlot, formatVnd } from "@/lib/format";
 import { ORDER_STATUS_LABELS } from "@/lib/labels";
@@ -70,6 +71,14 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[ma]">)
           )}
           {!awaitingPayment && order.cancellable && <CancelOrderButton orderId={order.id} />}
           {!awaitingPayment && order.status !== "cancelled" && <OrderTimeline order={order} />}
+          <ReturnRequestPanel order={order} />
+          {order.invoice && (
+            <section className="rounded-panel border border-border p-4">
+              <h2 className="text-title font-semibold">Hóa đơn giả lập</h2>
+              <p className="text-small">Mã tra cứu {order.invoice.lookupCode}</p>
+              <p className="text-small">Tổng tiền {formatVnd(order.invoice.total)}</p>
+            </section>
+          )}
         </div>
         <OrderSummaryCard order={order} />
       </div>
@@ -96,9 +105,11 @@ function StatusPanel({ order }: { order: Schema<"OrderDetail"> }) {
             ? "Đơn chưa được thanh toán kịp nên đã tự hủy, hàng được trả lại kho. Vui lòng đặt lại."
             : (cancelled?.note ?? "Đơn không còn hiệu lực, hàng đã được trả lại kho.")}
         </p>
-        <Link href="/" className="inline-grid h-11 place-items-center rounded-btn bg-primary px-5 text-title font-semibold text-white hover:bg-primary-hover">
-          Tiếp tục mua sắm
-        </Link>
+        {expired ? <RestoreCartButton orderId={order.id} /> : (
+          <Link href="/" className="inline-grid h-11 place-items-center rounded-btn bg-primary px-5 text-title font-semibold text-white hover:bg-primary-hover">
+            Tiếp tục mua sắm
+          </Link>
+        )}
       </section>
     );
   }

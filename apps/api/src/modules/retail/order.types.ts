@@ -17,12 +17,13 @@ export interface OrderRecord {
   orderCode: string;
   userId: string;
   status: OrderStatus;
-  items: OrderItem[];
+  items: (OrderItem & { listingId: string; holdingId: string; batchId: string })[];
   /** Số dòng hàng khách đặt (một dòng có thể tách thành nhiều `items` khi FEFO lấy từ nhiều lô). */
   lineCount: number;
   address: AddressInput;
   deliveryDate: string;
   deliverySlot: string;
+  deliveryNote?: string;
   paymentOption: Schema<"PaymentOption">;
   subtotal: number;
   taxAmount: number;
