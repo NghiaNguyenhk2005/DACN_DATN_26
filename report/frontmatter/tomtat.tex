@@ -1,7 +1,22 @@
 \chapter*{Tóm tắt đồ án}
 \addcontentsline{toc}{chapter}{Tóm tắt đồ án}
 
-% TODO: nhóm viết tóm tắt ~250-350 từ, tiếng Việt. Gợi ý cấu trúc: vấn đề -> giải pháp Farmery -> phương pháp/công nghệ chính -> kết quả đạt được.
+Nông sản Việt Nam thường đi qua nhiều khâu trung gian trước khi tới người tiêu dùng. Sản lượng dồn theo mùa vụ, hàng mau hỏng và nguồn gốc thiếu minh bạch khiến nông dân dễ rơi vào cảnh được mùa mất giá, còn người mua khó kiểm chứng chất lượng. Đồ án xây dựng Farmery, nền tảng thương mại điện tử chuyên biệt cho nông sản, vận hành hai luồng trên cùng một cơ sở dữ liệu tồn kho theo lô: bán sỉ qua sàn, nơi nhà cung cấp chào hàng cho doanh nghiệp, và bán lẻ theo mô hình nền tảng thu mua rồi bán lại cho người tiêu dùng.
+
+Hệ thống gắn truy xuất nguồn gốc bằng mã QR với nhật ký canh tác của từng lô, kiểm duyệt chứng nhận của nhà cung cấp, giữ chỗ tồn kho theo nguyên tắc hết hạn trước xuất trước (FEFO), thanh toán có bước xác thực nâng (step-up authentication) cho đơn giá trị lớn, giao hàng ba chặng cùng đổi trả và hoàn tiền. Các tính năng AI hỗ trợ ra quyết định gồm hybrid search kết hợp từ khóa, ngữ nghĩa (BGE-M3) và từ điển khái niệm tự bổ sung, gợi ý sản phẩm tương tự, và dự báo giá phục vụ thu mua. Hệ thống theo kiến trúc modular monolith với 13 mô-đun nghiệp vụ trên NestJS, giao diện cửa hàng bằng Next.js, trang quản trị bằng React và Refine, PostgreSQL làm cơ sở dữ liệu, và một hợp đồng API OpenAPI dùng chung cho các thành phần.
+
+Trục bán lẻ chạy được đầu--cuối với 72 ca kiểm thử Playwright đạt. Khi 50 người mua đồng thời tranh một dòng tồn có giới hạn, không đơn nào vượt tồn trong 7.500 yêu cầu. Hybrid search đạt nDCG@10 0,80 trên bộ test, so với 0,38 của tìm theo từ khóa; dự báo giá có MAPE 1,1--3,4\% trên tập test. Gợi ý sản phẩm tương tự đạt Precision@5 0,56, chưa tới ngưỡng 0,6. Thanh toán và vận chuyển còn là bản giả lập, dữ liệu là dữ liệu mô phỏng và chưa có thử khả dụng với người dùng thật, nên hiệu quả kinh doanh của Farmery chưa được chứng minh.
+
+\vspace{0.3cm}
+\noindent\textbf{Từ khóa:} thương mại điện tử nông sản, truy xuất nguồn gốc, bán sỉ và bán lẻ, tồn kho theo lô, hybrid search, modular monolith.
 
 \section*{Abstract}
-% TODO: bản dịch tiếng Anh của tóm tắt trên (nếu chương trình yêu cầu).
+
+Agricultural products in Vietnam pass through many intermediaries before reaching consumers. Seasonal oversupply, perishability and opaque provenance leave farmers exposed to falling prices in good harvests, while buyers cannot easily verify quality. This project builds Farmery, an e-commerce platform dedicated to agricultural produce that runs two channels on a single batch-level inventory database: a wholesale marketplace where suppliers offer goods to businesses, and a retail channel where the platform purchases produce and resells it to consumers.
+
+The system links QR-based traceability to each batch's farming log, moderates supplier certifications, reserves stock on a first-expired-first-out (FEFO) basis, applies step-up authentication to high-value payments, and covers three-leg delivery, returns and refunds. Its AI features support decision making: hybrid search that combines keywords, semantic matching (BGE-M3) and a self-extending concept dictionary, similar-product recommendation, and price forecasting for procurement. It is a modular monolith of 13 business modules on NestJS, with a Next.js storefront, a React and Refine back office, PostgreSQL, and one OpenAPI contract shared across components.
+
+The retail flow runs end to end, with 72 Playwright test cases passing. With 50 concurrent buyers competing for a limited stock line, no order exceeded stock across 7,500 requests. Hybrid search reaches nDCG@10 of 0.80 on the test set against 0.38 for keyword search, and price forecasting achieves a test MAPE of 1.1--3.4\%. Similar-product recommendation reaches Precision@5 of 0.56, below the 0.6 target. Payment and shipping are simulated, all data is synthetic, and no usability study with real users was conducted, so the commercial value of Farmery has not been demonstrated.
+
+\vspace{0.3cm}
+\noindent\textbf{Keywords:} agricultural e-commerce, traceability, wholesale and retail, batch-level inventory, hybrid search, modular monolith.

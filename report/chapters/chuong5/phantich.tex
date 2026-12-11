@@ -4,7 +4,7 @@
 \subsection{Mô hình hóa quy trình nghiệp vụ}
 \label{subsec:mohinhquytrinh}
 
-Các quy trình ở mục~\ref{sec:quytrinhnghiepvu} được mô hình hóa bằng sơ đồ hoạt động UML, mỗi cột (swimlane) là một tác nhân hoặc chính hệ thống, tô màu theo loại (người dùng bên ngoài, nhân sự nội bộ, hệ thống, hệ thống bên ngoài). Điều kiện rẽ nhánh ghi trong ngoặc vuông trên nhánh ra; thanh đậm là rẽ và hợp song song; đồng hồ cát là sự kiện thời gian (giờ chốt đơn, hết thời hạn khiếu nại); hình cờ lõm là tín hiệu nhận từ hệ thống bên ngoài. Báo cáo giữ hai sơ đồ mở đầu trục bán lẻ.
+Các quy trình ở mục~\ref{sec:quytrinhnghiepvu} được mô hình hóa bằng sơ đồ hoạt động UML, mỗi cột (swimlane) là một tác nhân hoặc chính hệ thống, tô màu theo loại (người dùng bên ngoài, nhân sự nội bộ, hệ thống, hệ thống bên ngoài). Điều kiện rẽ nhánh ghi trong ngoặc vuông trên nhánh ra; thanh đậm là rẽ và hợp song song; đồng hồ cát là sự kiện thời gian (giờ chốt đơn, hết thời hạn khiếu nại); hình cờ lõm là tín hiệu nhận từ hệ thống bên ngoài. Hình~\ref{fig:act-thu-mua} và Hình~\ref{fig:act-dat-hang} là hai sơ đồ mở đầu trục bán lẻ: thu mua hàng vào kho và đặt hàng.
 
 Hình~\ref{fig:act-thu-mua} là bước đứng trước kênh bán lẻ và là điểm khác biệt căn bản so với sàn thuần trung gian: hàng chỉ thành dòng tồn của Farmery sau khi nhà cung cấp xác nhận đơn và nhân viên kho nghiệm thu. Hình~\ref{fig:act-dat-hang} cho thấy tồn kho bị khóa và giữ chỗ trước khi thanh toán nên hai khách không thể cùng mua phần hàng cuối; chỉ khi thanh toán thành công trong 15 phút (hoặc đơn COD đủ điều kiện) phần giữ chỗ mới thành trừ tồn. Đơn trả trước từ 2.000.000 đ còn phải qua bước xác thực nâng trước khi thanh toán (FR7.5, Hình~\ref{fig:seq-buoc-nang}).
 

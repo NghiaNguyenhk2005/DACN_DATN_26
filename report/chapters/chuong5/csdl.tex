@@ -153,7 +153,7 @@ Trục bán lẻ, tức đường đi từ tài khoản và sản phẩm tới �
 
 Từ điển tìm kiếm tự bổ sung (FR12.4) thêm hai bảng đã hiện thực trong \texttt{catalog}; bước xác thực nâng khi thanh toán (FR7.5) cần thêm một bảng chưa có trong lược đồ hiện tại (Bảng~\ref{tab:csdl-moi}, Phụ lục~D):
 \begin{itemize}
-    \item \texttt{search\_query\_logs} ghi câu tìm đã chuẩn hóa (chữ thường, giữ dấu để mô hình nhúng đọc đúng) và số kết quả. Bảng cố ý không có tài khoản, phiên hay địa chỉ IP nên không truy ngược được người tìm.
+    \item \texttt{search\_query\_logs} ghi câu tìm đã chuẩn hóa (chữ thường, giữ dấu để embedding model đọc đúng) và số kết quả. Bảng cố ý không có tài khoản, phiên hay địa chỉ IP nên không truy ngược được người tìm.
     \item \texttt{search\_concepts} giữ các cặp từ khóa -- đích (tên danh mục, không có khóa ngoại); ràng buộc duy nhất trên cặp này khiến vòng đề xuất chạy lại không tạo dòng trùng. Cặp đã áp dụng không bị xóa mà chuyển sang ``đã gỡ'' kèm người gỡ và lý do, để còn xem lại và không bị thêm lại.
     \item \texttt{step\_up\_tokens} lưu kết quả xác thực nâng, gắn đúng người mua, phiên, đơn và số tiền. Kết quả chỉ dùng được một lần vì việc đánh dấu đã dùng là một câu cập nhật nguyên tử: hai yêu cầu thanh toán đến cùng lúc thì chỉ một yêu cầu thành công. Mã gửi qua email dùng lại bảng mã OTP sẵn có. Bản hiện thực đang giữ trạng thái này trong bộ nhớ máy chủ; bảng dùng khi chuyển sang lưu bền.
 \end{itemize}

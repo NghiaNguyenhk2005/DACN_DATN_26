@@ -29,7 +29,7 @@ Framework máy chủ & NestJS 11 (Node.js, TypeScript 5.9) & Chung ngôn ngữ v
 Truy cập dữ liệu & Prisma 7 & Lược đồ khai báo một nơi, sinh kiểu và migration; riêng giữ chỗ và trừ tồn viết SQL thô \texttt{SELECT \ldots{} FOR UPDATE} trong giao dịch, gom ở một lớp & TypeORM, Drizzle \\
 Cơ sở dữ liệu & PostgreSQL 17 & Giao dịch có khóa dòng để chống bán vượt (NFR4.1), JSON có chỉ mục cho nhật ký canh tác; vector lưu ngay trong PostgreSQL bằng pgvector \emph{(đã thiết kế, chưa hiện thực)} & MySQL, MongoDB \\
 Tìm kiếm và lọc & Chỉ mục trong bộ nhớ máy chủ & Với vài chục tới vài trăm sản phẩm, khớp từ khóa và so vector trong bộ nhớ đủ nhanh cho 100 concurrent users (NFR1.1) và các bộ lọc FR4.5. Chuyển sang full-text và pgvector khi danh mục lớn hơn \emph{(đã thiết kế, chưa hiện thực)} & Search engine riêng \\
-Dịch vụ AI & Python, FastAPI, sentence-transformers & Thư viện học máy cần dùng (mô hình nhúng, statsmodels, Prophet, LightGBM) đều thuộc hệ sinh thái Python; tách tiến trình để khi dịch vụ AI dừng, hệ thống vẫn chạy với chất lượng thấp hơn & Chạy mô hình ngay trong máy chủ Node.js \\
+Dịch vụ AI & Python, FastAPI, sentence-transformers & Thư viện machine learning cần dùng (embedding model, statsmodels, Prophet, LightGBM) đều thuộc hệ sinh thái Python; tách tiến trình để khi dịch vụ AI dừng, hệ thống vẫn chạy với chất lượng thấp hơn & Chạy mô hình ngay trong máy chủ Node.js \\
 Lưu trữ tệp & MinIO (S3) \emph{(đã thiết kế, chưa hiện thực)} & Không phình cơ sở dữ liệu, không cản nhân bản ngang (NFR2.2). Hiện máy chủ lưu siêu dữ liệu tệp và cấp đường dẫn tải lên dạng S3, chưa nối kho tệp thật & Lưu tệp trong cơ sở dữ liệu \\
 Sự kiện và cache & Bus sự kiện trong tiến trình; Redis \emph{(đã thiết kế, chưa hiện thực)} & Bản hiện thực phát và nhận sự kiện ngay trong máy chủ, bên nhận xử lý mỗi sự kiện một lần; Redis làm hàng đợi bền và cache khi chạy nhiều bản sao máy chủ & Message broker riêng \\
 \cmpgrp{4}{Tích hợp bên ngoài} \\*
@@ -85,7 +85,7 @@ Ba điểm quyết định kết quả của ma trận. Thứ nhất, chọn Typ
 \subsection{Hướng tiếp cận cho các mô-đun AI}
 \label{subsec:giaiphap-ai}
 
-Ba mô-đun AI được tách thành một dịch vụ riêng viết bằng Python và FastAPI, vì các thư viện học máy cần dùng đều thuộc hệ sinh thái Python; mức chất lượng mỗi mô-đun phải đạt nằm ở Bảng~\ref{tab:nguongAI}. Với mỗi mô-đun, nhóm xét vài hướng tiếp cận đại diện (Bảng~\ref{tab:sosanh-huongai}). Cột nhận xét là nhận định dựa trên tài liệu công bố của từng hướng, chưa phải số đo; hướng được chọn được đo thật ở Chương~\ref{chap:danhgia}.
+Ba mô-đun AI được tách thành một dịch vụ riêng viết bằng Python và FastAPI, vì các thư viện machine learning cần dùng đều thuộc hệ sinh thái Python; mức chất lượng mỗi mô-đun phải đạt nằm ở Bảng~\ref{tab:nguongAI}. Với mỗi mô-đun, nhóm xét vài hướng tiếp cận đại diện (Bảng~\ref{tab:sosanh-huongai}). Cột nhận xét là nhận định dựa trên tài liệu công bố của từng hướng, chưa phải số đo; hướng được chọn được đo thật ở Chương~\ref{chap:danhgia}.
 
 \begingroup
 \tblsetup\tblzebra
@@ -105,7 +105,7 @@ Ba mô-đun AI được tách thành một dịch vụ riêng viết bằng Pyth
 \bottomrule
 \endfoot
 \cmpgrp{3}{Tìm kiếm theo ngữ nghĩa} \\*
-\cmpchosen Tìm kiếm lai: từ khóa và vector, hợp nhất theo thứ hạng \parencite{cormack2009rrf} & Giữ điểm mạnh của từ khóa với tên riêng, vùng trồng; mô hình nhúng mã nguồn mở, không tốn phí gọi API & \bChon \\
+\cmpchosen Tìm kiếm lai: từ khóa và vector, hợp nhất theo thứ hạng \parencite{cormack2009rrf} & Giữ điểm mạnh của từ khóa với tên riêng, vùng trồng; embedding model mã nguồn mở, không tốn phí gọi API & \bChon \\
 Chỉ tìm theo vector & Dễ bỏ sót kết quả khớp chính xác tên sản phẩm, vùng trồng & \bLoai \\
 Mô hình ngôn ngữ lớn chuyển câu hỏi thành bộ lọc & Cần API trả phí hoặc hạ tầng chạy mô hình lớn; khó đánh giá bằng số & \bLoai \\
 Tìm kiếm dạng hội thoại & Thực chất là trợ lý ảo, đã bỏ khỏi phạm vi & \bLoai \\
@@ -115,7 +115,7 @@ Lọc theo nội dung thuần & Chạy được ngay nhưng gợi ý đơn đi�
 \cmpchosen Hybrid hai giai đoạn & Dựa vào đặc trưng nông sản khi chưa có dữ liệu, chuyển dần sang hành vi & \bChon \\
 Mạng nơ-ron & Cần lượng tương tác lớn hơn nhiều so với khả năng thu thập & \bLoai \\
 \cmpgrp{3}{Dự báo giá} \\*
-\cmpchosen Bốn mô hình chuỗi thời gian (mục~\ref{subsec:mohinhdubao}) & Chạy song song rồi chọn theo kiểm tra ngược; đối sánh chi tiết, kể cả các mô hình bị loại, ở Bảng~\ref{tab:sosanhdubao} & \bChon{} \newline {\footnotesize theo từng mặt hàng} \\
+\cmpchosen Bốn mô hình chuỗi thời gian (mục~\ref{subsec:mohinhdubao}) & Chạy song song rồi chọn theo backtesting; đối sánh chi tiết, kể cả các mô hình bị loại, ở Bảng~\ref{tab:sosanhdubao} & \bChon{} \newline {\footnotesize theo từng mặt hàng} \\
 \cmpgrp{3}{Giám sát bất thường} \\*
 \cmpchosen Luật ngưỡng cấu hình được & Kiểm chứng được, minh bạch, không cần dữ liệu huấn luyện & \bChon \\
 Học không giám sát \parencite{chandola2009anomaly} & Chưa đủ lưu lượng thật để học phân bố bình thường & \bPhattrien \\
@@ -123,11 +123,11 @@ Học có giám sát & Chưa có tập nhãn gian lận đã xác nhận để �
 \end{longtable}
 \endgroup
 
-Với tìm kiếm, nhóm chọn tìm kiếm lai vì hai nửa bù cho nhau. Tìm theo từ khóa, khớp theo từng từ trên tên, danh mục và mô tả, bắt chính xác tên riêng và vùng trồng, còn tìm theo vector BGE-M3 \parencite{chen2024bgem3} hiểu những câu không chứa tên sản phẩm như ``rau ăn lẩu''. Tìm từ khóa còn là đường cơ sở sẵn có để đo phần cải thiện của vector (FR4.5). Hai lựa chọn con quan trọng nhất của hướng này là mô hình nhúng và cách hợp nhất hai danh sách kết quả, được đối sánh ở hai mục ngay sau.
+Với tìm kiếm, nhóm chọn tìm kiếm lai vì hai nửa bù cho nhau. Tìm theo từ khóa, khớp theo từng từ trên tên, danh mục và mô tả, bắt chính xác tên riêng và vùng trồng, còn tìm theo vector BGE-M3 \parencite{chen2024bgem3} hiểu những câu không chứa tên sản phẩm như ``rau ăn lẩu''. Tìm từ khóa còn là baseline sẵn có để đo phần cải thiện của vector (FR4.5). Hai lựa chọn con quan trọng nhất của hướng này là embedding model và cách hợp nhất hai danh sách kết quả, được đối sánh ở hai mục ngay sau.
 
 Với gợi ý sản phẩm, mô hình hybrid cho phép dựa vào đặc trưng nông sản (mùa vụ, vùng trồng, chứng nhận) khi chưa có lịch sử tương tác (NC4). Phần đã hiện thực là ``sản phẩm tương tự'' tính từ chính vector sản phẩm của tìm kiếm, đo bằng Precision@5; phần dựa trên hành vi để cá nhân hóa là \emph{hướng phát triển}.
 
-Với dự báo giá, thay vì chọn trước một mô hình, hệ thống chạy song song bốn mô hình đại diện bốn cách tiếp cận (mục~\ref{subsec:mohinhdubao}) rồi chọn theo kết quả kiểm tra ngược cho từng mặt hàng; Bảng~\ref{tab:sosanhdubao} đối chiếu các phương án. Giám sát bất thường được thiết kế bằng luật ngưỡng do quản trị viên cấu hình (đã thiết kế, chưa hiện thực; Bảng~\ref{tab:giamsat-o}), lý do nêu ở Chương~\ref{chap:coso}.
+Với dự báo giá, thay vì chọn trước một mô hình, hệ thống chạy song song bốn mô hình đại diện bốn cách tiếp cận (mục~\ref{subsec:mohinhdubao}) rồi chọn theo kết quả backtesting cho từng mặt hàng; Bảng~\ref{tab:sosanhdubao} đối chiếu các phương án. Giám sát bất thường được thiết kế bằng luật ngưỡng do quản trị viên cấu hình (đã thiết kế, chưa hiện thực; Bảng~\ref{tab:giamsat-o}), lý do nêu ở Chương~\ref{chap:coso}.
 
 \begingroup
 \tblsetup\tblzebra
@@ -150,13 +150,13 @@ Với dự báo giá, thay vì chọn trước một mô hình, hệ thống ch�
 ARIMA không mùa vụ \newline {\footnotesize Box--Jenkins, 1970} & Tự hồi quy và trung bình trượt trên chuỗi đã sai phân & Ít tham số, có khoảng dự báo & Bỏ qua chu kỳ 12 tháng vốn rõ ở nông sản & \bLoai{} \newline {\footnotesize thay bằng SARIMA} \\
 Holt--Winters (ETS) \newline {\footnotesize Holt 1957, Winters 1960} & Làm trơn mũ cho mức, xu hướng, mùa vụ & Đơn giản, nhanh & Trùng vai trò với SARIMA; khoảng dự báo kém linh hoạt hơn & \bLoai{} \newline {\footnotesize giữ SARIMA làm đại diện} \\
 \cmpchosen SARIMA \newline {\footnotesize Box--Jenkins; statsmodels} & ARIMA thêm sai phân và hệ số mùa vụ & Ước lượng được trên chuỗi ngắn; giải thích được; có khoảng dự báo lý thuyết & Giả định tuyến tính, cấu trúc ổn định; nhạy với điểm gãy mức giá & \bChon{} \newline {\footnotesize bậc $(1,1,1)(0,1,1)_{12}$ trên log giá} \\
-\cmpchosen Prophet \newline {\footnotesize Meta, 2017; thư viện prophet} & Cộng xu hướng từng khúc, mùa vụ Fourier, ngày lễ & Ít chỉnh tham số, tách thành phần dễ đọc & Thiết kế cho dữ liệu ngày; với chuỗi tháng ngắn dễ khớp quá mức điểm đổi xu hướng & \bDoichung \\
-\cmpchosen LightGBM \newline {\footnotesize Microsoft, 2017; thư viện lightgbm} & Hồi quy trên giá trễ và tháng, mỗi tầm một mô hình & Học quan hệ phi tuyến; mạnh trong cuộc thi M5 & Cần đủ mẫu; khoảng dự báo phải học riêng bằng hồi quy phân vị & \bDoichung{} \newline {\footnotesize đại diện học máy} \\
-LSTM, Transformer \newline {\footnotesize 1997, 2017; học sâu} & Mạng nơ-ron học trực tiếp chuỗi & Mạnh khi có nhiều chuỗi dài, nhiều biến & Vài trăm điểm theo tháng không đủ huấn luyện; khó giải thích; tốn tài nguyên & \bLoai \\
+\cmpchosen Prophet \newline {\footnotesize Meta, 2017; thư viện prophet} & Cộng xu hướng từng khúc, mùa vụ Fourier, ngày lễ & Ít chỉnh tham số, tách thành phần dễ đọc & Thiết kế cho dữ liệu ngày; với chuỗi tháng ngắn dễ overfitting điểm đổi xu hướng & \bDoichung \\
+\cmpchosen LightGBM \newline {\footnotesize Microsoft, 2017; thư viện lightgbm} & Hồi quy trên giá trễ và tháng, mỗi tầm một mô hình & Học quan hệ phi tuyến; mạnh trong cuộc thi M5 & Cần đủ mẫu; khoảng dự báo phải học riêng bằng quantile regression & \bDoichung{} \newline {\footnotesize đại diện học máy} \\
+LSTM, Transformer \newline {\footnotesize 1997, 2017; deep learning} & Mạng nơ-ron học trực tiếp chuỗi & Mạnh khi có nhiều chuỗi dài, nhiều biến & Khoảng 150 điểm theo tháng không đủ huấn luyện; khó giải thích; tốn tài nguyên & \bLoai \\
 \end{longtable}
 \endgroup
 
-\noindent Cả bốn mô hình được chọn dự báo trên logarit của giá (trừ seasonal naive) để sai số tỷ lệ với mức giá: mô hình học chuỗi $z_t = \ln y_t$, cho dự báo $\hat{z}_{T+h|T}$ cùng khoảng $[\hat{z}^{\text{thấp}}, \hat{z}^{\text{cao}}]$, rồi đổi về giá bằng $\hat{y}_{T+h|T} = \exp(\hat{z}_{T+h|T})$; vì hàm mũ đồng biến nên hai đầu khoảng cũng đổi trực tiếp bằng hàm mũ. Bốn mô hình được kiểm tra ngược theo cùng một quy trình (Chương~\ref{chap:danhgia}). Mô hình dùng cho mỗi mặt hàng là mô hình có MAPE thấp nhất trong cả bốn, tính cả seasonal naive: nếu không mô hình nào thắng mốc thì giá dự báo chính là giá cùng kỳ năm trước, tránh đưa ra con số kém hơn cách đoán đơn giản nhất.
+\noindent Cả bốn mô hình được chọn dự báo trên logarit của giá (trừ seasonal naive) để sai số tỷ lệ với mức giá: mô hình học chuỗi $z_t = \ln y_t$, cho dự báo $\hat{z}_{T+h|T}$ cùng khoảng $[\hat{z}^{\text{thấp}}, \hat{z}^{\text{cao}}]$, rồi đổi về giá bằng $\hat{y}_{T+h|T} = \exp(\hat{z}_{T+h|T})$; vì hàm mũ đồng biến nên hai đầu khoảng cũng đổi trực tiếp bằng hàm mũ. Bốn mô hình được backtesting theo cùng một quy trình (Chương~\ref{chap:danhgia}). Mô hình dùng cho mỗi mặt hàng là mô hình có MAPE thấp nhất trong cả bốn, tính cả seasonal naive: nếu không mô hình nào thắng mốc thì giá dự báo chính là giá cùng kỳ năm trước, tránh đưa ra con số kém hơn cách đoán đơn giản nhất.
 
 % ---------------------------------------------------------------------------
 \subsection{Mô hình nhúng văn bản}
@@ -167,7 +167,7 @@ Mô hình nhúng quyết định chất lượng của cả tìm kiếm ngữ ng
 \begingroup
 \tblsetup\tblzebra
 \begin{longtable}{L{2.60cm} L{5.00cm} L{4.95cm} L{1.95cm}}
-\caption{Ưu, nhược điểm của các mô hình nhúng với nhu cầu của Farmery}
+\caption{Ưu, nhược điểm của các embedding model với nhu cầu của Farmery}
 \label{tab:sosanh-nhung} \\
 \toprule
 \cmphead
@@ -216,12 +216,12 @@ Tìm kiếm lai trả về hai danh sách: một từ tìm theo từ khóa, ch�
 \bottomrule
 \endfoot
 \cmpchosen Reciprocal rank fusion (RRF) \parencite{cormack2009rrf} & Mỗi kết quả nhận tổng $w/(k + \text{hạng})$ qua các danh sách, $k = 60$ (công thức~\eqref{eq:rrf}) & Chỉ dùng thứ hạng nên không cần chuẩn hóa điểm; dùng được ngay không cần dữ liệu để chỉnh; có trọng số để giảm ảnh hưởng của nguồn kém tin cậy & \bChon \\
-Tổ hợp tuyến tính điểm đã chuẩn hóa \parencite{bruch2023fusion} & Chuẩn hóa điểm mỗi danh sách về cùng thang rồi cộng có trọng số $\alpha$ & Giữ được độ chênh điểm, có thể tốt hơn RRF khi chỉnh $\alpha$ trên dữ liệu gán nhãn; với vài chục câu gán nhãn dễ khớp quá mức & \bPhattrien{} \newline {\footnotesize khi nhật ký truy vấn đủ lớn} \\
+Tổ hợp tuyến tính điểm đã chuẩn hóa \parencite{bruch2023fusion} & Chuẩn hóa điểm mỗi danh sách về cùng thang rồi cộng có trọng số $\alpha$ & Giữ được độ chênh điểm, có thể tốt hơn RRF khi chỉnh $\alpha$ trên dữ liệu gán nhãn; với vài chục câu gán nhãn dễ overfitting & \bPhattrien{} \newline {\footnotesize khi nhật ký truy vấn đủ lớn} \\
 Chỉ dùng vector & Bỏ danh sách từ khóa & Đơn giản nhưng mất khớp chính xác tên riêng, vùng trồng; câu ngoài danh mục vẫn có độ tương đồng không nhỏ & \bLoai \\
 \end{longtable}
 \endgroup
 
-RRF được chọn vì phù hợp với giai đoạn đầu của hệ thống: bộ câu tìm gán nhãn chỉ có vài chục câu, đủ để đánh giá nhưng không đủ để chỉnh trọng số tổ hợp tuyến tính mà không khớp quá mức vào chính bộ đó. Hằng số $k = 60$ lấy theo bài báo gốc. \textcite{bruch2023fusion} cho thấy tổ hợp tuyến tính có thể vượt RRF khi được chỉnh trên dữ liệu của miền ứng dụng, vì vậy khi nhật ký truy vấn thật đủ lớn, đây là hướng đáng thử lại.
+RRF được chọn vì phù hợp với giai đoạn đầu của hệ thống: bộ câu tìm gán nhãn chỉ có vài chục câu, đủ để đánh giá nhưng không đủ để chỉnh trọng số tổ hợp tuyến tính mà không overfitting vào chính bộ đó. Hằng số $k = 60$ lấy theo bài báo gốc. \textcite{bruch2023fusion} cho thấy tổ hợp tuyến tính có thể vượt RRF khi được chỉnh trên dữ liệu của miền ứng dụng, vì vậy khi nhật ký truy vấn thật đủ lớn, đây là hướng đáng thử lại.
 
 % ---------------------------------------------------------------------------
 \subsection{Xác thực nâng khi thanh toán}

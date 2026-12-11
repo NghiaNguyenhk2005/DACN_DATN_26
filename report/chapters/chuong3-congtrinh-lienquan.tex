@@ -1,17 +1,18 @@
 \chapter{Công trình liên quan}
 \label{chap:lienquan}
 
-Chương này khảo sát các nghiên cứu đã công bố (mục~\ref{sec:nghiencuulienquan}) và các nền tảng đã triển khai trong nước, quốc tế (mục~\ref{sec:hethonglienquan}); mục~\ref{sec:visaochualam} phân tích vì sao chưa nền tảng nào đi theo hướng của Farmery, và mục~\ref{subsec:researchgap} định vị khoảng trống đồ án hướng tới lấp đầy.
+Chương này khảo sát các nghiên cứu đã công bố (mục~\ref{sec:nghiencuulienquan}) và các nền tảng đã triển khai trong nước, quốc tế (mục~\ref{sec:hethonglienquan}); mục~\ref{sec:visaochualam} phân tích vì sao chưa nền tảng nào được khảo sát đi theo hướng của Farmery, và mục~\ref{subsec:researchgap} định vị khoảng trống đồ án hướng tới lấp đầy.
 
 \section{Các nghiên cứu liên quan}
 \label{sec:nghiencuulienquan}
 
-Bốn công trình dưới đây mỗi công trình soi vào một khía cạnh của bài toán:
+Mỗi công trình dưới đây khảo sát một khía cạnh của bài toán:
 \begin{itemize}
-    \item \textbf{Nền tảng thương mại điện tử và nông hộ nhỏ.} Morepje và cộng sự (2024) tổng quan giai đoạn 2010--2024 tại châu Phi hạ Sahara: nền tảng số cải thiện tiếp cận thị trường, giúp bán giá tốt hơn và giảm tổn thất sau thu hoạch, nhưng còn hai rào cản dai dẳng là hạ tầng số thiếu và trình độ số của nông dân thấp \parencite{morepje2024ecommerce}. \emph{Liên hệ:} hai rào cản này trùng khó khăn của nhóm nhà cung cấp (mục~\ref{sec:doituongnguoidung}) và là căn cứ cho yêu cầu giao diện tối giản (NFR6); các nền tảng trong nghiên cứu thuần trung gian nên nông dân vẫn tự đóng gói và giao đơn nhỏ, đúng chỗ luồng bán lẻ 1P nhắm tới.
-    \item \textbf{Chuẩn định danh cho truy xuất nguồn gốc.} Keogh và cộng sự (2020) kết luận chuẩn GS1 kết hợp blockchain, dù cần thiết, \emph{không tự giải quyết} bất cân xứng thông tin vì chuẩn không bảo đảm dữ liệu đưa vào là đúng \parencite{keogh2020blockchain}. \emph{Liên hệ:} lập luận nền cho việc dùng nguyên lý GS1 trên cơ sở dữ liệu tập trung (mục~\ref{subsec:gs1blockchain}) và đặt kiểm duyệt chứng nhận của con người làm lớp bảo đảm dữ liệu đầu vào.
-    \item \textbf{Học máy trong dự báo giá nông sản.} Tran và cộng sự (2023) ghi nhận tiềm năng nhưng chỉ ra hạn chế về chất lượng và độ dài chuỗi dữ liệu lịch sử \parencite{tran2023pricepredict}. \emph{Liên hệ:} căn cứ để ưu tiên mô hình chuỗi thời gian có thành phần mùa vụ thay vì học sâu, đánh giá offline trên dữ liệu giá công khai (mục~\ref{sec:giaiphapcongnghe}).
-    \item \textbf{Đề xuất tích hợp gần nhất.} Farm2Market (2025) kết hợp blockchain, ký quỹ smart contract, AI dự báo giá (độ chính xác khoảng 82\%) và QR truy xuất \parencite{farm2market_2025}. \emph{Liên hệ:} mới dừng ở đề xuất, chưa có dữ liệu vận hành và không phục vụ song song bán lẻ và bán sỉ; con số 82\% là mốc để Farmery đặt ngưỡng dự báo giá thấp hơn một chút (Phụ lục~E).
+    \item \textbf{Thương mại điện tử và nông hộ nhỏ.} Morepje và cộng sự (2024) tổng quan chủ yếu giai đoạn 2010--2024 tại châu Phi hạ Sahara: nền tảng số cải thiện tiếp cận thị trường, giúp bán giá tốt hơn và giảm tổn thất sau thu hoạch, nhưng vẫn còn các rào cản như hạ tầng số thiếu và trình độ số của nông dân thấp \parencite{morepje2024ecommerce}. \emph{Liên hệ:} các rào cản này trùng khó khăn của nhóm nhà cung cấp (mục~\ref{sec:doituongnguoidung}) và là căn cứ cho yêu cầu giao diện tối giản (NFR6). Theo nhận định của đồ án, khi nền tảng chỉ làm trung gian thì nông dân vẫn tự đóng gói và giao đơn nhỏ, đúng chỗ luồng bán lẻ 1P nhắm tới.
+    \item \textbf{Chọn làm sàn hay tự bán.} Hagiu và Wright (2015) phân tích khi nào bên trung gian nên vận hành như sàn (marketplace, nhà cung cấp giữ quyền quyết định) và khi nào nên làm nhà bán lại (reseller, trung gian giữ quyền quyết định), và cho thấy lựa chọn phụ thuộc vào cấu trúc chi phí và loại sản phẩm \parencite{hagiu2015marketplace}. \emph{Liên hệ:} đây là cơ sở lý thuyết cho việc Farmery chia nguồn cung thành hai luồng 3P và 1P; bài không xét riêng nông sản tươi, nên điều kiện áp dụng cần được xem lại với đặc thù hàng tươi (mục~\ref{sec:visaochualam}).
+    \item \textbf{Chuẩn định danh cho truy xuất nguồn gốc.} Keogh và cộng sự (2020) kết luận chỉ áp dụng chuẩn GS1 thì chưa đủ để giải quyết bất cân xứng thông tin giữa nhà sản xuất và người tiêu dùng \parencite{keogh2020blockchain}. \emph{Liên hệ:} vì chuẩn không bảo đảm dữ liệu nhập vào là đúng, Farmery dùng nguyên lý GS1 trên cơ sở dữ liệu tập trung (mục~\ref{subsec:gs1blockchain}) và đặt kiểm duyệt chứng nhận của con người làm lớp bảo đảm dữ liệu đầu vào.
+    \item \textbf{Machine learning trong dự báo giá nông sản.} Tran và cộng sự (2023) tổng quan các nghiên cứu dự báo giá nông sản bằng machine learning, ghi nhận tiềm năng lớn nhưng cho rằng còn nhiều hạn chế cần nghiên cứu thêm \parencite{tran2023pricepredict}. \emph{Liên hệ:} dữ liệu giá công khai theo tháng cho các mặt hàng của đồ án không dài, nên Farmery ưu tiên các mô hình chuỗi thời gian có thành phần mùa vụ (SARIMA, Prophet) cùng LightGBM thay vì deep learning, đánh giá offline trên dữ liệu giá công khai (mục~\ref{sec:giaiphapcongnghe}).
+    \item \textbf{Đề xuất tích hợp gần nhất.} Farm2Market (Bandi và cộng sự, bản thảo đăng 7/2026) kết hợp blockchain Ethereum, smart contract escrow, mô-đun AI dự báo giá (độ chính xác khoảng 82\%) và QR truy xuất \parencite{farm2market_2025}. \emph{Liên hệ:} công trình mới có prototype chạy trên mạng Ethereum cục bộ, chưa thử nghiệm thực địa và không nói tới bán lẻ và bán sỉ song song. Bài không nêu cách tính độ chính xác, nên con số 82\% chỉ là mốc tham khảo để Farmery đặt ngưỡng dự báo giá thấp hơn một chút (Phụ lục~\hyperref[apdx:nguong]{E}).
 \end{itemize}
 
 \section{Các hệ thống và nền tảng liên quan}
@@ -20,31 +21,42 @@ Bốn công trình dưới đây mỗi công trình soi vào một khía cạnh 
 \subsection{Các sàn thương mại điện tử trong nước}
 \label{subsec:sosanhtrongnuoc}
 
-Nhóm sàn tổng hợp lớn nhất là Shopee (56\% giá trị giao dịch của nhóm bốn sàn lớn trong chín tháng đầu 2025) và Lazada (thu hẹp còn 3\%, từ 6\% năm 2024) \parencite{vneconomy_2025_ecommerce}; cả hai có ngành thực phẩm nhưng không chuyên biệt hóa cho nông sản. Nhóm chuyên biệt gồm FoodMap, sàn tư nhân bán lẻ và bán sỉ với hơn 300 nông trại và QR truy xuất \parencite{foodmap}, và các sàn của bưu chính nhà nước: Postmart.vn và Vỏ Sò từng giúp tiêu thụ gần 1.200 tấn nông sản đợt dịch 2021 \parencite{postmart_voso_2021}, nhưng Vỏ Sò ngừng hoạt động đầu 2023, Postmart.vn đổi thành Buudien.vn \parencite{buudien_2024}, và đến 12/2024 cả hai ra mắt sàn mới theo hướng bán sỉ, xuất khẩu (nongsan.buudien.vn, VIPO Mall) \parencite{vipo_nongsan_2024}. Tóm lại, sàn tổng hợp mạnh về thị phần, giao vận và thanh toán nhưng không xác minh chứng nhận, không truy xuất theo lô và không có giá sỉ theo MOQ; FoodMap đã vận hành thực tế nhưng quy mô còn nhỏ; còn các sàn bưu chính dựa vào mạng lưới bưu chính để làm bán sỉ, xuất khẩu và không có kênh bán lẻ trên cùng nền tảng. Các nền tảng này đều chủ yếu theo mô hình 3P; đối chiếu theo từng tiêu chí với Farmery ở Bảng~\ref{tab:researchgap}.
+Các sàn trong nước chia thành ba nhóm:
+\begin{itemize}
+    \item \textbf{Sàn tổng hợp.} Trong chín tháng đầu 2026, Shopee chiếm khoảng 53\% và TikTok Shop khoảng 45\% giá trị giao dịch (GMV) của nhóm bốn sàn lớn nhất, phần của Lazada và Tiki cộng lại chỉ còn khoảng 2\% \parencite{younet_2026_ecommerce}. Các sàn này đều có ngành thực phẩm nhưng không chuyên biệt hóa cho nông sản: mạnh về thị phần, giao vận và thanh toán, nhưng không xác minh chứng nhận, không truy xuất theo lô và không có giá sỉ theo MOQ.
+    \item \textbf{Sàn chuyên biệt của tư nhân.} FoodMap bán lẻ và bán sỉ với hơn 300 nông trại và QR truy xuất \parencite{foodmap}; đã vận hành thực tế nhưng quy mô còn nhỏ.
+    \item \textbf{Sàn của bưu chính nhà nước.} Postmart.vn và Vỏ Sò từng giúp tiêu thụ gần 1.200 tấn nông sản đợt dịch 2021 \parencite{postmart_voso_2021}. Vỏ Sò ngừng hoạt động đầu 2023 \parencite{vipo_nongsan_2024}, Postmart.vn đổi thành Buudien.vn \parencite{buudien_2024}, và đến 12/2024 cả hai ra mắt sàn mới theo hướng bán sỉ, xuất khẩu (nongsan.buudien.vn; VIPO Mall, sàn bán sỉ xuyên biên giới nói chung) \parencite{vipo_nongsan_2024}. Các sàn này dựa vào mạng lưới bưu chính để làm bán sỉ, xuất khẩu và không có kênh bán lẻ trên cùng nền tảng.
+\end{itemize}
+Các nền tảng này đều chủ yếu theo mô hình 3P; Bảng~\ref{tab:researchgap} đối chiếu từng tiêu chí giữa chúng và Farmery.
 
 \subsection{Các nền tảng quốc tế}
 \label{subsec:sosanhquocte}
 
-Ba nền tảng quốc tế minh họa các hướng số hóa nông nghiệp đã kiểm chứng thương mại, mỗi nền tảng đều có giới hạn mà Farmery nhắm khắc phục. e-Choupal (ITC, Ấn Độ, từ 2000) dùng kiosk internet tại làng để bỏ tầng trung gian, tăng thu nhập nông dân tới 50\% ở quy mô khoảng 4 triệu nông dân \parencite{business_standard_2020_echoupal}, nhưng chỉ phục vụ chuỗi nội bộ của ITC, không phải marketplace mở. Pinduoduo (Trung Quốc) dùng mua chung nối trực tiếp hơn 12 triệu nông dân với người tiêu dùng \parencite{nasdaq_2021_pinduoduo}, nhưng thuần B2C, không có bán sỉ theo MOQ và không nhấn mạnh truy xuất. Ninjacart (Ấn Độ) dùng học máy dự báo nhu cầu, phục vụ hơn 17.000 điểm bán lẻ trong 12 giờ và trả tiền nông dân trong 24 giờ \parencite{ninjacart}, nhưng thuần B2B và chi phí kho lạnh cao.
+Ba nền tảng quốc tế minh họa các hướng số hóa nông nghiệp đã kiểm chứng thương mại, mỗi nền tảng đều có giới hạn so với hướng của Farmery:
+\begin{itemize}
+    \item \textbf{e-Choupal} (ITC, Ấn Độ, từ 2000) dùng kiosk internet tại làng để bỏ tầng trung gian và thu mua trực tiếp; ITC công bố thu nhập của nông dân tăng tới 50\% ở quy mô khoảng 4 triệu nông dân \parencite{business_standard_2020_echoupal}. Giới hạn: chỉ phục vụ chuỗi nội bộ của ITC, không phải marketplace mở.
+    \item \textbf{Pinduoduo} (Trung Quốc) dùng mua chung (group buying) nối trực tiếp hơn 16 triệu nông dân với người mua tính đến cuối 2021 \parencite{pinduoduo_2022}. Giới hạn: thuần B2C, không có bán sỉ theo MOQ và không nhấn mạnh truy xuất.
+    \item \textbf{Ninjacart} (Ấn Độ) mua nông sản từ nông dân để bán cho các điểm bán lẻ, dùng machine learning dự báo nhu cầu, giao trong khoảng 12 giờ và trả tiền nông dân trong 24 giờ \parencite{ninjacart}. Giới hạn: thuần B2B, không phục vụ người tiêu dùng.
+\end{itemize}
 
-\section{Vì sao các nền tảng hiện có chưa đi theo hướng này}
+\section{Vì sao các nền tảng đã khảo sát chưa đi theo hướng này}
 \label{sec:visaochualam}
 
-Nếu mô hình kết hợp bán sỉ qua sàn với bán lẻ tự thu mua hợp lý, vì sao các nền tảng đủ nguồn lực lại chưa làm? Có bốn nguyên nhân:
+Nếu mô hình kết hợp bán sỉ qua sàn với bán lẻ tự thu mua là hợp lý, vì sao các nền tảng đủ nguồn lực lại chưa làm? Chưa có nghiên cứu công bố trả lời trực tiếp câu hỏi này, nên đồ án đưa ra bốn nguyên nhân, suy ra từ các nền tảng đã khảo sát:
 
 \begin{enumerate}
-    \item[\textbf{N1.}] \textbf{Mô hình phí của sàn tổng hợp không khớp hàng tươi:} hoa hồng và quảng cáo giả định chi phí xử lý mỗi đơn gần bằng không, trong khi nông sản tươi giá trị đơn thấp, tỷ lệ khiếu nại và hoàn hàng cao, mỗi khiếu nại cần người xử lý.
+    \item[\textbf{N1.}] \textbf{Mô hình phí của sàn tổng hợp không khớp hàng tươi:} hoa hồng và quảng cáo được thiết kế cho đơn hàng có giá trị đủ lớn để bù chi phí xử lý, trong khi nông sản tươi giá trị đơn thấp, dễ phát sinh khiếu nại và hoàn hàng, mỗi khiếu nại cần người xử lý.
     \item[\textbf{N2.}] \textbf{Tự sở hữu hàng đòi hỏi vốn lưu động và hạ tầng bảo quản:} nền tảng bỏ tiền trước và chịu rủi ro hàng hỏng, nhất là khi kho lạnh rau quả tươi còn mỏng (Chương~\ref{chap:gioithieu}).
-    \item[\textbf{N3.}] \textbf{Né rủi ro tồn kho bằng thiết kế khác:} Pinduoduo gom đủ cầu bằng mua chung trước khi thu hoạch; e-Choupal chỉ số hóa thông tin và thu mua.
+    \item[\textbf{N3.}] \textbf{Né rủi ro tồn kho bằng thiết kế khác:} Pinduoduo gom cầu bằng mua chung nên đơn hàng đến theo lô; e-Choupal chỉ phục vụ chuỗi thu mua nội bộ của ITC.
     \item[\textbf{N4.}] \textbf{Chuyên môn hóa một phía thị trường:} Ninjacart chỉ phục vụ doanh nghiệp; FoodMap tiếp cận người tiêu dùng nhưng chưa có đàm phán giá sỉ theo MOQ.
 \end{enumerate}
 
-Farmery chấp nhận ba đánh đổi mà các nền tảng trên đã tránh: cần vốn lưu động cho thu mua, chịu lỗ trực tiếp với lô không bán hết, và vận hành hai mô hình kinh doanh trên một hệ thống. Điều làm đánh đổi này chấp nhận được là phạm vi thí điểm hẹp về địa bàn và chủng loại hàng (mục~\ref{sec:phamvi}).
+Farmery chấp nhận ba đánh đổi: cần vốn lưu động cho thu mua, chịu lỗ trực tiếp với lô không bán hết, và vận hành hai mô hình kinh doanh trên một hệ thống. Hai đánh đổi đầu không hoàn toàn mới, vì ITC thu mua trực tiếp qua e-Choupal và Ninjacart mua của nông dân để bán lại; khác biệt là mỗi bên chỉ phục vụ một phía thị trường. Đánh đổi thứ ba thì chưa nền tảng nào được khảo sát lựa chọn. Các đánh đổi này chấp nhận được vì phạm vi thí điểm hẹp về địa bàn và chủng loại hàng (mục~\ref{sec:phamvi}).
 
 \section{Khoảng trống nghiên cứu}
 \label{subsec:researchgap}
 
-Bảng~\ref{tab:researchgap} đối chiếu các nền tảng theo cùng một bộ tiêu chí. Ký hiệu: \iyes{} đáp ứng đầy đủ, \ipart{} một phần hoặc không rõ, \ino{} không đáp ứng; cột Farmery được tô nền để dễ đối chiếu.
+Bảng~\ref{tab:researchgap} đối chiếu các nền tảng theo cùng một bộ tiêu chí. Ký hiệu: \iyes{} đáp ứng đầy đủ, \ipart{} một phần hoặc không rõ, \ino{} không đáp ứng; cột Farmery được tô nền để dễ đối chiếu. Bảng chỉ gồm các nền tảng trong nước và đề xuất gần nhất; ba nền tảng quốc tế (mục~\ref{subsec:sosanhquocte}) mỗi nền tảng chỉ phục vụ một phía thị trường nên không đưa vào.
 
 \begingroup
 \tblsetup\tblzebra
@@ -53,20 +65,20 @@ Bảng~\ref{tab:researchgap} đối chiếu các nền tảng theo cùng một b
 \small
 \caption{Ma trận khoảng trống nghiên cứu: Farmery so với các nền tảng đối chứng}
 \label{tab:researchgap}
-\begin{tabular}{L{3.49cm} >{\centering\arraybackslash}p{1.46cm} >{\centering\arraybackslash}p{1.46cm} >{\centering\arraybackslash}p{1.65cm} >{\centering\arraybackslash}p{1.55cm} >{\centering\arraybackslash}p{1.84cm} >{\cellcolor{cmpfarm}\centering\arraybackslash}p{2.04cm}}
+\begin{tabular}{L{2.95cm} >{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.5cm} >{\centering\arraybackslash}p{1.45cm} >{\centering\arraybackslash}p{1.7cm} >{\cellcolor{cmpfarm}\centering\arraybackslash}p{1.95cm}}
 \toprule
 \cmphead
-\cth{Tiêu chí} & \cth{Shopee} & \cth{Lazada} & \cth{Food\-Map} & \cth{VIPO Mall} & \cth{Farm2\-Market} & \cellcolor{bgchon}\cth{Farmery} \\
+\cth{Tiêu chí} & \cth{Shopee} & \cth{TikTok Shop} & \cth{Lazada} & \cth{Food\-Map} & \cth{VIPO Mall} & \cth{Farm2\-Market} & \cellcolor{bgchon}\cth{Farmery} \\
 \midrule
-Song song bán lẻ và bán sỉ theo MOQ & \ino & \ino & \ipart \newline {\footnotesize một phần} & \ino \newline {\footnotesize chỉ B2B} & \ino \newline {\footnotesize không nêu} & \iyes \\
-Mô hình sở hữu hàng hóa & \ino \newline {\footnotesize chỉ 3P} & \ino \newline {\footnotesize chỉ 3P} & \ipart \newline {\footnotesize chủ yếu 3P} & \ino \newline {\footnotesize chỉ 3P} & \ino \newline {\footnotesize không nêu} & \iyes \newline {\footnotesize 3P và 1P} \\
-Truy xuất gắn nhật ký canh tác & \ino & \ino & \ipart \newline {\footnotesize QR cơ bản} & \ipart \newline {\footnotesize không rõ} & \iyes \newline {\footnotesize blockchain} & \iyes \newline {\footnotesize QR và nhật ký} \\
-Xác thực chứng nhận GAP & \ino & \ino & \ipart \newline {\footnotesize không rõ} & \ipart \newline {\footnotesize không rõ} & \ino \newline {\footnotesize không nêu} & \iyes \newline {\footnotesize ba tầng} \\
-AI hỗ trợ ra quyết định & \ipart \newline {\footnotesize không cho nông sản} & \ipart \newline {\footnotesize không cho nông sản} & \ino & \ino & \iyes \newline {\footnotesize dự báo giá} & \iyes \newline {\footnotesize ba mô-đun} \\
-Đã kiểm chứng thương mại & \iyes \newline {\footnotesize 56\% GMV} & \ipart \newline {\footnotesize thu hẹp, 3\%} & \iyes & \iyes & \ino \newline {\footnotesize mới nghiên cứu} & \ipart \newline {\footnotesize đang xây dựng} \\
+Song song bán lẻ và bán sỉ theo MOQ & \ino & \ino & \ino & \ipart \newline {\footnotesize một phần} & \ino \newline {\footnotesize chỉ B2B} & \ino \newline {\footnotesize không nêu} & \iyes \\
+Kết hợp 3P và 1P & \ino \newline {\footnotesize chỉ 3P} & \ino \newline {\footnotesize chỉ 3P} & \ino \newline {\footnotesize chỉ 3P} & \ipart \newline {\footnotesize chủ yếu 3P} & \ino \newline {\footnotesize chỉ 3P} & \ino \newline {\footnotesize không nêu} & \iyes \newline {\footnotesize 3P và 1P} \\
+Truy xuất gắn nhật ký canh tác & \ino & \ino & \ino & \ipart \newline {\footnotesize QR cơ bản} & \ipart \newline {\footnotesize không rõ} & \iyes \newline {\footnotesize blockchain} & \iyes \newline {\footnotesize QR và nhật ký} \\
+Xác thực chứng nhận GAP & \ino & \ino & \ino & \ipart \newline {\footnotesize không rõ} & \ipart \newline {\footnotesize không rõ} & \ino \newline {\footnotesize không nêu} & \ipart \newline {\footnotesize ba tầng, đối chiếu thủ công} \\
+AI hỗ trợ ra quyết định & \ipart \newline {\footnotesize AI chung} & \ipart \newline {\footnotesize AI chung} & \ipart \newline {\footnotesize AI chung} & \ino & \ino & \iyes \newline {\footnotesize dự báo giá} & \iyes \newline {\footnotesize ba mô-đun} \\
+Đã kiểm chứng thương mại & \iyes \newline {\footnotesize 53\% GMV} & \iyes \newline {\footnotesize 45\% GMV} & \ipart \newline {\footnotesize thu hẹp} & \iyes & \iyes & \ino \newline {\footnotesize mới là prototype} & \ino \newline {\footnotesize chưa có giao dịch thật} \\
 \bottomrule
 \end{tabular}
 \end{table}
 \endgroup
 
-Khoảng trống Farmery hướng tới gồm ba phần: truy xuất gắn nhật ký canh tác theo nguyên lý GS1 (mục~\ref{subsec:gs1blockchain}); phục vụ song song hai luồng trên cùng nguồn cung, gồm bán sỉ theo MOQ do nhà cung cấp tự bán và bán lẻ do nền tảng thu mua rồi bán lại; và tích hợp các mô-đun AI hỗ trợ ra quyết định. Tổ hợp này chưa được nền tảng đối chứng hiện thực đủ cùng lúc, vì những lý do ở mục~\ref{sec:visaochualam}.
+Khoảng trống Farmery hướng tới gồm ba phần: truy xuất gắn nhật ký canh tác theo nguyên lý GS1 (mục~\ref{subsec:gs1blockchain}); phục vụ song song hai luồng trên cùng nguồn cung, gồm bán sỉ theo MOQ do nhà cung cấp tự bán và bán lẻ do nền tảng thu mua rồi bán lại; và tích hợp các mô-đun AI hỗ trợ ra quyết định. Chưa nền tảng đối chứng nào có đủ cả ba phần này, vì những lý do ở mục~\ref{sec:visaochualam}.

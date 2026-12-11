@@ -1,0 +1,48 @@
+\section*{Phụ lục N. Phần chưa hiện thực}
+\label{apdx:chuahienthuc}
+\addcontentsline{toc}{section}{Phụ lục N. Phần chưa hiện thực}
+
+Bảng~\ref{tab:chi-thiet-ke} liệt kê phần mang ba nhãn \emph{đã thiết kế, chưa hiện thực}, \emph{hướng phát triển} và \emph{đã bỏ} (định nghĩa ở mục~\ref{subsec:nhanphamvi}), kèm chỗ thiết kế và điều kiện để làm.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{4.60cm} L{6.20cm} L{4.10cm}}
+\caption{Phần chưa hiện thực theo ba nhãn: đã thiết kế, chưa hiện thực; hướng phát triển; đã bỏ}
+\label{tab:chi-thiet-ke} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Phần chưa làm} & \textbf{Hiện trạng, chỗ thiết kế} & \textbf{Điều kiện để làm} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Phần chưa làm} & \textbf{Hiện trạng, chỗ thiết kế} & \textbf{Điều kiện để làm} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{l}{\cellcolor{tblaltbg}\textbf{Đã thiết kế, chưa hiện thực: có thiết kế ở chỗ ghi kèm, cố ý chưa làm}} \\
+Kết nối thật VNPay (FR7.1) và GHN (FR8.1) & Hình~\ref{fig:seq-ket-noi-ngoai}. Bản giả lập cổng thanh toán đủ cho đơn lẻ, đơn sỉ, COD, hoàn tiền; giao ba chặng do nhân viên tự chuyển bước & Tài khoản thử nghiệm, địa chỉ công khai nhận thông báo từ cổng và GHN \\
+Object storage (MinIO), Redis, pgvector và full-text search trên cơ sở dữ liệu, horizontal scaling (NFR2.2) & Hình~\ref{fig:c4-container}, Bảng~\ref{tab:container-io}, mục~\ref{sec:csdl}. Hiện lưu siêu dữ liệu tệp và cấp đường dẫn tải lên dạng S3 nhưng chưa nối kho tệp thật; bus sự kiện và chỉ mục vector nằm trong tiến trình máy chủ & Danh mục lớn hơn, cần nhiều bản sao máy chủ \\
+Hồ sơ và tài khoản: đăng ký doanh nghiệp mua sỉ (FR1.3), eKYC và duyệt hồ sơ nhà cung cấp (FR1.4, FR10.1), loại người bán (FR2.4), ghi nhận đồng ý và quyền dữ liệu cá nhân (FR1.6, NFR8.2), tạo tài khoản nội bộ (FR10.6) & Quy trình 1 (mục~\ref{sec:quytrinhnghiepvu}), Bảng~\ref{tab:db-identity}, \ref{tab:db-supplier}. Tài khoản mẫu được nạp sẵn & Kho tệp riêng tư cho ảnh giấy tờ \\
+Nhập liệu thay của hỗ trợ vùng, nhật ký thao tác nhân sự (FR4.2, NFR6.2, FR10.7) & Bảng~\ref{tab:db-catalog} (người nhập), \ref{tab:db-operations} & Mở quyền ghi nhật ký canh tác cho vai trò hỗ trợ vùng \\
+Kiểm soát đăng bán và uy tín: danh sách loại trừ, kiểm tra sơ bộ, duyệt lại khi giá đổi quá 20\% (FR4.6), điểm uy tín và hậu kiểm nhanh (FR5.5) & Quy trình 2 và 5, Bảng~\ref{tab:db-engagement} & Có đủ đánh giá thật để điểm uy tín có ý nghĩa \\
+Giám sát và cảnh báo: luật ngưỡng, xử lý vi phạm phân cấp (FR10.2, quy trình 10); bảng giám sát cảnh báo (FR10.5); nhắc gia hạn chứng nhận (FR3.3, FR11.2) & Bảng~\ref{tab:giamsat-o}, \ref{tab:sukien}, \ref{tab:db-operations}, quy trình 1. Danh sách đơn theo trạng thái và dòng tồn đã hiện thực & Có tác vụ chạy nền theo lịch \\
+Kho và thu mua: đóng gói một bước, in tem, ghi hao hụt (FR13.4); chi trả theo sản lượng nghiệm thu; danh sách đơn đã bán và báo người mua khi thu hồi (FR13.6) & Hình~\ref{fig:act-thu-mua}, Bảng~\ref{tab:db-inventory}, \ref{tab:db-payment}, \ref{tab:sukien} & Đơn thu mua, nghiệm thu chạy trọn với dữ liệu thật \\
+Đổi trả mở rộng, hàng đợi khiếu nại có hạn tự nâng ưu tiên (FR8.3, FR10.3) & Quy trình 9, Bảng~\ref{tab:uc-c6}; luồng chính là hiện thực tối giản & Có lịch chạy nền kiểm hạn xử lý \\
+Hiển thị dự báo giá cho nhân viên thu mua (FR12.2) & Bảng~\ref{tab:tinhnangAI}, Hình~\ref{fig:ai-luong}. Mô hình chạy offline trên giá công khai & Sai số đạt ngưỡng trên giá nội bộ \\
+Thử khả dụng với nông dân, hợp tác xã (NFR6.1--6.3) & Phụ lục~A; đồ án không tổ chức buổi thử & Có nhóm người dùng thật tại vùng thí điểm \\
+\multicolumn{3}{l}{\cellcolor{tblaltbg}\textbf{Hướng phát triển: mới được nêu, chưa có thiết kế}} \\
+Đăng nhập Google, Facebook (FR1.1); OTP và thông báo SMS; Web Push; email theo trạng thái đơn, đổi trả, RFQ, hợp đồng (FR11.1); đối chiếu khuôn mặt (FR1.4) & Phụ thuộc dịch vụ bên ngoài hoặc tính phí; hiện dùng OTP qua email và thông báo trong web & Đăng ký OAuth, hợp đồng SMS, khóa ký thông báo đẩy \\
+Kết nối hóa đơn điện tử thật (FR7.2); ký số hợp đồng sỉ & Hiện có bản giả lập hóa đơn và xác nhận giao kết của hai bên bằng mã dùng một lần kèm mã băm & Doanh nghiệp vận hành có chứng thư số \\
+Trao đổi theo đơn (FR9.1); báo khi có hàng (FR5.7); phản hồi đánh giá (FR5.5); mã giảm giá (FR5.3); yêu thích (FR9.2); báo cáo sai danh mục (FR4.7); gắn cờ đánh giá nghi vấn (FR10.2) & Không nằm trên trục bán lẻ đầu--cuối, không có chỉ số đánh giá ở Chương~\ref{chap:danhgia} & Trục bán lẻ chạy trọn và đo xong \\
+Gợi ý cá nhân hóa (FR12.1); tìm nhà cung cấp theo ngữ nghĩa (FR12.3) & Cần dữ liệu tương tác mà nền tảng mới chưa có & Đủ dữ liệu xem, mua, đánh giá \\
+Đồng bộ TraceViet; báo cáo thống kê (FR10.4, FR2.2); nhà cung cấp xem tồn kho của mình (FR2.3) & Cần quyền kết nối với hệ thống của Bộ; dữ liệu mô phỏng chưa đủ ý nghĩa thống kê; dòng tồn mới có giao diện nội bộ & Được cấp quyền; có dữ liệu giao dịch thật \\
+Cảnh báo tồn thấp (FR11.2); hàng đợi nhật ký canh tác ngoại tuyến (NFR7.3); sao lưu định kỳ (NFR4.2) & Chưa có ngưỡng tồn tối thiểu trong dữ liệu; chưa có hàng đợi bền và khóa chống ghi trùng; chưa có kịch bản sao lưu, khôi phục & Khi vận hành với dữ liệu thật \\
+Xuất khẩu; phát hiện bất thường bằng học máy; ứng dụng di động gốc & Nêu ở Chương~\ref{chap:ketluan} & Theo điều kiện nêu ở Chương~\ref{chap:ketluan} \\
+\multicolumn{3}{l}{\cellcolor{tblaltbg}\textbf{Đã bỏ khỏi phạm vi đồ án}} \\
+Thương lượng nhiều vòng, nhiều phiên bản hợp đồng, giao nhiều đợt, ký quỹ, khấu trừ thuế thay (phần của FR6.2, FR6.3, FR7.4; FR6.5, FR7.3, NFR8.4) & Bán sỉ giữ tối giản để dồn sức cho trục bán lẻ; đơn sỉ thanh toán toàn bộ ngay sau khi ký nên không còn khoản cần ký quỹ. Tính hoa hồng và đối soát (FR7.4) vẫn đã hiện thực & Chỉ xét lại khi có khách sỉ thật và quy định thuế rõ ràng \\
+Xe gom chặng đầu; sơ chế nhiều bước, kiểm kê (FR13.4); kiểm PWA trên điện thoại thật (NFR7.3) & Nhà cung cấp tự đưa hàng về kho; kho rút gọn về nhập, đóng gói một bước, xuất; PWA kiểm bằng công cụ giả lập thiết bị của trình duyệt & Có đội xe, kho nhiều công đoạn \\
+Mua trả sau, hạn mức tín dụng, phân quyền trong tài khoản doanh nghiệp, hỗ trợ qua mạng xã hội & Không mang đặc thù nông sản hoặc kéo theo thẩm định tín dụng & -- \\
+\end{longtable}
+\endgroup

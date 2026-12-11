@@ -1631,3 +1631,10 @@ thu thành biểu tượng. Chuyển bước hàng loạt có thể thành công
 Web Push, đóng gói một bước là hiện thực; còn mô tả nhãn *(để sau prototype)* đã bỏ từ 06/11; trỏ ngưỡng đạt sang Phụ
 lục L trong khi đó là danh mục API). Mục "Hiện trạng" dừng ở 06/11. Đây là bước 3 của mục `2026-11-27-c` trong quy ước chung.
 **Đánh đổi:** người mới vào repo phải mở thêm `MVP.md` để thấy phạm vi; bù lại chỉ còn một nơi phải sửa khi đổi phạm vi.
+
+### Bỏ Phiếu nhiệm vụ và Kế hoạch thực hiện khỏi báo cáo — 2026-12-12
+**Quyết định:**
+- Xóa `frontmatter/phieunhiemvu.tex` (đã gỡ khỏi `main.tex` từ 2026-09-23, trước đó giữ phòng khi dùng lại); nhóm không dùng phiếu nhiệm vụ trong báo cáo.
+- Gỡ `\input{backmatter/kehoach}` và khối đếm bảng/hình `KH.` khỏi `main.tex`; câu cuối mục bố cục ở Chương 1 bỏ nhắc kế hoạch. File `backmatter/kehoach.tex` giữ nguyên trong repo làm tài liệu riêng.
+**Bối cảnh:** hai mục này không nằm trong yêu cầu nộp của báo cáo.
+**Đánh đổi:** báo cáo không còn lịch tuần và bảng rủi ro tiến độ; `MVP.md` vẫn trỏ tới `kehoach.tex` cho thứ tự cắt khi chậm tiến độ.

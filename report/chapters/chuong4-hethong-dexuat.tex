@@ -1,7 +1,7 @@
 \chapter{Hệ thống đề xuất}
 \label{chap:hethong}
 
-Chương này mô tả Farmery từ góc nhìn nghiệp vụ và yêu cầu: ngữ cảnh nghiệp vụ, quy trình và chính sách (mục~\ref{sec:ngucanh}); tổng quan hệ thống, vấn đề nghiên cứu và thách thức (mục~\ref{sec:motahethong}); bộ yêu cầu chức năng, phi chức năng và dữ liệu (mục~\ref{sec:yeucau}). Mô hình hóa và thiết kế chi tiết ở Chương~\ref{chap:phantich}.
+Chương này mô tả Farmery từ góc nhìn nghiệp vụ và yêu cầu: ngữ cảnh nghiệp vụ, quy trình và chính sách (mục~\ref{sec:ngucanh}); tổng quan hệ thống, người dùng, vấn đề nghiên cứu và thách thức (mục~\ref{sec:motahethong}); bộ yêu cầu chức năng, phi chức năng và dữ liệu (mục~\ref{sec:yeucau}). Mô hình hóa và thiết kế chi tiết ở Chương~\ref{chap:phantich}.
 
 \section{Ngữ cảnh nghiệp vụ}
 \label{sec:ngucanh}
@@ -71,20 +71,21 @@ Cơ cấu chi phí & Giá vốn hàng mua vào (lớn nhất), hao hụt và hà
 Gói hiển thị nổi bật gắn nhãn ``Tài trợ'' và dịch vụ kho mở cho nhà cung cấp để ở hướng phát triển (Chương~\ref{chap:ketluan}); Farmery không bán dịch vụ ``xác thực chứng nhận nhanh'' vì sẽ làm nhãn chứng nhận mất tính độc lập, trái với lập luận niềm tin của V4 (mục~\ref{sec:vande}).
 
 Luồng 1P chỉ đứng được khi giá bán bù được hao hụt và chi phí xử lý. Gọi $g$ là giá thu mua một ki-lô-gam, $h$ là tỷ lệ hao hụt từ nghiệm thu tới lúc bán ($0 \le h < 1$), $c_{\text{đg}}$ là chi phí đóng gói một ki-lô-gam, $c_{\text{vh}}$ là chi phí vận hành một đơn và $q$ là số ki-lô-gam trung bình mỗi đơn. Giá bán lẻ $p$ chỉ có lãi khi:
-\[
+\begin{equation}
+\label{eq:hoavon1p}
 p - g \;\ge\; \underbrace{\frac{h}{1-h}\,g}_{\text{hao hụt}} \;+\; \underbrace{c_{\text{đg}}}_{\text{đóng gói}} \;+\; \underbrace{\frac{c_{\text{vh}}}{q}}_{\text{vận hành mỗi đơn}}
-\]
-Cước giao không có trong vế phải vì đã thu đủ từ khách. Với tổn thất sau thu hoạch 20--40\% (V3), riêng số hạng hao hụt đã bằng 25--67\% giá thu mua; thiết kế luồng 1P vì vậy xoay quanh việc giữ $h$ thấp: chỉ thu mua lượng bán được trong thời hạn bảo quản, xuất theo FEFO, và rút ngắn thời gian hàng nằm trên đường bằng chuyến trung chuyển cố định.
+\end{equation}
+Cước giao không có trong vế phải vì được thu từ khách; khi miễn cước (vượt ngưỡng), phần cước đó cộng vào $c_{\text{vh}}$. Nếu hao hụt ở mức 20--40\% như tổn thất chung của rau quả (V3), riêng số hạng hao hụt đã bằng 25--67\% giá thu mua; thiết kế luồng 1P vì vậy xoay quanh việc giữ $h$ thấp: chỉ thu mua lượng bán được trong thời hạn bảo quản, xuất theo FEFO, và rút ngắn thời gian hàng nằm trên đường bằng chuyến trung chuyển cố định.
 
 \subsection{Quy trình nghiệp vụ và quy tắc nghiệp vụ}
 \label{sec:quytrinhnghiepvu}
 
-Mười quy trình dưới đây ghi tác nhân, điều kiện chuyển bước và ngoại lệ chính; hai quy trình thu mua và đặt hàng có sơ đồ hoạt động ở mục~\ref{subsec:mohinhquytrinh}. Phần chưa hiện thực đầy đủ mang một trong các nhãn phạm vi định nghĩa ở cuối mục này, tổng hợp ở Bảng~\ref{tab:chi-thiet-ke}.
+Mười quy trình dưới đây ghi tác nhân, điều kiện chuyển bước và ngoại lệ chính; hai quy trình thu mua và đặt hàng có sơ đồ hoạt động ở mục~\ref{subsec:mohinhquytrinh}. Phần chưa hiện thực đầy đủ mang một trong các nhãn phạm vi định nghĩa ở mục~\ref{subsec:nhanphamvi}, tổng hợp ở Bảng~\ref{tab:chi-thiet-ke}.
 
 \noindent\textbf{1. Đăng ký và xác thực nhà cung cấp, kiểm duyệt chứng nhận.}
 \begin{itemize}
-    \item \emph{Luồng chính:} nhà cung cấp đăng ký, nhập định danh (CCCD, hoặc mã số thuế với hợp tác xã), thông tin trang trại và loại người bán cho nghĩa vụ thuế (FR2.4); xác thực OTP qua email; làm eKYC bằng ảnh giấy tờ và chân dung (FR1.4); tải chứng nhận VietGAP, GlobalGAP, hữu cơ, OCOP, HACCP kèm mã số, cơ quan cấp, ngày hết hạn.
-    \item \emph{Kiểm duyệt ba tầng:} hệ thống kiểm định dạng mã vùng trồng; kiểm duyệt viên đối chiếu mã với cổng công bố của Bộ Nông nghiệp và Môi trường; giấy chứng nhận được duyệt hồ sơ thủ công. eKYC đạt thì tài khoản ``Đã xác thực'' và được đăng bán; không đạt thì nhận lý do và hướng dẫn bổ sung. Khai báo loại người bán, eKYC và duyệt hồ sơ nhà cung cấp \emph{(đã thiết kế, chưa hiện thực)}: dữ liệu ở Bảng~\ref{tab:db-identity} và~\ref{tab:db-supplier}.
+    \item \emph{Luồng chính:} nhà cung cấp đăng ký, nhập định danh (CCCD, hoặc mã số thuế với hợp tác xã), thông tin trang trại và loại người bán cho nghĩa vụ thuế (FR2.4, \emph{đã thiết kế, chưa hiện thực}); xác thực OTP qua email; làm eKYC bằng ảnh giấy tờ và chân dung (FR1.4, \emph{đã thiết kế, chưa hiện thực}); tải chứng nhận VietGAP, GlobalGAP, hữu cơ, OCOP, HACCP kèm mã số, cơ quan cấp, ngày hết hạn.
+    \item \emph{Kiểm duyệt ba tầng:} hệ thống kiểm định dạng mã vùng trồng; kiểm duyệt viên đối chiếu thủ công mã với cổng công bố của Bộ Nông nghiệp và Môi trường; giấy chứng nhận được duyệt hồ sơ thủ công. eKYC đạt thì tài khoản ``Đã xác thực'' và được đăng bán; không đạt thì nhận lý do và hướng dẫn bổ sung. Khai báo loại người bán, eKYC và duyệt hồ sơ nhà cung cấp \emph{(đã thiết kế, chưa hiện thực)}: dữ liệu ở Bảng~\ref{tab:db-identity} và~\ref{tab:db-supplier}.
     \item \emph{Nhắc gia hạn} \emph{(đã thiết kế, chưa hiện thực)}: mỗi ngày lúc 01:00, hệ thống quét ngày hết hạn của các chứng nhận đã duyệt; chứng nhận còn đúng 30 ngày hoặc 7 ngày thì nhà cung cấp nhận một thông báo nhắc trong web, mỗi mốc nhắc một lần. Chứng nhận hết hạn trong ngày thì phát sự kiện \texttt{CertExpired} (Bảng~\ref{tab:sukien}) để ẩn nhãn và báo nhà cung cấp.
     \item \emph{Quy tắc, ngoại lệ:} mỗi mã OTP chỉ được nhập sai 5 lần, sau đó phải xin mã mới; sai tổng cộng 10 lần trong 15 phút với cùng một email thì đăng nhập bằng email đó bị tạm khóa tới khi hết khoảng 15 phút; chứng nhận hết hạn thì nhãn trên sản phẩm bị ẩn (sản phẩm không bị gỡ); chứng nhận giả thì khóa vĩnh viễn, không đăng ký lại bằng cùng định danh.
 \end{itemize}
@@ -107,23 +108,23 @@ Chế tài tăng dần: ẩn sản phẩm và yêu cầu phân loại lại; tá
 \noindent\textbf{3. Thu mua vào kho.}
 \begin{itemize}
     \item \emph{Đặt mua:} nhà cung cấp công bố lô sắp thu hoạch kèm sản lượng và giá chào. Nhân viên thu mua đối chiếu chào giá cùng loại và tồn kho (hiển thị dự báo giá \emph{đã thiết kế, chưa hiện thực}), lập đơn thu mua; đơn chỉ có hiệu lực khi nhà cung cấp xác nhận, từ đó sản lượng trong đơn được giữ chỗ, không chào sỉ được nữa. Đơn thu mua là \emph{hiện thực tối giản}: nhân viên thu mua lập đơn qua API, chưa có màn hình quản trị; nhà cung cấp xác nhận hoặc từ chối trên trang của mình.
-    \item \emph{Nhập kho:} nhà cung cấp tự đưa hàng về kho sơ chế; nhân viên kho nghiệm thu, phần đạt thành một \emph{dòng tồn} của Farmery giữ nguyên mã lô, nhật ký, QR; nhà cung cấp được thanh toán theo sản lượng đã nghiệm thu, không chờ hàng bán được \emph{(đã thiết kế, chưa hiện thực; Hình~\ref{fig:act-thu-mua})}.
+    \item \emph{Nhập kho:} nhà cung cấp tự đưa hàng về kho sơ chế; nhân viên kho nghiệm thu, phần đạt thành một \emph{dòng tồn} (stock line) của Farmery giữ nguyên mã lô, nhật ký, QR; nhà cung cấp được thanh toán theo sản lượng đã nghiệm thu, không chờ hàng bán được \emph{(đã thiết kế, chưa hiện thực; Hình~\ref{fig:act-thu-mua})}.
     \item \emph{Đóng gói, đặt giá:} nhân viên kho đóng gói thành đơn vị bán lẻ trong một bước, dán tem gồm QR và nhãn bắt buộc (tên hàng, đơn vị chịu trách nhiệm, xuất xứ, định lượng, ngày đóng gói, hạn dùng, bảo quản), ghi hao hụt vào sổ nhập xuất \emph{(đã thiết kế, chưa hiện thực; Hình~\ref{fig:act-thu-mua}, Bảng~\ref{tab:db-inventory})}; nhân viên thu mua đặt giá theo điều kiện hòa vốn rồi mở bán.
     \item \emph{Ngoại lệ:} nhà cung cấp không xác nhận đúng hạn thì đơn tự hủy; chất lượng không đạt thì từ chối hoặc nhận giá điều chỉnh, lệch nghiêm trọng ghi vào lịch sử uy tín; lô tồn lâu hoặc cận hạn hiện trên bảng giám sát để giảm giá xả \emph{(đã thiết kế, chưa hiện thực; Bảng~\ref{tab:giamsat-o})}.
 \end{itemize}
 
 \noindent\textbf{4. Bán lẻ.}
 \begin{itemize}
-    \item \emph{Tìm và đặt:} khách lẻ tìm bằng câu tự nhiên hoặc từ khóa (không dấu, gõ sai vẫn tìm được), lọc theo danh mục, vùng, chứng nhận, giá; xem chi tiết kèm tóm tắt truy xuất; thêm vào giỏ trong giới hạn tồn trên dòng tồn của Farmery. Ở bước thanh toán, hệ thống hiển thị đủ tiền hàng, thuế, cước trước khi xác nhận; COD chỉ cho đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng. Đơn từ 2.000.000 đ trở lên phải qua bước xác thực nâng: khách nhập mã dùng một lần gửi qua email, hoặc mã TOTP nếu đã bật xác thực hai lớp (FR7.5), để người chiếm được phiên đăng nhập không đặt được đơn lớn thay chủ tài khoản.
-    \item \emph{Giữ chỗ và giao:} hệ thống giữ chỗ và trừ tồn trong một giao dịch có khóa để tránh bán vượt. Đơn trước \emph{giờ chốt} hằng ngày được đóng gói, dán tem và lên \emph{chuyến trung chuyển} về TP.HCM trong ngày, đơn sau giờ chốt vào chuyến kế tiếp; 3PL nội thành giao theo khung giờ khách chọn.
-    \item \emph{Theo dõi và hoàn tất:} dòng thời gian tám trạng thái (Đã đặt $\rightarrow$ Đã thanh toán $\rightarrow$ Đang đóng gói $\rightarrow$ Lên chuyến trung chuyển $\rightarrow$ 3PL đã nhận $\rightarrow$ Đang giao $\rightarrow$ Đã giao $\rightarrow$ Hoàn tất hoặc Khiếu nại). Hết thời hạn khiếu nại mà không có khiếu nại, đơn Hoàn tất, phát hành hóa đơn điện tử (giả lập) và mở quyền đánh giá.
+    \item \emph{Tìm và đặt:} khách lẻ tìm bằng câu tự nhiên hoặc từ khóa (không dấu, gõ sai vẫn tìm được), lọc theo danh mục, vùng, chứng nhận, giá; xem chi tiết kèm tóm tắt truy xuất; thêm vào giỏ trong giới hạn tồn trên dòng tồn của Farmery. Ở bước thanh toán, hệ thống hiển thị đủ tiền hàng, thuế, cước trước khi xác nhận; COD chỉ cho đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng. Đơn từ 2.000.000 đ trở lên phải qua bước xác thực nâng (step-up authentication): khách nhập mã dùng một lần gửi qua email, hoặc mã TOTP nếu đã bật xác thực hai lớp (two-factor authentication, FR7.5), để người chiếm được phiên đăng nhập không đặt được đơn lớn thay chủ tài khoản.
+    \item \emph{Giữ chỗ và giao:} hệ thống giữ chỗ và trừ tồn trong một giao dịch có khóa để tránh bán vượt. Đơn trước \emph{giờ chốt} (cut-off time) hằng ngày được đóng gói, dán tem và lên \emph{chuyến trung chuyển} về TP.HCM trong ngày, đơn sau giờ chốt vào chuyến kế tiếp; 3PL nội thành giao theo khung giờ khách chọn.
+    \item \emph{Theo dõi và hoàn tất:} dòng thời gian tám trạng thái (Đã đặt $\rightarrow$ Đã thanh toán $\rightarrow$ Đang đóng gói $\rightarrow$ Lên chuyến trung chuyển $\rightarrow$ 3PL đã nhận $\rightarrow$ Đang giao $\rightarrow$ Đã giao $\rightarrow$ Hoàn tất, hoặc rẽ sang Khiếu nại). Hết thời hạn khiếu nại mà không có khiếu nại, đơn Hoàn tất, phát hành hóa đơn điện tử (giả lập) và mở quyền đánh giá.
     \item \emph{Ngoại lệ:} thanh toán thất bại giữ đơn tối đa 15 phút rồi tự hủy và nhả tồn; hủy trước đóng gói thì nhả tồn, hoàn tiền; từ chối COD không có lý do chất lượng thì mất quyền COD; nhiều đơn vượt tồn thì ưu tiên đơn xác nhận trước, các đơn còn lại hủy kèm thông báo.
 \end{itemize}
 
 \noindent\textbf{5. Đánh giá sản phẩm và nhà cung cấp.}\label{subsec:danhgianghiepvu}
 \begin{itemize}
-    \item \emph{Luồng chính} \emph{(hiện thực tối giản)}: chỉ người mua có đơn hoàn tất được đánh giá (điểm 1--5 sao, bình luận); trang sản phẩm hiện điểm trung bình. Dùng luật ngưỡng gắn cờ đánh giá nghi vấn cho kiểm duyệt viên duyệt trước khi công khai là \emph{hướng phát triển}.
-    \item \emph{Điểm uy tín} \emph{(đã thiết kế, chưa hiện thực)}: chuẩn hóa về thang 0--100, là trung bình có trọng số của các đánh giá hợp lệ trong 6 tháng gần nhất, đánh giá gần đây và đơn giá trị lớn có trọng số cao hơn. Thang 0--100 phân biệt tốt hơn thang sao vốn dồn cụm ở 4--5 sao \parencite{springer_article}; trọng số thời gian để điểm phản ánh chất lượng gần đây.
+    \item \emph{Luồng chính} \emph{(hiện thực tối giản)}: chỉ người mua có đơn hoàn tất được đánh giá (điểm 1--5 sao, bình luận); trang sản phẩm hiện điểm trung bình. Gắn cờ đánh giá nghi vấn bằng luật ngưỡng, để kiểm duyệt viên duyệt trước khi công khai, là \emph{hướng phát triển}.
+    \item \emph{Điểm uy tín} \emph{(đã thiết kế, chưa hiện thực)}: chuẩn hóa về thang 0--100, là trung bình có trọng số của các đánh giá hợp lệ trong 6 tháng gần nhất, đánh giá gần đây và đơn giá trị lớn có trọng số cao hơn. Điểm đánh giá thô thường dồn cụm ở mức rất cao vì người mua không hài lòng ít để lại phản hồi \parencite{nosko_tadelis_2026}, nên thiết kế chọn thang 0--100 để giữ được khác biệt nhỏ giữa các nhà cung cấp; trọng số thời gian để điểm phản ánh chất lượng gần đây.
     \item \emph{Quy tắc:} nhà cung cấp từ 80/100 trở lên được hậu kiểm nhanh khi đăng sản phẩm mới và ưu tiên hiển thị (ngưỡng đặt cao vì hậu kiểm nhanh giảm kiểm soát trước đăng bán); thao tác thao túng đánh giá bị xử lý theo quy trình 10.
 \end{itemize}
 
@@ -144,7 +145,7 @@ Chế tài tăng dần: ẩn sản phẩm và yêu cầu phân loại lại; tá
 
 \noindent\textbf{8. Giao hàng đơn lẻ ba chặng.}
 \begin{itemize}
-    \item \emph{Chặng đầu} (nông hộ về kho sơ chế): nhà cung cấp tự đưa. \emph{Chặng giữa} (Lâm Đồng về TP.HCM, khoảng ba trăm ki-lô-mét): xe lạnh thuê theo chuyến cố định, mỗi \emph{chuyến trung chuyển} có danh sách đơn lập sau giờ chốt, nhân viên kho cập nhật lúc rời kho và lúc bàn giao. \emph{Chặng cuối:} 3PL nội thành giao. Bản hiện thực không kết nối đơn vị vận chuyển: nhân viên kho và nhân viên vận hành tự chuyển bước trên cả ba chặng \emph{(hiện thực tối giản)}; kết nối GHN (tạo vận đơn, nhận cập nhật trạng thái) \emph{đã thiết kế, chưa hiện thực} (Hình~\ref{fig:seq-ket-noi-ngoai}).
+    \item \emph{Chặng đầu} (nông hộ về kho sơ chế): nhà cung cấp tự đưa. \emph{Chặng giữa} (middle mile; Lâm Đồng về TP.HCM, khoảng ba trăm ki-lô-mét): xe lạnh thuê theo chuyến cố định, mỗi \emph{chuyến trung chuyển} có danh sách đơn lập sau giờ chốt, nhân viên kho cập nhật lúc rời kho và lúc bàn giao. \emph{Chặng cuối} (last mile): 3PL nội thành giao. Bản hiện thực không kết nối đơn vị vận chuyển: nhân viên kho và nhân viên vận hành tự chuyển bước trên cả ba chặng \emph{(hiện thực tối giản)}; kết nối GHN (tạo vận đơn, nhận cập nhật trạng thái) \emph{đã thiết kế, chưa hiện thực} (Hình~\ref{fig:seq-ket-noi-ngoai}).
     \item Phí giao gồm cước 3PL và phần bù chặng giữa chia theo đơn, miễn khi vượt ngưỡng. Đơn sỉ không qua ba chặng này.
 \end{itemize}
 
@@ -164,59 +165,19 @@ Chế tài tăng dần: ẩn sản phẩm và yêu cầu phân loại lại; tá
     \item Vi phạm nghiêm trọng (giả mạo chứng nhận, gian lận) thì ẩn ngay tin đăng và lô liên quan, khóa tài khoản, rà soát đơn đang xử lý để bảo vệ khách đã đặt; quyết định khóa hoặc hạn chế người bán thông báo kèm lý do ít nhất 5 ngày trước hiệu lực, trừ khi cơ quan nhà nước yêu cầu.
 \end{itemize}
 
-Báo cáo mô tả hệ thống theo phạm vi sẽ hoàn thiện trước buổi bảo vệ. Mỗi phần của hệ thống mang một trong sáu nhãn phạm vi, dùng thống nhất ở mọi chương:
+\subsection{Nhãn phạm vi hiện thực}
+\label{subsec:nhanphamvi}
+
+Mỗi phần của hệ thống mang một trong sáu nhãn phạm vi, dùng thống nhất ở mọi chương:
 \begin{itemize}
-    \item \emph{Đã hiện thực}: chạy được trong bản hiện thực, kể cả các phần hoàn thành sát mốc nộp (bước xác thực nâng FR7.5, TOTP tùy chọn FR1.7, từ điển tìm kiếm tự bổ sung FR12.4, sắp xếp kết quả tìm kiếm, xác nhận giao kết hợp đồng sỉ của hai bên, trang điều khoản dịch vụ). Phần không ghi nhãn thuộc nhóm này.
+    \item \emph{Đã hiện thực}: chạy được trong bản hiện thực, kể cả các phần hoàn thành sát mốc nộp (bước xác thực nâng FR7.5, từ điển tìm kiếm tự bổ sung FR12.4, sắp xếp kết quả tìm kiếm, xác nhận giao kết hợp đồng sỉ của hai bên, trang điều khoản dịch vụ, TOTP tùy chọn FR1.7). Phần không ghi nhãn thuộc nhóm này.
     \item \emph{Hiện thực tối giản}: chỉ chạy luồng chính, chưa có các nhánh mở rộng: đơn thu mua và nghiệm thu nhập tồn, giao ba chặng, đổi trả, đánh giá và mua lại, thu hồi lô, thông báo trong web, vỏ PWA, tạm khóa tài khoản.
     \item \emph{Hiện thực bản giả lập}: chạy sau cùng giao diện tích hợp với dịch vụ bên ngoài nhưng dùng bản giả lập (cổng thanh toán, hóa đơn điện tử).
     \item \emph{Đã thiết kế, chưa hiện thực}: báo cáo có thiết kế cụ thể (sơ đồ, bảng đặc tả, bảng dữ liệu hoặc quy tắc), ghi kèm chỗ thiết kế, nhưng nhóm chưa làm.
     \item \emph{Hướng phát triển}: mới được nêu như một hướng mở rộng, chưa có thiết kế.
     \item \emph{Đã bỏ}: nhóm quyết định không làm trong đồ án (đã bỏ khỏi phạm vi).
 \end{itemize}
-Năm mã của phiên bản trước (FR4.8, FR6.6, FR11.3, FR13.5, FR13.7) đã rút khỏi bộ yêu cầu sang hướng phát triển (Chương~\ref{chap:ketluan}); các mã còn lại giữ số để không lệch truy vết. Bảng~\ref{tab:chi-thiet-ke} tổng hợp phần mang ba nhãn cuối.
-
-\begingroup
-\tblsetup\tblzebra
-\begin{longtable}{L{4.60cm} L{6.20cm} L{4.10cm}}
-\caption{Phần chưa hiện thực theo ba nhãn: đã thiết kế, chưa hiện thực; hướng phát triển; đã bỏ}
-\label{tab:chi-thiet-ke} \\
-\toprule
-\rowcolor{tblheadbg}
-\textbf{Phần chưa làm} & \textbf{Hiện trạng, chỗ thiết kế} & \textbf{Điều kiện để làm} \\
-\midrule
-\endfirsthead
-\toprule
-\rowcolor{tblheadbg}
-\textbf{Phần chưa làm} & \textbf{Hiện trạng, chỗ thiết kế} & \textbf{Điều kiện để làm} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\multicolumn{3}{l}{\cellcolor{tblaltbg}\textbf{Đã thiết kế, chưa hiện thực: có thiết kế ở chỗ ghi kèm, cố ý chưa làm}} \\
-Kết nối thật VNPay (FR7.1) và GHN (FR8.1) & Hình~\ref{fig:seq-ket-noi-ngoai}. Bản giả lập cổng thanh toán đủ cho đơn lẻ, đơn sỉ, COD, hoàn tiền; giao ba chặng do nhân viên tự chuyển bước & Tài khoản thử nghiệm, địa chỉ công khai nhận thông báo từ cổng và GHN \\
-Kho tệp MinIO, Redis, pgvector và tìm kiếm toàn văn trên cơ sở dữ liệu, mở rộng theo chiều ngang (NFR2.2) & Hình~\ref{fig:c4-container}, Bảng~\ref{tab:container-io}, mục~\ref{sec:csdl}. Hiện lưu siêu dữ liệu tệp và cấp đường dẫn tải lên dạng S3 nhưng chưa nối kho tệp thật; bus sự kiện và chỉ mục vector nằm trong tiến trình máy chủ & Danh mục lớn hơn, cần nhiều bản sao máy chủ \\
-Hồ sơ và tài khoản: đăng ký doanh nghiệp mua sỉ (FR1.3), eKYC và duyệt hồ sơ nhà cung cấp (FR1.4, FR10.1), loại người bán (FR2.4), ghi nhận đồng ý và quyền dữ liệu cá nhân (FR1.6, NFR8.2), tạo tài khoản nội bộ (FR10.6) & Quy trình 1 (mục~\ref{sec:quytrinhnghiepvu}), Bảng~\ref{tab:db-identity}, \ref{tab:db-supplier}. Tài khoản mẫu được nạp sẵn & Kho tệp riêng tư cho ảnh giấy tờ \\
-Nhập liệu thay của hỗ trợ vùng, nhật ký thao tác nhân sự (FR4.2, NFR6.2, FR10.7) & Bảng~\ref{tab:db-catalog} (người nhập), \ref{tab:db-operations} & Mở quyền ghi nhật ký canh tác cho vai trò hỗ trợ vùng \\
-Kiểm soát đăng bán và uy tín: danh sách loại trừ, kiểm tra sơ bộ, duyệt lại khi giá đổi quá 20\% (FR4.6), điểm uy tín và hậu kiểm nhanh (FR5.5) & Quy trình 2 và 5, Bảng~\ref{tab:db-engagement} & Có đủ đánh giá thật để điểm uy tín có ý nghĩa \\
-Giám sát và cảnh báo: luật ngưỡng, xử lý vi phạm phân cấp (FR10.2, quy trình 10); bảng giám sát cảnh báo (FR10.5); nhắc gia hạn chứng nhận (FR3.3, FR11.2) & Bảng~\ref{tab:giamsat-o}, \ref{tab:sukien}, \ref{tab:db-operations}, quy trình 1. Danh sách đơn theo trạng thái và dòng tồn đã hiện thực & Có tác vụ chạy nền theo lịch \\
-Kho và thu mua: đóng gói một bước, in tem, ghi hao hụt (FR13.4); chi trả theo sản lượng nghiệm thu; danh sách đơn đã bán và báo người mua khi thu hồi (FR13.6) & Hình~\ref{fig:act-thu-mua}, Bảng~\ref{tab:db-inventory}, \ref{tab:db-payment}, \ref{tab:sukien} & Đơn thu mua, nghiệm thu chạy trọn với dữ liệu thật \\
-Đổi trả mở rộng, hàng đợi khiếu nại có hạn tự nâng ưu tiên (FR8.3, FR10.3) & Quy trình 9, Bảng~\ref{tab:uc-c6}; luồng chính là hiện thực tối giản & Có lịch chạy nền kiểm hạn xử lý \\
-Hiển thị dự báo giá cho nhân viên thu mua (FR12.2) & Bảng~\ref{tab:tinhnangAI}, Hình~\ref{fig:ai-luong}. Mô hình chạy offline trên giá công khai & Sai số đạt ngưỡng trên giá nội bộ \\
-Thử khả dụng với nông dân, hợp tác xã (NFR6.1--6.3) & Phụ lục~A; đồ án không tổ chức buổi thử & Có nhóm người dùng thật tại vùng thí điểm \\
-\multicolumn{3}{l}{\cellcolor{tblaltbg}\textbf{Hướng phát triển: mới được nêu, chưa có thiết kế}} \\
-Đăng nhập Google, Facebook (FR1.1); OTP và thông báo SMS; Web Push; email theo trạng thái đơn, đổi trả, RFQ, hợp đồng (FR11.1); đối chiếu khuôn mặt (FR1.4) & Phụ thuộc dịch vụ bên ngoài hoặc tính phí; hiện dùng OTP qua email và thông báo trong web & Đăng ký OAuth, hợp đồng SMS, khóa ký thông báo đẩy \\
-Kết nối hóa đơn điện tử thật (FR7.2); ký số hợp đồng sỉ & Hiện có bản giả lập hóa đơn và xác nhận giao kết của hai bên bằng mã dùng một lần kèm mã băm & Doanh nghiệp vận hành có chứng thư số \\
-Trao đổi theo đơn (FR9.1); báo khi có hàng (FR5.7); phản hồi đánh giá (FR5.5); mã giảm giá (FR5.3); yêu thích (FR9.2); báo cáo sai danh mục (FR4.7); gắn cờ đánh giá nghi vấn (FR10.2) & Không nằm trên trục bán lẻ đầu--cuối, không có chỉ số đánh giá ở Chương~\ref{chap:danhgia} & Trục bán lẻ chạy trọn và đo xong \\
-Gợi ý cá nhân hóa (FR12.1); tìm nhà cung cấp theo ngữ nghĩa (FR12.3) & Cần dữ liệu tương tác mà nền tảng mới chưa có & Đủ dữ liệu xem, mua, đánh giá \\
-Đồng bộ TraceViet; báo cáo thống kê (FR10.4, FR2.2); nhà cung cấp xem tồn kho của mình (FR2.3) & Cần quyền kết nối với hệ thống của Bộ; dữ liệu mô phỏng chưa đủ ý nghĩa thống kê; dòng tồn mới có giao diện nội bộ & Được cấp quyền; có dữ liệu giao dịch thật \\
-Cảnh báo tồn thấp (FR11.2); hàng đợi nhật ký canh tác ngoại tuyến (NFR7.3); sao lưu định kỳ (NFR4.2) & Chưa có ngưỡng tồn tối thiểu trong dữ liệu; chưa có hàng đợi bền và khóa chống ghi trùng; chưa có kịch bản sao lưu, khôi phục & Khi vận hành với dữ liệu thật \\
-Xuất khẩu; phát hiện bất thường bằng học máy; ứng dụng di động gốc & Nêu ở Chương~\ref{chap:ketluan} & Theo điều kiện nêu ở Chương~\ref{chap:ketluan} \\
-\multicolumn{3}{l}{\cellcolor{tblaltbg}\textbf{Đã bỏ khỏi phạm vi đồ án}} \\
-Thương lượng nhiều vòng, nhiều phiên bản hợp đồng, giao nhiều đợt, ký quỹ, khấu trừ thuế thay (phần của FR6.2, FR6.3, FR7.4; FR6.5, FR7.3, NFR8.4) & Bán sỉ giữ tối giản để dồn sức cho trục bán lẻ; đơn sỉ thanh toán toàn bộ ngay sau khi ký nên không còn khoản cần ký quỹ. Tính hoa hồng và đối soát (FR7.4) vẫn đã hiện thực & Chỉ xét lại khi có khách sỉ thật và quy định thuế rõ ràng \\
-Xe gom chặng đầu; sơ chế nhiều bước, kiểm kê (FR13.4); kiểm PWA trên điện thoại thật (NFR7.3) & Nhà cung cấp tự đưa hàng về kho; kho rút gọn về nhập, đóng gói một bước, xuất; PWA kiểm bằng công cụ giả lập thiết bị của trình duyệt & Có đội xe, kho nhiều công đoạn \\
-Mua trả sau, hạn mức tín dụng, phân quyền trong tài khoản doanh nghiệp, hỗ trợ qua mạng xã hội & Không mang đặc thù nông sản hoặc kéo theo thẩm định tín dụng & -- \\
-\end{longtable}
-\endgroup
+Các mã FR4.8, FR6.6, FR11.3, FR13.5, FR13.7 không còn trong bộ yêu cầu (đã chuyển sang hướng phát triển, Chương~\ref{chap:ketluan}); các mã còn lại giữ nguyên số để không lệch truy vết. Bảng~\ref{tab:chi-thiet-ke} (Phụ lục~\hyperref[apdx:chuahienthuc]{N}) tổng hợp phần mang ba nhãn cuối, kèm chỗ thiết kế và điều kiện để làm.
 
 \subsection{Chính sách, pháp lý và đạo đức}
 \label{subsec:chinhsach}
@@ -225,7 +186,7 @@ Mua trả sau, hạn mức tín dụng, phân quyền trong tài khoản doanh n
 \begin{itemize}
     \item \emph{Tuân thủ pháp luật:} Farmery chịu nghĩa vụ của cả nền tảng kinh doanh trực tiếp lẫn nền tảng trung gian, cùng nghĩa vụ về dữ liệu cá nhân, hóa đơn, thuế và nhãn (NFR8, Bảng~\ref{tab:phaply}); vì chỉ chữ ký số mới tương đương chữ ký tay, thao tác bằng mã xác nhận được gọi là \emph{xác nhận giao kết}.
     \item \emph{Không trực tiếp giữ tiền của người dùng:} thanh toán và hoàn tiền đi qua cổng thanh toán được cấp phép; Farmery chỉ ghi nhận trạng thái (NFR3.4).
-    \item \emph{Minh bạch xếp hạng và bảo vệ người tiêu dùng:} ưu tiên hiển thị theo uy tín là quyền lợi miễn phí, tiêu chí xếp hạng công khai, vị trí trả phí (nếu bật) gắn nhãn ``Tài trợ''; khách thấy đủ tiền hàng, thuế, cước và chính sách đổi trả hàng tươi trước khi đặt.
+    \item \emph{Minh bạch xếp hạng và bảo vệ người tiêu dùng:} ưu tiên hiển thị theo uy tín là quyền lợi miễn phí, tiêu chí xếp hạng công khai, vị trí trả phí (hướng phát triển, nếu bật) gắn nhãn ``Tài trợ''; khách thấy đủ tiền hàng, thuế, cước và chính sách đổi trả hàng tươi trước khi đặt.
     \item \emph{Chống gian lận, toàn vẹn dữ liệu:} chỉ người đã mua được đánh giá; nhật ký canh tác và chứng nhận đã công khai không sửa trực tiếp, đính chính tạo bản ghi mới (NFR9.1).
     \item \emph{Dữ liệu cá nhân và dữ liệu cho AI:} đồng ý với chính sách bảo mật trước khi mở tài khoản, lưu phiên bản và thời điểm, cho phép xem, sửa, xóa trừ dữ liệu pháp luật buộc lưu (NFR8.2, NFR8.5); dữ liệu nhà cung cấp chỉ dùng vận hành và huấn luyện AI, ẩn danh hoặc tổng hợp khi không cần gắn danh tính.
 \end{itemize}
@@ -240,7 +201,7 @@ Farmery là nền tảng thương mại điện tử chuyên biệt cho nông s�
 
 Hệ thống có năm khối chức năng: \emph{nền tảng chung} (tài khoản, phân quyền, thông báo, tệp: FR1, FR11); \emph{nguồn cung} (hồ sơ nhà cung cấp, chứng nhận, sản phẩm, truy xuất, tồn kho: FR2--FR4); \emph{giao dịch} (bán sỉ, bán lẻ, thu mua và kho, thanh toán: FR5--FR7, FR13); \emph{sau bán} (giao hàng, đổi trả, đánh giá: FR5.5, FR8, FR9); \emph{vận hành và hỗ trợ quyết định} (quản trị, AI: FR10, FR12).
 
-Người dùng truy cập qua hai ứng dụng web riêng cùng gọi một API. \emph{Ứng dụng mua hàng} (khách vãng lai, khách lẻ, khách sỉ, nhà cung cấp) là ứng dụng web cài đặt được (PWA): mở bằng đường dẫn, cài được lên màn hình chính, biểu mẫu nhật ký giữ bản nháp trên máy khi sóng yếu, còn hàng đợi ghi và đồng bộ ngoại tuyến là \emph{hướng phát triển} (NFR7.3); trang truy xuất và trang sản phẩm dựng sẵn phía máy chủ để mở nhanh khi quét QR và để máy tìm kiếm lập chỉ mục. \emph{Ứng dụng nội bộ} cho sáu vai trò nhân sự, bắt buộc xác thực hai lớp (NFR3.6). Tách hai ứng dụng giữ ứng dụng mua hàng nhẹ và không để màn hình quyền cao tải xuống máy người dùng ngoài. Hình~\ref{fig:c4-ngucanh} là sơ đồ ngữ cảnh (C4 mức 1~\cite{brown_c4model}); hai mức sau ở mục~\ref{sec:kientruc}. Mười hệ thống bên ngoài chia ba nhóm: ba có trong bản hiện thực, đứng sau giao diện tích hợp (cổng thanh toán và hóa đơn điện tử giả lập, email); kết nối GHN \emph{đã thiết kế, chưa hiện thực}; sáu còn lại là \emph{hướng phát triển} (Web Push, SMS, TraceViet, tổ chức chứng thực chữ ký số, đăng nhập Google, Facebook).
+Người dùng truy cập qua hai ứng dụng web riêng cùng gọi một API. \emph{Ứng dụng mua hàng} (khách vãng lai, khách lẻ, khách sỉ, nhà cung cấp) là ứng dụng web cài đặt được (PWA): mở bằng đường dẫn, cài được lên màn hình chính, biểu mẫu nhật ký giữ bản nháp trên máy khi sóng yếu, còn hàng đợi ghi và đồng bộ ngoại tuyến là \emph{hướng phát triển} (NFR7.3); trang truy xuất và trang sản phẩm dựng sẵn phía máy chủ (server-side rendering) để mở nhanh khi quét QR và để máy tìm kiếm lập chỉ mục. \emph{Ứng dụng nội bộ} cho sáu vai trò nhân sự, bắt buộc xác thực hai lớp (NFR3.6). Tách hai ứng dụng giữ ứng dụng mua hàng nhẹ và không để màn hình quyền cao tải xuống máy người dùng ngoài. Hình~\ref{fig:c4-ngucanh} là sơ đồ ngữ cảnh (C4 mức 1~\cite{brown_c4model}); hai mức sau ở mục~\ref{sec:kientruc}. Mười hệ thống bên ngoài chia ba nhóm: ba có trong bản hiện thực, đứng sau giao diện tích hợp (cổng thanh toán và hóa đơn điện tử giả lập, email); kết nối GHN \emph{đã thiết kế, chưa hiện thực}; sáu còn lại là \emph{hướng phát triển} (Web Push, SMS, TraceViet, tổ chức chứng thực chữ ký số, đăng nhập Google, Facebook).
 
 \begin{figure}[H]
 \centering
@@ -251,7 +212,10 @@ Người dùng truy cập qua hai ứng dụng web riêng cùng gọi một API.
 \label{fig:c4-ngucanh}
 \end{figure}
 
-\label{sec:doituongnguoidung}Hệ thống phục vụ ba nhóm bên ngoài và nhân sự nội bộ (Bảng~\ref{tab:nhomnguoidung}). Nhà cung cấp tham gia cả hai luồng; khách sỉ chỉ ở luồng sỉ; khách lẻ chỉ ở luồng lẻ; nhân sự nội bộ vận hành nền tảng và trực tiếp đảm nhiệm luồng bán lẻ. Tài khoản nhân sự do quản trị viên cấp; nhà cung cấp và khách sỉ qua kiểm duyệt hồ sơ (FR1.3, FR1.4; đã thiết kế, chưa hiện thực); khách lẻ chỉ cần xác thực OTP.
+\subsection{Người dùng của hệ thống}
+\label{sec:doituongnguoidung}
+
+Hệ thống phục vụ ba nhóm bên ngoài và nhân sự nội bộ (Bảng~\ref{tab:nhomnguoidung}). Nhà cung cấp tham gia cả hai luồng; khách sỉ chỉ ở luồng sỉ; khách lẻ chỉ ở luồng lẻ; nhân sự nội bộ vận hành nền tảng và trực tiếp đảm nhiệm luồng bán lẻ. Tài khoản nhân sự do quản trị viên cấp; nhà cung cấp và khách sỉ qua kiểm duyệt hồ sơ (FR1.3, FR1.4; đã thiết kế, chưa hiện thực); khách lẻ chỉ cần xác thực OTP.
 
 \begingroup
 \tblsetup\tblzebra
@@ -274,7 +238,7 @@ Nhân sự nội bộ (sáu vai trò, Bảng~\ref{tab:vaitro-noibo}) & Cả hai 
 \end{table}
 \endgroup
 
-Nhân sự nội bộ chia sáu vai trò theo nguyên tắc đặc quyền tối thiểu (NFR3.1); một người có thể mang nhiều vai trò khi đội còn nhỏ. Trong báo cáo, ``quản trị viên'' luôn là quản trị viên hệ thống. Ranh giới dễ lẫn nhất: vi phạm về \emph{nội dung} đăng bán thuộc kiểm duyệt viên, khiếu nại và tranh chấp từ một \emph{đơn hàng} thuộc nhân viên vận hành. Nhân viên hỗ trợ vùng được nhập liệu thay nhà cung cấp được phân công; mỗi lần nhập ghi người thực hiện, thời điểm, lý do và đánh dấu là nhập thay, nhà cung cấp xem lại được và vẫn chịu trách nhiệm tính trung thực của dữ liệu (Phụ lục~B). Nhập liệu thay \emph{đã thiết kế, chưa hiện thực} (Bảng~\ref{tab:chi-thiet-ke}).
+Nhân sự nội bộ chia sáu vai trò theo nguyên tắc đặc quyền tối thiểu (least privilege, NFR3.1); một người có thể mang nhiều vai trò khi đội còn nhỏ. Trong báo cáo, ``quản trị viên'' luôn là quản trị viên hệ thống. Ranh giới dễ lẫn nhất: vi phạm về \emph{nội dung} đăng bán thuộc kiểm duyệt viên, khiếu nại và tranh chấp từ một \emph{đơn hàng} thuộc nhân viên vận hành. Nhân viên hỗ trợ vùng được nhập liệu thay nhà cung cấp được phân công; mỗi lần nhập ghi người thực hiện, thời điểm, lý do và đánh dấu là nhập thay, nhà cung cấp xem lại được và vẫn chịu trách nhiệm tính trung thực của dữ liệu (Phụ lục~B). Nhập liệu thay \emph{đã thiết kế, chưa hiện thực} (Bảng~\ref{tab:chi-thiet-ke}).
 
 \begingroup
 \tblsetup\tblzebra
@@ -305,7 +269,7 @@ Quản trị viên hệ thống & Quản lý tài khoản nội bộ, vai trò; 
 \subsubsection{Chân dung khách hàng đại diện (Customer Personas)}
 \label{subsec:customer-personas}
 
-Bảng~\ref{tab:personas} trình bày bốn persona theo cách tiếp cận persona hướng mục tiêu của Cooper và cộng sự~\cite{cooper2014aboutface}; kỳ vọng ghi bằng lời người dùng, yêu cầu chỉ rút ra ở mục~\ref{sec:yeucau}. Hành trình của khách đi qua năm giai đoạn: khám phá, cân nhắc, đặt hàng, nhận hàng, đánh giá và quay lại; ở luồng lẻ khách chỉ giao dịch với Farmery, ở luồng sỉ khách giao dịch trực tiếp với từng nhà cung cấp.
+Bảng~\ref{tab:personas} trình bày bốn persona là nhân vật giả định (tên và doanh nghiệp đều hư cấu), dựng theo cách tiếp cận persona hướng mục tiêu của Cooper và cộng sự~\cite{cooper2014aboutface}; kỳ vọng ghi bằng lời người dùng, yêu cầu chỉ rút ra ở mục~\ref{sec:yeucau}. Hành trình của khách đi qua năm giai đoạn: khám phá, cân nhắc, đặt hàng, nhận hàng, đánh giá và quay lại; ở luồng lẻ khách chỉ giao dịch với Farmery, ở luồng sỉ khách giao dịch trực tiếp với từng nhà cung cấp.
 
 \begingroup
 \tblsetup\tblzebra
@@ -325,7 +289,7 @@ Bảng~\ref{tab:personas} trình bày bốn persona theo cách tiếp cận pers
 \bottomrule
 \endfoot
 \textbf{Bác Ba Hưng}, 52 tuổi, giám đốc HTX rau sạch Đơn Dương; Android tầm trung, 4G yếu, quen Zalo & Đầu ra ổn định, bớt phụ thuộc thương lái; hai lựa chọn tự bán sỉ hoặc bán cả lô khi cần tiền ngay & Sợ đăng bán và ghi nhật ký rườm rà; e ngại giao hàng chưa chắc nhận tiền; không có dự báo giá & Làm trọn mọi việc trên điện thoại, giao diện tối giản; QR không thêm thủ tục; có người hỗ trợ tại vùng; chắc chắn nhận tiền sau giao \\
-\textbf{Chị Mai Phương}, 35 tuổi, trưởng phòng thu mua GreenMart (TP.HCM); thành thạo ERP & Nguồn cung 5--10 tấn rau củ quả đạt chuẩn mỗi tháng, giá theo sản lượng, nhận hàng nhiều đợt & Tốn thời gian thẩm định chứng nhận từng nông hộ; đứt cung do mùa vụ; chất lượng không đồng đều giữa các đợt & Hỏi giá linh hoạt, hợp đồng rõ ràng, giá giảm theo sản lượng, theo dõi từng đợt giao, báo sớm khi khan hàng \\
+\textbf{Chị Mai Phương}, 35 tuổi, trưởng phòng thu mua một chuỗi nhà hàng ở TP.HCM; thành thạo ERP & Nguồn cung 5--10 tấn rau củ quả đạt chuẩn mỗi tháng, giá theo sản lượng, nhận hàng nhiều đợt & Tốn thời gian thẩm định chứng nhận từng nông hộ; đứt cung do mùa vụ; chất lượng không đồng đều giữa các đợt & Hỏi giá linh hoạt, hợp đồng rõ ràng, giá giảm theo sản lượng, theo dõi từng đợt giao, báo sớm khi khan hàng \\
 \textbf{Anh Minh Trí}, 29 tuổi, kỹ sư phần mềm ở Bình Thạnh, có con nhỏ; thanh toán không tiền mặt & Thực phẩm tươi, sạch, giá từ nông trại, giao nhanh trong ngày hoặc sáng hôm sau & Mất niềm tin vì rau trôi nổi gắn mác giả; lo hàng dập nát khi vận chuyển nhưng khó đổi trả & Tự kiểm tra nguồn gốc đúng lô mua; gợi ý theo mùa; đổi trả rõ ràng với một đầu mối chịu trách nhiệm \\
 \textbf{Chị Thu Hà}, 27 tuổi, nhân viên thu mua Lâm Đồng; laptop ở kho, điện thoại ở ruộng & Mua đúng lượng bán được trong thời hạn bảo quản; biên lợi nhuận dương sau hao hụt & Quyết định số lượng khi chưa chắc nhu cầu; giá đổi theo ngày bào mòn biên; khó phát hiện lô tồn lâu & So sánh chào giá cùng loại; có căn cứ xu hướng giá theo mùa; tồn kho theo lô kèm hạn; báo sớm lô cận hạn \\
 \end{longtable}
@@ -336,10 +300,10 @@ Bảng~\ref{tab:personas} trình bày bốn persona theo cách tiếp cận pers
 
 Bên cạnh bốn vấn đề thực tiễn ở mục~\ref{sec:vande}, Farmery đặt ra các vấn đề nghiên cứu:
 \begin{enumerate}
-    \item[\textbf{NC1.}] \textbf{Cơ chế uy tín chống thao túng:} tổng hợp đánh giá thành điểm phản ánh chất lượng gần đây, hạn chế dồn cụm điểm cao và đánh giá giả (mục~\ref{subsec:reputation}).
+    \item[\textbf{NC1.}] \textbf{Cơ chế uy tín chống thao túng:} tổng hợp đánh giá thành điểm phản ánh chất lượng gần đây, hạn chế dồn cụm điểm cao và đánh giá giả (mục~\ref{subsec:reputation}); \emph{đã thiết kế, chưa hiện thực}.
     \item[\textbf{NC2.}] \textbf{Truy xuất bất biến không dùng blockchain:} bất biến sau công khai trên cơ sở dữ liệu tập trung theo GS1, đồng bộ được với hệ thống của Nhà nước mà việc bán hàng không phụ thuộc vào đó (mục~\ref{subsec:gs1blockchain}).
     \item[\textbf{NC3.}] \textbf{Dự báo giá với dữ liệu hạn chế:} mô hình chuỗi thời gian có tính mùa vụ trên dữ liệu giá công khai.
-    \item[\textbf{NC4.}] \textbf{Gợi ý khi thiếu dữ liệu tương tác (cold start):} kết hợp đặc trưng nông sản (mùa vụ, vùng trồng, chứng nhận) với hành vi người dùng.
+    \item[\textbf{NC4.}] \textbf{Gợi ý khi thiếu dữ liệu tương tác (cold start):} kết hợp đặc trưng nông sản (mùa vụ, vùng trồng, chứng nhận) với hành vi người dùng; bản hiện thực mới gợi ý sản phẩm tương tự theo vector mô tả, phần theo hành vi là \emph{hướng phát triển}.
     \item[\textbf{NC5.}] \textbf{Cân bằng hai luồng trên cùng nguồn cung:} phân bổ sản lượng giữa sỉ và lẻ, chống cam kết vượt sản lượng khi hợp đồng sỉ và đơn thu mua cùng giành một phần hàng.
 \end{enumerate}
 Ngưỡng chất lượng cho NC3--NC4 ở Bảng~\ref{tab:nguongAI}.
@@ -351,7 +315,7 @@ Ba thách thức mang tính hệ thống, chi phối toàn bộ thiết kế:
 \begin{itemize}
     \item \textbf{Chống bán vượt khi hai luồng dùng chung nguồn cung:} trên dòng tồn của nhà cung cấp, hợp đồng sỉ và đơn thu mua cùng giành một lượng hàng; trên dòng tồn của Farmery, nhiều đơn lẻ tranh phần còn lại. Cả hai buộc giữ chỗ và trừ tồn trong một giao dịch có khóa (NFR1.2, NFR4.1); đây là ràng buộc kỹ thuật khó nhất.
     \item \textbf{Chạy được khi chưa có dữ liệu:} các mô-đun AI phải hoạt động từ ngày đầu, chưa có lịch sử tương tác hay giá nội bộ, rồi cải thiện dần; từ điển tìm kiếm vì vậy phải tự bổ sung từ chính truy vấn của người dùng, có ràng buộc để không tự học sai.
-    \item \textbf{Phụ thuộc bên không kiểm soát:} chất lượng lạnh nằm ở đối tác vận chuyển; tính xác thực chứng nhận, mã vùng trồng nằm ở cơ quan cấp chưa có giao diện tra cứu công khai; kết nối hệ thống của Bộ cần được cấp quyền; dòng tiền phải qua cổng thanh toán được cấp phép (mục~\ref{subsec:chinhsach}).
+    \item \textbf{Phụ thuộc bên không kiểm soát:} chất lượng lạnh nằm ở đối tác vận chuyển; tính xác thực chứng nhận, mã vùng trồng nằm ở cơ quan cấp chưa có giao diện lập trình (API) để tra cứu tự động; kết nối hệ thống của Bộ cần được cấp quyền; dòng tiền phải qua cổng thanh toán được cấp phép (mục~\ref{subsec:chinhsach}).
 \end{itemize}
 
 \section{Yêu cầu}
@@ -362,7 +326,7 @@ Yêu cầu xuất phát từ nhu cầu của các nhóm người dùng (mục~\r
 \subsection{Yêu cầu chức năng}
 \label{sec:yeucauchucnang}
 
-Các mã FRx.x đối chiếu 1--1 với use case (mục~\ref{sec:sddchitiet}) và phần hiện thực ở Chương~\ref{chap:hienthuc}. Mười ba nhóm được đánh giá theo MoSCoW, tính khả thi và phương pháp kiểm thử (Phụ lục~E): 11 nhóm ở mức Must vì thiếu nhóm nào thì trục bán lẻ đầu--cuối không chạy trọn; hai nhóm Should là tương tác người dùng (hướng phát triển) và hỗ trợ AI, vì khi dịch vụ AI ngưng hệ thống vẫn bán được nhờ tìm kiếm từ khóa. Dự báo giá là hạng mục duy nhất ở mức Challenging do thiếu dữ liệu giai đoạn đầu (mục~\ref{subsec:vandenghiencuu}). Bảng~\ref{tab:fr} liệt kê toàn bộ yêu cầu chức năng.
+Các mã FRx.x đối chiếu 1--1 với use case (mục~\ref{sec:sddchitiet}) và phần hiện thực ở Chương~\ref{chap:hienthuc}. 13 nhóm được đánh giá theo MoSCoW (Must, Should, Could: bắt buộc, nên có, có thể có), tính khả thi và phương pháp kiểm thử (Phụ lục~E): 11 nhóm ở mức Must vì thiếu nhóm nào thì trục bán lẻ đầu--cuối không chạy trọn; hai nhóm Should là tương tác người dùng (hướng phát triển) và hỗ trợ AI, vì khi dịch vụ AI ngưng hệ thống vẫn bán được nhờ tìm kiếm từ khóa. Dự báo giá là hạng mục duy nhất ở mức Challenging do thiếu dữ liệu giai đoạn đầu (mục~\ref{subsec:vandenghiencuu}). Bảng~\ref{tab:fr} liệt kê toàn bộ yêu cầu chức năng.
 
 \begingroup
 \tblsetup\tblzebra
@@ -505,7 +469,7 @@ NFR8.1 & Tuân thủ Luật Thương mại điện tử 2025 với cả hai vai 
 NFR8.2 & Tuân thủ Luật Bảo vệ dữ liệu cá nhân 2025: thu thập có đồng ý, đúng mục đích, tối thiểu; chủ thể xem, sửa, xóa được (FR1.6). \\
 NFR8.3 & Hóa đơn điện tử đúng nội dung và thời điểm; bản hiện thực dùng hóa đơn giả lập. \\
 NFR8.4 & Khấu trừ, nộp thuế thay nhà cung cấp là hộ, cá nhân kinh doanh trên sàn sỉ \emph{(đã bỏ khỏi phạm vi)}. \\
-NFR8.5 & Lưu dữ liệu hợp đồng ít nhất 3 năm, nhãn, chứng từ, hóa đơn ít nhất 5 năm; trong thời hạn này yêu cầu xóa dữ liệu cá nhân chỉ thực hiện bằng ẩn danh phần không bắt buộc lưu. \\
+NFR8.5 & Lưu dữ liệu hợp đồng ít nhất 3 năm; nhãn, chứng từ, hóa đơn theo thời hạn của pháp luật kế toán (tối thiểu 5 năm, tài liệu dùng ghi sổ 10 năm); trong thời hạn này yêu cầu xóa dữ liệu cá nhân chỉ thực hiện bằng ẩn danh phần không bắt buộc lưu. \\
 NFR9.1 & Nhật ký canh tác và chứng nhận đã duyệt, công khai thì bất biến: chỉnh sửa phải kiểm soát chặt, đính chính tạo bản ghi mới (mục~\ref{subsec:gs1blockchain}). \\
 \end{longtable}
 \endgroup
@@ -545,4 +509,4 @@ Quản trị viên & Tài khoản nội bộ, vai trò, khóa TOTP; cấu hình 
 \end{longtable}
 \endgroup
 
-Các mô-đun AI dùng thêm vector mô tả sản phẩm, từ điển khái niệm, nhật ký truy vấn ẩn danh và chuỗi giá theo tháng; gợi ý tương tự dựa trên vector mô tả nên chạy được khi chưa có lịch sử tương tác, còn chuỗi giá cần nội suy giá trị khuyết và làm mịn đột biến. Dữ liệu phải giữ ba ràng buộc: \emph{nhất quán giao dịch} (giữ chỗ, trừ, nhả tồn và thay đổi tiền trong một giao dịch, tồn khả dụng không âm), \emph{bất biến} (nhật ký canh tác và chứng nhận đã duyệt chỉ thêm bản ghi mới kèm người sửa và lý do) và \emph{truy được giá vốn} (mỗi đơn lẻ truy về đúng lô thu mua). Dữ liệu nhạy cảm mã hóa AES-256, mật khẩu băm Bcrypt (cost $\ge 10$), không lưu thẻ (NFR3.4), sao lưu hằng ngày (RPO $\le 24$h, RTO $\le 4$h; hướng phát triển); dữ liệu giao dịch sau 1 năm chuyển lưu trữ lạnh nhưng vẫn truy cập được trong thời hạn lưu bắt buộc (NFR8.5). Đặc tả thực thể ở mục~\ref{sec:csdl}.
+Các mô-đun AI dùng thêm vector mô tả sản phẩm, từ điển khái niệm, nhật ký truy vấn ẩn danh và chuỗi giá theo tháng; gợi ý tương tự dựa trên vector mô tả nên chạy được khi chưa có lịch sử tương tác, còn chuỗi giá cần nội suy giá trị khuyết và làm mịn đột biến. Dữ liệu phải giữ ba ràng buộc: \emph{nhất quán giao dịch} (giữ chỗ, trừ, nhả tồn và thay đổi tiền trong một giao dịch, tồn khả dụng không âm), \emph{bất biến} (nhật ký canh tác và chứng nhận đã duyệt chỉ thêm bản ghi mới kèm người sửa và lý do) và \emph{truy được giá vốn} (mỗi đơn lẻ truy về đúng lô thu mua). Dữ liệu nhạy cảm mã hóa AES-256, mật khẩu băm Bcrypt (cost $\ge 10$), không lưu thẻ (NFR3.4), sao lưu hằng ngày (RPO $\le 24$h, RTO $\le 4$h; hướng phát triển); dữ liệu giao dịch sau 1 năm chuyển lưu trữ lạnh nhưng vẫn truy cập được trong thời hạn lưu bắt buộc (NFR8.5) \emph{(hướng phát triển)}. Đặc tả thực thể ở mục~\ref{sec:csdl}.

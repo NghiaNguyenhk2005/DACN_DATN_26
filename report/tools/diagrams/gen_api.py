@@ -300,8 +300,6 @@ def row_tex(r, ops):
     who = r['planned'] or ops[(r['m'], r['p'])]
     head = r'\textbf{\texttt{%s}} \newline \texttt{%s}' % (r['m'], path_tex(r['p']))
     head += r' \newline \textit{%s}' % esc(who)
-    if r['planned'] and r['p'] != '/embed':
-        head = r'\cellcolor{tblaltbg}' + head + r' \newline \textit{(sẽ bổ sung)}'
     return '%s & %s & %s & %s \\\\\n\\midrule' % (head, esc(r['purpose']), esc(r['in']), esc(r['out']))
 
 
@@ -334,7 +332,6 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \begin{itemize}
     \item Dòng in nghiêng dưới mỗi đường dẫn cho biết ai được gọi. Trừ nhóm công khai, mọi lời gọi đều phải kèm token đăng nhập.
     \item Các thao tác tạo mới (đặt đơn, đăng sản phẩm, khai báo lô\ldots) nhận thêm khóa chống trùng, nên bấm hai lần hay mạng chập chờn cũng chỉ tạo một bản ghi.
-    \item Ô tô nền và ghi ``sẽ bổ sung'' là API của phần sẽ hoàn thiện trước buổi bảo vệ; tên đường dẫn của chúng là dự kiến.
 \end{itemize}
 """
 

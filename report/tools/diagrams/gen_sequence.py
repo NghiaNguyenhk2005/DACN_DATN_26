@@ -202,10 +202,10 @@ def legend(lanes, frags, dsteps=False):
     if 'ext' in kinds:
         out += '<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống ngoài, dịch vụ AI</span>' % EXT
     if 'des' in kinds:
-        out += '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Thành phần chưa hiện thực hoặc sẽ hoàn thiện</span>' % DES
+        out += '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Thành phần đã thiết kế, chưa hiện thực</span>' % DES
     return out + ('<span>%sGọi</span>' % icon(ARR)) + ('<span>%sTrả về</span>' % icon(GREY, True, True)) + \
         ('<span>%sSự kiện qua bus sự kiện</span>' % icon(EVT, True)) + \
-        ('<span>%sBước, khung nền xám nét đứt: thiết kế, sẽ hoàn thiện</span>' % icon(DES[1], True) if dsteps else '') + \
+        ('<span>%sBước, khung nền xám nét đứt: đã thiết kế, chưa hiện thực</span>' % icon(DES[1], True) if dsteps else '') + \
         ('<span>Khung %s</span>' % ' · '.join(FRAG[k] for k in ('alt', 'opt', 'loop', 'par') if k in frags) if frags else '')
 
 
@@ -259,29 +259,29 @@ Seq([('kh', 'Khách lẻ, khách sỉ', 'ứng dụng mua hàng', 'person'), ('g
     ('call', 'kh', 'gd', 'Thanh toán đơn'),
     ('frag', 'opt', [
         ('đơn lẻ từ 2.000.000 đ, hoặc mọi đơn sỉ', [
-            ('dcall', 'gd', 'id', 'Yêu cầu bước nâng cho phiên và đơn này'),
+            ('call', 'gd', 'id', 'Yêu cầu bước nâng cho phiên và đơn này'),
             ('frag', 'alt', [
                 ('tài khoản đã bật TOTP', [
-                    ('dret', 'id', 'kh', 'Yêu cầu mã từ ứng dụng xác thực'),
+                    ('ret', 'id', 'kh', 'Yêu cầu mã từ ứng dụng xác thực'),
                 ]),
                 ('chưa bật TOTP', [
-                    ('dcall', 'id', 'em', 'Gửi mã dùng một lần'),
-                    ('dret', 'id', 'kh', 'Yêu cầu nhập mã vừa gửi qua email'),
+                    ('call', 'id', 'em', 'Gửi mã dùng một lần'),
+                    ('ret', 'id', 'kh', 'Yêu cầu nhập mã vừa gửi qua email'),
                 ]),
             ]),
-            ('dcall', 'kh', 'id', 'Nhập mã'),
-            ('dself', 'id', 'Kiểm mã, đếm số lần sai; cấp kết quả xác thực ngắn hạn gắn phiên và đơn'),
-            ('dret', 'id', 'kh', 'Kết quả xác thực'),
-            ('dcall', 'kh', 'gd', 'Thanh toán đơn, kèm kết quả xác thực'),
-            ('dcall', 'gd', 'id', 'Kiểm kết quả bước nâng: đúng phiên, đúng đơn, còn hạn, chưa dùng'),
-            ('dret', 'id', 'gd', 'Hợp lệ; đánh dấu đã dùng'),
+            ('call', 'kh', 'id', 'Nhập mã'),
+            ('self', 'id', 'Kiểm mã, đếm số lần sai; cấp kết quả xác thực ngắn hạn gắn phiên và đơn'),
+            ('ret', 'id', 'kh', 'Kết quả xác thực'),
+            ('call', 'kh', 'gd', 'Thanh toán đơn, kèm kết quả xác thực'),
+            ('call', 'gd', 'id', 'Kiểm kết quả bước nâng: đúng phiên, đúng đơn, còn hạn, chưa dùng'),
+            ('ret', 'id', 'gd', 'Hợp lệ; đánh dấu đã dùng'),
         ]),
-    ], 'des'),
+    ]),
     ('call', 'gd', 'pm', 'Thu tiền (đơn, số tiền)'),
     ('ret', 'pm', 'gd', 'Kết quả thanh toán'),
     ('ret', 'gd', 'kh', 'Trạng thái đơn'),
 ], 'seq-buoc-nang.html',
-    'Bước xác thực nâng: thiết kế, sẽ hoàn thiện. Kết quả xác thực sai phiên, sai đơn, hết hạn hoặc đã dùng thì từ chối thanh toán và yêu cầu xác thực lại. Phần thu tiền giống sơ đồ đặt hàng.')
+    'Bước xác thực nâng. Kết quả xác thực sai phiên, sai đơn, hết hạn hoặc đã dùng thì từ chối thanh toán và yêu cầu xác thực lại. Phần thu tiền giống sơ đồ đặt hàng.')
 
 # ======================= 3. BÁN SỈ: RFQ, HỢP ĐỒNG, THANH TOÁN, GIAO MỘT ĐỢT =======================
 Seq([('ks', 'Khách sỉ', 'ứng dụng mua hàng', 'person'), ('ws', 'Bán sỉ', 'wholesale', 'mod:gd'),

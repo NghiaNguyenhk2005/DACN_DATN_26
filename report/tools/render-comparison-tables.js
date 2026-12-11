@@ -9,6 +9,7 @@ const outDir = path.join(__dirname, '..', 'image', 'comparison');
 
 const pages = [
   'thuc-trang-chuoi-cung-ung.html',
+  'mo-hinh-3p-1p.html',
   // Sơ đồ Use Case tổng quan — chương Phân tích & thiết kế
   'usecase-overview.html',
   // Use case theo nhóm người dùng (Phụ lục M); HTML sinh từ tools/diagrams/gen_usecase.py
