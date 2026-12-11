@@ -18,6 +18,7 @@ import {
 import { appendFarmingLogAction } from "@/lib/data/seller-actions";
 import { todayVn } from "@/lib/decision";
 import { formatDateVi } from "@/lib/format";
+import { submitKeepingValues } from "@/lib/keep-form-values";
 import { ACTIVITY_LABELS } from "@/lib/labels";
 
 interface FarmingLogFormProps {
@@ -334,7 +335,7 @@ export function FarmingLogForm({ batchId, productName, existingLogs, initialEdit
           </button>
         </div>
       ) : (
-        <form ref={formRef} action={formAction} className="space-y-4">
+        <form ref={formRef} action={formAction} onSubmit={submitKeepingValues(formAction)} className="space-y-4">
           <div className="flex items-center justify-between border-b border-line pb-3">
             <div className="flex items-center gap-2">
               <div className="flex size-7 items-center justify-center rounded-btn bg-primary/10 text-primary">

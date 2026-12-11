@@ -6,6 +6,7 @@ import { AlertCircle, AlertTriangle, Loader2, ShieldCheck } from "lucide-react";
 import type { Schema } from "@farmery/contract";
 import { createBatchAction } from "@/lib/data/seller-actions";
 import { formatDateVi } from "@/lib/format";
+import { submitKeepingValues } from "@/lib/keep-form-values";
 import { CERT_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { sellerField, sellerLabel } from "../../certification-form";
@@ -67,7 +68,7 @@ export function CreateBatchForm(
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} onSubmit={submitKeepingValues(formAction)} className="flex flex-col gap-5">
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       {state && !state.ok && state.message && (
         <p role="alert" className="flex items-start gap-2.5 rounded-card border border-danger-line bg-danger-soft px-4 py-3 text-small text-danger-ink">

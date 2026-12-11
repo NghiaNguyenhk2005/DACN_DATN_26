@@ -6,6 +6,7 @@ import { AlertCircle, Loader2, Plus } from "lucide-react";
 import type { Schema } from "@farmery/contract";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { createProductAction } from "@/lib/data/seller-actions";
+import { submitKeepingValues } from "@/lib/keep-form-values";
 import { CERT_LABELS, REVIEW_STATUS_LABELS } from "@/lib/labels";
 import { CertificationForm, sellerField, sellerLabel } from "../../certification-form";
 
@@ -49,7 +50,7 @@ export function CreateProductForm({
 
   return (
     <>
-      <form action={formAction} className="flex flex-col gap-5">
+      <form action={formAction} onSubmit={submitKeepingValues(formAction)} className="flex flex-col gap-5">
         <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
 
         {state && !state.ok && state.message && (
