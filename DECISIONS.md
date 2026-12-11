@@ -1601,3 +1601,20 @@ cần cắt thêm vì độ dài.
 cả cho phần chỉ nhắc tới hoặc đã bỏ.
 **Đánh đổi:** chức năng mô tả mà chưa kịp xong trước bảo vệ sẽ thành điểm yếu khi bị hỏi; phải bám điểm quyết định
 10/12 và sửa báo cáo nếu cắt.
+
+### Cải thiện UX khu nhà cung cấp và trang quản trị — 2026-12-11
+**Quyết định** (user duyệt plan và mockup 10/12):
+- Khu nhà cung cấp có 6 mục, thêm tab "Báo giá sỉ". Tổng quan là lưới ô theo mục, nền chỉ đổi màu khi có việc. Điện
+  thoại thay hàng tab cuộn bằng lưới 3 cột. Bỏ thanh giao hàng, dãy danh mục và footer của người mua trong khu này.
+- Thao tác gửi rồi không sửa được phải có bước xem lại: khai lô, xác nhận đơn thu mua; từ chối đơn thu mua bắt buộc
+  ghi lý do (trước đây gửi một câu cố định).
+- Ngày thu hoạch được khai trước tối đa 2 ngày theo giờ Việt Nam, cùng một ngưỡng ở form, đối chiếu admin và API.
+- Chuyển trang trong nội dung dùng nút, không dùng link chữ kèm mũi tên.
+- Admin: danh sách đơn theo hàng đợi công việc; chuyển bước hàng loạt gọi API từng đơn, không đổi hợp đồng; Tổng quan
+  theo vai trò.
+- SỬA 2026-12-11 (mục "Bộ tài liệu thiết kế FE và 10 hạng mục UI/UX — 2026-11-05"): hàng tab khu nhà cung cấp 4 mục và
+  khối "Việc cần làm" dạng danh sách được thay bằng quyết định trên.
+**Bối cảnh:** rà bằng trình duyệt thấy tab trên điện thoại bị khuất, tiêu đề form khai lô nằm quá nửa màn đầu, gửi lô
+không có bước xem lại, trang quản trị thừa khoảng trắng và không cho biết còn bao nhiêu việc.
+**Đánh đổi:** khu nhà cung cấp không còn đường tắt tới danh mục mua (về trang chủ qua logo); ô tìm kiếm trên điện thoại
+thu thành biểu tượng. Chuyển bước hàng loạt có thể thành công một phần, nên phải báo kết quả từng đơn.
