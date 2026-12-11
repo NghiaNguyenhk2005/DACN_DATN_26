@@ -19,6 +19,7 @@ export default defineConfig({
   reporter: CI ? [["list"], ["html", { open: "never" }]] : [["list"], ["html", { open: "on-failure" }]],
   use: {
     locale: "vi-VN",
+    timezoneId: "Asia/Ho_Chi_Minh",
     channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
