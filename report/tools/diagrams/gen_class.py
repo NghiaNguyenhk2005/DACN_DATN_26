@@ -200,7 +200,7 @@ L_INH = ('<span><svg width="46" height="18"><line x1="0" y1="9" x2="30" y2="9" s
 L_DEP = ('<span><svg width="46" height="18"><line x1="0" y1="9" x2="44" y2="9" stroke="%s" stroke-width="3" stroke-dasharray="8 5"/>'
          '<polyline points="32,2 44,9 32,16" fill="none" stroke="%s" stroke-width="2"/></svg>Phụ thuộc, gọi tới</span>' % (ARR, ARR))
 L_DES = ('<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>'
-         'Thiết kế, sẽ hoàn thiện (chưa có trong mã nguồn)</span>' % DES)
+         'Đã thiết kế, chưa hiện thực</span>' % DES)
 
 # ----- 1. lớp miền trục bán lẻ
 Diagram({c: (m, pos, at, me, MOD[m], False) for c, (m, pos, at, me) in CLS.items()}, REL).draw(

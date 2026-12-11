@@ -22,7 +22,7 @@ Ranh giới này là căn cứ xây dựng danh mục sản phẩm đóng và da
 
 So với hàng công nghiệp và hàng đóng gói mà các sàn phổ thông phục vụ, nông sản có bốn khác biệt chi phối thiết kế:
 \begin{itemize}
-    \item Mau hỏng: hạn dùng tính bằng ngày, tổn thất sau thu hoạch 20--40\% (Chương~\ref{chap:gioithieu}). Tồn kho vì vậy phải quản lý theo lô kèm hạn dùng, lô hết hạn trước xuất trước, và thời gian giao là ràng buộc chứ không phải tiện ích.
+    \item Mau hỏng: hạn dùng tính bằng ngày, riêng rau quả tổn thất sau thu hoạch tới 20--40\% (Chương~\ref{chap:gioithieu}). Tồn kho vì vậy phải quản lý theo lô kèm hạn dùng, lô hết hạn trước xuất trước, và thời gian giao là ràng buộc chứ không phải tiện ích.
     \item Nguồn cung theo mùa vụ: giá và sản lượng biến động mạnh theo thời điểm, cần dự báo thay vì chỉ ghi nhận.
     \item Chất lượng không đồng nhất giữa các lô: dữ liệu mô tả phải gắn theo từng lô, và hệ thống phải hỗ trợ nhiều đơn vị tính.
     \item Người mua không tự kiểm chứng được chất lượng, kể cả sau khi dùng. Đây đúng là loại hàng mà lý thuyết bất cân xứng thông tin mô tả (mục~\ref{subsec:reputation}), nên truy xuất nguồn gốc và chứng nhận bên thứ ba là bắt buộc, và kiểm duyệt không thể chỉ dựa vào tự động hóa.
@@ -31,17 +31,17 @@ So với hàng công nghiệp và hàng đóng gói mà các sàn phổ thông p
 \subsection{Chứng nhận, giấy tờ và truy xuất nguồn gốc quốc gia}
 \label{subsec:chungnhan}
 
-Một lô nông sản ra thị trường cần hai loại hồ sơ. Loại thứ nhất là chứng nhận cách thức sản xuất, cấp cho cơ sở: thực hành nông nghiệp tốt (VietGAP, GlobalG.A.P. \parencite{globalgap_ifa}), sản xuất hữu cơ, sản phẩm OCOP, và HACCP cho khâu chế biến. Ngoài ra còn nhiều chuẩn quốc tế về hữu cơ và an toàn thực phẩm theo yêu cầu của từng thị trường nhập khẩu \parencite{usda_nop, gfsi_cpo}; Farmery chỉ nhận nhóm chứng nhận phổ biến ở thị trường nội địa nêu trên. Loại thứ hai là giấy tờ theo từng lô, chủ yếu cho xuất khẩu (kiểm dịch thực vật, chứng nhận xuất xứ, mã số vùng trồng). Hệ thống hỗ trợ tải lên và kiểm duyệt loại thứ nhất; giấy tờ theo lô cho xuất khẩu là hướng phát triển (mục~\ref{sec:phamvi}), còn việc kết nối với hệ thống truy xuất quốc gia được bàn ở mục~\ref{subsec:gs1blockchain}.
+Một lô nông sản ra thị trường cần hai loại hồ sơ. Loại thứ nhất là chứng nhận cách thức sản xuất, cấp cho cơ sở: thực hành nông nghiệp tốt (VietGAP, GlobalG.A.P. \parencite{globalgap_ifa}), sản xuất hữu cơ, sản phẩm OCOP, và HACCP cho khâu chế biến. Ngoài ra còn nhiều chuẩn quốc tế về hữu cơ và an toàn thực phẩm theo yêu cầu của từng thị trường nhập khẩu \parencite{usda_nop, gfsi_cpo}; Farmery chỉ nhận nhóm chứng nhận phổ biến ở thị trường nội địa nêu trên. Loại thứ hai là giấy tờ theo từng lô, chủ yếu cho xuất khẩu (kiểm dịch thực vật, chứng nhận xuất xứ, mã số vùng trồng). Hệ thống hỗ trợ tải lên và kiểm duyệt loại thứ nhất; việc kết nối với hệ thống truy xuất quốc gia được bàn ở mục~\ref{subsec:gs1blockchain}.
 
 \label{subsec:nhatkycanhtac-xuatkhau}
-Xuất khẩu nằm ngoài phạm vi đồ án, là hướng phát triển, vì yêu cầu của thị trường nhập khẩu vượt xa việc thêm vài trường dữ liệu: cơ sở phải được đăng ký qua đầu mối Nhà nước, vùng trồng phải định danh bằng mã số chính thức \parencite{ppd_masovungtrong}, và chuỗi truy xuất giãn từ hai lên năm, sáu bên độc lập. Khối lượng đó vượt sức một đồ án một học kỳ; điều kiện mở rộng nêu tại Chương~\ref{chap:ketluan}.
+Giấy tờ theo lô và xuất khẩu nói chung nằm ngoài phạm vi đồ án, là hướng phát triển (mục~\ref{sec:phamvi}), vì yêu cầu của thị trường nhập khẩu vượt xa việc thêm vài trường dữ liệu: cơ sở phải được đăng ký qua đầu mối Nhà nước, vùng trồng phải định danh bằng mã số chính thức \parencite{ppd_masovungtrong}, và số bên độc lập trong chuỗi truy xuất tăng từ hai lên năm, sáu. Khối lượng đó vượt sức một đồ án một học kỳ; điều kiện mở rộng nêu tại Chương~\ref{chap:ketluan}.
 
 \section{Bối cảnh chính sách và tiêu chuẩn chất lượng nông sản}
 \label{sec:boicanhchinhsach}
 
-Nông nghiệp là lĩnh vực ưu tiên chuyển đổi số theo Quyết định 749/QĐ-TTg \parencite{qd749_2020} và Nghị quyết 57-NQ/TW \parencite{nq57_tw}; Quyết định 5943/QĐ-BNNMT (31/12/2025) cụ thể hóa bằng cơ sở dữ liệu dùng chung, nguyên tắc khai báo một lần và ứng dụng dữ liệu lớn, AI trong giám sát, dự báo sản xuất \parencite{botnmt_2025, qd5943_2025}. Chương trình OCOP giai đoạn 2026--2030 chuyển trọng tâm ``từ số lượng sang chất lượng'', đẩy mạnh truy xuất nguồn gốc và tiêu thụ qua thương mại điện tử \parencite{danviet_2024_ocop, vietnamnet_2025_ocop}. Điều này vừa thuận lợi cho định hướng của Farmery, vừa là nguồn cung sản phẩm có thương hiệu và câu chuyện xuất xứ.
+Nông nghiệp là lĩnh vực ưu tiên chuyển đổi số theo Quyết định 749/QĐ-TTg \parencite{qd749_2020} và Nghị quyết 57-NQ/TW \parencite{nq57_tw}; Quyết định 5943/QĐ-BNNMT (31/12/2025) cụ thể hóa bằng cơ sở dữ liệu dùng chung, nguyên tắc khai báo một lần và ứng dụng dữ liệu lớn, AI trong giám sát, dự báo sản xuất \parencite{qd5943_2025}. Chương trình OCOP giai đoạn 2026--2030 chuyển trọng tâm ``từ số lượng sang chất lượng'', đẩy mạnh truy xuất nguồn gốc và tiêu thụ qua thương mại điện tử \parencite{danviet_2024_ocop, vietnamnet_2025_ocop}. Định hướng này thuận lợi cho Farmery; sản phẩm OCOP cũng là nguồn cung đã có sẵn thương hiệu và câu chuyện xuất xứ.
 
-Về tiêu chuẩn, VietGAP (khoảng 70 tiêu chí) phù hợp chuỗi nội địa và thường là bước đệm, còn GlobalGAP (252 tiêu chuẩn, mã định danh GGN 13 chữ số) là điều kiện vào thị trường khó tính \parencite{vietgap_globalgap}; cả hai đều thuộc nhóm chứng nhận Farmery kiểm duyệt (mục~\ref{subsec:chungnhan}).
+Về tiêu chuẩn, VietGAP (khoảng 70 tiêu chí) phù hợp chuỗi nội địa và thường là bước đệm, còn GlobalG.A.P. (bản hiện hành là IFA v6, mỗi cơ sở được cấp mã định danh GGN 13 chữ số) là điều kiện vào thị trường khó tính \parencite{vietgap_globalgap, globalgap_ifa}; cả hai đều thuộc nhóm chứng nhận Farmery kiểm duyệt (mục~\ref{subsec:chungnhan}).
 
 Về khung pháp lý, theo Luật Thương mại điện tử 2025, Farmery đồng thời là \emph{nền tảng kinh doanh trực tiếp} (bán lẻ) và \emph{nền tảng trung gian} (bán sỉ cho nhà cung cấp), nên chịu cả hai nhóm nghĩa vụ \parencite{luattmdt2025}. Bảng~\ref{tab:phaply} tóm tắt các văn bản chính và tác động tới thiết kế.
 
@@ -77,7 +77,14 @@ Luật Giao dịch điện tử 20/2023 \parencite{luatgddt2023} & Chữ ký s�
 \subsection{Mô hình thương mại điện tử và chuỗi cung ứng ngắn}
 \label{subsec:haitruc}
 
-Thương mại điện tử được phân loại theo hai tiêu chí độc lập. Tiêu chí thứ nhất là \emph{bản chất các bên}: B2B (đơn hàng lớn theo hợp đồng), B2C (doanh nghiệp bán cho người tiêu dùng), B2B2C (ba mắt xích). Tiêu chí thứ hai, quyết định với Farmery, là \emph{ai sở hữu hàng trong lúc giao dịch}. Mô hình \emph{third-party} (3P) để người bán giữ hàng tới khi giao, nền tảng chỉ trung gian và thu hoa hồng; mô hình \emph{first-party} (1P) để nền tảng mua vào, tự định giá, bán lại và gánh rủi ro tồn kho. Cùng là B2B2C, Shopee theo 3P còn mảng bán lẻ của Amazon theo 1P. Trục thứ nhất quyết định nhóm người dùng cần phục vụ; trục thứ hai quyết định ai chịu rủi ro tài chính và trách nhiệm chất lượng. Farmery vận hành bán sỉ theo B2B-3P và bán lẻ theo B2B2C-1P (lý do ở mục~\ref{sec:businessmodelcanvas}).
+Thương mại điện tử được phân loại theo hai trục độc lập. Trục thứ nhất là \emph{bản chất các bên}: B2B (đơn hàng lớn theo hợp đồng), B2C (doanh nghiệp bán cho người tiêu dùng), B2B2C (ba mắt xích). Trục thứ hai, có tính quyết định với Farmery, là \emph{ai sở hữu hàng trong lúc giao dịch}. Mô hình \emph{third-party} (3P) để người bán giữ hàng tới khi giao, nền tảng chỉ trung gian và thu hoa hồng; mô hình \emph{first-party} (1P) để nền tảng mua vào, tự định giá, bán lại và gánh rủi ro tồn kho. Cùng là B2B2C, Shopee theo 3P còn mảng bán lẻ của Amazon theo 1P. Trục thứ nhất quyết định nhóm người dùng cần phục vụ; trục thứ hai quyết định ai chịu rủi ro tài chính và trách nhiệm chất lượng. Farmery vận hành bán sỉ theo B2B-3P và bán lẻ theo B2B2C-1P (Hình~\ref{fig:mohinh-3p-1p}; lý do ở mục~\ref{sec:businessmodelcanvas}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{image/comparison/mo-hinh-3p-1p.png}
+\caption{Hai mô hình sở hữu hàng mà Farmery vận hành}
+\label{fig:mohinh-3p-1p}
+\end{figure}
 
 Chuỗi cung ứng thực phẩm ngắn (SFSC), tức chuỗi có ít khâu trung gian và quan hệ gần gũi giữa nhà sản xuất và người tiêu dùng, tăng minh bạch, niềm tin và lợi nhuận cho nhà sản xuất nhưng khó mở rộng quy mô và chi phí đơn vị cao \parencite{tapchicongsan2018}. Farmery rút ngắn chuỗi một cách có kiểm soát: bỏ các tầng thương mại thuần túy hưởng chênh lệch giá, nhưng vẫn hợp tác với đơn vị vận chuyển và giữ lợi ích quy mô của chuỗi dài nhờ nền tảng số.
 
@@ -86,24 +93,29 @@ Chuỗi cung ứng thực phẩm ngắn (SFSC), tức chuỗi có ít khâu trun
 
 GS1 xây dựng chuẩn định danh dùng chung cho chuỗi cung ứng: GTIN cho sản phẩm, GLN cho bên và địa điểm, SSCC cho đơn vị hậu cần, cho phép truy xuất thông tin lô khi cần thu hồi hoặc xác minh xuất xứ \parencite{gs1_keys}. Farmery áp dụng nguyên lý này: mỗi lô có mã QR định danh gắn với dữ liệu của lô.
 
-Blockchain bảo đảm dữ liệu không bị sửa \emph{sau khi ghi} nhưng không xác minh dữ liệu đầu vào đúng hay sai. Nông dân và cơ sở nhỏ vẫn nhập thủ công, nên gian lận tại nguồn không bị phát hiện \parencite{bath_blockchain}. Trường hợp thành công điển hình là Walmart với IBM Food Trust, rút thời gian truy vết lô xoài từ bảy ngày xuống 2,2 giây \parencite{walmart_ibm_foodtrust}; nhưng tiền đề là Walmart đủ lớn để buộc nhà cung cấp nhập liệu đúng chuẩn, điều một sàn mới với nhiều nhà cung cấp nhỏ lẻ không có. Chi phí hạ tầng không phải lý do để từ chối: một nghiên cứu ở Thái Lan cho thấy blockchain rẻ hơn khoảng 43\% so với cách làm tập trung \parencite{thai_broiler_blockchain_2025}. Lý do thật là rào cản áp dụng: bảo mật và độ trưởng thành công nghệ, quyền riêng tư, thiếu hạ tầng số \parencite{perishable_blockchain_barriers_2025}. Rào cản thứ ba trùng với hạn chế kỹ năng số của nhóm nhà cung cấp (mục~\ref{sec:doituongnguoidung}). Farmery vì vậy lưu nhật ký canh tác trên cơ sở dữ liệu tập trung theo nguyên lý GS1, kèm cơ chế bất biến sau khi công khai (NFR9.1).
+Blockchain bảo đảm dữ liệu không bị sửa \emph{sau khi ghi} nhưng không xác minh dữ liệu đầu vào đúng hay sai. Nông dân và cơ sở nhỏ vẫn nhập thủ công, nên gian lận tại nguồn không bị phát hiện \parencite{bath_blockchain}. Trường hợp thành công điển hình là thử nghiệm của Walmart cùng IBM trên Hyperledger Fabric, rút thời gian truy vết nguồn gốc xoài từ bảy ngày xuống 2,2 giây \parencite{walmart_ibm_foodtrust}; nhưng tiền đề là Walmart đủ lớn để buộc nhà cung cấp nhập liệu đúng chuẩn, điều một sàn mới với nhiều nhà cung cấp nhỏ lẻ không có. Trở ngại chính cũng không nằm ở chi phí hạ tầng, vì một nghiên cứu ở Thái Lan cho thấy blockchain rẻ hơn khoảng 43\% so với cách làm tập trung \parencite{thai_broiler_blockchain_2025}, mà nằm ở khâu áp dụng: bảo mật và độ trưởng thành công nghệ, quyền riêng tư, thiếu hạ tầng số \parencite{perishable_blockchain_barriers_2025}. Rào cản thứ ba trùng với hạn chế kỹ năng số của nhóm nhà cung cấp (mục~\ref{sec:doituongnguoidung}). Farmery vì vậy lưu nhật ký canh tác trên cơ sở dữ liệu tập trung theo nguyên lý GS1, kèm cơ chế bất biến sau khi công khai (NFR9.1).
 
-Hệ thống truy xuất nguồn gốc nông, lâm, thủy sản quốc gia (TraceViet) do Bộ Nông nghiệp và Môi trường vận hành, thí điểm từ 26/12/2025 và chính thức từ 1/7/2026 \parencite{tuoitre_traceviet_2025, mae_traceviet_2026, traceviet_2026}. Cách hệ thống này tổ chức dữ liệu (nông hộ, vùng trồng, lô hàng, cơ sở đóng gói) trùng với nhật ký canh tác theo lô của Farmery, nên được dùng làm tham chiếu khi thiết kế lược đồ (mục~\ref{subsec:dacta-csdl}). Chuẩn kết nối do Cục Chuyển đổi số công bố \parencite{traceviet_chuanketnoi} cho thấy ba điểm: nền tảng tham gia với tư cách \emph{đơn vị cung cấp giải pháp}, phải đăng ký và qua kiểm thử kỹ thuật; chuẩn chỉ mô tả chiều \emph{đẩy} dữ liệu bằng tệp XML ký số, không có giao diện tra cứu cho bên ngoài; mã truy xuất chính thức do hệ thống của Bộ cấp sau phê duyệt. Vì vậy mỗi lô của Farmery có mã QR riêng sinh ngay khi được duyệt nội bộ, và việc mở bán không phụ thuộc hệ thống của Bộ. Đồng bộ dữ liệu lên TraceViet theo chuẩn đã công bố là hướng phát triển, khi nền tảng được cấp quyền kết nối.
+Hệ thống truy xuất nguồn gốc nông, lâm, thủy sản quốc gia (TraceViet) do Bộ Nông nghiệp và Môi trường vận hành, ra mắt ngày 26/12/2025, thí điểm với sầu riêng từ 1/1/2026 và triển khai trên diện rộng từ 1/7/2026 \parencite{tuoitre_traceviet_2025, mae_traceviet_2026, traceviet_2026}. Cách hệ thống này tổ chức dữ liệu (nông hộ, vùng trồng, lô hàng, cơ sở đóng gói) trùng với nhật ký canh tác theo lô của Farmery, nên được dùng làm tham chiếu khi thiết kế lược đồ (mục~\ref{subsec:dacta-csdl}). Chuẩn kết nối do Cục Chuyển đổi số công bố \parencite{traceviet_chuanketnoi} cho thấy ba điểm: nền tảng tham gia với tư cách \emph{đơn vị cung cấp giải pháp}, phải đăng ký và qua kiểm thử kỹ thuật; chuẩn chỉ mô tả chiều \emph{đẩy} dữ liệu bằng tệp XML ký số, không có giao diện tra cứu cho bên ngoài; mã truy xuất chính thức do hệ thống của Bộ cấp sau phê duyệt. Vì vậy mỗi lô của Farmery có mã QR riêng sinh ngay khi được duyệt nội bộ, và việc mở bán không phụ thuộc hệ thống của Bộ. Đồng bộ dữ liệu lên TraceViet theo chuẩn đã công bố là hướng phát triển, khi nền tảng được cấp quyền kết nối.
 
 \subsection{Hệ thống đánh giá, uy tín và niềm tin}
 \label{subsec:reputation}
 
-Mô hình ``The Market for Lemons'' của Akerlof \parencite{akerlof1970lemons} cho thấy khi người bán biết rõ chất lượng hơn người mua và người mua không kiểm chứng được, hàng kém đào thải hàng tốt (lựa chọn đối nghịch): người bán chất lượng cao không chứng minh được giá trị để nhận mức giá tương xứng. Với sàn nông sản, đây là bài toán cốt lõi vì người tiêu dùng khó phân biệt nông sản ``sạch'' thật với sản phẩm chỉ gắn mác marketing. Hệ thống uy tín giảm bất cân xứng bằng cách tích lũy phản hồi (điểm, bình luận, tỷ lệ hoàn thành đơn) thành chỉ số công khai cho từng người bán \parencite{springer_article}, dù vẫn có hạn chế như người mua ngại đánh giá tiêu cực hay đánh giá giả. Với Farmery, đánh giá chủ quan được bổ sung bằng hai lớp khách quan: dữ liệu truy xuất và chứng nhận đã xác minh.
+Mô hình ``The Market for Lemons'' của Akerlof \parencite{akerlof1970lemons} cho thấy khi người bán biết rõ chất lượng hơn người mua và người mua không kiểm chứng được, hàng kém đào thải hàng tốt (lựa chọn đối nghịch): người bán chất lượng cao không chứng minh được giá trị để nhận mức giá tương xứng. Với sàn nông sản, đây là bài toán cốt lõi vì người tiêu dùng khó phân biệt nông sản ``sạch'' thật với sản phẩm chỉ gắn mác marketing. Hệ thống uy tín giảm bất cân xứng bằng cách tích lũy phản hồi (điểm, bình luận, tỷ lệ hoàn thành đơn) thành chỉ số công khai cho từng người bán. Hạn chế lớn là phản hồi lệch về phía tích cực vì người mua có trải nghiệm xấu thường im lặng: trong dữ liệu eBay, tỷ lệ phản hồi tích cực của người bán có trung bình 99,3\% và median 100\% \parencite{nosko_tadelis_2026}; ngoài ra còn rủi ro đánh giá giả. Với Farmery, đánh giá chủ quan được bổ sung bằng hai lớp khách quan: dữ liệu truy xuất và chứng nhận đã xác minh.
 
-\subsection{Công nghệ nền tảng, mô hình doanh thu và vận hành kho}
+\subsection{Công nghệ nền tảng của sàn nhiều vai trò}
+\label{subsec:congnghe-nentang}
+
+Một sàn đa vai trò thường gồm lớp giao diện theo từng nhóm người dùng, lớp API và nghiệp vụ, lớp dữ liệu (cơ sở dữ liệu quan hệ kèm object storage cho ảnh, chứng nhận) và phần tích hợp bên thứ ba qua API. Quyền truy cập được kiểm soát theo mô hình \emph{RBAC} \parencite{sandhu1996rbac}: quyền cấp qua vai trò thay vì cho từng người dùng, nhờ đó thực thi được nguyên tắc đặc quyền tối thiểu. Thanh toán đi qua trung gian thanh toán, tức tổ chức được cấp phép thu hộ, chi hộ (VNPay, Momo); nhờ đó Farmery không trực tiếp giữ tiền của người dùng (mục~\ref{subsec:chinhsach}). Công nghệ cụ thể của Farmery được đối sánh và lựa chọn ở Chương~\ref{chap:phantich}, hồ sơ chi tiết ở \hyperref[apdx:congnghe]{Phụ lục~F}.
+
+\subsection{Mô hình doanh thu}
 \label{subsec:businessmodel}
-
-Một sàn đa vai trò thường gồm lớp giao diện theo từng nhóm người dùng, lớp API và nghiệp vụ, lớp dữ liệu (cơ sở dữ liệu quan hệ kèm kho lưu trữ đối tượng cho ảnh, chứng nhận) và phần tích hợp bên thứ ba qua API. Quyền truy cập được kiểm soát theo mô hình \emph{RBAC} \parencite{sandhu1996rbac}: quyền cấp qua vai trò thay vì cho từng người dùng, nhờ đó thực thi được nguyên tắc đặc quyền tối thiểu. Thanh toán đi qua trung gian thanh toán, tức tổ chức được cấp phép thu hộ, chi hộ (VNPay, Momo); nhờ đó Farmery không trực tiếp giữ tiền của người dùng (mục~\ref{subsec:chinhsach}).
 
 Theo Business Model Canvas \parencite{osterwalder2010bmc}, doanh thu của một marketplace thường gồm hoa hồng giao dịch, phí niêm yết, dịch vụ giá trị gia tăng và quảng cáo. Giai đoạn đầu nên ưu tiên hoa hồng vì gắn với giá trị giao dịch thực và ít cản người bán mới; mô hình doanh thu của Farmery được phân tích tại mục~\ref{sec:businessmodelcanvas}.
 
+\subsection{Vận hành kho và giao hàng với hàng tươi}
 \label{subsec:khobai}
-Với tồn kho và vận chuyển, hàng dễ hư áp dụng FEFO (hết hạn trước xuất trước) và quản lý theo lô kèm cảnh báo sớm khi lô sắp hết hạn, nhằm giảm hao hụt 20--40\% đã nêu ở Chương~\ref{chap:gioithieu}. Nhiều sàn thuê ngoài vận chuyển (3PL) để tập trung vào công nghệ, đổi lại phụ thuộc chất lượng đối tác. Farmery thuê ngoài phương tiện nhưng tự giữ những khâu mà 3PL phục vụ kém nhất với hàng tươi: nghiệm thu, đóng gói, dán tem tại kho sơ chế và điều phối xe lạnh chặng dài; chặng cuối nội thành giao cho 3PL. Đội giao hàng riêng chỉ đáng đầu tư khi mật độ đơn đủ lớn nên để ở hướng phát triển (ranh giới tại mục~\ref{sec:phamvi}).
+
+Với tồn kho và vận chuyển, hàng dễ hư áp dụng FEFO (hết hạn trước xuất trước) và quản lý theo lô kèm cảnh báo sớm khi lô sắp hết hạn, nhằm kéo giảm tỷ lệ hao hụt, hiện ở mức 20--40\% với rau quả (Chương~\ref{chap:gioithieu}). Nhiều sàn thuê ngoài vận chuyển (3PL) để tập trung vào công nghệ, đổi lại phụ thuộc chất lượng đối tác. Farmery thuê ngoài phương tiện nhưng tự giữ những khâu mà 3PL phục vụ kém nhất với hàng tươi: nghiệm thu, đóng gói, dán tem tại kho sơ chế và điều phối xe lạnh chặng dài; chặng cuối nội thành giao cho 3PL. Đội giao hàng riêng chỉ đáng đầu tư khi mật độ đơn đủ lớn nên để ở hướng phát triển (ranh giới tại mục~\ref{sec:phamvi}).
 
 \subsection{Chỉ số đo hiệu năng máy chủ và trải nghiệm trang}
 \label{subsec:chisohieunang}
@@ -111,31 +123,32 @@ Với tồn kho và vận chuyển, hàng dễ hư áp dụng FEFO (hết hạn 
 Yêu cầu hiệu năng (NFR1.1, NFR1.2) được kiểm bằng hai nhóm chỉ số: nhóm phía máy chủ đo bằng công cụ tạo tải k6, nhóm phía trình duyệt đo bằng Lighthouse (Chương~\ref{chap:danhgia}). Gọi $n$ là số yêu cầu gửi trong khoảng đo dài $T$ giây và $x_{(0)} \le x_{(1)} \le \dots \le x_{(n-1)}$ là response time của chúng đã xếp tăng dần.
 \begin{itemize}
     \item Phân vị $q$ của response time, viết là p$q$ (p50, p95, p99), là mức thời gian mà $q\%$ số yêu cầu không vượt quá. k6 tính bằng nội suy tuyến tính giữa hai giá trị kề nhau \parencite{k6_trend}:
-    \[
+    \begin{equation}
         i = \frac{q}{100}\,(n-1), \qquad
         \text{p}q = x_{(\lfloor i \rfloor)} + \bigl(i - \lfloor i \rfloor\bigr)\bigl(x_{(\lceil i \rceil)} - x_{(\lfloor i \rfloor)}\bigr) .
-    \]
+    \end{equation}
     p50 là median. Yêu cầu đặt ngưỡng trên p95 thay vì trung bình vì trung bình bị kéo lệch bởi vài yêu cầu rất chậm và che mất đuôi phân bố mà người dùng gặp thật.
     \item Throughput là số yêu cầu hệ thống xử lý được trong một giây, $\text{TP} = n / T$ (yêu cầu/giây).
     \item Error rate là phần yêu cầu thất bại, tức trả mã trạng thái ngoài dải mong đợi (mặc định của k6 là 200--399) hoặc không nhận được phản hồi: $\text{ER} = n_{\text{lỗi}} / n \times 100\%$.
     \item Max throughput là throughput cao nhất mà p95 và error rate còn trong ngưỡng, tìm bằng \emph{stress test} (tăng tải theo bậc). \emph{Spike test} và \emph{soak test} xem hệ thống phản ứng thế nào khi tải tăng đột ngột và khi giữ tải lâu.
-    \item Tỷ lệ bán vượt (NFR1.2) xét $N$ đơn được chấp nhận khi nhiều người cùng mua một dòng tồn có số lượng ban đầu $S_0$. Gọi $N_{\text{vượt}}$ là số đơn được chấp nhận trong khi phần tồn còn lại không đủ; tỷ lệ bán vượt là $N_{\text{vượt}} / N \times 100\%$. Tương đương, với $Q$ là tổng số lượng của các đơn được chấp nhận, hệ thống đạt khi $Q \le S_0$ và tồn cuối $S_0 - Q$ không âm.
+    \item Tỷ lệ bán vượt (NFR1.2) xét $N$ đơn được chấp nhận khi nhiều người cùng mua một dòng tồn có số lượng ban đầu $S_0$. Gọi $N_{\text{vượt}}$ là số đơn được chấp nhận trong khi phần tồn còn lại không đủ; tỷ lệ bán vượt là $N_{\text{vượt}} / N \times 100\%$. Tương đương, với $Q$ là tổng số lượng của các đơn được chấp nhận, hệ thống đạt khi $Q \le S_0$.
 \end{itemize}
 
-Phía trình duyệt, ba chỉ số Core Web Vitals và chỉ số thay thế TBT được định nghĩa như sau \parencite{webdev_vitals}:
+Phía trình duyệt, ba chỉ số Core Web Vitals (LCP, INP, CLS) và chỉ số thay thế TBT được định nghĩa như sau \parencite{webdev_vitals}:
 \begin{itemize}
-    \item LCP (Largest Contentful Paint) là thời điểm phần tử nội dung lớn nhất trong khung nhìn (ảnh hoặc khối chữ) được vẽ xong, tính từ lúc bắt đầu tải trang; ngưỡng tốt là không quá 2,5 giây.
-    \item CLS (Cumulative Layout Shift) đo độ xô lệch bố cục bất ngờ. Mỗi lần dịch chuyển có điểm bằng tích của phần khung nhìn bị ảnh hưởng và quãng dịch chuyển (cùng tính theo tỷ lệ khung nhìn); các lần dịch chuyển cách nhau dưới 1 giây gộp thành một cửa sổ dài tối đa 5 giây, và CLS là tổng điểm của cửa sổ lớn nhất:
-    \[
+    \item LCP (Largest Contentful Paint) là thời điểm phần tử nội dung lớn nhất trong viewport (ảnh hoặc khối chữ) được vẽ xong, tính từ lúc bắt đầu tải trang; ngưỡng tốt là không quá 2,5 giây.
+    \item INP (Interaction to Next Paint) là độ trễ từ lúc người dùng nhấp, chạm hoặc gõ phím tới khi trình duyệt vẽ xong phản hồi, lấy gần mức chậm nhất trong cả lượt truy cập; ngưỡng tốt là không quá 200~ms.
+    \item CLS (Cumulative Layout Shift) đo độ xô lệch bố cục bất ngờ. Mỗi lần dịch chuyển có điểm bằng tích của phần viewport bị ảnh hưởng và quãng dịch chuyển (cùng tính theo tỷ lệ viewport); các lần dịch chuyển cách nhau dưới 1 giây gộp thành một cửa sổ dài tối đa 5 giây, và CLS là tổng điểm của cửa sổ lớn nhất:
+    \begin{equation}
         \text{CLS} = \max_{W} \sum_{s \in W} \text{impact}(s) \times \text{distance}(s) ;
-    \]
+    \end{equation}
     ngưỡng tốt là không quá 0,1.
-    \item TBT (Total Blocking Time) cộng phần vượt 50~ms của mọi tác vụ dài trên luồng chính trong lúc trang đang tải: $\text{TBT} = \sum_{t \,:\, d_t > 50\,\text{ms}} (d_t - 50\,\text{ms})$, với $d_t$ là thời lượng tác vụ $t$. TBT được dùng thay cho INP khi không có tương tác thật của người dùng.
+    \item TBT (Total Blocking Time) cộng phần vượt 50~ms của mọi long task trên main thread trong lúc trang đang tải: $\text{TBT} = \sum_{t \,:\, d_t > 50\,\text{ms}} (d_t - 50\,\text{ms})$, với $d_t$ là thời lượng tác vụ $t$. TBT được dùng thay cho INP khi không có tương tác thật của người dùng.
 \end{itemize}
 Performance score của Lighthouse (0--100) là trung bình có trọng số của năm chỉ số, mỗi chỉ số trước đó được quy về thang 0--100 theo phân bố số đo của các trang web thật \parencite{lighthouse_scoring}:
-\[
+\begin{equation}
     S = 0{,}10\, s_{\text{FCP}} + 0{,}10\, s_{\text{SI}} + 0{,}25\, s_{\text{LCP}} + 0{,}30\, s_{\text{TBT}} + 0{,}25\, s_{\text{CLS}} ,
-\]
+\end{equation}
 trong đó FCP là thời điểm vẽ nội dung đầu tiên và SI (Speed Index) là tốc độ nội dung hiện dần lên màn hình.
 
 \section{Ứng dụng AI trong thương mại điện tử nông sản}
@@ -152,12 +165,12 @@ Tìm theo từ khóa lệch với cách người dùng gọi tên nông sản (`
 \end{equation}
 Giá trị nằm trong $[-1, 1]$, càng gần 1 thì hai văn bản càng cùng nghĩa; khi hai vector đã được chuẩn hóa về độ dài 1, cosine chính là tích vô hướng. Các ngưỡng ``cosine từ 0,45'' hay ``từ 0,5'' trong báo cáo đều là ngưỡng trên đại lượng này.
 
-Tìm theo vector lại yếu ở khớp chính xác tên riêng, mã, vùng trồng, nên hệ thống dùng \emph{tìm kiếm lai}: chạy cả hai cách rồi hợp nhất hai danh sách bằng reciprocal rank fusion (RRF) \parencite{cormack2009rrf}. Gọi $r_j(d)$ là hạng của sản phẩm $d$ trong danh sách thứ $j$ (tính từ 1) và $w_j$ là trọng số của danh sách đó; điểm hợp nhất là
+Tìm theo vector lại yếu ở khớp chính xác tên riêng, mã, vùng trồng, nên hệ thống dùng \emph{hybrid search}: chạy cả hai cách rồi hợp nhất các danh sách bằng một biến thể có trọng số của reciprocal rank fusion (RRF) \parencite{cormack2009rrf}; ngoài danh sách theo vector và theo từ khóa, Farmery còn đưa vào danh sách từ từ điển khái niệm (mục~\ref{sec:thietkeAI}). Gọi $r_j(d)$ là hạng của sản phẩm $d$ trong danh sách thứ $j$ (tính từ 1) và $w_j$ là trọng số của danh sách đó; điểm hợp nhất là
 \begin{equation}
     \text{RRF}(d) = \sum_{j \,:\, d \in L_j} \frac{w_j}{k + r_j(d)}, \qquad k = 60 ,
     \label{eq:rrf}
 \end{equation}
-trong đó tổng chỉ lấy qua những danh sách $L_j$ có chứa $d$. Sản phẩm đứng cao ở cả hai danh sách được cộng hai lần nên vượt lên trên; hằng số $k$ làm dịu chênh lệch giữa các hạng đầu. Vì chỉ dùng thứ hạng, RRF không cần đưa điểm từ khóa và điểm cosine về cùng thang. Với tiếng Việt cần mô hình nhúng đa ngôn ngữ như BGE-M3 \parencite{chen2024bgem3}; chất lượng xếp hạng đo bằng các chỉ số ở mục~\ref{subsec:chisotimkiem}.
+trong đó tổng chỉ lấy qua những danh sách $L_j$ có chứa $d$. Sản phẩm đứng cao ở nhiều danh sách được cộng nhiều lần nên vượt lên trên; hằng số $k$ làm dịu chênh lệch giữa các hạng đầu. Vì chỉ dùng thứ hạng, RRF không cần đưa điểm từ khóa và điểm cosine về cùng thang. Với tiếng Việt cần embedding model đa ngôn ngữ như BGE-M3 \parencite{chen2024bgem3}; chất lượng xếp hạng đo bằng các chỉ số ở mục~\ref{subsec:chisotimkiem}.
 
 \subsection{Gợi ý sản phẩm}
 
@@ -169,36 +182,36 @@ Hai hướng phổ biến là collaborative filtering (dựa trên tương đồ
 Tìm kiếm và gợi ý đều trả về một danh sách xếp hạng, nên được đánh giá bằng cùng một họ chỉ số trên tập truy vấn gán nhãn tay \parencite{manning2008ir}. Với mỗi truy vấn $q$ trong tập $Q$ (với gợi ý, truy vấn là sản phẩm đang xem), gọi $R_q$ là tập sản phẩm liên quan do người gán nhãn xác định, $L_q^k$ là $k$ sản phẩm đầu của danh sách hệ thống trả về, và $\text{rel}_q(i) \in \{0, 1\}$ cho biết sản phẩm ở vị trí $i$ có thuộc $R_q$ hay không (liên quan nhị phân). Mỗi chỉ số tính cho từng truy vấn rồi lấy trung bình trên $|Q|$ truy vấn.
 \begin{itemize}
     \item Precision@k trả lời ``trong $k$ kết quả người dùng nhìn thấy, bao nhiêu phần là đúng'':
-    \[
+    \begin{equation}
         \text{P@}k = \frac{|L_q^k \cap R_q|}{k} .
-    \]
+    \end{equation}
     \item Recall@k trả lời ``hệ thống đưa được bao nhiêu phần sản phẩm liên quan vào $k$ kết quả đầu'':
-    \[
+    \begin{equation}
         \text{R@}k = \frac{|L_q^k \cap R_q|}{|R_q|} .
-    \]
+    \end{equation}
     \item HitRate@k chỉ hỏi ``$k$ kết quả đầu có chứa ít nhất một sản phẩm đúng hay không'', phù hợp khi người dùng chỉ cần tìm thấy một sản phẩm vừa ý \parencite{deshpande2004itembased}:
-    \[
+    \begin{equation}
         \text{HR@}k = \begin{cases} 1 & \text{nếu } |L_q^k \cap R_q| \ge 1,\\ 0 & \text{ngược lại.} \end{cases}
-    \]
+    \end{equation}
     \item nDCG@k xét thêm \emph{thứ tự}: sản phẩm đúng nằm càng xa đầu danh sách thì đóng góp càng bị chiết khấu theo logarit \parencite{jarvelin2002ndcg}. DCG cộng các kết quả đúng đã chiết khấu; IDCG là DCG của danh sách lý tưởng, trong đó mọi sản phẩm liên quan xếp đầu. Tỷ số nDCG nằm trong $[0, 1]$ và bằng 1 khi thứ tự là lý tưởng:
-    \begin{gather*}
+    \begin{gather}
         \text{DCG@}k = \sum_{i=1}^{k} \frac{\text{rel}_q(i)}{\log_2(i+1)}, \qquad
         \text{IDCG@}k = \sum_{i=1}^{\min(k, |R_q|)} \frac{1}{\log_2(i+1)}, \\
         \text{nDCG@}k = \frac{\text{DCG@}k}{\text{IDCG@}k} .
-    \end{gather*}
+    \end{gather}
     \item MRR (mean reciprocal rank) trả lời ``sản phẩm đúng đầu tiên xuất hiện sớm tới đâu'' \parencite{voorhees1999trec8qa}. Gọi $\text{rank}_q$ là vị trí của sản phẩm liên quan đầu tiên trong danh sách; nếu không có sản phẩm liên quan nào thì $1/\text{rank}_q$ được tính bằng 0:
-    \[
+    \begin{equation}
         \text{MRR} = \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\text{rank}_q} .
-    \]
+    \end{equation}
     \item F1@k là trung bình điều hòa của Precision@k và Recall@k. MAP@k (mean average precision) lấy trung bình trên các truy vấn của $\text{AP@}k = \frac{1}{\min(k, |R_q|)} \sum_{i=1}^{k} \text{rel}_q(i)\, \text{P@}i$, tức thưởng cho danh sách xếp kết quả đúng lên sớm.
 \end{itemize}
 Các chỉ số bổ sung cho nhau: Precision@k và Recall@k chỉ đếm số kết quả đúng, còn nDCG@k và MRR phân biệt được hai danh sách có cùng số kết quả đúng nhưng khác thứ tự. Các chỉ số này còn phụ thuộc mốc $k$ và kích thước tập sản phẩm, nên kết quả cần được đọc ở nhiều mốc $k$; cách chọn các mốc đo trình bày ở mục~\ref{subsec:ai-chiatap}. Ví dụ, Precision@5 và Recall@5 là hai công thức trên với $k = 5$.
 
-Khi so một chế độ với đường cơ sở (chẳng hạn tìm kiếm lai so với chỉ từ khóa), báo cáo dùng mức cải thiện tương đối của cùng một chỉ số $M$:
-\[
-    \Delta M = \frac{M_{\text{mới}} - M_{\text{cơ sở}}}{M_{\text{cơ sở}}} \times 100\% .
-\]
-Chẳng hạn một chỉ số tăng từ 0,50 lên 0,80 là mức cải thiện $(0{,}80 - 0{,}50)/0{,}50 = 60\%$. Mức tăng tính theo điểm tuyệt đối ($M_{\text{mới}} - M_{\text{cơ sở}}$) được ghi rõ khi dùng.
+Khi so một chế độ với baseline (chẳng hạn hybrid search so với chỉ từ khóa), báo cáo dùng mức cải thiện tương đối của cùng một chỉ số $M$:
+\begin{equation}
+    \Delta M = \frac{M_{\text{mới}} - M_{\text{baseline}}}{M_{\text{baseline}}} \times 100\% .
+\end{equation}
+Chẳng hạn một chỉ số tăng từ 0,50 lên 0,80 là mức cải thiện $(0{,}80 - 0{,}50)/0{,}50 = 60\%$. Mức tăng tính theo điểm tuyệt đối ($M_{\text{mới}} - M_{\text{baseline}}$) được ghi rõ khi dùng.
 
 \subsection{Dự báo giá nông sản}
 \label{subsec:nguondulieunongsan}
@@ -218,17 +231,17 @@ Hạn chế này được nêu lại khi đánh giá ở Chương~\ref{chap:danh
 
 Gọi $y_t$ là giá của một mặt hàng ở tháng $t$, $m = 12$ là chu kỳ mùa vụ theo năm và $\hat{y}_{T+h|T}$ là giá dự báo cho $h$ tháng sau, chỉ dùng dữ liệu tới tháng $T$. Đồ án xét bốn mô hình đại diện cho bốn cách tiếp cận \parencite{hyndman2021forecasting}:
 \begin{itemize}
-    \item Seasonal naive (mốc so sánh) lấy giá cùng tháng của năm gần nhất: $\hat{y}_{T+h|T} = y_{T+h-m}$ (với $h \le m$). Mô hình không học gì nhưng nắm được mùa vụ, nên là mốc tối thiểu: mô hình nào không thắng mốc này thì không đáng triển khai.
+    \item Seasonal naive (baseline) lấy giá cùng tháng của năm gần nhất: $\hat{y}_{T+h|T} = y_{T+h-m}$ (với $h \le m$). Mô hình không học gì nhưng nắm được mùa vụ, nên là baseline tối thiểu: mô hình nào không thắng được nó thì không đáng triển khai.
     \item SARIMA (thống kê cổ điển) mở rộng ARIMA của Box--Jenkins \parencite{box2015time} thêm phần mùa vụ, ký hiệu $\text{SARIMA}(p,d,q)(P,D,Q)_m$:
-    \[
+    \begin{equation}
         \phi_p(B)\,\Phi_P(B^m)\,(1-B)^d\,(1-B^m)^D\,y_t = \theta_q(B)\,\Theta_Q(B^m)\,\varepsilon_t ,
-    \]
+    \end{equation}
     trong đó $B$ là toán tử lùi ($B y_t = y_{t-1}$), $(1-B)^d$ và $(1-B^m)^D$ là sai phân thường và sai phân mùa vụ để khử xu hướng và mùa, $\phi, \Phi$ là đa thức tự hồi quy, $\theta, \Theta$ là đa thức trung bình trượt, $\varepsilon_t$ là nhiễu trắng. Ưu điểm là ít tham số, ước lượng được trên chuỗi ngắn và có khoảng dự báo theo lý thuyết; hạn chế là giả định quan hệ tuyến tính và cấu trúc ổn định theo thời gian.
-    \item Prophet (mô hình cộng tính) tách chuỗi thành các thành phần cộng lại \parencite{taylor2018prophet}: $y_t = g(t) + s(t) + h(t) + \varepsilon_t$, với $g(t)$ là xu hướng tuyến tính từng khúc (tự tìm điểm đổi xu hướng), $s(t)$ là mùa vụ biểu diễn bằng chuỗi Fourier, $h(t)$ là hiệu ứng ngày lễ. Prophet được thiết kế cho dữ liệu theo ngày trải nhiều năm, ít cần chỉnh tham số và dễ giải thích từng thành phần; với chuỗi theo tháng chỉ khoảng 150 điểm, các điểm đổi xu hướng dễ bị khớp quá mức.
-    \item LightGBM (học máy trên đặc trưng trễ) chuyển bài toán dự báo thành hồi quy có giám sát: đặc trưng là các giá trễ $y_{t-1}, \ldots, y_{t-11}$, tháng trong năm, tháng của điểm cần dự báo; nhãn là thay đổi giá sau $h$ tháng. LightGBM là cây quyết định tăng cường theo gradient \parencite{ke2017lightgbm}, học được quan hệ phi tuyến và tương tác giữa đặc trưng, và là thành phần chính của nhiều lời giải đứng đầu cuộc thi dự báo M5 \parencite{makridakis2022m5}. Đổi lại, mô hình cần đủ mẫu để không khớp quá mức và không tự có khoảng dự báo: phải huấn luyện thêm mô hình phân vị (quantile) 10\% và 90\%. Cụ thể, dự báo là tổng của $M$ cây hồi quy $f_m$ được thêm dần, bắt đầu từ giá trị khởi tạo $f_0$, mỗi cây sửa phần sai của các cây trước với tốc độ học $\eta$: $\hat{y}(\mathbf{x}) = f_0 + \sum_{m=1}^{M} \eta\, f_m(\mathbf{x})$. Mô hình trung tâm cực tiểu tổng bình phương sai số, còn mô hình phân vị mức $\tau$ cực tiểu hàm mất mát pinball \parencite{koenker1978quantile}:
-    \[
+    \item Prophet (mô hình cộng tính) tách chuỗi thành các thành phần cộng lại \parencite{taylor2018prophet}: $y_t = g(t) + s(t) + \ell(t) + \varepsilon_t$, với $g(t)$ là xu hướng tuyến tính từng khúc (tự tìm điểm đổi xu hướng), $s(t)$ là mùa vụ biểu diễn bằng chuỗi Fourier, $\ell(t)$ là hiệu ứng ngày lễ. Prophet được thiết kế cho dữ liệu theo ngày trải nhiều năm, ít cần chỉnh tham số và dễ giải thích từng thành phần; với chuỗi theo tháng chỉ khoảng 150 điểm, các điểm đổi xu hướng dễ gây overfitting.
+    \item LightGBM (học máy trên lag features) chuyển bài toán dự báo thành hồi quy có giám sát: đặc trưng gồm các lag features $y_{t-1}, \ldots, y_{t-11}$, tháng trong năm, tháng của điểm cần dự báo; nhãn là thay đổi giá sau $h$ tháng. LightGBM là thuật toán gradient boosting trên cây quyết định \parencite{ke2017lightgbm}, học được quan hệ phi tuyến và tương tác giữa đặc trưng, và là thành phần chính của nhiều lời giải đứng đầu cuộc thi dự báo M5 \parencite{makridakis2022m5}. Đổi lại, mô hình cần đủ mẫu để tránh overfitting và không tự có khoảng dự báo: phải huấn luyện thêm mô hình phân vị (quantile) 10\% và 90\%. Cụ thể, dự báo là tổng của $K$ cây hồi quy $f_i$ được thêm dần, bắt đầu từ giá trị khởi tạo $f_0$, mỗi cây sửa phần sai của các cây trước với tốc độ học $\eta$: $\hat{y}(\mathbf{x}) = f_0 + \sum_{i=1}^{K} \eta\, f_i(\mathbf{x})$. Mô hình trung tâm cực tiểu tổng bình phương sai số, còn mô hình phân vị mức $\tau$ cực tiểu hàm mất mát pinball \parencite{koenker1978quantile}:
+    \begin{equation}
         L_\tau(y, \hat{y}) = \begin{cases} \tau\,(y - \hat{y}) & \text{nếu } y \ge \hat{y},\\ (1-\tau)\,(\hat{y} - y) & \text{nếu } y < \hat{y}, \end{cases}
-    \]
+    \end{equation}
     phạt dự báo thấp với trọng số $\tau$ và dự báo cao với trọng số $1-\tau$, nên lời giải tối ưu là phân vị $\tau$ của phân phối giá. Với $\tau = 0{,}1$ và $\tau = 0{,}9$, hai mô hình cho cận dưới và cận trên của khoảng dự báo 80\%.
 \end{itemize}
 Các mô hình học sâu (LSTM, Transformer cho chuỗi thời gian) không được xét vì cần lượng dữ liệu lớn hơn nhiều so với vài trăm điểm theo tháng; kết quả cuộc thi dự báo M4 cho thấy trên chuỗi ngắn có mùa vụ, phương pháp thống kê và kết hợp đơn giản vẫn rất cạnh tranh \parencite{makridakis2020m4}.
@@ -239,13 +252,13 @@ Các mô hình học sâu (LSTM, Transformer cho chuỗi thời gian) không đ�
 Với $n$ điểm kiểm tra có giá thật $y_t$ và giá dự báo $\hat{y}_t$, đồ án dùng ba chỉ số chính; bảng kết quả kèm thêm MAE, RMSE (sai số theo đơn vị giá, RMSE phạt nặng lỗi lớn) và sMAPE (MAPE chia cho trung bình của giá thật và giá dự báo):
 \begin{itemize}
     \item MAPE (sai số phần trăm tuyệt đối trung bình) đọc trực tiếp theo phần trăm, dễ hiểu với nhân viên thu mua:
-    \[
+    \begin{equation}
         \text{MAPE} = \frac{100\%}{n}\sum_{t=1}^{n}\left|\frac{y_t - \hat{y}_t}{y_t}\right| .
-    \]
-    \item MASE (sai số tuyệt đối có thang đo) chia sai số của mô hình cho sai số trung bình của seasonal naive trên tập huấn luyện \parencite{hyndman2006mase}. MASE dưới 1 nghĩa là mô hình tốt hơn mốc, và so được giữa các mặt hàng có mức giá khác nhau:
-    \[
+    \end{equation}
+    \item MASE (sai số tuyệt đối có thang đo) chia sai số của mô hình cho sai số trung bình của seasonal naive trên tập huấn luyện \parencite{hyndman2006mase}. MASE dưới 1 nghĩa là mô hình tốt hơn baseline, và so được giữa các mặt hàng có mức giá khác nhau:
+    \begin{equation}
         \text{MASE} = \frac{\frac{1}{n}\sum_{t=1}^{n}\left|y_t - \hat{y}_t\right|}{\frac{1}{T-m}\sum_{t=m+1}^{T}\left|y_t - y_{t-m}\right|} .
-    \]
+    \end{equation}
     \item Coverage khoảng dự báo 80\% là tỷ lệ điểm kiểm tra có giá thật nằm trong khoảng $[\hat{y}^{\text{thấp}}_t, \hat{y}^{\text{cao}}_t]$ mà mô hình đưa ra. Coverage gần 80\% là khoảng đáng tin; cao hơn nhiều là khoảng quá rộng (an toàn nhưng ít giá trị), thấp hơn nhiều là khoảng quá hẹp (tự tin sai).
 \end{itemize}
 

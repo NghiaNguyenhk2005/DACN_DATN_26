@@ -15,7 +15,7 @@ Kiến trúc là hệ quả của các lựa chọn công nghệ trên, trình b
 \label{fig:c4-container}
 \end{figure}
 
-Hai điểm đáng chú ý ở Bảng~\ref{tab:container-io}: tệp đi thẳng từ trình duyệt lên kho tệp qua đường dẫn ký trước nên máy chủ không trung chuyển ảnh lớn; dịch vụ AI không đọc cơ sở dữ liệu: khi sản phẩm được tạo hoặc duyệt, mô-đun sản phẩm nhận sự kiện \texttt{ProductChanged}, gọi dịch vụ AI để nhúng mô tả, giữ vector trong bộ nhớ rồi phát \texttt{ProductEmbedded}. Nhờ vậy nếu dịch vụ AI ngừng, tìm kiếm lùi về từ khóa và từ điển khái niệm, sản phẩm tương tự vẫn chạy bằng vector đã có hoặc lùi về cùng danh mục, giao dịch không gián đoạn. Sự kiện đi qua một cổng phát sự kiện nên mô-đun phát không phải gọi và chờ từng mô-đun nhận; bản hiện thực chạy cổng này trong tiến trình máy chủ, còn Redis (hàng đợi bền và cache) đã thiết kế, chưa hiện thực, thay vào được mà không phải sửa nơi phát. Giao dịch ghi như khóa dòng tồn chạy thẳng trên cơ sở dữ liệu.
+Hai điểm đáng chú ý ở Bảng~\ref{tab:container-io}: tệp đi thẳng từ trình duyệt lên kho tệp qua đường dẫn ký trước (presigned URL) nên máy chủ không trung chuyển ảnh lớn; dịch vụ AI không đọc cơ sở dữ liệu: khi sản phẩm được tạo hoặc duyệt, mô-đun sản phẩm nhận sự kiện \texttt{ProductChanged}, gọi dịch vụ AI để nhúng mô tả, giữ vector trong bộ nhớ rồi phát \texttt{ProductEmbedded}. Nhờ vậy nếu dịch vụ AI ngừng, tìm kiếm lùi về (fallback) từ khóa và từ điển khái niệm, sản phẩm tương tự vẫn chạy bằng vector đã có hoặc lùi về cùng danh mục, giao dịch không gián đoạn. Sự kiện đi qua một event bus nên mô-đun phát không phải gọi và chờ từng mô-đun nhận; bản hiện thực chạy cổng này trong tiến trình máy chủ, còn Redis (hàng đợi bền và cache) đã thiết kế, chưa hiện thực, thay vào được mà không phải sửa nơi phát. Giao dịch ghi như khóa dòng tồn chạy thẳng trên cơ sở dữ liệu.
 
 \begingroup
 \tblsetup\tblzebra
@@ -92,7 +92,7 @@ Vận hành & \texttt{operations} (FR10) & Quyết định duyệt, khóa, thu h
 \end{longtable}
 \endgroup
 
-\noindent\textbf{Quyết định kiến trúc đáng chú ý.} (i) \emph{Giữ chỗ trước, trừ tồn sau:} khi đặt đơn ở bất kỳ luồng nào, hệ thống khóa dòng tồn trong một giao dịch, kiểm tra số lượng còn rồi mới giữ chỗ 15 phút; chỉ khi có \texttt{PaymentSucceeded} hoặc COD đủ điều kiện mới chuyển thành trừ tồn --- đó là lý do tồn kho và đơn hàng phải chung một cơ sở dữ liệu. (ii) \emph{Sự kiện đi qua một cổng phát sự kiện} (bản hiện thực chạy trong tiến trình, Redis \emph{đã thiết kế, chưa hiện thực}) cho thông báo, cập nhật dòng thời gian, vòng phản hồi AI, nên mô-đun nhận chậm không làm chậm người dùng và việc chuyển sang Redis hay message broker chuyên dụng về sau không phải sửa mã phát sự kiện. (iii) \emph{Kết quả từ bên ngoài được xử lý một lần} (theo thiết kế đi vào qua webhook, \emph{đã thiết kế, chưa hiện thực}): cổng thanh toán gửi lại cùng kết quả thì trạng thái đơn không đổi thêm. (iv) \emph{Trang truy xuất công khai} chỉ đọc, cache tích cực và tách khỏi vùng cần xác thực vì có thể bị quét dồn dập; đây là thành phần nên tách ra trước nếu hệ thống cần chia nhỏ.
+\noindent\textbf{Quyết định kiến trúc đáng chú ý.} (i) \emph{Giữ chỗ trước, trừ tồn sau:} khi đặt đơn ở bất kỳ luồng nào, hệ thống khóa dòng tồn trong một giao dịch, kiểm tra số lượng còn rồi mới giữ chỗ 15 phút; chỉ khi có \texttt{PaymentSucceeded} hoặc COD đủ điều kiện mới chuyển thành trừ tồn --- đó là lý do tồn kho và đơn hàng phải chung một cơ sở dữ liệu. (ii) \emph{Sự kiện đi qua một event bus} (bản hiện thực chạy trong tiến trình, Redis \emph{đã thiết kế, chưa hiện thực}) cho thông báo, cập nhật dòng thời gian, vòng phản hồi AI, nên mô-đun nhận chậm không làm chậm người dùng và việc chuyển sang Redis hay message broker chuyên dụng về sau không phải sửa mã phát sự kiện. (iii) \emph{Kết quả từ bên ngoài được xử lý một lần} (theo thiết kế đi vào qua webhook, \emph{đã thiết kế, chưa hiện thực}): cổng thanh toán gửi lại cùng kết quả thì trạng thái đơn không đổi thêm. (iv) \emph{Trang truy xuất công khai} chỉ đọc, cache tích cực và tách khỏi vùng cần xác thực vì có thể bị quét dồn dập; đây là thành phần nên tách ra trước nếu hệ thống cần chia nhỏ.
 
 \subsection{Thiết kế sitemap}
 \label{sec:sitemap}
@@ -104,7 +104,7 @@ Sitemap cho biết các trang được sắp xếp theo cấp bậc ra sao~\cite
   \item \emph{Ứng dụng nội bộ} có sáu khu ứng với sáu vai trò; ai đăng nhập thì chỉ thấy mục thuộc vai trò của mình.
 \end{itemize}
 
-Nét vẽ cho biết mức hoàn thành: viền liền là đã có màn hình, viền đứt có màu là chức năng nằm trong phạm vi nhưng màn hình sẽ bổ sung trước buổi bảo vệ, còn ô xám là chưa hiện thực. Hệ thống không có trang tin nhắn chung, vì việc đổi trả được xử lý ngay trên yêu cầu của đơn.
+Nét vẽ cho biết mức hoàn thành: viền liền là đã có màn hình, viền đứt có màu là chức năng nằm trong phạm vi nhưng màn hình chưa có, còn ô xám là chưa hiện thực. Hệ thống không có trang tin nhắn chung, vì việc đổi trả được xử lý ngay trên yêu cầu của đơn.
 
 \begin{figure}[!htbp]
 \centering
@@ -140,9 +140,9 @@ Cảnh báo luật ngưỡng và từ điển & Cảnh báo đang mở trong b�
 \subsection{Thiết kế lược đồ tuần tự}
 \label{subsec:tuantu}
 
-Lược đồ tuần tự đi sâu hơn ở mức mô-đun: tách lời gọi khỏi giá trị trả về, vẽ nhánh loại trừ bằng khung \texttt{alt}, nhánh tùy chọn bằng \texttt{opt}, lặp bằng \texttt{loop}, chạy song song bằng \texttt{par}. Mỗi đường đời là một mô-đun của Bảng~\ref{tab:module-io}, một thành phần bên trong mô-đun, người dùng hoặc hệ thống bên ngoài; sự kiện qua bus sự kiện vẽ nét đứt màu tím, hệ thống, bước hay khung chưa hiện thực hoặc sẽ hoàn thiện vẽ nền xám, viền nét đứt. Sáu lược đồ được chọn: hai luồng giao dịch có nhiều mô-đun phối hợp nhất (đơn lẻ, đơn sỉ), bước xác thực nâng dùng chung cho cả hai, hai luồng tìm kiếm và kết nối thật với cổng thanh toán, đơn vị vận chuyển.
+Lược đồ tuần tự đi sâu hơn ở mức mô-đun: tách lời gọi khỏi giá trị trả về, vẽ nhánh loại trừ bằng khung \texttt{alt}, nhánh tùy chọn bằng \texttt{opt}, lặp bằng \texttt{loop}, chạy song song bằng \texttt{par}. Mỗi đường đời là một mô-đun của Bảng~\ref{tab:module-io}, một thành phần bên trong mô-đun, người dùng hoặc hệ thống bên ngoài; sự kiện qua bus sự kiện vẽ nét đứt màu tím, hệ thống, bước hay khung đã thiết kế, chưa hiện thực vẽ nền xám, viền nét đứt. Sáu lược đồ được chọn: hai luồng giao dịch có nhiều mô-đun phối hợp nhất (đơn lẻ, đơn sỉ), bước xác thực nâng dùng chung cho cả hai, hai luồng tìm kiếm và kết nối thật với cổng thanh toán, đơn vị vận chuyển.
 
-Hình~\ref{fig:seq-dat-hang} là luồng đặt hàng và thanh toán đơn lẻ. Mô-đun tồn kho giữ chỗ cả đơn hoặc không giữ gì: chọn dòng tồn theo hạn dùng gần nhất, khóa dòng rồi mới ghi giữ chỗ, nên hai đơn đến cùng lúc không bán vượt phần hàng cuối. Đơn COD đủ điều kiện được trừ tồn ngay, đơn trả trước được giữ chỗ 15 phút. Khi khách thanh toán, mô-đun thanh toán gọi cổng qua lớp tích hợp có thời gian chờ 5 giây và thử lại khi hết giờ, đồng thời ghi giao dịch theo đơn để một đơn không bị thu hai lần; chỉ khi có kết quả thành công, mô-đun bán lẻ mới đổi giữ chỗ thành trừ tồn. Quá 15 phút chưa thanh toán thì đơn tự hủy và nhả giữ chỗ. Như vậy mọi lời gọi cần kết quả ngay (giữ chỗ, thu tiền, trừ tồn) nằm trên đường xử lý của khách, còn thông báo đi qua sự kiện.
+Hình~\ref{fig:seq-dat-hang} là luồng đặt hàng và thanh toán đơn lẻ. Mô-đun tồn kho giữ chỗ cả đơn hoặc không giữ gì: chọn dòng tồn theo hạn dùng gần nhất, khóa dòng rồi mới ghi giữ chỗ, nên hai đơn đến cùng lúc không bán vượt phần hàng cuối. Đơn COD đủ điều kiện được trừ tồn ngay, đơn trả trước được giữ chỗ 15 phút. Khi khách thanh toán, mô-đun thanh toán gọi cổng qua lớp tích hợp (integration layer) có thời gian chờ 5 giây và thử lại khi hết giờ, đồng thời ghi giao dịch theo đơn để một đơn không bị thu hai lần; chỉ khi có kết quả thành công, mô-đun bán lẻ mới đổi giữ chỗ thành trừ tồn. Quá 15 phút chưa thanh toán thì đơn tự hủy và nhả giữ chỗ. Như vậy mọi lời gọi cần kết quả ngay (giữ chỗ, thu tiền, trừ tồn) nằm trên đường xử lý của khách, còn thông báo đi qua sự kiện.
 
 \begin{figure}[!htbp]
 \centering
@@ -160,7 +160,7 @@ Hình~\ref{fig:seq-dat-hang} là luồng đặt hàng và thanh toán đơn lẻ
 \begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/seq-buoc-nang.png}
 \end{adjustbox}
-\caption{Lược đồ tuần tự bước xác thực nâng khi thanh toán (theo thiết kế)}
+\caption{Lược đồ tuần tự bước xác thực nâng khi thanh toán}
 \label{fig:seq-buoc-nang}
 \end{figure}
 
@@ -193,7 +193,7 @@ Hình~\ref{fig:seq-tu-dien} là vòng tự bổ sung từ điển (FR12.4, mục
 \begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/seq-tu-dien.png}
 \end{adjustbox}
-\caption{Lược đồ tuần tự vòng tự bổ sung từ điển tìm kiếm (thiết kế, sẽ hoàn thiện)}
+\caption{Lược đồ tuần tự vòng tự bổ sung từ điển tìm kiếm (đã thiết kế, chưa hiện thực)}
 \label{fig:seq-tu-dien}
 \end{figure}
 
@@ -222,7 +222,7 @@ Hình~\ref{fig:class-mien} trình bày các lớp miền của trục bán lẻ 
 \label{fig:class-mien}
 \end{figure}
 
-Hai lược đồ lớp còn lại vẽ ở mức mã nguồn cho hai miền có nhiều lựa chọn thiết kế. Ở miền tìm kiếm (Hình~\ref{fig:class-tim-kiem}), mô-đun sản phẩm chỉ phụ thuộc hai lớp trừu tượng là tìm từ khóa và tìm ngữ nghĩa. Bản tìm ngữ nghĩa bằng vector giữ bản từ điển khái niệm làm đường lùi và lấy vector qua lớp trừu tượng của lớp tích hợp, nên đổi cách lưu chỉ mục (chẳng hạn sang pgvector) hay đổi mô hình nhúng chỉ cần thay lớp cài đặt, không sửa nơi gọi. Khối từ điển tự bổ sung vẽ nét đứt là phần thiết kế sẽ hoàn thiện, cấp khái niệm mới cho bản từ điển.
+Hai lược đồ lớp còn lại vẽ ở mức mã nguồn cho hai miền có nhiều lựa chọn thiết kế. Ở miền tìm kiếm (Hình~\ref{fig:class-tim-kiem}), mô-đun sản phẩm chỉ phụ thuộc hai lớp trừu tượng là tìm từ khóa và tìm ngữ nghĩa. Bản tìm ngữ nghĩa bằng vector giữ bản từ điển khái niệm làm đường lùi và lấy vector qua lớp trừu tượng của lớp tích hợp, nên đổi cách lưu chỉ mục (chẳng hạn sang pgvector) hay đổi embedding model chỉ cần thay lớp cài đặt, không sửa nơi gọi. Khối từ điển tự bổ sung vẽ nét đứt là phần đã thiết kế, chưa hiện thực, cấp khái niệm mới cho bản từ điển.
 
 \begin{figure}[!htbp]
 \centering

@@ -202,10 +202,10 @@ def legend(lanes, frags, dsteps=False):
     if 'ext' in kinds:
         out += '<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống ngoài, dịch vụ AI</span>' % EXT
     if 'des' in kinds:
-        out += '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Thành phần chưa hiện thực hoặc sẽ hoàn thiện</span>' % DES
+        out += '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Thành phần đã thiết kế, chưa hiện thực</span>' % DES
     return out + ('<span>%sGọi</span>' % icon(ARR)) + ('<span>%sTrả về</span>' % icon(GREY, True, True)) + \
         ('<span>%sSự kiện qua bus sự kiện</span>' % icon(EVT, True)) + \
-        ('<span>%sBước, khung nền xám nét đứt: thiết kế, sẽ hoàn thiện</span>' % icon(DES[1], True) if dsteps else '') + \
+        ('<span>%sBước, khung nền xám nét đứt: đã thiết kế, chưa hiện thực</span>' % icon(DES[1], True) if dsteps else '') + \
         ('<span>Khung %s</span>' % ' · '.join(FRAG[k] for k in ('alt', 'opt', 'loop', 'par') if k in frags) if frags else '')
 
 
@@ -281,7 +281,7 @@ Seq([('kh', 'Khách lẻ, khách sỉ', 'ứng dụng mua hàng', 'person'), ('g
     ('ret', 'pm', 'gd', 'Kết quả thanh toán'),
     ('ret', 'gd', 'kh', 'Trạng thái đơn'),
 ], 'seq-buoc-nang.html',
-    'Bước xác thực nâng: thiết kế, sẽ hoàn thiện. Kết quả xác thực sai phiên, sai đơn, hết hạn hoặc đã dùng thì từ chối thanh toán và yêu cầu xác thực lại. Phần thu tiền giống sơ đồ đặt hàng.')
+    'Bước xác thực nâng. Kết quả xác thực sai phiên, sai đơn, hết hạn hoặc đã dùng thì từ chối thanh toán và yêu cầu xác thực lại. Phần thu tiền giống sơ đồ đặt hàng.')
 
 # ======================= 3. BÁN SỈ: RFQ, HỢP ĐỒNG, THANH TOÁN, GIAO MỘT ĐỢT =======================
 Seq([('ks', 'Khách sỉ', 'ứng dụng mua hàng', 'person'), ('ws', 'Bán sỉ', 'wholesale', 'mod:gd'),
@@ -401,7 +401,7 @@ Seq([('kh', 'Khách', 'ứng dụng mua hàng', 'person'), ('tk', 'Tìm kiếm',
     ('dcall', 'nv', 'op', 'Xem cảnh báo tìm kiếm, lịch sử thay đổi; gỡ khái niệm sai'),
     ('dcall', 'nv', 'td', 'Quản trị viên: sửa danh sách chặn, bật hoặc tắt công tắc'),
 ], 'seq-tu-dien.html',
-    'Vòng tự bổ sung và cảnh báo: thiết kế, sẽ hoàn thiện. Công tắc tắt: ngừng ghi nhật ký và ngừng tự áp dụng; tìm kiếm chỉ dùng từ điển gốc. Ngưỡng và hạn mức là cấu hình của bản cài đặt.')
+    'Vòng tự bổ sung và cảnh báo. Công tắc tắt: ngừng ghi nhật ký và ngừng tự áp dụng; tìm kiếm chỉ dùng từ điển gốc. Ngưỡng và hạn mức là cấu hình của bản cài đặt.')
 
 # ======================= 6. KẾT NỐI THẬT VNPAY VÀ GHN (chưa hiện thực) =======================
 Seq([('kh', 'Khách lẻ', 'ứng dụng mua hàng', 'person'), ('pm', 'Thanh toán', 'payment', 'mod:gd'),
