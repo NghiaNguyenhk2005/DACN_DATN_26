@@ -20,7 +20,7 @@ async function placeOrder(api: APIRequestContext, token: string): Promise<string
   const headers = { Authorization: `Bearer ${token}` };
   const address = await api.post(`${API_URL}/me/addresses`, {
     headers,
-    data: { recipientName: "Trần Minh Anh", phone: "0987654321", addressLine: "12 Phan Đình Phùng", ward: "Phường 1", province: "Lâm Đồng" },
+    data: { recipientName: "Trần Minh Anh", phone: "0987654321", addressLine: "12 Nguyễn Huệ", ward: "Phường Bến Nghé", province: "TP. Hồ Chí Minh" },
   });
   const addressId = (await address.json()).id;
   await api.put(`${API_URL}/cart/items/217`, { headers, data: { quantity: 1 } });
