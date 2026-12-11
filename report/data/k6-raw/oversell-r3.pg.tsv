@@ -1,5 +1,5 @@
-2500	27.89	69718.3	SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE
-50	13.05	652.3	TRUNCATE inventory.stock_movements, inventory.reservations, inventory.stock_holdings RESTART IDENTITY CASCADE
-10000	0.04	411.1	SELECT "inventory"."stock_holdings"."id", "inventory"."stock_holdings"."batch_id", "inventory"."stock_holdings"."product_id", "inventory"."stock_holdings"."list
-197	0.34	66.9	INSERT INTO "inventory"."reservations" ("holding_id","source_type","source_id","quantity","status","created_at") VALUES ($1,$2,$3,$4,CAST($5::text AS "inventory
-197	0.31	60.2	INSERT INTO "inventory"."stock_movements" ("holding_id","movement_type","quantity","source_type","source_id","reason","created_at") VALUES ($1,CAST($2::text AS 
+2500	12.88	32211.5	SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE
+10000	0.02	211.4	SELECT "inventory"."stock_holdings"."id", "inventory"."stock_holdings"."batch_id", "inventory"."stock_holdings"."product_id", "inventory"."stock_holdings"."list
+50	2.06	102.8	TRUNCATE inventory.stock_movements, inventory.reservations, inventory.stock_holdings RESTART IDENTITY CASCADE
+192	0.16	30.5	INSERT INTO "inventory"."stock_movements" ("holding_id","movement_type","quantity","source_type","source_id","reason","created_at") VALUES ($1,CAST($2::text AS 
+192	0.16	29.9	INSERT INTO "inventory"."reservations" ("holding_id","source_type","source_id","quantity","status","created_at") VALUES ($1,$2,$3,$4,CAST($5::text AS "inventory

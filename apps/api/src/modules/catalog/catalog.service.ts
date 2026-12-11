@@ -27,6 +27,7 @@ import { ProductEmbeddingIndex } from "./search/product-embedding-index";
 import { KeywordSearch } from "./search/keyword-search";
 import { fuseRrf } from "./search/fusion";
 import { containsAllTokens, fold, tokenize } from "./search/text-match";
+import { sortCards } from "./product-sort";
 import { buildVocabulary, correctQuery, interpretQuery, PILOT_REGIONS } from "./search/query-understanding";
 
 export type TraceView = Schema<"TraceView">;
@@ -136,16 +137,12 @@ export class CatalogService {
   }
 
   // Lượng còn bán được lấy từ dòng tồn (inventory), không dùng số tĩnh trong dữ liệu mẫu.
-  async searchProducts(rawFilter: ProductFilter): Promise<ProductSearchResult> {
+  // Lọc "còn hàng", sắp xếp và đếm tổng cần đủ kết quả khớp nên lấy hết rồi mới phân trang.
+  async searchProducts(rawFilter: ProductFilter): Promise<ProductSearchResult & { total: number }> {
     const filter: ProductFilter = rawFilter.q?.trim() ? { ...rawFilter, rankedIds: await this.rankByQuery(rawFilter.q) } : rawFilter;
     const [availability, freshness] = await Promise.all([this.inventory.availabilityByListing(), this.freshnessByProduct()]);
-    if (filter.inStock === undefined) {
-      const result = await this.products.search(filter);
-      return { ...result, items: this.withFreshness(result.items.map((c) => withStock(c, availability)), freshness) };
-    }
 
-    // Lọc "còn hàng" theo tồn thật: lấy hết kết quả khớp, lọc rồi phân trang lại.
-    const { inStock, cursor, limit, ...rest } = filter;
+    const { inStock, sort, cursor, limit, ...rest } = filter;
     const matched: ProductSearchResult["items"] = [];
     let next: string | undefined;
     do {
@@ -154,15 +151,17 @@ export class CatalogService {
       next = page.nextCursor ?? undefined;
     } while (next);
 
-    const filtered = matched
-      .map((c) => withStock(c, availability))
-      .filter((c) => (c.listing ? c.listing.available > 0 : false) === inStock);
+    let cards = this.withFreshness(matched.map((c) => withStock(c, availability)), freshness);
+    if (inStock !== undefined) cards = cards.filter((c) => (c.listing ? c.listing.available > 0 : false) === inStock);
+    if (sort) cards = sortCards(cards, sort);
+
     const pageSize = limit && limit > 0 ? Math.min(limit, 100) : 20;
     const parsed = cursor ? parseInt(cursor, 10) : 0;
     const offset = Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
     return {
-      items: this.withFreshness(filtered.slice(offset, offset + pageSize), freshness),
-      nextCursor: offset + pageSize < filtered.length ? String(offset + pageSize) : null,
+      items: cards.slice(offset, offset + pageSize),
+      nextCursor: offset + pageSize < cards.length ? String(offset + pageSize) : null,
+      total: cards.length,
     };
   }
 

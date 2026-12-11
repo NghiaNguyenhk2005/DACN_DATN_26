@@ -44,6 +44,9 @@ export function SiteFooter({ categories }: { categories: NavCategory[] }) {
         </div>
         <div className="mt-[30px] flex flex-wrap items-center justify-between gap-2 border-t border-dark-line pt-[18px] text-[12px] text-[#9aab97]">
           <span>© 2026 Farmery</span>
+          <Link href="/dieu-khoan" className="text-dark-text hover:text-white">
+            Điều khoản dịch vụ
+          </Link>
           <ApiStatus />
         </div>
       </div>

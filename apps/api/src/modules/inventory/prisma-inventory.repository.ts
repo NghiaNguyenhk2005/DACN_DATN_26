@@ -2,7 +2,7 @@ import { HttpStatus, Inject, Injectable, type OnModuleInit } from "@nestjs/commo
 import { APP_CONFIG, type AppConfig } from "../../core/app-config";
 import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.registry";
 import { ProblemException } from "../../core/problem";
-import { PRISMA_CLIENT, type PrismaClient } from "../../core/prisma";
+import { PRISMA_CLIENT, currentPrisma, inPrismaTransaction, type PrismaClient } from "../../core/prisma";
 import { Prisma } from "../../generated/prisma/client";
 import { InventoryRepository } from "./inventory.repository";
 import { buildSeedStock } from "./seed-stock";
@@ -129,7 +129,7 @@ export class PrismaInventoryRepository extends InventoryRepository implements Re
   }
 
   async findHoldings(filter: HoldingFilter & { listingId?: string } = {}): Promise<HoldingRecord[]> {
-    const rows = await this.prisma.stockHolding.findMany({
+    const rows = await currentPrisma(this.prisma).stockHolding.findMany({
       where: {
         batchId: filter.batchId ? toBigInt(filter.batchId, "Mã lô") : undefined,
         productId: filter.productId ? toBigInt(filter.productId, "Mã sản phẩm") : undefined,
@@ -212,7 +212,7 @@ export class PrismaInventoryRepository extends InventoryRepository implements Re
     const sourceId = toBigInt(ref, "Mã đơn");
     const listingIds = [...new Set(lines.map((l) => toBigInt(l.listingId, "Mã tin bán")))];
     const at = new Date(now);
-    return this.prisma.$transaction(async (tx) => {
+    return inPrismaTransaction(this.prisma, async (tx) => {
       await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${"inventory.reserve:" + ref}, 0))`);
       if ((await tx.reservation.count({ where: { sourceType: SOURCE, sourceId } })) > 0) throw duplicateReservation(ref);
       const rows = await tx.$queryRaw<HoldingRow[]>(Prisma.sql`
@@ -250,7 +250,7 @@ export class PrismaInventoryRepository extends InventoryRepository implements Re
     const rule = SETTLE_RULES[kind];
     const sourceId = toBigInt(ref, "Mã đơn");
     const at = new Date(now);
-    await this.prisma.$transaction(async (tx) => {
+    await inPrismaTransaction(this.prisma, async (tx) => {
       const reservations = await tx.$queryRaw<ReservationRow[]>(Prisma.sql`
         SELECT holding_id, quantity, status FROM inventory.reservations
         WHERE source_type = ${SOURCE} AND source_id = ${sourceId} ORDER BY id FOR UPDATE`);

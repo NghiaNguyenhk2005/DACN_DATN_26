@@ -1,5 +1,5 @@
-145	41.92	6078.1	SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE
-11589	0.07	861.0	SELECT listing_id, COALESCE(SUM(qty_on_hand - qty_reserved) FILTER (WHERE NOT is_locked), $1) AS available FROM inventory.stock_holdings GROUP BY listing_id
-145	0.31	45.3	INSERT INTO "inventory"."stock_movements" ("holding_id","movement_type","quantity","source_type","source_id","reason","created_at") VALUES ($1,CAST($2::text AS 
-145	0.27	39.4	INSERT INTO "inventory"."reservations" ("holding_id","source_type","source_id","quantity","status","created_at") VALUES ($1,$2,$3,$4,CAST($5::text AS "inventory
-580	0.05	29.7	SELECT "inventory"."stock_holdings"."id", "inventory"."stock_holdings"."batch_id", "inventory"."stock_holdings"."product_id", "inventory"."stock_holdings"."list
+175	7.66	1340.6	SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE
+15024	0.04	626.2	SELECT listing_id, COALESCE(SUM(qty_on_hand - qty_reserved) FILTER (WHERE NOT is_locked), $1) AS available FROM inventory.stock_holdings GROUP BY listing_id
+175	0.16	28.0	INSERT INTO "inventory"."stock_movements" ("holding_id","movement_type","quantity","source_type","source_id","reason","created_at") VALUES ($1,CAST($2::text AS 
+700	0.03	19.8	SELECT "inventory"."stock_holdings"."id", "inventory"."stock_holdings"."batch_id", "inventory"."stock_holdings"."product_id", "inventory"."stock_holdings"."list
+175	0.09	16.0	INSERT INTO "inventory"."reservations" ("holding_id","source_type","source_id","quantity","status","created_at") VALUES ($1,$2,$3,$4,CAST($5::text AS "inventory

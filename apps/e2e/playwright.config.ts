@@ -12,13 +12,14 @@ export default defineConfig({
   globalSetup: "./tests/global-setup.ts",
   fullyParallel: false,
   workers: 1,
-  // Server dev biên dịch trang lần đầu khi được gọi nên lần chạy nguội có thể quá 5 giây mặc định.
+  // Các trang shop biên dịch lần đầu khi được gọi nên lần chạy nguội có thể quá 5 giây mặc định.
   expect: { timeout: 10_000 },
   forbidOnly: CI,
   retries: CI ? 1 : 0,
   reporter: CI ? [["list"], ["html", { open: "never" }]] : [["list"], ["html", { open: "on-failure" }]],
   use: {
     locale: "vi-VN",
+    channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
@@ -42,7 +43,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "pnpm --filter @farmery/api dev",
+      command: "pnpm --filter @farmery/api build && pnpm --filter @farmery/api start",
       // Mỗi lần đăng nhập tốn 2 lượt /auth; nới trần 30 lượt/phút để chạy cả bộ hai lần liền. Server tự bật ở máy thì theo .env.
       env: { RATE_LIMIT_AUTH_MAX: "300", OTP_RESEND_COOLDOWN_SECONDS: "5" },
       url: `${API_URL}/health`,

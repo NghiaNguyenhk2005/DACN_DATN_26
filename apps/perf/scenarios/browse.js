@@ -50,8 +50,13 @@ export const options = {
     "http_req_failed{name:orders_create}": ["rate<0.01"],
     "http_req_failed{name:checkout_quote}": ["rate<0.01"],
     "http_req_duration{name:orders_create}": ["p(95)<2000"],
+    // Khai ngưỡng để k6 xuất số riêng từng endpoint.
+    "http_req_duration{name:products_search}": ["p(95)<2000"],
+    "http_req_duration{name:products_list}": ["p(95)<2000"],
+    "http_req_duration{name:products_detail}": ["p(95)<2000"],
+    "http_req_duration{name:trace}": ["p(95)<2000"],
   },
-  summaryTrendStats: ["avg", "med", "p(90)", "p(95)", "max"],
+  summaryTrendStats: ["avg", "min", "med", "p(90)", "p(95)", "p(99)", "max"],
 };
 
 export function setup() {

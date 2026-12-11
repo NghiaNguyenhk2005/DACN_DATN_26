@@ -1,15 +1,17 @@
 % Phụ lục D (phần sơ đồ) — ERD theo từng miền, chuyển từ thân Chương 5; hình sinh từ tools/diagrams/gen_erd.py.
 
-\subsection*{Sơ đồ ERD theo miền}
+\subsection*{Sơ đồ EERD và ERD theo miền}
 
-Các Hình~\ref{fig:eerd-danh-muc}, \ref{fig:eerd-ban-si}, \ref{fig:eerd-ton-kho} và~\ref{fig:eerd-ban-le} là bốn EERD của miền danh mục, đơn sỉ, tồn kho và bán lẻ, cùng ký hiệu với mục~\ref{subsec:eerd}, đặt ở đây để thân chương gọn. Các Hình~\ref{fig:erd-dinh-danh} đến~\ref{fig:erd-danh-gia-van-hanh} vẽ từng schema ở mức bảng, bổ sung cho các EERD khái niệm ở mục~\ref{subsec:eerd}. Mỗi bảng chỉ hiện khóa chính, khóa ngoại, tối đa một hai cột định danh (mã, trạng thái) và một dòng mô tả; các cột còn lại ghi ``+N cột khác'' và có đủ trong tệp lược đồ. Nét liền là khóa ngoại thật giữa hai bảng cùng schema; nét đứt là tham chiếu sang schema khác bằng định danh, không có khóa ngoại vật lý (ràng buộc RB3, mục~\ref{sec:kientruc}); đường nét đứt chỉ vẽ khi đích nằm cùng hình và không vẽ tới bảng được từ bốn bảng trở lên trỏ vào (như \texttt{identity.users}). Hai đầu mỗi đường theo ký hiệu chân chim: phía bảng cha, hai gạch là đúng một (khóa ngoại \texttt{NOT NULL}), gạch kèm vòng tròn là không hoặc một (cho phép \texttt{NULL}); phía bảng con, chân chim kèm vòng tròn là không hoặc nhiều. Vòng nhỏ sát mép bảng là khóa ngoại trỏ về chính bảng đó. Bảng chưa hiện thực (đã thiết kế, chưa hiện thực hoặc hướng phát triển) vẽ nét đứt nền xám.
+Phần này gồm hai loại sơ đồ. Các Hình~\ref{fig:eerd-danh-muc} đến~\ref{fig:eerd-van-hanh} là EERD ở mức khái niệm, cùng ký hiệu với mục~\ref{subsec:eerd}; cộng với Hình~\ref{fig:eerd-tai-khoan} trong thân chương, chúng phủ đủ các bảng của hệ thống. Các Hình~\ref{fig:erd-dinh-danh} đến~\ref{fig:erd-danh-gia-van-hanh} vẽ từng schema ở mức bảng.
+
+Trong sơ đồ mức bảng, mỗi ô chỉ hiện khóa chính, khóa ngoại, một hai cột định danh và một dòng mô tả. Nét liền là khóa ngoại giữa hai bảng cùng schema, nét đứt là tham chiếu sang schema khác bằng định danh; để đỡ rối, hình không vẽ đường tới những bảng được quá nhiều bảng khác trỏ vào, như bảng tài khoản. Hai đầu mỗi đường theo ký hiệu chân chim: phía cha là ``đúng một'' hoặc ``không hoặc một'', phía con là ``không hoặc nhiều''. Bảng nét đứt nền xám là bảng chưa hiện thực.
 
 \begin{figure}[p]
 \centering
 \begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/eerd-danh-muc.png}
 \end{adjustbox}
-\caption{EERD miền danh mục và truy xuất nguồn gốc (schema \texttt{catalog}, \texttt{supplier}), kèm dữ liệu tìm kiếm sẽ hoàn thiện; chuyển từ mục~\ref{subsec:eerd}}
+\caption{EERD miền danh mục và truy xuất nguồn gốc (schema \texttt{catalog}, \texttt{supplier}), kèm dữ liệu tìm kiếm sẽ hoàn thiện}
 \label{fig:eerd-danh-muc}
 \end{figure}
 
@@ -18,7 +20,7 @@ Các Hình~\ref{fig:eerd-danh-muc}, \ref{fig:eerd-ban-si}, \ref{fig:eerd-ton-kho
 \begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/eerd-ban-si.png}
 \end{adjustbox}
-\caption{EERD miền đơn sỉ và hợp đồng (schema \texttt{wholesale}): xác nhận giao kết là thực thể yếu của hợp đồng; bản hiện thực sinh một phiên bản hợp đồng, việc sửa thành nhiều phiên bản đã bỏ khỏi phạm vi. Chuyển từ mục~\ref{subsec:eerd}}
+\caption{EERD miền bán sỉ và hợp đồng (schema \texttt{wholesale}). Bản hiện thực chỉ sinh một phiên bản hợp đồng; sửa thành nhiều phiên bản đã bỏ khỏi phạm vi}
 \label{fig:eerd-ban-si}
 \end{figure}
 
@@ -37,6 +39,71 @@ Các Hình~\ref{fig:eerd-danh-muc}, \ref{fig:eerd-ban-si}, \ref{fig:eerd-ton-kho
 \caption{EERD miền đơn bán lẻ, thanh toán và giao hàng (schema \texttt{retail}, \texttt{payment}, \texttt{fulfillment}): kiểu hợp ``đơn cần thanh toán''}
 \label{fig:eerd-ban-le}
 \end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/eerd-thu-mua.png}
+\end{adjustbox}
+\caption{EERD miền thu mua: từ chào giá của nhà cung cấp tới nghiệm thu và nhập kho; đóng gói và dự báo giá chưa hiện thực}
+\label{fig:eerd-thu-mua}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/eerd-thanh-toan.png}
+\end{adjustbox}
+\caption{EERD hoàn tiền, hóa đơn và đối soát hoa hồng; chi trả nhà cung cấp chưa hiện thực}
+\label{fig:eerd-thanh-toan}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/eerd-giao-hang.png}
+\end{adjustbox}
+\caption{EERD miền giao hàng và đổi trả: một chuyến trung chuyển chở nhiều đơn}
+\label{fig:eerd-giao-hang}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/eerd-danh-gia.png}
+\end{adjustbox}
+\caption{EERD miền đánh giá, cùng các tính năng giữ chân người mua thuộc hướng phát triển}
+\label{fig:eerd-danh-gia}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/eerd-ho-so.png}
+\end{adjustbox}
+\caption{EERD hồ sơ cá nhân và tệp: xác minh danh tính, đồng ý chính sách, yêu cầu về dữ liệu}
+\label{fig:eerd-ho-so}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/eerd-thong-bao.png}
+\end{adjustbox}
+\caption{EERD miền thông báo: bản hiện thực chỉ có thông báo trên web, các kênh khác chưa hiện thực}
+\label{fig:eerd-thong-bao}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
+\includegraphics[width=\textwidth]{image/comparison/eerd-van-hanh.png}
+\end{adjustbox}
+\caption{EERD miền vận hành: hàng đợi duyệt, cấu hình, vi phạm, cảnh báo và nhật ký thao tác}
+\label{fig:eerd-van-hanh}
+\end{figure}
+
+\clearpage
 
 \begin{figure}[t]
 \centering

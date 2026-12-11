@@ -29,9 +29,9 @@ Hình~\ref{fig:act-thu-mua} là bước đứng trước kênh bán lẻ và là
 \subsection{Mô hình hóa tương tác}
 \label{sec:sddchitiet}
 
-Các tác nhân khớp với vai trò RBAC ở mục~\ref{sec:doituongnguoidung}: khách vãng lai (tìm kiếm, quét QR, xem sản phẩm, đăng ký), khách lẻ (\texttt{buyer\_retail}, luồng 1P), khách sỉ (\texttt{buyer\_wholesale}, luồng 3P), nhà cung cấp (\texttt{seller}), sáu vai trò nội bộ và ba hệ thống bên ngoài (cổng thanh toán, hóa đơn điện tử đều giả lập; kết nối đơn vị vận chuyển GHN \emph{đã thiết kế, chưa hiện thực}). \emph{Khách vãng lai} và \emph{Nhân sự nội bộ} là hai tác nhân trừu tượng gom việc chung để sơ đồ gọn hơn; sáu vai trò nội bộ là các tập quyền độc lập, không kế thừa nhau (NFR3.1). Dịch vụ AI không phải tác nhân mà là thành phần bên trong hệ thống. Một use case phải do tác nhân bên ngoài khởi xướng để đạt mục tiêu của chính tác nhân đó; việc hệ thống tự làm (sinh QR khi lô được duyệt, sinh hợp đồng khi báo giá được chốt) là bước hoặc hậu điều kiện của use case.
+Tác nhân của hệ thống trùng với các vai trò ở mục~\ref{sec:doituongnguoidung}. Phía người dùng có khách vãng lai, khách lẻ, khách sỉ và nhà cung cấp; phía nội bộ có sáu vai trò nhân sự, mỗi vai trò mang một tập quyền riêng và không bao hàm nhau (NFR3.1). Ba hệ thống bên ngoài là cổng thanh toán, dịch vụ hóa đơn điện tử (cả hai dùng bản giả lập) và đơn vị vận chuyển (đã thiết kế, chưa hiện thực). Dịch vụ AI nằm bên trong hệ thống nên không phải tác nhân. Những việc hệ thống tự làm, chẳng hạn sinh mã QR khi lô được duyệt, chỉ là một bước trong use case chứ không tách thành use case riêng.
 
-Hình~\ref{fig:usecase-overview} là sơ đồ tổng quan, nhóm theo năm gói ứng với năm khối mô-đun (Bảng~\ref{tab:module-io}): cột trái là use case của người dùng bên ngoài, cột phải của nhân sự nội bộ; use case của trục bán lẻ viền đậm, use case chưa hiện thực vẽ xám nét đứt; mũi tên từ use case tới hệ thống bên ngoài mà nó gọi.
+Hình~\ref{fig:usecase-overview} cho cái nhìn tổng quan, chia thành năm nhóm ứng với năm khối mô-đun (Bảng~\ref{tab:module-io}). Người dùng bên ngoài đứng bên trái, nhân sự nội bộ bên phải; use case thuộc trục bán lẻ được viền đậm, use case chưa hiện thực vẽ xám nét đứt, còn mũi tên đi ra chỉ hệ thống bên ngoài được gọi.
 
 \begin{figure}[!htbp]
 \centering
@@ -42,7 +42,7 @@ Hình~\ref{fig:usecase-overview} là sơ đồ tổng quan, nhóm theo năm gói
 \label{fig:usecase-overview}
 \end{figure}
 
-Ba use case được đặc tả, chọn để đủ các loại luồng: UC-B4 (Bảng~\ref{tab:uc-b4}; nhân sự duyệt, hệ thống tự sinh mã QR), UC-C4 (Bảng~\ref{tab:uc-c4}; trục bán lẻ có hệ thống bên ngoài), UC-C6 (Bảng~\ref{tab:uc-c6}; đổi trả, hai bên thao tác và rẽ nhánh theo quyết định).
+Tính đủ, hệ thống có 40 use case nằm trong phạm vi hiện thực; Phụ lục~M vẽ sơ đồ riêng cho từng nhóm người dùng và mô tả ngắn từng use case. Ở đây chỉ đặc tả đầy đủ ba use case tiêu biểu: duyệt sản phẩm và lô (Bảng~\ref{tab:uc-b4}), nơi nhân sự quyết định còn hệ thống tự sinh mã QR; đặt hàng và thanh toán (Bảng~\ref{tab:uc-c4}), luồng chính của trục bán lẻ; và yêu cầu đổi trả (Bảng~\ref{tab:uc-c6}), có hai bên cùng thao tác và rẽ nhánh theo quyết định.
 
 \begingroup
 \tblsetup

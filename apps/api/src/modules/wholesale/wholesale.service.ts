@@ -9,6 +9,7 @@ import { OtpSender } from "../../integrations/otp-sender";
 import { CatalogService } from "../catalog/catalog.service";
 import { IdentityService } from "../identity/identity.service";
 import { InventoryService } from "../inventory/inventory.service";
+import { SettingsService } from "../operations/settings.service";
 import { PaymentService } from "../payment/payment.service";
 import { SupplierService } from "../supplier/supplier.service";
 import { QuoteRequestRepository, type QuoteRequest } from "./quote-request.repository";
@@ -39,6 +40,7 @@ export class WholesaleService {
     private readonly inventory: InventoryService,
     private readonly suppliers: SupplierService,
     private readonly payments: PaymentService,
+    private readonly settings: SettingsService,
     private readonly otpSender: OtpSender,
     private readonly clock: Clock,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
@@ -295,22 +297,34 @@ export class WholesaleService {
     return this.requests.update(req);
   }
 
-  /** Thanh toán đơn hàng sỉ qua PaymentService (bản giả DemoPaymentGateway) (FR6.3). */
-  async payWholesaleOrder(userId: string | undefined, id: string): Promise<QuoteRequest> {
+  async requestPaymentOtp(userId: string, id: string): Promise<Schema<"PaymentOtpChallenge">> {
+    const { orderRef, amount } = await this.requirePayable(userId, id);
+    return this.identity.requestPaymentOtp(userId, orderRef, amount);
+  }
+
+  private async requirePayable(userId: string, id: string) {
     const req = await this.getQuoteRequest(id);
+    this.assertBuyer(req, userId);
     if (req.status !== "confirmed" || !req.contract) {
       throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Hợp đồng cần đủ chữ ký của khách sỉ và nhà cung cấp trước khi thanh toán.");
     }
 
-    const orderId = `WS-ORDER-${req.id}`;
+    const orderRef = `WS-ORDER-${req.id}`;
     const amount = req.contract.totalAmount;
     if (!amount || amount <= 0) {
       throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_AMOUNT", "Số tiền thanh toán hợp đồng không hợp lệ.");
     }
 
+    return { req, contract: req.contract, orderRef, amount };
+  }
+
+  async payWholesaleOrder(userId: string, id: string, proof?: Schema<"PaymentOtpProof">): Promise<QuoteRequest> {
+    const { req, contract, orderRef: orderId, amount } = await this.requirePayable(userId, id);
+    this.identity.verifyPaymentOtp(userId, orderId, amount, proof);
+
     // Kiểm tra tồn kho trước khi gọi PaymentService, sau đó giữ chỗ thực qua InventoryService (FR6.4)
     const wholesaleRef = String(800000 + Number(req.id));
-    const agreedQty = req.contract.agreedQty ?? req.quantity;
+    const agreedQty = contract.agreedQty ?? req.quantity;
     const product = await this.catalog.getProduct(req.productId).catch(() => null);
     let canReserve = false;
     if (product?.listing?.id) {
@@ -349,7 +363,7 @@ export class WholesaleService {
 
     // Thiết lập kế hoạch giao 1 đợt và đơn sỉ (FR6.4)
     req.delivery = {
-      deliveryDate: req.contract.deliveryDate,
+      deliveryDate: contract.deliveryDate,
       deliveryType: "single_batch",
       status: "awaiting_delivery",
       warehouseHub: "Kho trung chuyển Farmery Đức Trọng, Lâm Đồng",
@@ -391,6 +405,7 @@ export class WholesaleService {
   /** Khách sỉ nhận hàng giao 1 đợt, trừ tồn và sinh đối soát hoa hồng (FR6.4, FR7.4). */
   async deliverWholesaleOrder(userId: string | undefined, id: string, rejectedQty = 0): Promise<QuoteRequest> {
     const req = await this.getQuoteRequest(id);
+    this.assertBuyer(req, userId);
     if (!req.wholesaleOrder || req.wholesaleOrder.status !== "shipping") {
       throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Đơn hàng sỉ chưa được xuất kho vận chuyển.");
     }
@@ -409,7 +424,7 @@ export class WholesaleService {
 
     // Sinh đối soát hoa hồng cho nhà cung cấp (FR7.4)
     const grossAmount = req.contract?.totalAmount || 0;
-    const commissionRate = 0.05; // 5% hoa hồng sàn
+    const { wholesaleCommissionRate: commissionRate } = await this.settings.get();
     const commissionAmount = Math.round(grossAmount * commissionRate);
     const netPayout = grossAmount - commissionAmount;
 

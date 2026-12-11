@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { APP_CONFIG, type AppConfig } from "../../core/app-config";
 import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.registry";
-import { AccountRepository, type Account } from "./account.repository";
+import { AccountRepository, type Account, type RoleCode } from "./account.repository";
 import { loadtestBuyerAccounts } from "./loadtest-accounts";
 import { SEED_ACCOUNTS } from "./seed-accounts";
 
@@ -34,6 +34,14 @@ export class InMemoryAccountRepository extends AccountRepository implements Rese
   async findById(id: string): Promise<Account | null> {
     const found = this.accounts.find((a) => a.id === id);
     return found ? structuredClone(found) : null;
+  }
+
+  async findIdsByRole(role: RoleCode): Promise<string[]> {
+    return this.accounts.filter((a) => a.roles.includes(role)).map((a) => a.id);
+  }
+
+  async findIdsBySupplier(supplierId: string): Promise<string[]> {
+    return this.accounts.filter((a) => a.supplierId === supplierId).map((a) => a.id);
   }
 
   async register(email: string, displayName: string): Promise<Account | null> {

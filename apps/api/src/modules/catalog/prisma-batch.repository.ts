@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Inject, Injectable } from "@nestjs/common";
-import { PRISMA_CLIENT, type PrismaClient } from "../../core/prisma";
+import { PRISMA_CLIENT, currentPrisma, type PrismaClient } from "../../core/prisma";
 import {
   BatchRepository,
   type Batch,
@@ -57,7 +57,7 @@ export class PrismaBatchRepository extends BatchRepository {
 
   async findById(id: string): Promise<Batch | null> {
     try {
-      const row = await this.prisma.batch.findUnique({
+      const row = await currentPrisma(this.prisma).batch.findUnique({
         where: { id: BigInt(id) },
         include: { product: true },
       });
