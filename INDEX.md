@@ -100,7 +100,7 @@ phụ lục dùng `\section*` nên trong thân phải viết thẳng "Phụ lụ
 | `phuluc-nguong.tex`, `phuluc-matran.tex` | **Phụ lục E** — E.1 ngưỡng NFR và AI kèm căn cứ (`tab:nguongNFR`, `tab:nguongAI`) · E.2 ma trận Priority/Feasibility/Testability |
 | `phuluc-sukien.tex` | **Phụ lục G** — danh mục 17 sự kiện nghiệp vụ (bên phát, bên nhận, tác dụng). `apps/api/test/events.e2e-spec.ts` đọc file này để kiểm tên sự kiện trong mã khớp báo cáo: đổi tên hay thứ tự sự kiện phải sửa cả hai |
 | `phuluc-congnghe.tex` | **Phụ lục F** — đối sánh các hướng tiếp cận cho 5 nhóm AI (`tab:sosanh-ai`); bảng công nghệ nền đã gộp vào `tab:congnghe` ở Ch.5 |
-| `kehoach.tex` | Kế hoạch hai giai đoạn (giữa kỳ 15/10/2026, nộp báo cáo cuối kỳ trước 21/12/2026) và chặng sau nộp tới bảo vệ 06/01/2027, kèm rủi ro tiến độ; tuần 4 (16–22/10) là prototype, tuần 5 thay lớp lưu trữ bằng Prisma |
+| `kehoach.tex` | Kế hoạch hai giai đoạn (giữa kỳ 15/10/2026, nộp báo cáo cuối kỳ trước 21/12/2026) và chặng sau nộp tới bảo vệ 06/01/2027, kèm rủi ro tiến độ; tuần 4 (16–22/10) là prototype, tuần 5 thay lớp lưu trữ bằng Prisma Không còn `\input` từ `main.tex` (không thuộc yêu cầu nộp); giữ làm tài liệu riêng |
 | `tailieuthamkhao.tex` | `\printbibliography` |
 
 ## `report/frontmatter/` — Phần mở đầu
@@ -111,7 +111,6 @@ phụ lục dùng `\section*` nên trong thân phải viết thẳng "Phụ lụ
 | `loicamon.tex` | TODO — trống |
 | `tomtat.tex` | TODO — trống (VN + Abstract) |
 | `danhmuc-tuvietat.tex` | Xong |
-| `phieunhiemvu.tex` | Không còn được `\input` từ `main.tex`; giữ phòng khi dùng lại |
 
 ## `report/tools/` — Sinh hình
 
@@ -139,7 +138,7 @@ Quy trình sửa hình (chạy trong `report/`): sửa bộ sinh → `python too
 ## Nhãn (`\label`) quan trọng
 
 **Chương:** `chap:gioithieu`, `chap:coso`, `chap:lienquan`, `chap:hethong`, `chap:phantich`, `chap:hienthuc`,
-`chap:danhgia`, `chap:ketluan`, `chap:kehoach`, `chap:references`.
+`chap:danhgia`, `chap:ketluan`, `chap:references`.
 
 **Mục:** `sec:dongco`, `sec:vande`, `sec:muctieu`, `sec:muctieudanhgia`, `sec:phamvi`, `sec:ynghia`;
 `sec:dacdiemnongsan`, `subsec:dinhnghianongsan`, `subsec:sosanhnongsan`, `subsec:chungnhan`, `sec:boicanhchinhsach`,
@@ -164,7 +163,7 @@ Quy trình sửa hình (chạy trong `report/`): sửa bộ sinh → `python too
 *đã hiện thực* và *chỉ thiết kế* định nghĩa cuối mục 4.1.2); `tab:uc-b4`, `tab:uc-c4`, `tab:uc-c6`, `tab:congnghe`,
 `tab:container-io`, `tab:module-io`, `tab:tinhnangAI` (Ch.5).
 **Bảng ở phụ lục:** `tab:kichban-khaosat`, `tab:phieu-quansat` (A); `tab:bochinhsach` (B); `tab:truyvet-us`, `tab:fr-nguoidung` (C);
-`tab:db-<schema>` ×13 (D); `tab:nguongNFR`, `tab:nguongAI`, `tab:fr-matrix`, `tab:nfr-matrix` (E); `tab:sosanh-ai` (F); `tab:kehoach`.
+`tab:db-<schema>` ×13 (D); `tab:nguongNFR`, `tab:nguongAI`, `tab:fr-matrix`, `tab:nfr-matrix` (E); `tab:sosanh-ai` (F).
 
 **Quy ước bảng:** macro `\tblsetup` (cỡ `\small`, giãn dòng 1,25, khoảng cách cột 5pt) và `\tblzebra` (tô xen kẽ
 tự động) định nghĩa trong `main.tex`. Tổng bề rộng cột ≤ 16 cm − số cột × 0,353 cm.
