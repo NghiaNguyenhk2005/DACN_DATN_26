@@ -35,7 +35,7 @@ Kiểm thử chức năng gồm hai lớp: các bộ Jest gọi API thật của
 \midrule
 Jest, tích hợp mức API (29 tệp) & 242 & 217 & 0 & 25 \\
 Jest trên PostgreSQL thật (8 tệp) & 40 & 39 & 0 & 1 \\
-Playwright, qua trình duyệt (CI) & 68 & 67 & 1 & 0 \\
+Playwright, qua trình duyệt (CI; 1 ca đạt ở lần chạy lại) & 72 & 72 & 0 & 0 \\
 pytest, dịch vụ AI & 13 & 13 & 0 & 0 \\
 \midrule
 \rowcolor{tblheadbg}
@@ -522,7 +522,7 @@ Dự báo giá & MAPE test 1,06--3,35\%; MASE 0,19--0,46; coverage 80\%: cà ph�
 \end{longtable}
 \endgroup
 
-\noindent\textbf{Ưu điểm.} Phần lõi của hai luồng bán đã được kiểm bằng cả kiểm thử API và kiểm thử qua trình duyệt, với 67/68 ca Playwright đạt ở lần chạy CI gần nhất. Ràng buộc nghiệp vụ cứng nhất là không bán vượt tồn được chứng minh bằng 7\,500 yêu cầu tranh chấp trên PostgreSQL thật, kèm bằng chứng mọi yêu cầu đều đi qua khóa dòng và bài kiểm đỏ khi bỏ khóa. Máy chủ giữ p95 khoảng 50 ms ở 200 concurrent users và chịu được khoảng 345 req/s trên một laptop dùng chung với công cụ đo. Phân quyền được khai báo cùng chỗ với tài liệu API nên không có thao tác nào lọt khỏi tài liệu hay khỏi kiểm tra quyền. Ở phần AI, tìm kiếm lai cải thiện rõ so với tìm từ khóa trên cả tập dev lẫn tập test, đặc biệt với câu chứa khái niệm chưa khai báo; các quyết định chọn mô hình (BGE-M3 thay vì E5, SARIMA hoặc LightGBM theo mặt hàng) đều có số đo đối chứng.
+\noindent\textbf{Ưu điểm.} Phần lõi của hai luồng bán đã được kiểm bằng cả kiểm thử API và kiểm thử qua trình duyệt, với 72/72 ca Playwright đạt ở lần chạy CI gần nhất (1 ca đạt sau khi chạy lại). Ràng buộc nghiệp vụ cứng nhất là không bán vượt tồn được chứng minh bằng 7\,500 yêu cầu tranh chấp trên PostgreSQL thật, kèm bằng chứng mọi yêu cầu đều đi qua khóa dòng và bài kiểm đỏ khi bỏ khóa. Máy chủ giữ p95 khoảng 50 ms ở 200 concurrent users và chịu được khoảng 345 req/s trên một laptop dùng chung với công cụ đo. Phân quyền được khai báo cùng chỗ với tài liệu API nên không có thao tác nào lọt khỏi tài liệu hay khỏi kiểm tra quyền. Ở phần AI, tìm kiếm lai cải thiện rõ so với tìm từ khóa trên cả tập dev lẫn tập test, đặc biệt với câu chứa khái niệm chưa khai báo; các quyết định chọn mô hình (BGE-M3 thay vì E5, SARIMA hoặc LightGBM theo mặt hàng) đều có số đo đối chứng.
 
 \noindent\textbf{Hạn chế và các chỉ số chưa đạt.} Hội đồng nên đọc phần này cùng các số đã đạt, vì đây là chỗ kết quả còn yếu:
 \begin{itemize}
