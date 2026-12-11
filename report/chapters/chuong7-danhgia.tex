@@ -8,9 +8,9 @@ Chương này trình bày phương pháp và kết quả đánh giá Farmery the
 
 Mọi ngưỡng đối chiếu được xác định \emph{trước} khi hiện thực: Bảng~\ref{tab:nguongNFR} cho yêu cầu phi chức năng, Bảng~\ref{tab:nguongAI} và thang ba mức Chưa đạt / Đạt / Tốt ở Bảng~\ref{tab:thangdoAI} cho mô-đun AI. Nhờ vậy kết quả được đối chiếu với mốc đã đặt chứ không chọn chỉ số sau khi biết số đo.
 \begin{itemize}
-    \item \textbf{Chất lượng mã nguồn:} kiểm tra kiểu, ESLint và độ phủ Jest cho phần nghiệp vụ lõi, chạy tự động qua GitHub Actions với cổng độ phủ chặn mã không đạt ngưỡng (mục~\ref{sec:moitruong}).
+    \item \textbf{Chất lượng mã nguồn:} kiểm tra kiểu, ESLint và coverage Jest cho phần nghiệp vụ lõi, chạy tự động qua GitHub Actions với cổng coverage chặn mã không đạt ngưỡng (mục~\ref{sec:moitruong}).
     \item \textbf{Chức năng:} bộ test case theo nhóm yêu cầu (Phụ lục~H) và kiểm thử đầu--cuối bằng Playwright trên ba nhóm: ứng dụng mua hàng, ứng dụng nội bộ và các kịch bản đi xuyên nhiều phân hệ. Chỉ kiểm phần đã hiện thực, hiện thực tối giản và hiện thực bản giả lập; phần mang nhãn đã thiết kế, chưa hiện thực, hướng phát triển hoặc đã bỏ được ghi đúng nhãn trong bảng tổng hợp.
-    \item \textbf{Hiệu năng và chống bán vượt:} k6 (kịch bản JavaScript, nhẹ hơn JMeter, gắn được vào tích hợp liên tục) đo p95, thông lượng và tỷ lệ lỗi (công thức ở mục~\ref{subsec:chisohieunang}) ở bốn mức người dùng đồng thời, và giả lập nhiều người mua cùng tranh một dòng tồn có số lượng giới hạn.
+    \item \textbf{Hiệu năng và chống bán vượt:} k6 (kịch bản JavaScript, nhẹ hơn JMeter, gắn được vào tích hợp liên tục) đo p95, throughput và error rate (công thức ở mục~\ref{subsec:chisohieunang}) ở bốn mức concurrent users, và giả lập nhiều người mua cùng tranh một dòng tồn có số lượng giới hạn.
     \item \textbf{Bảo mật:} kiểm thử tự động phân quyền theo vai, xác thực bằng mã dùng một lần, giới hạn tần suất và token giả; rà soát cấu hình và cách lưu dữ liệu nhạy cảm.
     \item \textbf{Giao diện:} Lighthouse trên bản build production cho các trang chính, cả cấu hình điện thoại và máy tính. Chưa thử với người dùng thật: buổi thử khả dụng với nhóm nhà cung cấp \emph{đã thiết kế, chưa hiện thực} (bộ công cụ ở Phụ lục~A); PWA chỉ được kiểm bằng công cụ giả lập thiết bị của trình duyệt, thử trên điện thoại thật \emph{đã bỏ}.
     \item \textbf{Mô-đun AI:} đánh giá offline bằng chỉ số riêng từng bài toán, trên tập dữ liệu tách riêng phần dùng để chỉnh và phần dùng để báo cáo (mục~\ref{subsec:ai-chiatap}); dự báo giá đo trên giá công khai chứ không phải giao dịch của nền tảng.
@@ -21,14 +21,36 @@ Mọi số đo phía máy chủ và giao diện chạy trên một laptop phát 
 \section{Đánh giá chức năng}
 \label{sec:danhgiachucnang}
 
-Kiểm thử chức năng gồm hai lớp. Lớp thứ nhất là các bộ Jest gọi API thật của máy chủ (có một bộ chạy trên PostgreSQL thật cho tồn kho) theo bộ test case ở Phụ lục~H. Lần chạy ngày 04/12/2026 gồm 17 tệp Jest với 180 ca: 161 ca đạt, 19 ca bỏ qua vì cần PostgreSQL hoặc dịch vụ AI thật; dịch vụ AI có thêm 14 ca pytest. Lớp thứ hai là Playwright điều khiển trình duyệt qua giao diện, gồm ba kịch bản trọng tâm: nhà cung cấp đăng lô, ghi nhật ký, kiểm duyệt viên duyệt rồi khách mở trang truy xuất; khách tìm, thêm giỏ, đặt đơn trả trước, nhân viên vận hành chuyển bước giao và khách thấy dòng thời gian; và doanh nghiệp mua sỉ gửi yêu cầu báo giá.
+Kiểm thử chức năng gồm hai lớp: các bộ Jest gọi API thật của máy chủ theo bộ test case ở Phụ lục~H, và Playwright điều khiển trình duyệt qua giao diện, trong đó có ba kịch bản trọng tâm: nhà cung cấp đăng lô rồi được duyệt và truy xuất; khách đặt đơn trả trước và theo dõi giao hàng; doanh nghiệp gửi yêu cầu báo giá. Bảng~\ref{tab:ketquaKiemThu} nêu kết quả cùng coverage; ca bị bỏ qua là ca cần PostgreSQL hoặc dịch vụ AI thật, type check và ESLint không còn lỗi. Ảnh báo cáo Playwright, tổng kết Jest và các lần chạy tích hợp liên tục ở Phụ lục~K.
 
-\noindent\textbf{Kết quả Playwright.} Lần chạy toàn bộ trước khi chuyển bán lẻ sang PostgreSQL, ngày 04/12/2026 (Playwright 1.63, 28 ca, 2,6 phút) đạt 28/28 ca: ứng dụng mua hàng 12/12, ứng dụng nội bộ 10/10, nhóm kịch bản đầu--cuối 6/6. Lần chạy trước đó ngày 03/12 đạt 27/28: kịch bản mua hàng đầu--cuối vượt giới hạn 30 giây mặc định của Playwright (30,7 giây) và chạy lại riêng vẫn hết giờ ở khoảng 31 giây, trong khi lần 04/12 cùng ca này chỉ mất 11,9 giây. Ảnh chụp lúc hết giờ cho thấy luồng đã tới bước cuối (dòng thời gian hiện ``Lên chuyến trung chuyển''), nên đây là lỗi thời gian chứ không phải lỗi chức năng. Nguyên nhân là kịch bản dài (một ca đi qua tìm kiếm, đăng nhập, giỏ, thanh toán, rồi chuyển sang ứng dụng nội bộ để chuyển bước) cộng với việc bộ kiểm thử chạy trên máy chủ phát triển, nơi mỗi trang được biên dịch ở lần mở đầu tiên, nên thời gian chạy ca này dao động mạnh theo tình trạng máy. Cách khắc phục là tách ca thành hai phần hoặc nâng giới hạn thời gian riêng cho ca này và chạy trên bản build. Ảnh báo cáo Playwright, tổng kết Jest và các lần chạy tích hợp liên tục ở Phụ lục~K. Lượt kiểm ngày 10/12/2026 đạt 31/32 ca trong lượt toàn bộ. Ca đổi trả đã xử lý thành công nhưng bộ kiểm tìm nhầm nhiều phần tử trùng nội dung; sau khi giới hạn phép kiểm vào trạng thái lưu trên màn hình, ca chạy lại đạt từ bước gửi yêu cầu tới bước khách xem kết quả. Kết quả cộng dồn là 32/32.
+\begin{table}[htbp]
+\centering
+\caption{Kết quả kiểm thử tự động và coverage của máy chủ API (đo ngày 11/12/2026)}
+\label{tab:ketquaKiemThu}
+\tblsetup\tblzebra\footnotesize
+\begin{tabular}{L{6.20cm} L{1.90cm} L{1.90cm} L{1.90cm} L{1.90cm}}
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Bộ kiểm thử} & \textbf{Test cases} & \textbf{Passed} & \textbf{Failed} & \textbf{Skipped} \\
+\midrule
+Jest, tích hợp mức API (23 tệp) & 211 & 189 & 0 & 22 \\
+Jest trên PostgreSQL thật (6 tệp) & 37 & 36 & 0 & 1 \\
+Playwright, qua trình duyệt & 35 & 35 & 0 & 0 \\
+pytest, dịch vụ AI & 13 & 13 & 0 & 0 \\
+\midrule
+\rowcolor{tblheadbg}
+\textbf{Coverage} & \textbf{Statements} & \textbf{Branches} & \textbf{Functions} & \textbf{Lines} \\
+\midrule
+Đo được & 89,8\% & 71,8\% & 92,5\% & 91,1\% \\
+Ngưỡng chặn trong CI & $\geq$ 88\% & $\geq$ 70\% & $\geq$ 90\% & $\geq$ 89\% \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Bảng~\ref{tab:datFR} tổng hợp kết quả theo nhóm yêu cầu chức năng; mã ca kiểm tham chiếu Bảng~\ref{tab:testcase}.
 
 \begingroup
-\tblsetup\tblzebra
+\tblsetup\tblzebra\footnotesize
 \begin{longtable}{L{1.55cm} L{9.50cm} L{3.85cm}}
 \caption{Kết quả đánh giá theo nhóm yêu cầu chức năng}
 \label{tab:datFR} \\
@@ -48,14 +70,14 @@ FR1 & Đăng nhập bằng mã một lần qua email, khóa mã khi sai nhiều 
 % SO-DO: kết quả kiểm FR1.7 (bật TOTP thì đăng nhập cần mã TOTP) sau khi hiện thực
 FR2, FR3 & Hồ sơ nhà cung cấp công khai, khai báo và duyệt chứng nhận (TC-13, TC-14, TC-17). & Đạt; nhắc gia hạn (FR3.3): đã thiết kế, chưa hiện thực; báo cáo doanh thu (FR2.2): hướng phát triển \\
 FR4 & Đăng bán có ràng buộc danh mục, lô và nhật ký canh tác có đính chính, mã QR truy xuất, tìm kiếm không dấu, gõ sai, có cụm lọc (TC-08--TC-23). & Đạt; báo sai danh mục (FR4.7): hướng phát triển \\
-FR5 & Giỏ hàng, báo giá đơn, giờ chốt, giữ chỗ và tự nhả, hủy đơn, theo dõi tám trạng thái (TC-24--TC-36). Kịch bản mua hàng đầu--cuối đạt ở lần chạy 04/12, từng hết giờ ở lần 03/12 như nêu ở trên. Đánh giá sau đơn và mua lại (FR5.5, FR5.6, hiện thực tối giản) chưa có ca. & Đạt; mã giảm giá, phản hồi đánh giá, báo có hàng: hướng phát triển \\
+FR5 & Giỏ hàng, báo giá đơn, giờ chốt, giữ chỗ và tự nhả, hủy đơn, theo dõi tám trạng thái (TC-24--TC-36). Kịch bản mua hàng đầu--cuối bằng Playwright đạt. Đánh giá sau đơn và mua lại (FR5.5, FR5.6, hiện thực tối giản) chưa có ca. & Đạt; mã giảm giá, phản hồi đánh giá, báo có hàng: hướng phát triển \\
 FR6 & Yêu cầu báo giá, một vòng báo giá, chấp nhận hoặc từ chối, xác nhận giao kết hợp đồng bằng mã một lần, thanh toán toàn bộ (TC-41--TC-43, Playwright mua sỉ). & Đạt; thương lượng nhiều vòng, giao nhiều đợt (FR6.5): đã bỏ \\
 FR7 & Thanh toán qua cổng giả lập, COD có điều kiện, thanh toán thất bại và quá hạn (TC-26, TC-29, TC-30, TC-66). Xác thực nâng khi thanh toán (FR7.5, NFR3.7; TC-70--TC-73) sẽ hoàn thiện trước bảo vệ. & Đạt; FR7.5 chưa đo; ký quỹ (FR7.3), khấu trừ thuế thay nhà cung cấp (phần của FR7.4): đã bỏ \\
 % SO-DO: kết quả kiểm FR7.5/NFR3.7 (đơn từ 2.000.000 đ và đơn sỉ bị chặn khi thiếu kết quả xác thực nâng; dùng lại, hết hạn bị từ chối)
-FR8 & Nhân viên kho và vận hành chuyển đơn qua đủ các bước giao ba chặng (TC-37). Phí giao, đổi trả và hoàn tiền (FR8.2, FR8.3; đổi trả hiện thực tối giản) chưa có ca. & Đạt phần chuyển bước; kết nối GHN: đã thiết kế, chưa hiện thực \\
+FR8 & Nhân viên kho và vận hành chuyển đơn qua đủ các bước giao ba chặng (TC-37). Đổi trả và hoàn tiền (FR8.3, hiện thực tối giản) đạt ở kiểm thử API và Playwright; phí giao (FR8.2) chưa có ca. & Đạt phần chuyển bước; kết nối GHN: đã thiết kế, chưa hiện thực \\
 FR9 & Trao đổi theo đơn, yêu thích. & Hướng phát triển \\
 FR10 & Duyệt lô, danh sách đơn theo trạng thái và dòng tồn, cấu hình theo vai (TC-20, TC-37, TC-38, TC-40). Khóa, mở khóa tài khoản (hiện thực tối giản) chưa có ca. & Đạt phần đã kiểm; bảng cảnh báo giám sát (FR10.5), giám sát vi phạm bằng luật ngưỡng, hàng đợi khiếu nại, nhật ký thao tác (FR10.2, FR10.3, FR10.7): đã thiết kế, chưa hiện thực; báo cáo thống kê (FR10.4): hướng phát triển \\
-FR11 & Thông báo trong web ở hai ứng dụng (FR11.1, hiện thực tối giản) chưa có ca. & Chưa đo; email theo trạng thái, thông báo đẩy, SMS: hướng phát triển; cảnh báo chứng nhận (FR11.2): đã thiết kế, chưa hiện thực; tồn thấp: hướng phát triển \\
+FR11 & Thông báo trong web ở hai ứng dụng (FR11.1, hiện thực tối giản): sinh từ sự kiện, đếm chưa đọc, mở đúng trang (kiểm thử API và Playwright). & Đạt phần đã kiểm; email theo trạng thái, thông báo đẩy, SMS: hướng phát triển; cảnh báo chứng nhận (FR11.2): đã thiết kế, chưa hiện thực; tồn thấp: hướng phát triển \\
 FR12 & Tìm kiếm ngữ nghĩa, sản phẩm tương tự, dự báo giá offline (TC-44--TC-53; số đo ở mục~\ref{sec:danhgiaAI}). Từ điển tự bổ sung (FR12.4, TC-74--TC-78) sẽ hoàn thiện trước bảo vệ. & Tìm kiếm: Tốt; tương tự: Chưa đạt Precision@5; dự báo: Đạt MAPE; FR12.4 chưa đo \\
 % SO-DO: kết quả kiểm FR12.4 (tỷ lệ cặp vi phạm ràng buộc bị chặn, cảnh báo sinh đúng, tắt công tắc thì số đo tìm kiếm không đổi)
 FR13 & Dòng tồn và sổ nhập xuất, đặt vượt một lô (TC-33, TC-39). Đơn thu mua (FR13.1, hiện thực tối giản): lập đơn, nhà cung cấp xác nhận hoặc từ chối, chặn lập vượt sản lượng (kiểm thử tích hợp mức API). Nghiệm thu, thu hồi lô (FR13.2, FR13.6; hiện thực tối giản) chưa có ca. & Đạt phần đã kiểm; đóng gói (FR13.4): đã thiết kế, chưa hiện thực; sơ chế nhiều bước, kiểm kê: đã bỏ \\
@@ -65,33 +87,102 @@ FR13 & Dòng tồn và sổ nhập xuất, đặt vượt một lô (TC-33, TC-3
 \section{Đánh giá phía máy chủ (back-end)}
 \label{sec:danhgiahieunang}
 
-\noindent\textbf{Điều kiện đo.} Hai kịch bản k6 (k6 2.4.0, Node.js 22.19) chạy đêm 03/12/2026 trên máy nêu ở mục~\ref{sec:muctieuphuongphap}. Máy chủ API chạy bản build, khởi động lại cho mỗi lượt; mô-đun tồn kho lưu trên PostgreSQL và chống bán vượt bằng \texttt{SELECT \ldots{} FOR UPDATE} trong giao dịch, còn danh mục sản phẩm, giỏ hàng và đơn hàng vẫn ở bộ nhớ. Hai lớp bảo vệ là giới hạn tần suất theo IP và kiểm phản hồi theo đặc tả được tắt để không đo nhầm chúng. Dịch vụ AI tắt trong suốt phần đo tải, nên tìm kiếm chỉ dùng từ khóa và từ điển khái niệm. Mỗi mức đo 3 lượt; bảng nêu trung bình 3 lượt, trong ngoặc là thấp nhất và cao nhất. Ảnh đầu ra k6 và \texttt{pg\_stat\_statements} ở Phụ lục~K.
+\noindent\textbf{Điều kiện đo.} Các kịch bản k6 (k6 2.4.0, Node.js 22.19) chạy ngày 10/12/2026 trên máy nêu ở mục~\ref{sec:muctieuphuongphap}. Máy chủ API chạy bản build, khởi động lại cho mỗi lượt; mô-đun tồn kho lưu trên PostgreSQL và chống bán vượt bằng \texttt{SELECT \ldots{} FOR UPDATE} trong giao dịch, còn danh mục sản phẩm, giỏ hàng và đơn hàng vẫn ở bộ nhớ. Rate limit theo IP và kiểm phản hồi theo đặc tả được tắt để không đo nhầm chúng. Dịch vụ AI tắt trong suốt phần đo tải, nên search chỉ dùng từ khóa và từ điển khái niệm. Phép đo gồm bốn loại: \emph{load test} ở bốn mức tải dự kiến, \emph{stress test} tìm max throughput, \emph{spike test} với tải tăng đột ngột và \emph{soak test} giữ tải kéo dài. Ảnh đầu ra k6 và \texttt{pg\_stat\_statements} ở Phụ lục~K.
 
-\noindent\textbf{Hiệu năng và chịu tải (NFR1.1).} Mỗi lượt tăng tải trong 20 giây, giữ 60 giây ở mức người dùng đồng thời cần đo, rồi giảm trong 10 giây. Mỗi người dùng lặp chuỗi tìm kiếm, xem chi tiết sản phẩm, tra cứu truy xuất; tồn khả dụng hiển thị cùng sản phẩm được đọc từ PostgreSQL. Song song, bốn người mua liên tục đặt đơn trên cùng một tin bán. Theo Bảng~\ref{tab:nguongNFR}, ngưỡng là p95 dưới 2 giây, trung vị dưới 3 giây ở mức 100 người dùng, tỷ lệ lỗi dưới 1\%. Bảng~\ref{tab:ketquaTai} nêu kết quả; bộ đo không ghi p99, nên dòng ``lớn nhất'' được dùng để thấy đuôi phân bố.
+\noindent\textbf{Load test (NFR1.1).} Mỗi lượt ramp-up 20 giây, giữ 60 giây ở mức virtual users (VUs) cần đo, rồi ramp-down 10 giây. Mỗi VU lặp chuỗi search, xem chi tiết sản phẩm, tra cứu truy xuất, nghỉ 1 giây giữa hai bước; tồn khả dụng được đọc từ PostgreSQL. Song song, bốn người mua liên tục đặt đơn trên cùng một tin bán. Theo Bảng~\ref{tab:nguongNFR}, ngưỡng là p95 dưới 2 giây, median dưới 3 giây ở mức 100 VUs, error rate dưới 1\%. Mỗi mức đo 3 lượt; Bảng~\ref{tab:ketquaTai} nêu median của 3 lượt.
 
 \begin{table}[htbp]
 \centering
-\caption{Thời gian phản hồi của máy chủ ở bốn mức người dùng đồng thời (trung bình 3 lượt)}
+\caption{Kết quả load test ở bốn mức virtual users (median của 3 lượt, latency tính bằng ms)}
 \label{tab:ketquaTai}
-\tblsetup\tblzebra
-\begin{tabular}{L{3.20cm} L{2.10cm} L{2.10cm} L{2.40cm} L{2.40cm} L{1.60cm}}
+\tblsetup\tblzebra\footnotesize
+\begin{tabular}{L{5.40cm} L{1.60cm} L{1.60cm} L{1.60cm} L{1.60cm} L{1.60cm}}
 \toprule
 \rowcolor{tblheadbg}
-\textbf{Chỉ số} & \textbf{25 người} & \textbf{50 người} & \textbf{100 người} & \textbf{200 người} & \textbf{Ngưỡng} \\
+\textbf{Metric} & \textbf{25 VUs} & \textbf{50 VUs} & \textbf{100 VUs} & \textbf{200 VUs} & \textbf{Ngưỡng} \\
 \midrule
-p95 luồng duyệt (ms) & 11,4 (7,2--18,1) & 11,5 (9,1--12,7) & 503,8 (183,7--1\,112,3) & 943,8 (916,7--960,7) & $<2000$ \\
-Trung vị luồng duyệt (ms) & 3,8 & 3,5 & 22,9 & 121,1 & $<3000$ \\
-Lớn nhất luồng duyệt (ms) & 146 & 300 & 2\,970 & 1\,504 & --- \\
-p95 tạo đơn (ms) & 68,3 & 62,1 & 664,8 & 594,7 & $<2000$ \\
-Yêu cầu mỗi giây & 33,2 & 60,7 & 104,0 & 170,3 & --- \\
-Tỷ lệ lỗi HTTP & 0\% & 0\% & 0\% & 0\% & $<1\%$ \\
+Throughput (req/s) & 33,2 & 60,6 & 114,4 & 221,7 & --- \\
+Tổng request mỗi lượt & 3\,062 & 5\,604 & 10\,616 & 20\,573 & --- \\
+Error rate & 0\% & 0\% & 0\% & 0\% & $<1\%$ \\
+\midrule
+Latency luồng duyệt: average & 4,9 & 4,8 & 7,9 & 12,9 & --- \\
+\quad p50 (median) & 3,3 & 3,6 & 4,8 & 6,2 & $<3000$ \\
+\quad p90 & 8,1 & 9,3 & 17,3 & 32,5 & --- \\
+\quad p95 & 10,1 & 11,4 & 26,1 & 49,7 & $<2000$ \\
+\quad p99 & 17,4 & 16,7 & 51,3 & 86,0 & --- \\
+\quad max & 199 & 172 & 498 & 262 & --- \\
+\midrule
+p95 theo endpoint: search & 12,9 & 14,6 & 35,6 & 78,1 & --- \\
+\quad product list & 8,8 & 11,8 & 28,5 & 48,2 & --- \\
+\quad product detail & 6,7 & 7,2 & 17,9 & 33,1 & --- \\
+\quad traceability & 4,5 & 7,6 & 18,5 & 27,3 & --- \\
+\midrule
+Latency tạo đơn: p50 & 23,8 & 21,2 & 54,2 & 37,1 & --- \\
+\quad p95 & 241 & 194 & 218 & 189 & $<2000$ \\
+\quad p99 & 450 & 306 & 398 & 257 & --- \\
+\midrule
+CPU tiến trình API, average / max (\% một nhân) & 13 / 26 & 20 / 33 & 33 / 55 & 55 / 89 & --- \\
+RAM (RSS) cao nhất (MB) & 302 & 303 & 239 & 269 & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{NFR1.1 đạt ở cả bốn mức.} Tới 50 người dùng, p95 chỉ khoảng 11 ms. Từ 100 người dùng độ trễ tăng rõ: p95 trung bình 504 ms nhưng dao động mạnh giữa các lượt (184 đến 1\,112 ms), lượt cao nhất đo khi máy có tiến trình khác chạy nền; ở 200 người dùng ba lượt ổn định quanh 940 ms, trung vị 121 ms, thông lượng 170 yêu cầu mỗi giây, không lỗi. Việc đo dừng ở 200 người dùng vì p95 đã gần 1 giây, tức đã dùng gần một nửa ngưỡng, và CPU của máy khoảng 60\% với công cụ đo chạy cùng máy; tăng tiếp thì phần lớn độ trễ đo được sẽ đến từ chính công cụ đo. Hai giới hạn: chỉ tồn kho chạy trên PostgreSQL nên số đo chưa phản ánh toàn bộ chuỗi bán lẻ trên cơ sở dữ liệu; và tìm kiếm khi đo không gọi dịch vụ AI.
+\textbf{NFR1.1 đạt ở cả bốn mức:} p95 cao nhất là 50 ms ở 200 VUs, thấp hơn ngưỡng 2 giây khoảng 40 lần, và không có request lỗi. Throughput tăng gần tuyến tính theo số VUs (33 lên 222 req/s) trong khi CPU của tiến trình API mới dùng trung bình hơn nửa một nhân. Search là endpoint chậm nhất vì phải so khớp trên toàn bộ danh mục. Hai giới hạn: chỉ tồn kho chạy trên PostgreSQL nên số đo chưa phản ánh toàn bộ chuỗi bán lẻ trên cơ sở dữ liệu; và search khi đo không gọi dịch vụ AI.
 
-Số liệu thống kê truy vấn của PostgreSQL (\texttt{pg\_stat\_statements}) cho thấy câu khóa dòng tồn \texttt{FOR UPDATE} là truy vấn tốn thời gian nhất ở 11/12 lượt, và số lần gọi đúng bằng số đơn được tạo trong lượt (ví dụ 176, 178, 180 lần ở ba lượt 25 người dùng). Thời gian trung bình mỗi lần tăng từ khoảng 1--7 ms ở 25--50 người dùng lên 8--49 ms ở 100 người dùng và 31--42 ms ở 200 người dùng: phần lớn là thời gian đợi khóa của các giao dịch cùng tin bán chứ không phải thời gian quét, đúng chủ đích của khóa bi quan.
+\noindent\textbf{Stress test (max throughput).} Để tìm điểm hệ thống bắt đầu quá tải, k6 phát request đọc ở tốc độ cố định, không nghỉ giữa các request (40\% search, 25\% danh sách, 25\% chi tiết, 10\% truy xuất), mỗi mức 30 giây, tăng dần cho tới khi p95 vượt 2 giây, error rate vượt 1\% hoặc không đạt 90\% tốc độ yêu cầu (Bảng~\ref{tab:ketquaStress}).
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả stress test theo mức tải yêu cầu (request/giây)}
+\label{tab:ketquaStress}
+\tblsetup\tblzebra\footnotesize
+\begin{tabular}{L{4.40cm} L{1.35cm} L{1.35cm} L{1.35cm} L{1.35cm} L{1.35cm} L{1.35cm}}
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mức tải yêu cầu (req/s)} & \textbf{100} & \textbf{200} & \textbf{250} & \textbf{300} & \textbf{350} & \textbf{400} \\
+\midrule
+Throughput đạt được (req/s) & 100 & 200 & 248 & 300 & 346 & 370 \\
+Tổng request & 3\,001 & 6\,002 & 7\,502 & 9\,002 & 10\,386 & 11\,327 \\
+Latency p50 (ms) & 3,2 & 2,8 & 4,2 & 5,4 & 13,2 & 2\,074 \\
+Latency p95 (ms) & 7 & 9 & 37 & 204 & 1\,416 & 2\,863 \\
+Latency p99 (ms) & 9 & 21 & 288 & 501 & 1\,580 & 3\,074 \\
+Latency max (ms) & 36 & 230 & 479 & 588 & 1\,637 & 3\,132 \\
+Error rate & 0\% & 0\% & 0\% & 0\% & 0\% & 0\% \\
+Dropped requests & 0 & 0 & 0 & 0 & 115 & 674 \\
+Số VUs k6 phải dùng & 1 & 2 & 95 & 91 & 449 & 1\,014 \\
+CPU average (\% một nhân) & 35 & 57 & 78 & 90 & 102 & 109 \\
+RAM cao nhất (MB) & 205 & 339 & 223 & 277 & 315 & 450 \\
+Trong ngưỡng & Có & Có & Có & Có & Có & Không \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Max throughput đo được khoảng 345 req/s;} hệ thống phản hồi thoải mái tới 300 req/s (p95 204 ms), latency tăng vọt ở 350 req/s và vượt ngưỡng ở 400 req/s. Khi quá tải, request phải xếp hàng nhưng không lỗi. CPU chạm mức một nhân đúng lúc latency tăng, cho thấy nút thắt là tiến trình Node.js đơn luồng; muốn cao hơn phải chạy nhiều tiến trình, kéo theo việc đưa dữ liệu còn ở bộ nhớ xuống cơ sở dữ liệu (NFR2.2).
+
+\noindent\textbf{Spike test và soak test.} Spike test tăng đột ngột từ 20 lên 300 VUs trong 5 giây, giữ 30 giây rồi hạ về 20. Soak test giữ 50 VUs trong 10 phút để phát hiện memory leak và suy giảm theo thời gian (Bảng~\ref{tab:ketquaSpikeSoak}).
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả spike test và soak test (latency ms, CPU \% một nhân dạng average / max, RAM cao nhất MB)}
+\label{tab:ketquaSpikeSoak}
+\tblsetup\tblzebra\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{3.50cm} L{0.85cm} L{0.85cm} L{0.85cm} L{0.85cm} L{0.90cm} L{1.15cm} L{0.80cm} L{1.35cm} L{0.80cm}}
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Giai đoạn} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{max} & \textbf{Error rate} & \textbf{Request} & \textbf{req/s} & \textbf{CPU} & \textbf{RAM} \\
+\midrule
+Spike: trước đỉnh (20 VUs) & 6 & 8 & 10 & 33 & 0\% & --- & --- & --- & --- \\
+Spike: tại đỉnh (300 VUs) & 1\,041 & 1\,162 & 1\,172 & 1\,180 & 0\% & --- & --- & --- & --- \\
+Spike: sau đỉnh (20 VUs) & 14 & 43 & 51 & 58 & 0\% & --- & --- & --- & --- \\
+Spike: cả lượt & --- & --- & --- & --- & 0\% & 7\,696 & 63,6 & 29 / 107 & 347 \\
+Soak: 50 VUs, 10 phút & 4 & 16 & 24 & 132 & 0\% & 44\,050 & 69,6 & 20 / 31 & 204 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ở đỉnh spike, latency tăng lên khoảng 1,2 giây nhưng không request nào lỗi, và hệ thống trở lại bình thường ngay khi tải hạ. Trong soak test, RAM của tiến trình API đi từ 178 MB lên 201 MB, không có dấu hiệu rò rỉ. Luồng đặt đơn chạy kèm đã bán hết đúng 800 đơn vị tồn của mặt hàng thử; 433 lần thêm giỏ sau đó bị từ chối vì hết hàng, đúng nghiệp vụ, nên không tính là lỗi hệ thống.
+
+Số liệu \texttt{pg\_stat\_statements} cho thấy câu khóa dòng tồn \texttt{FOR UPDATE} là truy vấn tốn thời gian nhất ở cả 12 lượt load test, số lần gọi đúng bằng số đơn được tạo. Thời gian trung bình mỗi lần là 7--16 ms ở tới 100 VUs và 8--45 ms ở 200 VUs, phần lớn là thời gian đợi lock của các giao dịch cùng tin bán, đúng chủ đích của pessimistic locking.
 
 \noindent\textbf{Chống bán vượt tồn kho (NFR1.2, NFR4.1).} Mỗi vòng đặt lại dữ liệu, cho 50 người mua cùng bỏ vào giỏ một mặt hàng có đúng 8 đơn vị tồn trên PostgreSQL (mỗi người 1 đến 4 đơn vị, tổng nhu cầu vượt tồn), rồi bắn đồng thời 50 yêu cầu tạo đơn. Sau mỗi vòng, tài khoản thủ kho đọc lại dòng tồn để kiểm: tổng số lượng các đơn được nhận không vượt 8, tồn giữ chỗ không vượt tồn thực, và mức tăng tồn giữ chỗ bằng đúng tổng các đơn được nhận. Mỗi lượt 50 vòng, đo 3 lượt (Bảng~\ref{tab:ketquaOversell}).
 
@@ -100,20 +191,23 @@ Số liệu thống kê truy vấn của PostgreSQL (\texttt{pg\_stat\_statement
 \caption{Kết quả tranh chấp tồn kho trên PostgreSQL: 50 người mua đồng thời, tồn ban đầu 8 đơn vị}
 \label{tab:ketquaOversell}
 \tblsetup\tblzebra
-\begin{tabular}{L{6.80cm} L{1.60cm} L{1.60cm} L{1.60cm}}
+\begin{tabular}{L{6.60cm} L{2.30cm} L{2.30cm} L{2.30cm}}
 \toprule
 \rowcolor{tblheadbg}
 \textbf{Chỉ số} & \textbf{Lượt 1} & \textbf{Lượt 2} & \textbf{Lượt 3} \\
 \midrule
 Số vòng, mỗi vòng 50 yêu cầu & 50 & 50 & 50 \\
-Đơn được nhận & 180 & 184 & 197 \\
-Đơn bị từ chối vì hết tồn (409) & 2\,320 & 2\,316 & 2\,303 \\
+Tổng HTTP request & 12\,752 & 12\,752 & 12\,752 \\
+Throughput (req/s) & 357 & 357 & 350 \\
+Error rate (409 do hết tồn không tính) & 0\% & 0\% & 0\% \\
+Đơn được nhận & 181 & 189 & 192 \\
+Đơn bị từ chối vì hết tồn (409) & 2\,319 & 2\,311 & 2\,308 \\
 Mã trạng thái ngoài dự kiến & 0 & 0 & 0 \\
-Số vòng bán vượt tồn & 0 & 0 & 0 \\
+Số vòng bán vượt tồn (oversell rate) & 0 (0\%) & 0 (0\%) & 0 (0\%) \\
 Tồn giữ chỗ khớp tổng đơn được nhận & mọi vòng & mọi vòng & mọi vòng \\
 Số lần gọi câu khóa \texttt{FOR UPDATE} & 2\,500 & 2\,500 & 2\,500 \\
-Thời gian trung bình câu khóa (ms) & 28,3 & 25,9 & 27,9 \\
-p95 yêu cầu tạo đơn (ms) & 399,9 & 372,5 & 382,3 \\
+Thời gian trung bình câu khóa (ms) & 12,3 & 14,2 & 12,9 \\
+Latency mọi request: p50 / p95 / max (ms) & 2,5 / 166 / 388 & 2,5 / 166 / 532 & 2,6 / 178 / 381 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -135,51 +229,51 @@ Bộ kiểm thử hộp đen chạy ngày 10/12/2026 đạt 113/113 ca, gồm ki
 
 \noindent\textbf{Rà soát dữ liệu cá nhân (NFR8.2, NFR3.2).} Rà soát mã nguồn và PostgreSQL bằng dữ liệu giả lập: khóa TOTP của nhân sự nội bộ được mã hóa AES-256-GCM trước khi lưu; mã OTP email được giữ dưới dạng HMAC trong thời hạn hiệu lực. Tên, điện thoại và địa chỉ giao hàng ở sổ địa chỉ và bản chụp trên đơn vẫn đọc trực tiếp được trong cơ sở dữ liệu. Khách có thể sửa và xóa mục trong sổ địa chỉ; bản chụp trên đơn được giữ để vận hành giao hàng. Ghi nhận đồng ý chính sách và quyền tải hoặc yêu cầu xóa toàn bộ dữ liệu còn ở mức thiết kế, nên chưa xác nhận đạt NFR8.2.
 
-\noindent\textbf{Thời gian chờ và thử lại khi thanh toán (NFR7.1).} Ngày 25/11/2026, kiểm thử Jest đo bằng đồng hồ monotonic của Node.js với cổng thanh toán giả lập. Với độ trễ giả lập 4\,500 ms, giao dịch thành công sau 4\,502 ms qua một lần gọi. Với độ trễ 5\,250 ms, ba lần gọi bị ngắt lần lượt sau 5\,008, 5\,011 và 5\,001 ms; hai khoảng chờ trước khi thử lại là 260 và 508 ms; giao dịch chuyển sang hết hạn sau 15\,789 ms. Lần đo lại ngày 10/12/2026 dùng đồng hồ monotonic của Node.js 22.23.5 trên Windows. Với độ trễ 4\,500 ms, cổng thành công sau 4\,515 ms qua một lần gọi. Với độ trễ 5\,250 ms, ba lần gọi bị ngắt sau 5\,009, 5\,008 và 5\,001 ms; hai khoảng chờ là 263 và 511 ms; tổng thời gian tới khi hết hạn là 15\,792 ms. Bản giả lập đạt quy tắc thời gian chờ 5 giây và thử lại hai lần. Kết nối thật ở mức thiết kế.
+\noindent\textbf{Thời gian chờ và thử lại khi thanh toán (NFR7.1).} Ngày 25/11/2026, kiểm thử Jest đo bằng đồng hồ monotonic của Node.js với cổng thanh toán giả lập. Với latency giả lập 4\,500 ms, giao dịch thành công sau 4\,502 ms qua một lần gọi. Với latency 5\,250 ms, ba lần gọi bị ngắt lần lượt sau 5\,008, 5\,011 và 5\,001 ms; hai khoảng chờ trước khi thử lại là 260 và 508 ms; giao dịch chuyển sang hết hạn sau 15\,789 ms. Lần đo lại ngày 10/12/2026 dùng đồng hồ monotonic của Node.js 22.23.5 trên Windows. Với latency 4\,500 ms, cổng thành công sau 4\,515 ms qua một lần gọi. Với latency 5\,250 ms, ba lần gọi bị ngắt sau 5\,009, 5\,008 và 5\,001 ms; hai khoảng chờ là 263 và 511 ms; tổng thời gian tới khi hết hạn là 15\,792 ms. Bản giả lập đạt quy tắc thời gian chờ 5 giây và thử lại hai lần. Kết nối thật ở mức thiết kế.
 
 \section{Đánh giá phía giao diện (front-end)}
 \label{sec:danhgiaux}
 
-\noindent\textbf{Điều kiện đo.} Lighthouse 13.7 (Chrome 158) ở chế độ điều hướng, chạy trên bản build production của cả hai ứng dụng: ứng dụng mua hàng chạy bằng máy chủ Next.js production, ứng dụng nội bộ bằng bản build Vite. Cấu hình điện thoại là mặc định của Lighthouse (máy tầm trung giả lập, mạng 4G chậm, CPU chậm 4 lần); cấu hình máy tính dùng thiết lập máy tính. Mỗi trang đo 3 lượt, mỗi lượt một trình duyệt mới hồ sơ trống (trang cần đăng nhập được nạp sẵn phiên), lấy trung vị 3 lượt theo khuyến nghị của Lighthouse. INP cần tương tác thật nên không đo được ở chế độ điều hướng; tổng thời gian chặn luồng chính (TBT) được dùng thay để xem độ phản hồi. Ngưỡng ``tốt'' của Core Web Vitals: LCP không quá 2,5 giây, INP không quá 200 ms, CLS không quá 0,1 \parencite{webdev_vitals}; định nghĩa các chỉ số và cách Lighthouse tính điểm hiệu năng ở mục~\ref{subsec:chisohieunang}. Ảnh báo cáo Lighthouse của các lượt trung vị ở Phụ lục~K.
+\noindent\textbf{Điều kiện đo.} Lighthouse 13.7 (Chrome 158) ở chế độ điều hướng, đo ngày 10/12/2026 trên bản build production của cả hai ứng dụng: ứng dụng mua hàng chạy bằng máy chủ Next.js production, ứng dụng nội bộ bằng bản build Vite. Cấu hình điện thoại là mặc định của Lighthouse (máy tầm trung giả lập, mạng 4G chậm, CPU chậm 4 lần); cấu hình máy tính dùng thiết lập máy tính. Mỗi trang đo 3 lượt, mỗi lượt một trình duyệt mới hồ sơ trống (trang cần đăng nhập được nạp sẵn phiên, nên hai trang làm việc nội bộ chạy khi mã giao diện đã có trong cache), lấy median 3 lượt theo khuyến nghị của Lighthouse. INP cần tương tác thật nên không đo được ở chế độ điều hướng; tổng thời gian chặn luồng chính (TBT) được dùng thay để xem độ phản hồi. Ngưỡng ``tốt'' của Core Web Vitals: LCP không quá 2,5 giây, INP không quá 200 ms, CLS không quá 0,1 \parencite{webdev_vitals}; định nghĩa các chỉ số và cách Lighthouse tính Performance score ở mục~\ref{subsec:chisohieunang}. Ảnh báo cáo Lighthouse của các lượt median ở Phụ lục~K.
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả Lighthouse theo trang và thiết bị (trung vị 3 lượt, bản build production)}
+\caption{Kết quả Lighthouse theo trang (median 3 lượt, bản build production; M là mobile, D là desktop; FCP, Speed Index, LCP tính bằng giây, TBT bằng ms)}
 \label{tab:ketquaLighthouse}
-\tblsetup\tblzebra
-\begin{tabular}{L{3.60cm} L{1.35cm} L{1.35cm} L{1.35cm} L{1.35cm} L{1.45cm} L{1.30cm} L{1.30cm}}
+\tblsetup\tblzebra\setlength{\tabcolsep}{2.5pt}\footnotesize
+\begin{tabular}{L{2.90cm} L{0.75cm} L{0.75cm} L{0.85cm} L{0.85cm} L{0.75cm} L{0.85cm} L{0.85cm} L{0.85cm} L{0.85cm} L{0.85cm} L{0.75cm}}
 \toprule
 \rowcolor{tblheadbg}
-& \multicolumn{2}{l}{\textbf{Điểm hiệu năng}} & \multicolumn{2}{l}{\textbf{LCP (s)}} & \textbf{TBT (ms)} & \textbf{CLS} & \textbf{Tiếp cận} \\
+& \multicolumn{2}{l}{\textbf{Perform.}} & \textbf{A11y} & \textbf{Best Pr.} & \textbf{SEO} & \textbf{FCP} & \textbf{SI} & \multicolumn{2}{l}{\textbf{LCP}} & \textbf{TBT} & \textbf{CLS} \\
 \rowcolor{tblheadbg}
-\textbf{Trang} & Đ.thoại & M.tính & Đ.thoại & M.tính & Đ.thoại & lớn nhất & Đ.thoại \\
+\textbf{Trang} & M & D & M & M & M & M & M & M & D & M & max \\
 \midrule
-\multicolumn{8}{l}{\textit{Ứng dụng mua hàng}} \\
-Trang chủ & 91 & 100 & 2,95 & 0,63 & 239 & 0 & 100 \\
-Tìm kiếm & 90 & 100 & 3,04 & 0,70 & 231 & 0 & 99 \\
-Chi tiết sản phẩm & 92 & 100 & 2,70 & 0,76 & 245 & 0 & 97 \\
-Giỏ hàng (đã đăng nhập) & 97 & 100 & 0,93 & 0,25 & 194 & 0,00 & 100 \\
-Truy xuất QR & 97 & 99 & 2,60 & 0,90 & 86 & 0 & 96 \\
-Đăng nhập & 96 & 98 & 0,75 & 0,99 & 155 & 0,05 & 100 \\
+\multicolumn{12}{l}{\textit{Ứng dụng mua hàng}} \\
+Trang chủ & 94 & 100 & 100 & 96 & 100 & 0,88 & 0,88 & 3,03 & 0,57 & 40 & 0 \\
+Tìm kiếm & 93 & 100 & 99 & 100 & 100 & 0,86 & 1,04 & 2,94 & 0,65 & 165 & 0 \\
+Chi tiết sản phẩm & 96 & 100 & 97 & 100 & 100 & 0,91 & 0,91 & 2,67 & 0,57 & 99 & 0 \\
+Giỏ hàng (đã đăng nhập) & 100 & 100 & 100 & 100 & 100 & 0,84 & 0,84 & 0,84 & 0,23 & 43 & 0 \\
+Truy xuất QR & 97 & 100 & 96 & 100 & 100 & 1,21 & 1,21 & 2,57 & 0,33 & 36 & 0 \\
+Đăng nhập & 100 & 100 & 100 & 100 & 100 & 0,69 & 0,69 & 0,69 & 0,19 & 35 & 0 \\
 \midrule
-\multicolumn{8}{l}{\textit{Ứng dụng nội bộ}} \\
-Đăng nhập nội bộ & 68 & 99 & 3,85 & 0,75 & 448 & 0 & 92 \\
-Hàng đợi kiểm duyệt & 75 & 98 & 2,49 & 0,64 & 947 & 0,08 & 91 \\
-Đơn vận hành & 71 & 96 & 2,71 & 0,69 & 1\,188 & 0,08 & 89 \\
+\multicolumn{12}{l}{\textit{Ứng dụng nội bộ}} \\
+Đăng nhập nội bộ & 78 & 99 & 92 & 96 & 82 & 3,71 & 3,71 & 3,71 & 0,71 & 183 & 0 \\
+Hàng đợi kiểm duyệt & 83 & 99 & 91 & 96 & 82 & 1,09 & 1,59 & 2,13 & 0,56 & 627 & 0,08 \\
+Đơn vận hành & 85 & 100 & 89 & 96 & 82 & 1,04 & 1,38 & 1,94 & 0,50 & 530 & 0,04 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Bảng~\ref{tab:ketquaLighthouse} cho thấy ứng dụng mua hàng đạt điểm hiệu năng 90--97 trên điện thoại và 98--100 trên máy tính, CLS mọi trang dưới 0,1. Tuy vậy \textbf{LCP trên điện thoại chưa đạt}: bốn trang khách xem nhiều nhất (trang chủ, tìm kiếm, chi tiết sản phẩm, truy xuất) có LCP 2,6--3,0 giây, vượt ngưỡng 2,5 giây của NFR1.1, dù điểm tổng vẫn cao vì điểm Lighthouse gộp nhiều chỉ số. Hướng cải thiện là giảm tài nguyên phải tải trước khi vẽ phần nội dung chính (ảnh và mã giao diện đầu trang) cho màn hình nhỏ. Trên máy tính, LCP mọi trang dưới 1 giây.
+Bảng~\ref{tab:ketquaLighthouse} cho thấy ứng dụng mua hàng đạt Performance score 93--100 trên mobile và 100 trên desktop, CLS mọi trang dưới 0,1, FCP không quá 1,2 giây. Tuy vậy \textbf{LCP trên mobile chưa đạt}: bốn trang khách xem nhiều nhất (trang chủ, tìm kiếm, chi tiết sản phẩm, truy xuất) có LCP 2,6--3,0 giây, vượt ngưỡng 2,5 giây của NFR1.1, dù điểm tổng vẫn cao vì điểm Lighthouse gộp nhiều metric. Hướng cải thiện là giảm tài nguyên phải tải trước khi vẽ phần nội dung chính (ảnh và mã giao diện đầu trang) cho màn hình nhỏ. Trên desktop, LCP mọi trang dưới 1 giây. TTFB, page weight và Time to Interactive ở Bảng~\ref{tab:taiTrang} (Phụ lục~K).
 
-Ứng dụng nội bộ là ứng dụng dùng chủ yếu trên máy tính, nơi điểm hiệu năng đạt 96--99. Trên điện thoại điểm chỉ 68--75, chủ yếu do TBT 448--1\,188 ms: với CPU giả lập chậm 4 lần, luồng chính bị chặn lâu khi nạp và chạy mã giao diện quản trị. NFR7.3 chỉ yêu cầu nhân viên kho và hỗ trợ vùng dùng được ứng dụng nội bộ trên điện thoại cho thao tác ngắn, nên đây là điểm cần tối ưu (tách gói mã theo trang) chứ không chặn nghiệm thu. Điểm tiếp cận của ứng dụng nội bộ 89--92, thấp hơn ứng dụng mua hàng (96--100).
+Ứng dụng nội bộ dùng chủ yếu trên desktop, nơi Performance score đạt 99--100. Trên mobile điểm là 78--85: trang đăng nhập có LCP 3,7 giây, còn hai trang làm việc có TBT 530--627 ms vì CPU giả lập chậm 4 lần phải chạy nhiều mã giao diện quản trị. NFR7.3 chỉ yêu cầu dùng được trên điện thoại cho thao tác ngắn, nên đây là điểm cần tối ưu (tách gói mã theo trang) chứ không chặn nghiệm thu. Accessibility của ứng dụng nội bộ là 89--92, thấp hơn ứng dụng mua hàng (96--100); SEO chỉ 82 nhưng không quan trọng với trang nội bộ.
 
 \noindent\textbf{Đáp ứng, PWA và khả dụng.} Kiểm hiển thị trên ba kích thước màn hình và hai trình duyệt (NFR7.2, TC-67) là ca thủ công chưa chạy; PWA (NFR7.3) chỉ được kiểm bằng công cụ giả lập thiết bị của trình duyệt và chưa có kết quả ghi lại; thử trên điện thoại thật đã bỏ khỏi phạm vi. Như vậy giao diện mới được đo bằng công cụ (Lighthouse), chưa có thử với người dùng thật. Buổi thử khả dụng với nhóm nhà cung cấp (NFR6.1--NFR6.3) \emph{đã thiết kế, chưa hiện thực}: bộ công cụ gồm ba tác vụ, bốn chỉ số hành vi, phiếu ghi và kiểm tra axe-core đã soạn đủ ở Phụ lục~A nhưng đồ án không tổ chức buổi thử với người thật.
 
 \section{Đánh giá mô-đun AI}
 \label{sec:danhgiaAI}
 
-Nghiệm thu theo Bảng~\ref{tab:nguongAI}: tìm kiếm ngữ nghĩa đo nDCG@10 và Recall@10 so với tìm từ khóa, kèm p95; sản phẩm tương tự đo Precision@5 trên tập gán nhãn tay; dự báo giá đo MAPE trên khúc test tách theo thời gian, MASE và độ phủ khoảng 80\% là chỉ số phụ. Công thức các chỉ số ở mục~\ref{subsec:chisotimkiem} và mục~\ref{subsec:chisodubao}; cách chia tập dev/test và train/validation/test ở mục~\ref{subsec:ai-chiatap}. Hai mô hình đối chứng ở Phụ lục~F (Multilingual-E5 cho mô hình nhúng, LightGBM cho dự báo giá) được đo cùng chỉ số trên cùng tập. Giám sát bất thường bằng luật ngưỡng (Chương~\ref{chap:coso}) đã thiết kế, chưa hiện thực (Bảng~\ref{tab:giamsat-o}); khi hiện thực sẽ nghiệm thu bằng việc kiểm luật kích hoạt đúng trên tình huống dựng sẵn, nên chương này chưa có số đo. Ảnh đầu ra của bộ đo AI và của lần chạy lại dự báo giá ở Phụ lục~K.
+Nghiệm thu theo Bảng~\ref{tab:nguongAI}: tìm kiếm ngữ nghĩa đo nDCG@10 và Recall@10 so với tìm từ khóa, kèm p95; sản phẩm tương tự đo Precision@5 trên tập gán nhãn tay; dự báo giá đo MAPE trên khúc test tách theo thời gian, MASE và coverage khoảng 80\% là chỉ số phụ. Công thức các chỉ số ở mục~\ref{subsec:chisotimkiem} và mục~\ref{subsec:chisodubao}; cách chia tập dev/test và train/validation/test ở mục~\ref{subsec:ai-chiatap}. Hai mô hình đối chứng ở Phụ lục~F (Multilingual-E5 cho mô hình nhúng, LightGBM cho dự báo giá) được đo cùng chỉ số trên cùng tập. Giám sát bất thường bằng luật ngưỡng (Chương~\ref{chap:coso}) đã thiết kế, chưa hiện thực (Bảng~\ref{tab:giamsat-o}); khi hiện thực sẽ nghiệm thu bằng việc kiểm luật kích hoạt đúng trên tình huống dựng sẵn, nên chương này chưa có số đo. Ảnh đầu ra của bộ đo AI và của lần chạy lại dự báo giá ở Phụ lục~K.
 
 \subsection{Tìm kiếm theo ngữ nghĩa}
 
@@ -187,36 +281,36 @@ Nghiệm thu theo Bảng~\ref{tab:nguongAI}: tìm kiếm ngữ nghĩa đo nDCG@1
 
 \begin{table}[htbp]
 \centering
-\caption{Chỉ số tìm kiếm theo tập và chế độ, trung bình trên các câu trong danh mục (N@k là nDCG@k, HR là HitRate)}
+\caption{Metric tìm kiếm theo tập và chế độ, trung bình trên các câu trong danh mục (N@k là nDCG@k, HR là HitRate@5, MAP là MAP@10)}
 \label{tab:ketquaTimKiem}
-\tblsetup\tblzebra\setlength{\tabcolsep}{3pt}
-\begin{tabular}{L{2.05cm} L{1.55cm} L{1.25cm} L{1.25cm} L{1.25cm} L{1.25cm} L{1.25cm} L{1.25cm} L{1.25cm} L{1.25cm}}
+\tblsetup\tblzebra\setlength{\tabcolsep}{2pt}\footnotesize
+\begin{tabular}{L{1.85cm} L{1.20cm} L{1.02cm} L{1.02cm} L{1.02cm} L{1.02cm} L{1.02cm} L{1.38cm} L{1.02cm} L{1.02cm} L{1.02cm} L{1.02cm}}
 \toprule
 \rowcolor{tblheadbg}
-\textbf{Tập} & \textbf{Chế độ} & \textbf{P@1} & \textbf{P@5} & \textbf{R@5} & \textbf{R@10} & \textbf{N@5} & \textbf{N@10} & \textbf{HR@5} & \textbf{MRR} \\
+\textbf{Tập} & \textbf{Chế độ} & \textbf{P@1} & \textbf{P@5} & \textbf{R@5} & \textbf{R@10} & \textbf{F1@5} & \textbf{MAP} & \textbf{N@5} & \textbf{N@10} & \textbf{HR} & \textbf{MRR} \\
 \midrule
-Dev, 33 câu & Từ khóa & 0,70 & 0,30 & 0,56 & 0,56 & 0,60 & 0,59 & 0,73 & 0,71 \\
- & Vector & 0,61 & 0,30 & 0,50 & 0,52 & 0,54 & 0,53 & 0,73 & 0,66 \\
- & \textbf{Lai} & \textbf{0,97} & \textbf{0,63} & \textbf{0,86} & \textbf{0,97} & \textbf{0,94} & \textbf{0,95} & \textbf{1,00} & \textbf{0,98} \\
+Dev, 33 câu & Từ khóa & 0,70 & 0,30 & 0,56 & 0,56 & 0,36 & 0,56 & 0,60 & 0,59 & 0,73 & 0,71 \\
+ & Vector & 0,61 & 0,30 & 0,50 & 0,52 & 0,35 & 0,49 & 0,54 & 0,53 & 0,73 & 0,66 \\
+ & \textbf{Lai} & \textbf{0,97} & \textbf{0,63} & \textbf{0,86} & \textbf{0,97} & \textbf{0,66} & \textbf{0,93} & \textbf{0,94} & \textbf{0,95} & \textbf{1,00} & \textbf{0,98} \\
 \midrule
-Test, 25 câu & Từ khóa & 0,40 & 0,14 & 0,37 & 0,37 & 0,38 & 0,38 & 0,44 & 0,42 \\
- & Vector & 0,40 & 0,24 & 0,45 & 0,53 & 0,43 & 0,46 & 0,56 & 0,46 \\
- & \textbf{Lai} & \textbf{0,80} & \textbf{0,46} & \textbf{0,77} & \textbf{0,85} & \textbf{0,78} & \textbf{0,80} & \textbf{0,92} & \textbf{0,84} \\
+Test, 25 câu & Từ khóa & 0,40 & 0,14 & 0,37 & 0,37 & 0,18 & 0,37 & 0,38 & 0,38 & 0,44 & 0,42 \\
+ & Vector & 0,40 & 0,24 & 0,45 & 0,53 & 0,28 & 0,42 & 0,43 & 0,46 & 0,56 & 0,46 \\
+ & \textbf{Lai} & \textbf{0,80} & \textbf{0,46} & \textbf{0,77} & \textbf{0,85} & \textbf{0,51} & \textbf{0,75} & \textbf{0,78} & \textbf{0,80} & \textbf{0,92} & \textbf{0,84} \\
 \midrule
-\multicolumn{10}{l}{\textit{Tách tập test thành hai phần}} \\
-18 câu giữ riêng (15) & Từ khóa & 0,67 & 0,21 & 0,61 & 0,61 & 0,62 & 0,62 & 0,67 & 0,67 \\
- & Vector & 0,40 & 0,16 & 0,40 & 0,47 & 0,40 & 0,42 & 0,40 & 0,41 \\
- & Lai & 0,87 & 0,45 & 0,88 & 0,92 & 0,88 & 0,88 & 0,93 & 0,88 \\
-12 câu mở rộng (10) & Từ khóa & 0,00 & 0,02 & 0,02 & 0,02 & 0,02 & 0,02 & 0,10 & 0,05 \\
- & Vector & 0,40 & 0,36 & 0,52 & 0,63 & 0,48 & 0,52 & 0,80 & 0,54 \\
- & Lai & 0,70 & 0,46 & 0,62 & 0,74 & 0,63 & 0,67 & 0,90 & 0,78 \\
+\multicolumn{12}{l}{\textit{Tách tập test thành hai phần}} \\
+18 câu giữ riêng (15) & Từ khóa & 0,67 & 0,21 & 0,61 & 0,61 & 0,29 & 0,61 & 0,62 & 0,62 & 0,67 & 0,67 \\
+ & Vector & 0,40 & 0,16 & 0,40 & 0,47 & 0,21 & 0,41 & 0,40 & 0,42 & 0,40 & 0,41 \\
+ & Lai & 0,87 & 0,45 & 0,88 & 0,92 & 0,52 & 0,86 & 0,88 & 0,88 & 0,93 & 0,88 \\
+12 câu mở rộng (10) & Từ khóa & 0,00 & 0,02 & 0,02 & 0,02 & 0,02 & 0,01 & 0,02 & 0,02 & 0,10 & 0,05 \\
+ & Vector & 0,40 & 0,36 & 0,52 & 0,63 & 0,39 & 0,44 & 0,48 & 0,52 & 0,80 & 0,54 \\
+ & Lai & 0,70 & 0,46 & 0,62 & 0,74 & 0,49 & 0,58 & 0,63 & 0,67 & 0,90 & 0,78 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{image/comparison/ai-at-k-ch7-search.png}
+\includegraphics[width=0.76\textwidth]{image/comparison/ai-at-k-ch7-search.png}
 \caption{nDCG@k, Recall@k và Precision@k theo $k$ trên tập dev và tập test; đường đứt nét xám là trần của Precision@k do số sản phẩm liên quan của mỗi câu}
 \label{fig:timkiem-k}
 \end{figure}
@@ -226,32 +320,60 @@ Test, 25 câu & Từ khóa & 0,40 & 0,14 & 0,37 & 0,37 & 0,38 & 0,38 & 0,44 & 0,
 Đối chiếu ngưỡng ở Bảng~\ref{tab:nguongAI}:
 \begin{itemize}
     \item \textbf{nDCG@10 hơn từ khóa tối thiểu 15\%: đạt, mức Tốt.} Bản lai hơn 62\% ở tập dev (0,95 so với 0,59), 111\% ở tập test (0,80 so với 0,38) và 43\% ở riêng bộ 18 câu (0,88 so với 0,62). Recall@10 không thấp hơn ở mọi phần (dev 0,97 so với 0,56; test 0,85 so với 0,37).
-    \item \textbf{p95 dưới 1 giây: đạt, mức Tốt.} Lần đo trước với 66 câu chưa có trong bộ nhớ đệm vector cho p50 129 ms, p95 173 ms, lớn nhất 251 ms. Đo tuần tự trên một máy; chưa đo khi nhiều người tìm đồng thời.
+    \item \textbf{p95 dưới 1 giây: đạt, mức Tốt.} Qua API tìm kiếm với 66 câu, lần đầu (chưa có vector trong cache) cho p50 112 ms, p95 183 ms, max 310 ms; lần hai (đã có cache) p50 9 ms, p95 13 ms. Đây là đo tuần tự; khi nhiều câu mới đến cùng lúc xem Bảng~\ref{tab:hieunangAI}.
     \item \textbf{Câu ngoài danh mục chưa chặn được trọn vẹn: mức Đạt.} Bản lai trả rỗng 3/3 câu ngoài danh mục ở tập dev nhưng chỉ 2/5 ở tập test (1/3 ở bộ 18 câu, 1/2 ở bộ mở rộng), các câu còn lại trả kết quả gần đúng từ đường lùi khớp gần đúng của từ khóa. Kết quả này không kém bản chỉ từ khóa (cũng 3/3 và 2/5) nên đạt mức tối thiểu, nhưng chưa tới mức Tốt. Nguyên nhân là cosine cao nhất của câu ngoài danh mục (0,38--0,46) chồng lên vùng cosine của sản phẩm liên quan với câu trừu tượng (0,30--0,45), nên một ngưỡng không vừa chặn vừa giữ được.
 \end{itemize}
 
 Hai phần của tập test cho thấy vai trò khác nhau của hai nhánh. Ở bộ 18 câu, nhánh vector đứng riêng kém cả từ khóa (nDCG@10 0,42 so với 0,62) vì nhiều câu là tên sản phẩm, nơi khớp từ đã đủ; bản lai vẫn hơn nhờ từ điển. Ở bộ mở rộng, nơi từ điển không có khóa, từ khóa gần như bằng 0 (0,02) còn vector đạt 0,52 và đưa bản lai lên 0,67: đây là phần đóng góp thật của tìm kiếm ngữ nghĩa với khái niệm chưa ai khai báo.
 
+\noindent\textbf{Hiệu năng suy luận (inference).} Dịch vụ nhúng được đo riêng ngày 10/12/2026 trên CPU, thay đổi số câu trong một request (batch size) và số request đồng thời (concurrency). BGE-M3 nạp mất 36,6 giây và dùng RAM cao nhất khoảng 2 GB (đối chứng Multilingual-E5 khoảng 3 GB), mọi request đều thành công (Bảng~\ref{tab:hieunangAI}).
+
+\begin{table}[htbp]
+\centering
+\caption{Latency (ms) và throughput của dịch vụ nhúng trên CPU, BGE-M3 và đối chứng}
+\label{tab:hieunangAI}
+\tblsetup\tblzebra\footnotesize
+\begin{tabular}{L{1.10cm} L{1.80cm} L{1.30cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.90cm}}
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Batch size} & \textbf{Concurrency} & \textbf{Average (ms)} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{max} & \textbf{Error rate} & \textbf{Throughput (câu/s)} \\
+\midrule
+1 & 1 & 136 & 134 & 169 & 188 & 188 & 0\% & 7,4 \\
+1 & 4 & 522 & 525 & 598 & 690 & 690 & 0\% & 7,5 \\
+1 & 8 & 1\,012 & 1\,041 & 1\,131 & 1\,180 & 1\,192 & 0\% & 7,7 \\
+1 & 16 & 2\,128 & 2\,201 & 2\,461 & 2\,769 & 2\,792 & 0\% & 7,1 \\
+16 & 1 & 456 & 449 & 500 & 500 & 500 & 0\% & 35,1 \\
+64 & 1 & 1\,719 & 1\,713 & 1\,800 & 1\,800 & 1\,800 & 0\% & 37,2 \\
+\midrule
+\multicolumn{9}{l}{\textit{Đối chứng Multilingual-E5}} \\
+1 & 1 & 158 & 152 & 208 & 237 & 237 & 0\% & 6,3 \\
+64 & 1 & 1\,940 & 1\,941 & 2\,088 & 2\,088 & 2\,088 & 0\% & 33,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Throughput đứng quanh 7,5 câu mỗi giây dù tăng concurrency, còn latency tăng tuyến tính: các request đang được xử lý lần lượt. p95 dưới 1 giây giữ được tới khoảng 4 câu mới đồng thời, vượt ở 8 câu. Gộp batch tăng throughput khoảng năm lần, nên khi tải tìm kiếm tăng, việc cần làm là gom các câu đến cùng lúc vào một batch hoặc chạy trên GPU.
+
 \noindent\textbf{Đối chứng Multilingual-E5.} Multilingual-E5 cỡ lớn \parencite{wang2024me5} được chạy trên cùng dịch vụ, cùng dữ liệu và cùng bộ câu, ở hai ngưỡng: 0,45 như BGE-M3, và ngưỡng chỉnh lại trên tập dev theo đúng tiêu chí đã dùng để chọn 0,45 cho BGE-M3 (trong các ngưỡng mà bản lai vẫn trả rỗng mọi câu ngoài danh mục của dev, lấy ngưỡng có nDCG@10 của nhánh vector cao nhất); quét ngưỡng 0,45--0,95 cho ngưỡng 0,84. Bảng~\ref{tab:ketquaE5} nêu kết quả.
 
 \begin{table}[htbp]
 \centering
-\caption{BGE-M3 và Multilingual-E5 trên cùng bộ câu: nDCG@10, Recall@10 và số câu ngoài danh mục trả rỗng}
+\caption{BGE-M3 và Multilingual-E5 trên cùng bộ câu: nDCG@10, Recall@10, Precision@5, MRR và số câu ngoài danh mục trả rỗng}
 \label{tab:ketquaE5}
-\tblsetup\tblzebra
-\begin{tabular}{L{4.80cm} L{1.40cm} L{1.40cm} L{1.40cm} L{1.40cm} L{1.40cm} L{1.40cm}}
+\tblsetup\tblzebra\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{L{3.90cm} L{0.88cm} L{0.92cm} L{0.80cm} L{0.80cm} L{0.80cm} L{0.88cm} L{0.92cm} L{0.80cm} L{0.80cm} L{0.80cm}}
 \toprule
 \rowcolor{tblheadbg}
-& \multicolumn{3}{l}{\textbf{Tập dev}} & \multicolumn{3}{l}{\textbf{Tập test}} \\
+& \multicolumn{5}{l}{\textbf{Tập dev}} & \multicolumn{5}{l}{\textbf{Tập test}} \\
 \rowcolor{tblheadbg}
-\textbf{Mô hình, chế độ, ngưỡng} & nDCG & Recall & Rỗng & nDCG & Recall & Rỗng \\
+\textbf{Mô hình, chế độ, ngưỡng} & nDCG & Recall & P@5 & MRR & Rỗng & nDCG & Recall & P@5 & MRR & Rỗng \\
 \midrule
-BGE-M3, vector, 0,45 & 0,53 & 0,52 & 3/3 & 0,46 & 0,53 & 5/5 \\
-\textbf{BGE-M3, lai, 0,45 (bản chốt)} & \textbf{0,95} & \textbf{0,97} & \textbf{3/3} & \textbf{0,80} & \textbf{0,85} & \textbf{2/5} \\
-E5, vector, 0,45 & 0,72 & 0,76 & 0/3 & 0,72 & 0,79 & 0/5 \\
-E5, lai, 0,45 & 0,94 & 0,97 & 0/3 & 0,88 & 0,94 & 0/5 \\
-E5, vector, 0,84 & 0,24 & 0,23 & 3/3 & 0,24 & 0,23 & 5/5 \\
-E5, lai, 0,84 & 1,00 & 1,00 & 3/3 & 0,82 & 0,84 & 2/5 \\
+BGE-M3, vector, 0,45 & 0,53 & 0,52 & 0,30 & 0,66 & 3/3 & 0,46 & 0,53 & 0,24 & 0,46 & 5/5 \\
+\textbf{BGE-M3, lai, 0,45 (bản chốt)} & \textbf{0,95} & \textbf{0,97} & \textbf{0,63} & \textbf{0,98} & \textbf{3/3} & \textbf{0,80} & \textbf{0,85} & \textbf{0,46} & \textbf{0,84} & \textbf{2/5} \\
+E5, vector, 0,45 & 0,72 & 0,76 & 0,44 & 0,82 & 0/3 & 0,72 & 0,79 & 0,34 & 0,77 & 0/5 \\
+E5, lai, 0,45 & 0,94 & 0,97 & 0,65 & 0,95 & 0/3 & 0,88 & 0,94 & 0,50 & 0,91 & 0/5 \\
+E5, vector, 0,84 & 0,24 & 0,23 & 0,13 & 0,27 & 3/3 & 0,24 & 0,23 & 0,13 & 0,28 & 5/5 \\
+E5, lai, 0,84 & 1,00 & 1,00 & 0,67 & 1,00 & 3/3 & 0,82 & 0,84 & 0,50 & 0,83 & 2/5 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -266,18 +388,18 @@ Với mỗi sản phẩm trong 39 sản phẩm mẫu, người gán nhãn ghi da
 
 \begin{table}[htbp]
 \centering
-\caption{Chỉ số sản phẩm tương tự theo $k$ trên 39 sản phẩm gán nhãn tay (N@k là nDCG@k)}
+\caption{Metric sản phẩm tương tự theo $k$ trên 39 sản phẩm gán nhãn tay (N@k là nDCG@k, HR là HitRate@5, MAP là MAP@10)}
 \label{tab:ketquaTuongTu}
-\tblsetup\tblzebra\setlength{\tabcolsep}{3pt}
-\begin{tabular}{L{3.60cm} L{1.25cm} L{1.25cm} L{1.25cm} L{1.25cm} L{1.25cm} L{1.25cm} L{1.25cm} L{1.25cm}}
+\tblsetup\tblzebra\setlength{\tabcolsep}{2pt}\footnotesize
+\begin{tabular}{L{2.60cm} L{0.98cm} L{0.98cm} L{0.98cm} L{0.98cm} L{0.98cm} L{0.98cm} L{1.38cm} L{0.98cm} L{0.98cm} L{0.98cm} L{0.98cm}}
 \toprule
 \rowcolor{tblheadbg}
-\textbf{Cách gợi ý} & \textbf{P@1} & \textbf{P@3} & \textbf{P@5} & \textbf{R@5} & \textbf{R@10} & \textbf{N@5} & \textbf{N@10} & \textbf{HR@5} \\
+\textbf{Cách gợi ý} & \textbf{P@1} & \textbf{P@3} & \textbf{P@5} & \textbf{R@5} & \textbf{R@10} & \textbf{F1@5} & \textbf{MAP} & \textbf{N@5} & \textbf{N@10} & \textbf{HR} & \textbf{MRR} \\
 \midrule
-Chỉ cùng danh mục (bản đầu) & 0,85 & 0,65 & 0,47 & 0,54 & 0,54 & 0,63 & 0,60 & 0,97 \\
-\textbf{Láng giềng BGE-M3 (bản chốt)} & \textbf{0,85} & \textbf{0,77} & \textbf{0,56} & \textbf{0,62} & \textbf{0,84} & \textbf{0,72} & \textbf{0,80} & \textbf{0,97} \\
-Láng giềng Multilingual-E5 & 0,82 & 0,70 & 0,54 & 0,61 & 0,85 & 0,69 & 0,79 & 0,97 \\
-Trần của P@k theo nhãn & 1,00 & 0,98 & 0,85 & --- & --- & --- & --- & --- \\
+Chỉ cùng danh mục (bản đầu) & 0,85 & 0,65 & 0,47 & 0,54 & 0,54 & 0,49 & 0,49 & 0,63 & 0,60 & 0,97 & 0,89 \\
+\textbf{Láng giềng BGE-M3 (bản chốt)} & \textbf{0,85} & \textbf{0,77} & \textbf{0,56} & \textbf{0,62} & \textbf{0,84} & \textbf{0,57} & \textbf{0,70} & \textbf{0,72} & \textbf{0,80} & \textbf{0,97} & \textbf{0,90} \\
+Láng giềng Multilingual-E5 & 0,82 & 0,70 & 0,54 & 0,61 & 0,85 & 0,55 & 0,67 & 0,69 & 0,79 & 0,97 & 0,90 \\
+Trần của P@k theo nhãn & 1,00 & 0,98 & 0,85 & --- & --- & --- & --- & --- & --- & --- & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -290,7 +412,7 @@ Láng giềng vector hơn bản cùng danh mục ở mọi chỉ số từ $k = 
 
 \begin{table}[htbp]
 \centering
-\caption{MAPE (\%) của bốn mô hình trên khúc validation và khúc test, chuỗi đã nối điểm gãy}
+\caption{MAPE (\%) của bốn mô hình trên khúc validation và khúc test, chuỗi đã nối điểm gãy; ba dòng cuối là trung bình bốn mặt hàng trên khúc test (Coverage của khoảng 80\%)}
 \label{tab:ketquaDuBao}
 \tblsetup\tblzebra\setlength{\tabcolsep}{4pt}
 \begin{tabular}{L{1.80cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{2.10cm}}
@@ -305,31 +427,35 @@ Cà phê & 8,45 & 12,01 & \textbf{2,08} & \textbf{3,35} & 5,87 & 5,51 & 2,31 & 3
 Khoai tây & 15,04 & 1,73 & \textbf{4,63} & \textbf{2,47} & 11,22 & 6,06 & 5,03 & 2,65 & SARIMA \\
 Nấm & 23,76 & 4,31 & 2,12 & 1,45 & 16,63 & 3,19 & \textbf{1,66} & \textbf{1,56} & LightGBM \\
 Trung bình & 13,28 & 5,42 & 2,72 & 2,08 & 9,15 & 4,33 & 2,90 & 2,34 & --- \\
+\midrule
+sMAPE & \multicolumn{2}{l}{5,78} & \multicolumn{2}{l}{2,12} & \multicolumn{2}{l}{4,35} & \multicolumn{2}{l}{2,39} & --- \\
+MASE & \multicolumn{2}{l}{0,77} & \multicolumn{2}{l}{0,29} & \multicolumn{2}{l}{0,61} & \multicolumn{2}{l}{0,33} & --- \\
+Coverage & \multicolumn{2}{l}{---} & \multicolumn{2}{l}{95,8\%} & \multicolumn{2}{l}{57,3\%} & \multicolumn{2}{l}{65,6\%} & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\caption{Mô hình được chọn trên khúc test: chỉ số phụ, MAPE theo tầm dự báo và so với cách đo cũ}
+\caption{Mô hình được chọn trên khúc test: các chỉ số sai số (MAE, RMSE tính bằng triệu đồng/tấn), MAPE theo forecast horizon và so với cách đo cũ}
 \label{tab:sosanhmohinhdubao}
-\tblsetup\tblzebra\setlength{\tabcolsep}{4pt}
-\begin{tabular}{L{1.55cm} L{1.80cm} L{1.55cm} L{1.15cm} L{1.30cm} L{1.15cm} L{1.15cm} L{1.15cm} L{2.00cm}}
+\tblsetup\tblzebra\setlength{\tabcolsep}{2pt}\footnotesize
+\begin{tabular}{L{1.30cm} L{1.70cm} L{1.15cm} L{1.30cm} L{0.90cm} L{1.10cm} L{1.10cm} L{1.75cm} L{0.72cm} L{0.72cm} L{0.72cm} L{1.00cm}}
 \toprule
 \rowcolor{tblheadbg}
-\textbf{Mặt hàng} & \textbf{Mô hình chọn} & \textbf{MAPE (\%)} & \textbf{MASE} & \textbf{Độ phủ 80\%} & \textbf{1 tháng} & \textbf{2 tháng} & \textbf{3 tháng} & \textbf{Cách cũ, cùng 24 điểm} \\
+\textbf{Mặt hàng} & \textbf{Mô hình} & \textbf{MAPE (\%)} & \textbf{sMAPE (\%)} & \textbf{MAE} & \textbf{RMSE} & \textbf{MASE} & \textbf{Coverage 80\%} & \textbf{h=1} & \textbf{h=2} & \textbf{h=3} & \textbf{Cách cũ} \\
 \midrule
-Chè & SARIMA & 1,06 & 0,22 & 100\% & 0,87 & 1,13 & 1,18 & 1,36 \\
-Cà phê & SARIMA & 3,35 & 0,46 & 83\% & 1,46 & 1,89 & 6,71 & 2,65 \\
-Khoai tây & SARIMA & 2,47 & 0,32 & 100\% & 2,29 & 2,79 & 2,34 & 2,47 \\
-Nấm & LightGBM & 1,56 & 0,19 & 42\% & 1,31 & 1,17 & 2,21 & 1,65 \\
+Chè & SARIMA & 1,06 & 1,07 & 0,11 & 0,15 & 0,22 & 100\% & 0,87 & 1,13 & 1,18 & 1,36 \\
+Cà phê & SARIMA & 3,35 & 3,51 & 0,66 & 1,30 & 0,46 & 83\% & 1,46 & 1,89 & 6,71 & 2,65 \\
+Khoai tây & SARIMA & 2,47 & 2,44 & 0,39 & 0,46 & 0,32 & 100\% & 2,29 & 2,79 & 2,34 & 2,47 \\
+Nấm & LightGBM & 1,56 & 1,58 & 1,94 & 2,66 & 0,19 & 42\% & 1,31 & 1,17 & 2,21 & 1,65 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{image/comparison/du-bao-gia-test.png}
+\includegraphics[width=0.74\textwidth]{image/comparison/du-bao-gia-test.png}
 \caption{Giá thực tế và dự báo 3 tháng của mô hình được chọn qua 8 lần dự báo trên khúc test (02/2023--01/2025), chuỗi đã nối điểm gãy; vùng tô là khoảng 80\%}
 \label{fig:dubaigia-kiemtra}
 \end{figure}
@@ -339,7 +465,7 @@ Nấm & LightGBM & 1,56 & 0,19 & 42\% & 1,31 & 1,17 & 2,21 & 1,65 \\
     \item \textbf{MAPE dưới 20\%: đạt, mức Tốt.} Mô hình được chọn có MAPE test 1,06--3,35\%. Trên chuỗi thô (không nối điểm gãy), mô hình chọn theo validation có MAPE test 1,00--7,90\%; validation của chuỗi thô chứa chính điểm gãy nên việc chọn mô hình trên chuỗi thô bị chi phối bởi vài lần dự báo quanh điểm gãy.
     \item \textbf{Chọn theo validation không luôn chọn đúng.} Với khoai tây, seasonal naive (1,73\%) tốt hơn SARIMA được chọn (2,47\%) trên test, dù trên validation seasonal naive kém nhất (15,04\%): giá khoai tây giai đoạn 2023--2024 lặp lại mùa vụ năm trước rất sát, điều mô hình không biết trước khi chọn. MASE 0,32 của SARIMA vẫn dưới 1 vì MASE chia cho sai số của seasonal naive trên khúc train, không phải trên khúc test. Với nấm, SARIMA trên test (1,45\%) tốt hơn LightGBM được chọn (1,56\%), và khoảng 80\% của LightGBM chỉ phủ 42\% điểm thật.
     \item \textbf{Cà phê kém hơn cách đo cũ.} SARIMA cho cà phê với bậc chọn trên validation có MAPE test 3,35\%, cao hơn 2,65\% của bậc cố định trước đây trên cùng 24 điểm. Sai số dồn vào tầm 3 tháng (6,71\%) vì giá cà phê tăng vọt cuối 2024 (Hình~\ref{fig:dubaigia-kiemtra}), và bậc được chọn trên validation không bắt được đà tăng này. Chè và nấm cải thiện nhẹ (1,36 xuống 1,06; 1,65 xuống 1,56), khoai tây giữ nguyên.
-    \item \textbf{Khoảng 80\% chưa đáng tin.} Theo thang ở Bảng~\ref{tab:thangdoAI}, độ phủ chỉ ở mức Tốt với cà phê (83\%); chè và khoai tây phủ 100\% (khoảng quá rộng) và nấm 42\% (quá hẹp) đều Chưa đạt. Khoảng này chưa dùng được làm biên độ giá tham khảo.
+    \item \textbf{Khoảng 80\% chưa đáng tin.} Theo thang ở Bảng~\ref{tab:thangdoAI}, coverage chỉ ở mức Tốt với cà phê (83\%); chè và khoai tây phủ 100\% (khoảng quá rộng) và nấm 42\% (quá hẹp) đều Chưa đạt. Khoảng này chưa dùng được làm biên độ giá tham khảo.
     \item \textbf{Sai số tăng theo tầm:} trung bình bốn mặt hàng, mô hình chọn sai 1,5\% ở tầm 1 tháng và 3,1\% ở tầm 3 tháng. Dự báo nên dùng cho quyết định thu mua trong 1--2 tháng tới, tầm 3 tháng chỉ để tham khảo xu hướng.
 \end{itemize}
 
@@ -353,7 +479,7 @@ Trung bình bốn mặt hàng, SARIMA có MAPE thấp nhất trên cả hai khú
 Bảng~\ref{tab:datNFR} gom kết quả theo yêu cầu phi chức năng và chỉ số AI, đối chiếu với ngưỡng ở Phụ lục~E. Mức Tốt chỉ dùng cho chỉ số AI có thang ba mức ở Bảng~\ref{tab:thangdoAI}; các yêu cầu khác ghi Đạt hoặc Chưa đạt, ``chưa đo'' khi chưa có số đo, và giữ nhãn đã thiết kế, chưa hiện thực, hướng phát triển, đã bỏ theo Chương~\ref{chap:hethong}.
 
 \begingroup
-\tblsetup\tblzebra
+\tblsetup\tblzebra\footnotesize
 \begin{longtable}{L{2.50cm} L{8.90cm} L{3.50cm}}
 \caption{Kết quả đánh giá yêu cầu phi chức năng và chỉ số AI so với ngưỡng}
 \label{tab:datNFR} \\
@@ -369,7 +495,7 @@ Bảng~\ref{tab:datNFR} gom kết quả theo yêu cầu phi chức năng và ch�
 \endhead
 \bottomrule
 \endfoot
-NFR1.1 máy chủ & p95 dưới 1 giây tới 200 người dùng đồng thời, trung vị 23 ms ở 100 người, lỗi 0\% & Đạt \\
+NFR1.1 máy chủ & p95 50 ms ở 200 VUs, median 5 ms ở 100 VUs, error rate 0\%; max throughput khoảng 345 req/s & Đạt \\
 NFR1.1 giao diện & CLS dưới 0,1 mọi trang; LCP máy tính dưới 1 giây; LCP điện thoại 2,6--3,0 giây ở bốn trang khách; INP chưa đo (TBT thay) & Chưa đạt (LCP điện thoại) \\
 NFR1.2, NFR4.1 & 0 bán vượt trong 7\,500 yêu cầu tranh chấp; tranh chấp sỉ và thu mua chưa đo & Đạt (đơn lẻ) \\
 NFR2.1 & Bộ hồi quy chạy trong CI; 17 sự kiện khớp danh mục, bên nhận lỗi không làm hỏng bên gửi (TC-54, TC-55) & Đạt \\
@@ -386,17 +512,17 @@ NFR6.1--NFR6.3 & Bộ công cụ thử khả dụng ở Phụ lục~A, không t�
 NFR7.1 & Ngắt sau 5 giây, thử lại có giãn cách, trên cổng giả lập & Đạt \\
 NFR7.2, NFR7.3 & Ca thủ công TC-67 chưa chạy; PWA chỉ kiểm bằng công cụ giả lập thiết bị, chưa ghi kết quả; điện thoại thật: đã bỏ & Chưa đo \\
 NFR9.1 & Đính chính tạo bản ghi mới, không sửa bản đã công khai (TC-19) & Đạt \\
-Tìm kiếm & nDCG@10 lai hơn từ khóa 62\% (dev), 111\% (test); p95 173 ms; câu ngoài danh mục trả rỗng 3/3 (dev), 2/5 (test) & Tốt; Tốt; Đạt \\
+Tìm kiếm & nDCG@10 lai hơn từ khóa 62\% (dev), 111\% (test); p95 183 ms; câu ngoài danh mục trả rỗng 3/3 (dev), 2/5 (test) & Tốt; Tốt; Đạt \\
 Tương tự & Precision@5 = 0,56 (trần 0,85); đủ 5 gợi ý và còn hàng 100\% & Chưa đạt; Tốt; Tốt \\
-Dự báo giá & MAPE test 1,06--3,35\%; MASE 0,19--0,46; độ phủ 80\%: cà phê 83\%, chè và khoai tây 100\%, nấm 42\% & Tốt; Tốt; Tốt với cà phê, Chưa đạt với ba mặt hàng còn lại \\
+Dự báo giá & MAPE test 1,06--3,35\%; MASE 0,19--0,46; coverage 80\%: cà phê 83\%, chè và khoai tây 100\%, nấm 42\% & Tốt; Tốt; Tốt với cà phê, Chưa đạt với ba mặt hàng còn lại \\
 \end{longtable}
 \endgroup
 
-\noindent\textbf{Ưu điểm.} Phần lõi của hai luồng bán đã được kiểm bằng cả kiểm thử API và kiểm thử qua trình duyệt, với 28/28 ca Playwright đạt ở lần chạy gần nhất; kịch bản mua hàng đầu--cuối dài nhất từng hết giờ ở một lần chạy trước do thời gian chạy dao động, không phải do lỗi chức năng. Ràng buộc nghiệp vụ cứng nhất là không bán vượt tồn được chứng minh bằng 7\,500 yêu cầu tranh chấp trên PostgreSQL thật, kèm bằng chứng mọi yêu cầu đều đi qua khóa dòng và bài kiểm đỏ khi bỏ khóa. Máy chủ giữ p95 dưới 1 giây tới 200 người dùng đồng thời trên một laptop dùng chung với công cụ đo. Phân quyền được khai báo cùng chỗ với tài liệu API nên không có thao tác nào lọt khỏi tài liệu hay khỏi kiểm tra quyền. Ở phần AI, tìm kiếm lai cải thiện rõ so với tìm từ khóa trên cả tập dev lẫn tập test, đặc biệt với câu chứa khái niệm chưa khai báo; các quyết định chọn mô hình (BGE-M3 thay vì E5, SARIMA hoặc LightGBM theo mặt hàng) đều có số đo đối chứng.
+\noindent\textbf{Ưu điểm.} Phần lõi của hai luồng bán đã được kiểm bằng cả kiểm thử API và kiểm thử qua trình duyệt, với 35/35 ca Playwright đạt ở lần chạy gần nhất. Ràng buộc nghiệp vụ cứng nhất là không bán vượt tồn được chứng minh bằng 7\,500 yêu cầu tranh chấp trên PostgreSQL thật, kèm bằng chứng mọi yêu cầu đều đi qua khóa dòng và bài kiểm đỏ khi bỏ khóa. Máy chủ giữ p95 khoảng 50 ms ở 200 concurrent users và chịu được khoảng 345 req/s trên một laptop dùng chung với công cụ đo. Phân quyền được khai báo cùng chỗ với tài liệu API nên không có thao tác nào lọt khỏi tài liệu hay khỏi kiểm tra quyền. Ở phần AI, tìm kiếm lai cải thiện rõ so với tìm từ khóa trên cả tập dev lẫn tập test, đặc biệt với câu chứa khái niệm chưa khai báo; các quyết định chọn mô hình (BGE-M3 thay vì E5, SARIMA hoặc LightGBM theo mặt hàng) đều có số đo đối chứng.
 
 \noindent\textbf{Hạn chế và các chỉ số chưa đạt.} Hội đồng nên đọc phần này cùng các số đã đạt, vì đây là chỗ kết quả còn yếu:
 \begin{itemize}
-    \item \textbf{LCP trên điện thoại} của bốn trang khách xem nhiều nhất là 2,6--3,0 giây, vượt ngưỡng 2,5 giây trên cấu hình điện thoại tầm trung với mạng 4G giả lập. Ứng dụng nội bộ trên điện thoại chỉ đạt 68--75 điểm vì luồng chính bị chặn lâu.
+    \item \textbf{LCP trên điện thoại} của bốn trang khách xem nhiều nhất là 2,6--3,0 giây, vượt ngưỡng 2,5 giây trên cấu hình điện thoại tầm trung với mạng 4G giả lập. Ứng dụng nội bộ trên điện thoại chỉ đạt 78--85 điểm, chủ yếu do trang đăng nhập tải chậm và luồng chính bị chặn lâu.
     \item \textbf{Precision@5 của sản phẩm tương tự} là 0,56, dưới ngưỡng 0,6; một phần do nhãn (17/39 sản phẩm có ít hơn 5 sản phẩm tương tự hợp lệ), một phần do xếp hạng các vị trí cuối chưa tốt. Tập đo chỉ 39 sản phẩm, dưới mức tối thiểu 50.
     \item \textbf{Câu ngoài danh mục}: bản lai chỉ trả rỗng 2/5 câu trên tập test, vì cosine của câu ngoài danh mục chồng lên cosine của câu trừu tượng; mô hình E5 xếp hạng tốt hơn ở cùng ngưỡng lại không chặn được câu nào.
     \item \textbf{Khoảng dự báo 80\%} chỉ đáng tin với cà phê; với khoai tây, mô hình chọn theo validation còn thua seasonal naive trên test, và cà phê sau khi chỉnh tham số kém hơn bản tham số cố định. Dữ liệu là giá quốc gia công khai, chưa phải giá Đà Lạt hay giá giao dịch.

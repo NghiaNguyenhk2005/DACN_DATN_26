@@ -96,6 +96,10 @@ export interface AtK {
   ndcg: number;
   /** 1 / hạng của kết quả liên quan đầu tiên nếu hạng ≤ k, không thì 0. */
   mrr: number;
+  /** Trung bình điều hòa của precisionStrict và recall. */
+  f1: number;
+  /** Average precision tại k, chia cho min(k, |liên quan|); trung bình trên các câu là MAP@k. */
+  map: number;
 }
 
 export interface RankedCase {
@@ -110,10 +114,15 @@ export function scoreAtK({ relevant, returned }: RankedCase, k: number): AtK {
   const firstHit = returned.findIndex((id) => rel.has(id));
   const dcg = returned.slice(0, k).reduce((s, id, i) => s + (rel.has(id) ? 1 / Math.log2(i + 2) : 0), 0);
   const ideal = Array.from({ length: capped }).reduce<number>((s, _, i) => s + 1 / Math.log2(i + 2), 0);
+  const p = hits(k) / k;
+  const recall = rel.size ? hits(k) / rel.size : 0;
+  const precisionSum = returned.slice(0, k).reduce((s, id, i) => s + (rel.has(id) ? hits(i + 1) / (i + 1) : 0), 0);
   return {
+    f1: p + recall ? (2 * p * recall) / (p + recall) : 0,
+    map: capped ? precisionSum / capped : 0,
     precision: capped ? hits(capped) / capped : 0,
-    precisionStrict: hits(k) / k,
-    recall: rel.size ? hits(k) / rel.size : 0,
+    precisionStrict: p,
+    recall,
     hitRate: hits(k) > 0 ? 1 : 0,
     ndcg: ideal ? dcg / ideal : 0,
     mrr: firstHit >= 0 && firstHit < k ? 1 / (firstHit + 1) : 0,
@@ -145,6 +154,8 @@ export function summarizeAtK(cases: RankedCase[], ks: readonly number[] = K_LEVE
       hitRate: avg("hitRate"),
       ndcg: avg("ndcg"),
       mrr: avg("mrr"),
+      f1: avg("f1"),
+      map: avg("map"),
     };
   }
   return {

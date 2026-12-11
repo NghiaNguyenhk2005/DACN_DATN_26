@@ -122,7 +122,7 @@ TC-59 & NFR3 & Khởi động production với khóa JWT ngắn; thiếu SMTP; C
 TC-60 & NFR3 & Token sai: cắt chữ ký, \texttt{alg: none}, ký bằng thuật toán khác, sai issuer hoặc audience & 401 kèm \texttt{WWW-Authenticate} & Hộp đen: security & Chưa chạy lại \\
 TC-61 & NFR3 & Xem header của API và cấu hình production & Chống sniff và nhúng khung, không cache, HSTS; Swagger và \texttt{/dev/reset} đóng & Hộp đen: security & Chưa chạy lại \\
 TC-62 & NFR3.1 & Khách A đọc, thanh toán, hủy đơn của khách B & 404 (không lộ đơn tồn tại) & Jest: retail-checkout; hộp đen: security & Đạt \\
-TC-63 & NFR1.1 & Tải ở các mức 25, 50, 100 và 200 người dùng đồng thời duyệt và tìm, mỗi mức ba lượt & p95 dưới 2 giây, lỗi dưới 1\%, trung vị dưới 3 giây & k6: browse & Đạt (danh mục trong bộ nhớ, tồn kho trên PostgreSQL) \\
+TC-63 & NFR1.1 & Tải ở các mức 25, 50, 100 và 200 concurrent users duyệt và tìm, mỗi mức ba lượt & p95 dưới 2 giây, lỗi dưới 1\%, median dưới 3 giây & k6: browse & Đạt (danh mục trong bộ nhớ, tồn kho trên PostgreSQL) \\
 TC-64 & NFR1.2, NFR4.1 & 3 lượt, mỗi lượt 50 vòng, mỗi vòng 50 người mua cùng đặt trên một dòng tồn 8 đơn vị & Số đơn nhận không vượt tồn; vượt tồn bằng 0 & k6: oversell & Đạt (tồn kho trên PostgreSQL) \\
 TC-65 & NFR1.1, NFR1.2 & Chạy lại hai kịch bản k6 với tồn kho trên PostgreSQL 17 (khóa dòng \texttt{FOR UPDATE}); danh mục, giỏ, đơn vẫn ở bộ nhớ & Đạt cùng ngưỡng của TC-63 và TC-64 & k6: browse, oversell & Đạt (hỗn hợp) \\
 TC-66 & NFR7.1 & Cổng thanh toán giả lập chậm hơn 5 giây & Hết thời gian chờ, thử lại tối đa 2 lần có giãn cách & Jest: payment-lifecycle & Đạt \\

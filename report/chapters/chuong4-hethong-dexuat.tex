@@ -461,7 +461,7 @@ FR13.6 & Thu hồi lô kèm lý do: khóa mọi dòng tồn của lô ở cả h
 \subsection{Yêu cầu phi chức năng}
 \label{sec:yeucauphichucnang}
 
-Mỗi ngưỡng truy được về một nhu cầu cụ thể của người dùng chứ không lấy từ thông lệ kỹ thuật: ngưỡng thời gian phản hồi xuất phát từ việc nhà cung cấp thao tác trên 4G không ổn định, ngưỡng khả dụng xuất phát từ điểm đau ``ngại biểu mẫu phức tạp''. Bảng~\ref{tab:nfr} liệt kê toàn bộ yêu cầu phi chức năng; chỉ số và căn cứ của từng ngưỡng ở Bảng~\ref{tab:nguongNFR} (Phụ lục~E).\label{subsec:nguongNFR} Bảy nhóm (NFR1, 3, 4, 5, 7, 8, 9) ở mức Must, khó nhất là chống bán vượt (NFR1.2) và chịu tải 100 người dùng đồng thời (NFR1.1); NFR2, NFR6 ở mức Should; NFR2.2 đã thiết kế, chưa hiện thực nên mức Could. Yêu cầu định tính, tuân thủ pháp lý (NFR3.4, NFR5.1, NFR8.1--8.5) và yêu cầu đã thiết kế, chưa hiện thực được nghiệm thu bằng checklist hoặc rà soát thiết kế thay vì chỉ số đo.
+Mỗi ngưỡng truy được về một nhu cầu cụ thể của người dùng chứ không lấy từ thông lệ kỹ thuật: ngưỡng response time xuất phát từ việc nhà cung cấp thao tác trên 4G không ổn định, ngưỡng khả dụng xuất phát từ điểm đau ``ngại biểu mẫu phức tạp''. Bảng~\ref{tab:nfr} liệt kê toàn bộ yêu cầu phi chức năng; chỉ số và căn cứ của từng ngưỡng ở Bảng~\ref{tab:nguongNFR} (Phụ lục~E).\label{subsec:nguongNFR} Bảy nhóm (NFR1, 3, 4, 5, 7, 8, 9) ở mức Must, khó nhất là chống bán vượt (NFR1.2) và chịu tải 100 concurrent users (NFR1.1); NFR2, NFR6 ở mức Should; NFR2.2 đã thiết kế, chưa hiện thực nên mức Could. Yêu cầu định tính, tuân thủ pháp lý (NFR3.4, NFR5.1, NFR8.1--8.5) và yêu cầu đã thiết kế, chưa hiện thực được nghiệm thu bằng checklist hoặc rà soát thiết kế thay vì chỉ số đo.
 
 \begingroup
 \tblsetup\tblzebra
@@ -480,7 +480,7 @@ Mỗi ngưỡng truy được về một nhu cầu cụ thể của người dù
 \endhead
 \bottomrule
 \endfoot
-NFR1.1 & Hiệu năng: tải trang chủ, tìm kiếm, lọc ở mức chấp nhận được kể cả với 100 người dùng đồng thời; ảnh phục vụ dạng WebP nhiều kích cỡ (đo ở mục~\ref{sec:danhgiahieunang}). \\
+NFR1.1 & Hiệu năng: tải trang chủ, tìm kiếm, lọc ở mức chấp nhận được kể cả với 100 concurrent users; ảnh phục vụ dạng WebP nhiều kích cỡ (đo ở mục~\ref{sec:danhgiahieunang}). \\
 NFR1.2 & Không bán vượt tồn khi nhiều giao dịch đồng thời trên một dòng tồn (đơn lẻ, hợp đồng sỉ cùng đơn thu mua). \\
 NFR2.1 & Mở rộng: bổ sung vai trò, mô-đun, kênh bán mới mà không đổi lớn hệ thống; vai trò là tập quyền độc lập, tài khoản mang nhiều vai trò. \\
 NFR2.2 & Thành phần tải cao (tìm kiếm, đặt hàng) có thể mở rộng theo chiều ngang \emph{(đã thiết kế, chưa hiện thực)}. \\

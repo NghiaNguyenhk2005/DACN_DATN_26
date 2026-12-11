@@ -1,0 +1,2 @@
+7696	0.04	291.3	SELECT listing_id, COALESCE(SUM(qty_on_hand - qty_reserved) FILTER (WHERE NOT is_locked), $1) AS available FROM inventory.stock_holdings GROUP BY listing_id
+1	0.12	0.1	select pg_stat_statements_reset()
