@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { usePermissions } from "@refinedev/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Button, Card, Form, Input, InputNumber, Modal, Select, Skeleton } from "antd";
+import { Alert, App, Button, Card, Col, Descriptions, Form, Input, InputNumber, Modal, Row, Select, Skeleton, Typography } from "antd";
 import type { RoleCode, Schema } from "@farmery/contract";
 import { api } from "../../lib/api";
 import { unwrap } from "../../lib/problem";
@@ -19,6 +19,12 @@ const LABELS: Record<keyof PlatformSettings, string> = {
   retailVatPercent: "Thuế GTGT bán lẻ",
   wholesaleCommissionRate: "Tỷ lệ hoa hồng sỉ",
 };
+
+const GROUPS: { title: string; keys: (keyof PlatformSettings)[] }[] = [
+  { title: "Giao hàng", keys: ["shippingFee", "freeShippingThreshold", "cutoffTime", "deliverySlots"] },
+  { title: "Đặt đơn và thanh toán", keys: ["codMaxAmount", "reservationMinutes"] },
+  { title: "Thuế và hoa hồng", keys: ["retailVatPercent", "wholesaleCommissionRate"] },
+];
 
 const TIME = "([01][0-9]|2[0-3]):[0-5][0-9]";
 const SLOT = new RegExp(`^${TIME}-${TIME}$`);
@@ -68,8 +74,8 @@ export function SettingsPage() {
   });
 
   useEffect(() => {
-    if (data) form.setFieldsValue(data);
-  }, [data, form]);
+    if (data && canEdit) form.setFieldsValue(data);
+  }, [data, canEdit, form]);
 
   const save = useMutation({
     mutationFn: (body: SettingsUpdate) => unwrap(api.PUT("/admin/settings", { body }), "Chưa lưu được cấu hình."),
@@ -94,62 +100,85 @@ export function SettingsPage() {
   return (
     <Card title="Cấu hình nền tảng">
       {isError && <Alert type="warning" showIcon message={(error as { message?: string }).message} />}
-      {isLoading && <Skeleton active />}
-      {data && (
+      {(isLoading || !roles) && <Skeleton active />}
+      {data && roles && (
         <>
-          {!canEdit && (
-            <Alert
-              type="info"
-              showIcon
-              style={{ marginBottom: 16 }}
-              message="Chỉ chủ nền tảng được sửa cấu hình; bạn đang xem ở chế độ chỉ đọc."
-            />
-          )}
-          <Form form={form} layout="vertical" disabled={!canEdit} onFinish={onFinish} style={{ maxWidth: 560 }}>
-            <Form.Item name="shippingFee" label="Phí giao hàng (đã gồm thuế)" rules={[{ required: true }]}>
-              <InputNumber min={0} max={10_000_000} step={1000} addonAfter="₫" formatter={vndFormatter} parser={vndParser} style={{ width: "100%" }} />
-            </Form.Item>
-            <Form.Item name="freeShippingThreshold" label="Miễn phí giao từ (tiền hàng)" rules={[{ required: true }]}>
-              <InputNumber min={0} max={1_000_000_000} step={10000} addonAfter="₫" formatter={vndFormatter} parser={vndParser} style={{ width: "100%" }} />
-            </Form.Item>
-            <Form.Item name="codMaxAmount" label="Giá trị tối đa cho thanh toán khi nhận hàng" rules={[{ required: true }]}>
-              <InputNumber min={0} max={1_000_000_000} step={100000} addonAfter="₫" formatter={vndFormatter} parser={vndParser} style={{ width: "100%" }} />
-            </Form.Item>
-            <Form.Item
-              name="cutoffTime"
-              label="Giờ chốt đơn trong ngày"
-              rules={[{ required: true, pattern: /^([01][0-9]|2[0-3]):[0-5][0-9]$/, message: "Định dạng HH:mm, ví dụ 16:00" }]}
-            >
-              <Input placeholder="16:00" style={{ width: 120 }} />
-            </Form.Item>
-            <Form.Item
-              name="deliverySlots"
-              label="Khung giờ giao"
-              tooltip="Gõ khung giờ dạng 08:00-11:00 rồi Enter"
-              rules={[{ validator: validateSlots }]}
-            >
-              <Select mode="tags" tokenSeparators={[","]} open={false} />
-            </Form.Item>
-            <Form.Item name="reservationMinutes" label="Thời gian giữ chỗ khi đặt đơn" rules={[{ required: true }]}>
-              <InputNumber min={1} max={120} precision={0} addonAfter="phút" style={{ width: 160 }} />
-            </Form.Item>
-            <Form.Item name="retailVatPercent" label="Thuế GTGT bán lẻ" rules={[{ required: true }]}>
-              <InputNumber min={0} max={100} step={0.5} addonAfter="%" style={{ width: 160 }} />
-            </Form.Item>
-            <Form.Item name="wholesaleCommissionRate" label="Tỷ lệ hoa hồng sỉ (0 đến 1)"
-              rules={[{ required: true }, {
-                validator: (_, rate?: number) => rate === undefined || Math.round(rate * 10_000) / 10_000 === rate
-                  ? Promise.resolve()
-                  : Promise.reject(new Error("Dùng tối đa 4 chữ số thập phân.")),
-              }]}>
-              <InputNumber min={0} max={1} step={0.0001} style={{ width: 160 }} />
-            </Form.Item>
-            {canEdit && (
+          {canEdit ? (
+            <Form form={form} layout="vertical" onFinish={onFinish} style={{ maxWidth: 960 }}>
+              <Row gutter={32}>
+                <Col xs={24} lg={12}>
+                  <Typography.Title level={5}>Giao hàng</Typography.Title>
+                  <Form.Item name="shippingFee" label="Phí giao hàng (đã gồm thuế)" rules={[{ required: true }]}>
+                    <InputNumber min={0} max={10_000_000} step={1000} addonAfter="₫" formatter={vndFormatter} parser={vndParser} style={{ width: "100%" }} />
+                  </Form.Item>
+                  <Form.Item name="freeShippingThreshold" label="Miễn phí giao từ (tiền hàng)" rules={[{ required: true }]}>
+                    <InputNumber min={0} max={1_000_000_000} step={10000} addonAfter="₫" formatter={vndFormatter} parser={vndParser} style={{ width: "100%" }} />
+                  </Form.Item>
+                  <Form.Item
+                    name="cutoffTime"
+                    label="Giờ chốt đơn trong ngày"
+                    rules={[{ required: true, pattern: /^([01][0-9]|2[0-3]):[0-5][0-9]$/, message: "Định dạng HH:mm, ví dụ 16:00" }]}
+                  >
+                    <Input placeholder="16:00" style={{ width: 120 }} />
+                  </Form.Item>
+                  <Form.Item
+                    name="deliverySlots"
+                    label="Khung giờ giao"
+                    tooltip="Gõ khung giờ dạng 08:00-11:00 rồi Enter"
+                    rules={[{ validator: validateSlots }]}
+                  >
+                    <Select mode="tags" tokenSeparators={[","]} open={false} />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} lg={12}>
+                  <Typography.Title level={5}>Đặt đơn và thanh toán</Typography.Title>
+                  <Form.Item name="codMaxAmount" label="Giá trị tối đa cho thanh toán khi nhận hàng" rules={[{ required: true }]}>
+                    <InputNumber min={0} max={1_000_000_000} step={100000} addonAfter="₫" formatter={vndFormatter} parser={vndParser} style={{ width: "100%" }} />
+                  </Form.Item>
+                  <Form.Item name="reservationMinutes" label="Thời gian giữ chỗ khi đặt đơn" rules={[{ required: true }]}>
+                    <InputNumber min={1} max={120} precision={0} addonAfter="phút" style={{ width: 160 }} />
+                  </Form.Item>
+                  <Typography.Title level={5}>Thuế và hoa hồng</Typography.Title>
+                  <Form.Item name="retailVatPercent" label="Thuế GTGT bán lẻ" rules={[{ required: true }]}>
+                    <InputNumber min={0} max={100} step={0.5} addonAfter="%" style={{ width: 160 }} />
+                  </Form.Item>
+                  <Form.Item name="wholesaleCommissionRate" label="Tỷ lệ hoa hồng sỉ (0 đến 1)"
+                    rules={[{ required: true }, {
+                      validator: (_, rate?: number) => rate === undefined || Math.round(rate * 10_000) / 10_000 === rate
+                        ? Promise.resolve()
+                        : Promise.reject(new Error("Dùng tối đa 4 chữ số thập phân.")),
+                    }]}>
+                    <InputNumber min={0} max={1} step={0.0001} style={{ width: 160 }} />
+                  </Form.Item>
+                </Col>
+              </Row>
               <Button type="primary" htmlType="submit" loading={save.isPending}>
                 Lưu cấu hình
               </Button>
-            )}
-          </Form>
+            </Form>
+          ) : (
+            <>
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 16 }}
+                message="Chỉ chủ nền tảng được sửa cấu hình; bạn đang xem ở chế độ chỉ đọc."
+              />
+              <Row gutter={[24, 24]}>
+                {GROUPS.map((group) => (
+                  <Col key={group.title} xs={24} lg={12}>
+                    <Descriptions title={group.title} column={1} size="small" bordered>
+                      {group.keys.map((key) => (
+                        <Descriptions.Item key={key} label={LABELS[key]}>
+                          {showValue(key, data[key])}
+                        </Descriptions.Item>
+                      ))}
+                    </Descriptions>
+                  </Col>
+                ))}
+              </Row>
+            </>
+          )}
           <Modal
             title="Xác nhận thay đổi cấu hình"
             open={changes !== null}
