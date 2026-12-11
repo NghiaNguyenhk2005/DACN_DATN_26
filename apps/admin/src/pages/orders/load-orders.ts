@@ -5,7 +5,8 @@ import { unwrap } from "../../lib/problem";
 
 export const ALL_ORDERS_KEY = ["orders", "all"];
 
-export const loadOrders = () =>
+/** Mọi đơn; `q` lọc theo mã đơn hoặc số điện thoại giao hàng. */
+export const loadOrders = (q?: string) =>
   fetchAll<Schema<"OrderSummary">>((cursor) =>
-    unwrap(api.GET("/admin/orders", { params: { query: { cursor, limit: 100 } } }), "Không tải được danh sách đơn."),
+    unwrap(api.GET("/admin/orders", { params: { query: { q: q || undefined, cursor, limit: 100 } } }), "Không tải được danh sách đơn."),
   );

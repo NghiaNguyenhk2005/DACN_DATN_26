@@ -160,6 +160,13 @@ function CodeStep({ otp, sendAction, sending, next, them, onChangeEmail }: CodeS
             <p className="text-small text-ink-2">Email đã được xác minh. Nhập họ tên để tạo tài khoản Farmery.</p>
             <label htmlFor="displayName" className="text-small font-semibold text-ink-2">Họ và tên</label>
             <input id="displayName" name="displayName" autoComplete="name" maxLength={120} required className={inputClass} />
+            <p className="text-small text-ink-2">
+              Tạo tài khoản nghĩa là bạn đồng ý với{" "}
+              <a href="/dieu-khoan" target="_blank" rel="noreferrer" className="font-semibold">
+                Điều khoản dịch vụ
+              </a>
+              .
+            </p>
           </>
         )}
         <ErrorText id="code-error" message={state?.message} />

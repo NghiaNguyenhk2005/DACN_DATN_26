@@ -20,7 +20,7 @@ export function BatchReview({ rows, warnings }: { rows: ReviewRow[]; warnings: s
           <span>{w}</span>
         </p>
       ))}
-      <p className="text-small text-ink-2">Gửi rồi không sửa được. Khai sai thì khai lô mới.</p>
+      <p className="text-small text-ink-2">Chỉ sửa hoặc rút được khi lô còn chờ duyệt; duyệt rồi thì không sửa được.</p>
     </div>
   );
 }

@@ -108,16 +108,17 @@ Với tồn kho và vận chuyển, hàng dễ hư áp dụng FEFO (hết hạn 
 \subsection{Chỉ số đo hiệu năng máy chủ và trải nghiệm trang}
 \label{subsec:chisohieunang}
 
-Yêu cầu hiệu năng (NFR1.1, NFR1.2) được kiểm bằng hai nhóm chỉ số: nhóm phía máy chủ đo bằng công cụ tạo tải k6, nhóm phía trình duyệt đo bằng Lighthouse (Chương~\ref{chap:danhgia}). Gọi $n$ là số yêu cầu gửi trong khoảng đo dài $T$ giây và $x_{(0)} \le x_{(1)} \le \dots \le x_{(n-1)}$ là thời gian phản hồi của chúng đã xếp tăng dần.
+Yêu cầu hiệu năng (NFR1.1, NFR1.2) được kiểm bằng hai nhóm chỉ số: nhóm phía máy chủ đo bằng công cụ tạo tải k6, nhóm phía trình duyệt đo bằng Lighthouse (Chương~\ref{chap:danhgia}). Gọi $n$ là số yêu cầu gửi trong khoảng đo dài $T$ giây và $x_{(0)} \le x_{(1)} \le \dots \le x_{(n-1)}$ là response time của chúng đã xếp tăng dần.
 \begin{itemize}
-    \item Phân vị $q$ của thời gian phản hồi, viết là p$q$ (p50, p95, p99), là mức thời gian mà $q\%$ số yêu cầu không vượt quá. k6 tính bằng nội suy tuyến tính giữa hai giá trị kề nhau \parencite{k6_trend}:
+    \item Phân vị $q$ của response time, viết là p$q$ (p50, p95, p99), là mức thời gian mà $q\%$ số yêu cầu không vượt quá. k6 tính bằng nội suy tuyến tính giữa hai giá trị kề nhau \parencite{k6_trend}:
     \[
         i = \frac{q}{100}\,(n-1), \qquad
         \text{p}q = x_{(\lfloor i \rfloor)} + \bigl(i - \lfloor i \rfloor\bigr)\bigl(x_{(\lceil i \rceil)} - x_{(\lfloor i \rfloor)}\bigr) .
     \]
-    p50 là trung vị. Yêu cầu đặt ngưỡng trên p95 thay vì trung bình vì trung bình bị kéo lệch bởi vài yêu cầu rất chậm và che mất đuôi phân bố mà người dùng gặp thật.
-    \item Thông lượng là số yêu cầu hệ thống xử lý được trong một giây, $\text{TP} = n / T$ (yêu cầu/giây).
-    \item Tỷ lệ lỗi là phần yêu cầu thất bại, tức trả mã trạng thái ngoài dải mong đợi (mặc định của k6 là 200--399) hoặc không nhận được phản hồi: $\text{ER} = n_{\text{lỗi}} / n \times 100\%$.
+    p50 là median. Yêu cầu đặt ngưỡng trên p95 thay vì trung bình vì trung bình bị kéo lệch bởi vài yêu cầu rất chậm và che mất đuôi phân bố mà người dùng gặp thật.
+    \item Throughput là số yêu cầu hệ thống xử lý được trong một giây, $\text{TP} = n / T$ (yêu cầu/giây).
+    \item Error rate là phần yêu cầu thất bại, tức trả mã trạng thái ngoài dải mong đợi (mặc định của k6 là 200--399) hoặc không nhận được phản hồi: $\text{ER} = n_{\text{lỗi}} / n \times 100\%$.
+    \item Max throughput là throughput cao nhất mà p95 và error rate còn trong ngưỡng, tìm bằng \emph{stress test} (tăng tải theo bậc). \emph{Spike test} và \emph{soak test} xem hệ thống phản ứng thế nào khi tải tăng đột ngột và khi giữ tải lâu.
     \item Tỷ lệ bán vượt (NFR1.2) xét $N$ đơn được chấp nhận khi nhiều người cùng mua một dòng tồn có số lượng ban đầu $S_0$. Gọi $N_{\text{vượt}}$ là số đơn được chấp nhận trong khi phần tồn còn lại không đủ; tỷ lệ bán vượt là $N_{\text{vượt}} / N \times 100\%$. Tương đương, với $Q$ là tổng số lượng của các đơn được chấp nhận, hệ thống đạt khi $Q \le S_0$ và tồn cuối $S_0 - Q$ không âm.
 \end{itemize}
 
@@ -131,7 +132,7 @@ Phía trình duyệt, ba chỉ số Core Web Vitals và chỉ số thay thế TB
     ngưỡng tốt là không quá 0,1.
     \item TBT (Total Blocking Time) cộng phần vượt 50~ms của mọi tác vụ dài trên luồng chính trong lúc trang đang tải: $\text{TBT} = \sum_{t \,:\, d_t > 50\,\text{ms}} (d_t - 50\,\text{ms})$, với $d_t$ là thời lượng tác vụ $t$. TBT được dùng thay cho INP khi không có tương tác thật của người dùng.
 \end{itemize}
-Điểm hiệu năng của Lighthouse (0--100) là trung bình có trọng số của năm chỉ số, mỗi chỉ số trước đó được quy về thang 0--100 theo phân bố số đo của các trang web thật \parencite{lighthouse_scoring}:
+Performance score của Lighthouse (0--100) là trung bình có trọng số của năm chỉ số, mỗi chỉ số trước đó được quy về thang 0--100 theo phân bố số đo của các trang web thật \parencite{lighthouse_scoring}:
 \[
     S = 0{,}10\, s_{\text{FCP}} + 0{,}10\, s_{\text{SI}} + 0{,}25\, s_{\text{LCP}} + 0{,}30\, s_{\text{TBT}} + 0{,}25\, s_{\text{CLS}} ,
 \]
@@ -189,6 +190,7 @@ Tìm kiếm và gợi ý đều trả về một danh sách xếp hạng, nên �
     \[
         \text{MRR} = \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\text{rank}_q} .
     \]
+    \item F1@k là trung bình điều hòa của Precision@k và Recall@k. MAP@k (mean average precision) lấy trung bình trên các truy vấn của $\text{AP@}k = \frac{1}{\min(k, |R_q|)} \sum_{i=1}^{k} \text{rel}_q(i)\, \text{P@}i$, tức thưởng cho danh sách xếp kết quả đúng lên sớm.
 \end{itemize}
 Các chỉ số bổ sung cho nhau: Precision@k và Recall@k chỉ đếm số kết quả đúng, còn nDCG@k và MRR phân biệt được hai danh sách có cùng số kết quả đúng nhưng khác thứ tự. Các chỉ số này còn phụ thuộc mốc $k$ và kích thước tập sản phẩm, nên kết quả cần được đọc ở nhiều mốc $k$; cách chọn các mốc đo trình bày ở mục~\ref{subsec:ai-chiatap}. Ví dụ, Precision@5 và Recall@5 là hai công thức trên với $k = 5$.
 
@@ -234,7 +236,7 @@ Các mô hình học sâu (LSTM, Transformer cho chuỗi thời gian) không đ�
 \subsection{Chỉ số đánh giá dự báo}
 \label{subsec:chisodubao}
 
-Với $n$ điểm kiểm tra có giá thật $y_t$ và giá dự báo $\hat{y}_t$, đồ án dùng ba chỉ số:
+Với $n$ điểm kiểm tra có giá thật $y_t$ và giá dự báo $\hat{y}_t$, đồ án dùng ba chỉ số chính; bảng kết quả kèm thêm MAE, RMSE (sai số theo đơn vị giá, RMSE phạt nặng lỗi lớn) và sMAPE (MAPE chia cho trung bình của giá thật và giá dự báo):
 \begin{itemize}
     \item MAPE (sai số phần trăm tuyệt đối trung bình) đọc trực tiếp theo phần trăm, dễ hiểu với nhân viên thu mua:
     \[
@@ -244,9 +246,9 @@ Với $n$ điểm kiểm tra có giá thật $y_t$ và giá dự báo $\hat{y}_t
     \[
         \text{MASE} = \frac{\frac{1}{n}\sum_{t=1}^{n}\left|y_t - \hat{y}_t\right|}{\frac{1}{T-m}\sum_{t=m+1}^{T}\left|y_t - y_{t-m}\right|} .
     \]
-    \item Độ phủ khoảng dự báo 80\% là tỷ lệ điểm kiểm tra có giá thật nằm trong khoảng $[\hat{y}^{\text{thấp}}_t, \hat{y}^{\text{cao}}_t]$ mà mô hình đưa ra. Độ phủ gần 80\% là khoảng đáng tin; cao hơn nhiều là khoảng quá rộng (an toàn nhưng ít giá trị), thấp hơn nhiều là khoảng quá hẹp (tự tin sai).
+    \item Coverage khoảng dự báo 80\% là tỷ lệ điểm kiểm tra có giá thật nằm trong khoảng $[\hat{y}^{\text{thấp}}_t, \hat{y}^{\text{cao}}_t]$ mà mô hình đưa ra. Coverage gần 80\% là khoảng đáng tin; cao hơn nhiều là khoảng quá rộng (an toàn nhưng ít giá trị), thấp hơn nhiều là khoảng quá hẹp (tự tin sai).
 \end{itemize}
 
 \subsection{Giám sát dấu hiệu bất thường}
 
-Farmery thiết kế lớp cảnh báo bằng \emph{luật ngưỡng} do quản trị viên cấu hình, đặt trước bước nhân sự xem xét (đã thiết kế, chưa hiện thực; Bảng~\ref{tab:giamsat-o}), chẳng hạn nhiều đánh giá năm sao từ cùng một người mua trong thời gian ngắn, tỷ lệ hủy đơn vượt mức, hoặc giá lệch quá biên độ so với trung vị danh mục. Học máy phát hiện bất thường \parencite{chandola2009anomaly} cần lưu lượng giao dịch lớn và tập nhãn gian lận đã xác nhận, điều nền tảng mới chưa có nên không kiểm chứng được bằng số đo (mục~\ref{sec:muctieudanhgia}); thay luật ngưỡng bằng học máy là hướng phát triển (Chương~\ref{chap:ketluan}).
+Farmery thiết kế lớp cảnh báo bằng \emph{luật ngưỡng} do quản trị viên cấu hình, đặt trước bước nhân sự xem xét (đã thiết kế, chưa hiện thực; Bảng~\ref{tab:giamsat-o}), chẳng hạn nhiều đánh giá năm sao từ cùng một người mua trong thời gian ngắn, tỷ lệ hủy đơn vượt mức, hoặc giá lệch quá biên độ so với median danh mục. Học máy phát hiện bất thường \parencite{chandola2009anomaly} cần lưu lượng giao dịch lớn và tập nhãn gian lận đã xác nhận, điều nền tảng mới chưa có nên không kiểm chứng được bằng số đo (mục~\ref{sec:muctieudanhgia}); thay luật ngưỡng bằng học máy là hướng phát triển (Chương~\ref{chap:ketluan}).

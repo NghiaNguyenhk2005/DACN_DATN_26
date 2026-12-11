@@ -12,7 +12,7 @@ const QUEUE_TONES: Record<string, "warning" | "danger"> = { "can-dong-goi": "war
 
 /** Số đơn theo hàng việc; thủ kho chỉ thấy các hàng phía kho. */
 export function OrderSummaryCard({ operations }: { operations: boolean }) {
-  const { data, isError, error } = useQuery({ queryKey: ALL_ORDERS_KEY, queryFn: loadOrders });
+  const { data, isError, error } = useQuery({ queryKey: ALL_ORDERS_KEY, queryFn: () => loadOrders() });
   const queues = ORDER_QUEUES.filter((q) => q.statuses.length && (operations || WAREHOUSE_QUEUES.includes(q.key)));
 
   return (

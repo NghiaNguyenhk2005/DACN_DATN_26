@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Inject, Injectable } from "@nestjs/common";
-import { PRISMA_CLIENT, type PrismaClient } from "../../core/prisma";
+import { PRISMA_CLIENT, currentPrisma, type PrismaClient } from "../../core/prisma";
 import {
   BatchRepository,
   type Batch,
@@ -10,6 +10,7 @@ import {
 } from "./batch.repository";
 
 function toBatch(row: any): Batch {
+  const recalledAt = row.recalledAt instanceof Date ? row.recalledAt.toISOString() : null;
   return {
     id: row.id.toString(),
     productId: row.productId.toString(),
@@ -20,6 +21,9 @@ function toBatch(row: any): Batch {
     declaredQuantity: Number(row.declaredQuantity),
     traceCode: row.qrToken ?? null,
     status: row.status,
+    rejectReason: recalledAt ? null : (row.rejectReason ?? null),
+    recallReason: recalledAt ? (row.rejectReason ?? null) : null,
+    recalledAt,
     createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : new Date().toISOString(),
   };
 }
@@ -53,7 +57,7 @@ export class PrismaBatchRepository extends BatchRepository {
 
   async findById(id: string): Promise<Batch | null> {
     try {
-      const row = await this.prisma.batch.findUnique({
+      const row = await currentPrisma(this.prisma).batch.findUnique({
         where: { id: BigInt(id) },
         include: { product: true },
       });
@@ -130,6 +134,11 @@ export class PrismaBatchRepository extends BatchRepository {
       const data: any = {};
       if (updates.status !== undefined) data.status = updates.status;
       if (updates.declaredQuantity !== undefined) data.declaredQuantity = updates.declaredQuantity;
+      if (updates.harvestDate !== undefined) data.harvestDate = new Date(updates.harvestDate);
+      if (updates.bestBefore !== undefined) data.bestBefore = new Date(updates.bestBefore);
+      if (updates.recalledAt !== undefined) data.recalledAt = updates.recalledAt ? new Date(updates.recalledAt) : null;
+      if (updates.recallReason !== undefined) data.rejectReason = updates.recallReason;
+      else if (updates.rejectReason !== undefined) data.rejectReason = updates.rejectReason;
 
       const updated = await this.prisma.batch.update({
         where: { id: BigInt(batchId) },

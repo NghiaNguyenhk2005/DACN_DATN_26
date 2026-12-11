@@ -6,6 +6,7 @@ import { QRCodeSVG } from "qrcode.react";
 import {
   Alert,
   App,
+  Button,
   Card,
   Col,
   Descriptions,
@@ -45,9 +46,11 @@ export function ReviewTaskShow() {
   const { query, result: task } = useShow<ReviewTaskDetail>({ resource: "review-tasks", id });
   const invalidate = useInvalidate();
   const { message } = App.useApp();
-  const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
+  const [busy, setBusy] = useState<"approve" | "reject" | "recall" | null>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [recallOpen, setRecallOpen] = useState(false);
+  const [recallReason, setRecallReason] = useState("");
   const [findingNext, setFindingNext] = useState(false);
   const navigate = useNavigate();
 
@@ -95,6 +98,30 @@ export function ReviewTaskShow() {
 
   const pending = task?.status === "open" || task?.status === "in_review";
   const reasonValid = reason.trim().length >= 5;
+  const recallReasonValid = recallReason.trim().length >= 5;
+  const canRecallBatch = Boolean(task?.batch && task.batch.batch.status === "approved" && !task.batch.batch.recalledAt);
+
+  const recallBatch = async () => {
+    if (!task?.batch) return;
+    setBusy("recall");
+    try {
+      await unwrap(
+        api.POST("/admin/batches/{batchId}/recall", {
+          params: { path: { batchId: task.batch.batch.id } },
+          body: { reason: recallReason.trim() },
+        }),
+        "Không thể thu hồi lô hàng.",
+      );
+      message.success("Đã thu hồi lô hàng và khóa các dòng tồn liên quan.");
+      setRecallOpen(false);
+      setRecallReason("");
+    } catch (e) {
+      message.error((e as { message: string }).message);
+    } finally {
+      setBusy(null);
+      await invalidate({ resource: "review-tasks", invalidates: ["list", "detail"], id });
+    }
+  };
   const checks = task ? reviewChecks(task) : [];
   const templates = task ? (REJECT_TEMPLATES[task.taskType] ?? []) : [];
 
@@ -144,10 +171,23 @@ export function ReviewTaskShow() {
             )}
           </Row>
 
+          {canRecallBatch && (
+            <Alert
+              type="warning"
+              showIcon
+              message="Quản lý sự cố lô hàng (FR13.6)"
+              description="Nếu phát hiện vấn đề an toàn thực phẩm, kiểm duyệt viên có thể thu hồi lô để khóa toàn bộ dòng tồn và hiện cảnh báo trên mã QR."
+              action={
+                <Button danger onClick={() => setRecallOpen(true)}>
+                  Thu hồi lô
+                </Button>
+              }
+            />
+          )}
           <DecisionBar
             checks={checks}
             pending={pending}
-            busy={busy}
+            busy={busy === "recall" ? null : busy}
             isBatch={task.taskType === "batch"}
             decidedLabel={<Tag color={TASK_STATUS[task.status].color}>{TASK_STATUS[task.status].label}</Tag>}
             onApprove={() => decide("approve")}
@@ -190,6 +230,27 @@ export function ReviewTaskShow() {
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder="Ví dụ: Nhật ký thiếu lần phun thuốc ngày 10/10, đề nghị bổ sung."
+        />
+      </Modal>
+      <Modal
+        title="Thu hồi lô hàng (FR13.6)"
+        open={recallOpen}
+        okText="Xác nhận thu hồi"
+        cancelText="Hủy"
+        okButtonProps={{ danger: true, disabled: !recallReasonValid, loading: busy === "recall" }}
+        onOk={recallBatch}
+        onCancel={() => setRecallOpen(false)}
+      >
+        <Typography.Paragraph type="secondary">
+          Nhập lý do thu hồi (tối thiểu 5 ký tự). Hệ thống sẽ khóa toàn bộ dòng tồn của lô và hiện cảnh báo công khai trên trang truy xuất QR.
+        </Typography.Paragraph>
+        <Input.TextArea
+          rows={4}
+          maxLength={1000}
+          showCount
+          value={recallReason}
+          onChange={(e) => setRecallReason(e.target.value)}
+          placeholder="Ví dụ: Phát hiện dư lượng thuốc bảo vệ thực vật vượt ngưỡng ở mẫu kiểm tra định kỳ."
         />
       </Modal>
     </Show>

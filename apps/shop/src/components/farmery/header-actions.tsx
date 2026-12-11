@@ -13,8 +13,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { NotificationInbox } from "@/lib/data/account";
 import { logout } from "@/lib/data/auth-actions";
 import { cn } from "@/lib/utils";
+import { NotificationMenu } from "./notification-menu";
 
 /** Trang danh mục, chi tiết: đầu trang mobile gọn một hàng (kính lúp thay ô tìm kiếm, ẩn tài khoản). */
 export function useCompactHeader() {
@@ -116,7 +118,9 @@ export function HeaderActions({
   cartCount = 0,
   isSeller = false,
   isWholesale = false,
+  notifications,
 }: {
+  notifications?: NotificationInbox | null;
   displayName?: string | null;
   cartCount?: number;
   isSeller?: boolean;
@@ -149,6 +153,7 @@ export function HeaderActions({
           <Search className="size-[22px]" aria-hidden />
         </Link>
       )}
+      {displayName && notifications && <NotificationMenu inbox={notifications} compact={compact} />}
       {displayName ? (
         <AccountMenu displayName={displayName} compact={compact} isSeller={isSeller} isWholesale={isWholesale} />
       ) : (

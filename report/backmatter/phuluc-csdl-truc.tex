@@ -229,3 +229,57 @@ Bảng~\ref{tab:csdl-truc} liệt kê đủ cột của 19 bảng trên đườn
 \texttt{created\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc tạo \\
 \end{longtable}
 \endgroup
+
+\subsection*{Bảng thiết kế cho hai chức năng sẽ hoàn thiện}
+
+Ba bảng dưới đây phục vụ bước xác thực nâng khi thanh toán và từ điển tìm kiếm tự bổ sung (mục~\ref{subsec:csdl-moi}). Cấu hình của hai chức năng (ngưỡng tiền phải xác thực nâng, công tắc tắt từ điển, danh sách chặn, ngưỡng cosine, hạn mức mỗi ngày) đặt trong bảng cấu hình nền tảng; cảnh báo bất thường ghi vào bảng cảnh báo ngưỡng, thao tác của quản trị viên ghi vào nhật ký thao tác.
+
+\begingroup
+\tblsetup\scriptsize\setstretch{1}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.05}
+\newcommand{\tbhead}[2]{\rowcolor{tblheadbg}\multicolumn{5}{L{15.2cm}}{\textbf{\texttt{#1}} --- #2} \\}
+\begin{longtable}{L{3.40cm} L{2.75cm} L{3.00cm} L{0.75cm} L{5.00cm}}
+\caption{Thiết kế bảng cho bước xác thực nâng và từ điển tìm kiếm tự bổ sung}
+\label{tab:csdl-moi} \\
+\toprule
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Chỉ mục} & \textbf{Mô tả} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Chỉ mục} & \textbf{Mô tả} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tbhead{identity.step\_up\_tokens}{kết quả bước xác thực nâng, dùng một lần (NFR3.7)}
+\texttt{id} & bigint & PK & PK & Định danh \\
+\texttt{user\_id} & bigint & FK$\rightarrow$users, NN & đx & Người mua đã xác thực; chỉ mục ghép cùng hai cột đơn, chỉ trên dòng chưa dùng \\
+\texttt{session\_ref} & varchar & NN & -- & Mã băm định danh phiên đăng nhập; phiên khác không dùng được \\
+\texttt{subject\_type} & varchar & NN, CHECK & đx & Đơn lẻ hoặc đơn sỉ, cùng quy ước với thanh toán \\
+\texttt{subject\_id} & bigint & NN & đx & Định danh đơn cần thanh toán \\
+\texttt{amount} & decimal(14,2) & NN, CHECK $> 0$ & -- & Số tiền lúc xác thực; đơn đổi tổng tiền thì kết quả mất hiệu lực \\
+\texttt{method} & varchar & NN, CHECK & -- & Mã qua email hoặc TOTP \\
+\texttt{otp\_challenge\_id} & bigint & FK$\rightarrow$otp\_challenges & -- & Mã OTP email đã dùng (mục đích thao tác nhạy cảm); trống khi dùng TOTP \\
+\texttt{token\_hash} & varchar & UQ, NN & UQ & Mã băm của kết quả trao cho trình duyệt; không lưu dạng rõ \\
+\texttt{expires\_at} & timestamp & NN, CHECK & -- & Hạn dùng ngắn, cấu hình được; lớn hơn thời điểm cấp \\
+\texttt{consumed\_at} & timestamp & -- & -- & Lúc dùng; khác trống thì không dùng lại \\
+\texttt{created\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc cấp \\
+\tbhead{catalog.search\_query\_logs}{nhật ký truy vấn tìm kiếm ẩn danh}
+\texttt{id} & bigint & PK & PK & Định danh \\
+\texttt{normalized\_query} & varchar & NN & đx & Câu tìm đã chuẩn hóa (chữ thường, bỏ dấu, gộp khoảng trắng) \\
+\texttt{result\_count} & int & NN, CHECK $\ge 0$ & -- & Số kết quả trả về; căn cứ chọn câu ít kết quả \\
+\texttt{searched\_at} & timestamp & NN, DF \texttt{now()} & B & Thời điểm; dùng cho cửa sổ thời gian và xóa khi hết hạn lưu \\
+\tbhead{catalog.search\_concepts}{cặp khóa -- đích của từ điển khái niệm, kèm lịch sử đề xuất}
+\texttt{id} & bigint & PK & PK & Định danh cặp \\
+\texttt{key\_phrase} & varchar & NN, UQ ghép & UQ ghép & Khóa đã chuẩn hóa, lấy từ câu ứng viên \\
+\texttt{target\_type} & varchar & NN, CHECK, UQ ghép & UQ ghép & Loại đích: danh mục, cụm từ trong tên sản phẩm, chứng nhận \\
+\texttt{target\_value} & varchar & NN, UQ ghép & UQ ghép & Giá trị đích; ràng buộc ghép bảo đảm không trùng cặp có sẵn \\
+\texttt{status} & varchar & NN, CHECK, DF \texttt{proposed} & đx & Đề xuất, đã áp dụng, bị loại, bị chặn, đã gỡ \\
+\texttt{source} & varchar & NN, CHECK & -- & Nhóm viết tay, tự đề xuất hoặc quản trị viên thêm \\
+\texttt{confidence} & decimal(5,4) & CHECK 0..1 & -- & Độ tương đồng cosine làm căn cứ; trống với cặp viết tay \\
+\texttt{query\_count} & int & CHECK $\ge 0$ & -- & Số lần câu lặp trong cửa sổ khi đề xuất \\
+\texttt{reject\_reason} & text & -- & -- & Ràng buộc không đạt khi bị loại hoặc bị chặn \\
+\texttt{decided\_by} & bigint & $\rightarrow$identity.users & -- & Người quyết định; trống khi hệ thống tự áp dụng \\
+\texttt{created\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc đề xuất \\
+\texttt{decided\_at} & timestamp & -- & -- & Lúc áp dụng, loại hoặc gỡ \\
+\end{longtable}
+\endgroup

@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { App as AntdApp, ConfigProvider, Grid, Result } from "antd";
 import viVN from "antd/locale/vi_VN";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router";
+import { NotificationHeader } from "./components/notification-header";
 import { DashboardPage } from "./pages/dashboard";
 import { InventoryList } from "./pages/inventory/list";
 import { LoginPage } from "./pages/login";
@@ -85,7 +86,10 @@ export function App() {
                 element={
                   <Authenticated key="authenticated-routes" fallback={<CatchAllNavigate to="/login" />}>
                     <AdminSessionExpiry />
-                    <ThemedLayout Title={({ collapsed }) => <ThemedTitle collapsed={collapsed} text="Farmery" />}>
+                    <ThemedLayout
+                      Header={NotificationHeader}
+                      Title={({ collapsed }) => <ThemedTitle collapsed={collapsed} text="Farmery" />}
+                    >
                       <MenuButtonSpace>
                         <CanAccess
                           fallback={<Result status="403" title="Không có quyền" subTitle="Tài khoản của bạn không có quyền vào mục này." />}

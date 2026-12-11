@@ -1,0 +1,486 @@
+% Phụ lục L — danh mục API (sinh bởi tools/diagrams/gen_api.py, không sửa tay).
+
+\section*{Phụ lục L. Danh mục API}
+\label{apdx:api}
+\addcontentsline{toc}{section}{Phụ lục L. Danh mục API}
+
+Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng để làm gì, được gọi lúc nào, cần gửi gì lên và nhận lại gì. Quy ước chung và cách xác thực đã trình bày ở mục~\ref{sec:thietkeapi}; ở đây chỉ nhắc ba điểm cần nhớ khi đọc bảng:
+\begin{itemize}
+    \item Dòng in nghiêng dưới mỗi đường dẫn cho biết ai được gọi. Trừ nhóm công khai, mọi lời gọi đều phải kèm token đăng nhập.
+    \item Các thao tác tạo mới (đặt đơn, đăng sản phẩm, khai báo lô\ldots) nhận thêm khóa chống trùng, nên bấm hai lần hay mạng chập chờn cũng chỉ tạo một bản ghi.
+    \item Ô tô nền và ghi ``sẽ bổ sung'' là API của phần sẽ hoàn thiện trước buổi bảo vệ; tên đường dẫn của chúng là dự kiến.
+\end{itemize}
+
+\subsection*{L.1. Đăng nhập và tài khoản}
+\noindent\emph{Xử lý tại mô-đun:} identity. \emph{Nơi dùng:} Trang đăng nhập của cửa hàng và của trang quản trị; trang thanh toán.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm đăng nhập và tài khoản}
+\label{tab:api-pl-1} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}auth/\allowbreak{}otp} \newline \textit{công khai} & Gửi mã dùng một lần tới email. Gọi khi người dùng bấm ``Nhận mã'' để đăng nhập hoặc đăng ký. & Email & Mã phiên OTP và hạn dùng \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}auth/\allowbreak{}register} \newline \textit{công khai} & Tạo tài khoản khách lẻ ngay sau khi email được xác minh, khi email chưa có tài khoản. & Mã phiên OTP, mã 6 số, tên hiển thị & Token đăng nhập, thông tin tài khoản \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}auth/\allowbreak{}login} \newline \textit{công khai} & Đăng nhập bằng mã vừa nhận. Tài khoản nội bộ phải nhập thêm mã TOTP. & Mã phiên OTP, mã 6 số; mã TOTP nếu đã bật & Token đăng nhập, thông tin và vai trò \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}auth/\allowbreak{}totp/\allowbreak{}setup} \newline \textit{công khai} & Lấy mã thiết lập ứng dụng xác thực cho tài khoản nội bộ, ở lần đăng nhập đầu. & Mã phiên OTP, mã 6 số & Đường dẫn thiết lập để quét bằng ứng dụng \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}me} \newline \textit{đã đăng nhập} & Lấy thông tin người đang đăng nhập. Gọi khi mở trang để biết hiện menu và quyền nào. & Không & Tên, email, vai trò, mã nhà cung cấp nếu có \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}me/\allowbreak{}totp/\allowbreak{}setup} \newline \textit{đã đăng nhập} \newline \textit{(sẽ bổ sung)} & Khách hoặc nhà cung cấp tự bật xác thực hai lớp trong trang tài khoản (FR1.7). & Mã OTP email để xác nhận & Đường dẫn thiết lập TOTP \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{DELETE}} \newline \texttt{/\allowbreak{}me/\allowbreak{}totp} \newline \textit{đã đăng nhập} \newline \textit{(sẽ bổ sung)} & Tắt xác thực hai lớp đã bật. & Mã TOTP hiện tại & Không \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.2. Sổ địa chỉ}
+\noindent\emph{Xử lý tại mô-đun:} identity. \emph{Nơi dùng:} Trang thanh toán.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm sổ địa chỉ}
+\label{tab:api-pl-2} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}me/\allowbreak{}addresses} \newline \textit{khách lẻ} & Lấy các địa chỉ đã lưu khi khách vào bước thanh toán. & Không & Danh sách địa chỉ \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}me/\allowbreak{}addresses} \newline \textit{khách lẻ} & Thêm địa chỉ giao hàng mới. & Người nhận, số điện thoại, địa chỉ, phường, tỉnh, nhãn, cờ mặc định & Địa chỉ vừa tạo \\
+\midrule
+\textbf{\texttt{PUT}} \newline \texttt{/\allowbreak{}me/\allowbreak{}addresses/\allowbreak{}\{addressId\}} \newline \textit{khách lẻ} & Sửa một địa chỉ hoặc chọn nó làm mặc định. & Như khi thêm & Địa chỉ sau khi sửa \\
+\midrule
+\textbf{\texttt{DELETE}} \newline \texttt{/\allowbreak{}me/\allowbreak{}addresses/\allowbreak{}\{addressId\}} \newline \textit{khách lẻ} & Xóa địa chỉ không dùng nữa. & Mã địa chỉ & Không \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.3. Danh mục, tìm kiếm và truy xuất}
+\noindent\emph{Xử lý tại mô-đun:} catalog, supplier. \emph{Nơi dùng:} Trang chủ, trang danh mục, trang tìm kiếm, trang sản phẩm, trang truy xuất, hồ sơ nhà cung cấp.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm danh mục, tìm kiếm và truy xuất}
+\label{tab:api-pl-3} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}categories} \newline \textit{công khai} & Lấy cây danh mục để dựng menu. Gọi khi tải trang. & Không & Cây danh mục kèm số sản phẩm \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}products} \newline \textit{công khai} & Tìm và lọc sản phẩm đang bán. Gọi khi mở trang danh mục, khi tìm, đổi bộ lọc hoặc đổi cách sắp xếp. & Từ khóa, danh mục, vùng, chứng nhận, khoảng giá, còn hàng, đúng mùa, cách sắp xếp, con trỏ trang & Danh sách sản phẩm, tổng số kết quả, con trỏ trang sau \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}search/\allowbreak{}suggest} \newline \textit{công khai} & Gợi ý trong lúc người dùng đang gõ, đồng thời cho biết hệ thống hiểu câu tìm ra sao. & Chuỗi đang gõ & Sản phẩm, danh mục, vùng gợi ý; cách hiểu câu; từ đã sửa lỗi \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}products/\allowbreak{}\{productId\}} \newline \textit{công khai} & Mở trang chi tiết sản phẩm. & Mã sản phẩm & Mô tả, ảnh, giá, lô đang bán, chứng nhận, sản phẩm tương tự \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}public/\allowbreak{}trace/\allowbreak{}\{traceCode\}} \newline \textit{công khai} & Hiện nguồn gốc của một lô khi người mua quét mã QR trên bao bì. & Mã truy xuất & Sản phẩm, nhà cung cấp, lô, chứng nhận, nhật ký canh tác, trạng thái thu hồi \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}suppliers/\allowbreak{}\{supplierId\}} \newline \textit{công khai} & Mở trang hồ sơ nguồn gốc của một nhà cung cấp. & Mã nhà cung cấp & Giới thiệu, vùng trồng, chứng nhận, sản phẩm \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}products/\allowbreak{}\{productId\}/\allowbreak{}reviews} \newline \textit{công khai} \newline \textit{(sẽ bổ sung)} & Hiện đánh giá dưới trang sản phẩm (FR5.5). & Mã sản phẩm, con trỏ trang & Điểm trung bình, danh sách đánh giá \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.4. Giỏ hàng và đặt đơn}
+\noindent\emph{Xử lý tại mô-đun:} retail, inventory, payment. \emph{Nơi dùng:} Trang giỏ hàng, trang thanh toán.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm giỏ hàng và đặt đơn}
+\label{tab:api-pl-4} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}cart} \newline \textit{khách lẻ} & Lấy giỏ hàng hiện tại. Gọi khi mở giỏ hoặc cập nhật số trên biểu tượng giỏ. & Không & Các dòng hàng, tạm tính \\
+\midrule
+\textbf{\texttt{PUT}} \newline \texttt{/\allowbreak{}cart/\allowbreak{}items/\allowbreak{}\{listingId\}} \newline \textit{khách lẻ} & Thêm một mặt hàng vào giỏ hoặc đổi số lượng. & Mã tin bán, số lượng & Giỏ hàng mới \\
+\midrule
+\textbf{\texttt{DELETE}} \newline \texttt{/\allowbreak{}cart/\allowbreak{}items/\allowbreak{}\{listingId\}} \newline \textit{khách lẻ} & Bỏ một mặt hàng khỏi giỏ. & Mã tin bán & Giỏ hàng mới \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}shop/\allowbreak{}delivery-\allowbreak{}settings} \newline \textit{công khai} & Lấy phí giao, ngưỡng miễn phí, giờ chốt và khung giờ giao để hiện trước cho khách. & Không & Phí giao, ngưỡng miễn phí, giờ chốt, khung giờ, trần COD \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}checkout/\allowbreak{}quote} \newline \textit{khách lẻ} & Tính tiền trước khi khách xác nhận. Gọi mỗi lần đổi địa chỉ. & Mã địa chỉ & Tiền hàng, thuế, phí giao, tổng; có được COD không; khung giờ giao \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}orders} \newline \textit{khách lẻ} & Đặt đơn từ giỏ hàng và giữ chỗ tồn kho. Gọi một lần khi bấm ``Đặt hàng''; gửi lại không tạo đơn trùng. & Địa chỉ, ngày và khung giờ giao, cách thanh toán, ghi chú giao hàng & Đơn vừa tạo kèm hạn giữ chỗ \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.5. Thanh toán và đơn của khách lẻ}
+\noindent\emph{Xử lý tại mô-đun:} retail, payment, fulfillment, engagement. \emph{Nơi dùng:} Trang đơn của tôi, trang chi tiết đơn.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm thanh toán và đơn của khách lẻ}
+\label{tab:api-pl-5} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}orders} \newline \textit{khách lẻ} & Xem danh sách đơn đã đặt. & Con trỏ trang & Danh sách đơn, con trỏ trang sau \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}orders/\allowbreak{}\{orderId\}} \newline \textit{khách lẻ} & Xem một đơn và dòng thời gian trạng thái. & Mã đơn & Dòng hàng, địa chỉ, tiền, trạng thái, hóa đơn, yêu cầu đổi trả \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}pay} \newline \textit{khách lẻ} & Thanh toán đơn trả trước qua cổng giả lập, khi đơn dưới ngưỡng phải xác thực thêm. & Mã đơn & Đơn đã thanh toán \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}pay/\allowbreak{}otp} \newline \textit{khách lẻ} & Xác thực nâng: gửi mã xác nhận khi đơn từ 2.000.000 đ (FR7.5). & Mã đơn & Mã phiên OTP và hạn dùng \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}pay/\allowbreak{}confirm} \newline \textit{khách lẻ} & Thanh toán kèm mã xác nhận vừa nhận. Mã chỉ dùng một lần. & Mã phiên OTP, mã 6 số & Đơn đã thanh toán \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}cancel} \newline \textit{khách lẻ} & Hủy đơn khi hàng chưa đóng gói; tồn kho được nhả. & Mã đơn & Đơn đã hủy \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}restore-\allowbreak{}cart} \newline \textit{khách lẻ} & Đơn bị hủy vì quá hạn thanh toán thì đưa hàng về giỏ để đặt lại. & Mã đơn & Giỏ hàng mới \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}return-\allowbreak{}request} \newline \textit{khách lẻ} & Gửi yêu cầu đổi trả sau khi đã nhận hàng. & Lý do, ảnh minh chứng & Đơn chuyển sang đang khiếu nại \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}reviews} \newline \textit{khách lẻ} \newline \textit{(sẽ bổ sung)} & Đánh giá từng mặt hàng sau khi đơn hoàn tất (FR5.5). & Mã dòng đơn, số sao, nội dung, ảnh & Đánh giá vừa gửi \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}rebuy} \newline \textit{khách lẻ} \newline \textit{(sẽ bổ sung)} & Mua lại: đưa các mặt hàng còn bán của đơn cũ vào giỏ (FR5.6). & Mã đơn & Giỏ hàng mới, mặt hàng đã hết \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.6. Khu nhà cung cấp: sản phẩm, lô, chứng nhận}
+\noindent\emph{Xử lý tại mô-đun:} catalog, supplier. \emph{Nơi dùng:} Khu nhà cung cấp: mục Sản phẩm, Lô hàng, Hồ sơ.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm khu nhà cung cấp: sản phẩm, lô, chứng nhận}
+\label{tab:api-pl-6} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}products} \newline \textit{nhà cung cấp} & Xem sản phẩm của mình và trạng thái duyệt. & Không & Danh sách sản phẩm \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}products} \newline \textit{nhà cung cấp} & Đăng sản phẩm mới; sản phẩm vào hàng đợi duyệt. & Danh mục, tên, mô tả, đơn vị tính, ảnh, giá lẻ tham khảo, mùa vụ, chứng nhận & Sản phẩm chờ duyệt \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}batches} \newline \textit{nhà cung cấp} & Xem các lô đã khai báo. & Lọc theo sản phẩm, trạng thái & Danh sách lô \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}batches} \newline \textit{nhà cung cấp} & Khai báo lô mới sau thu hoạch; lô vào hàng đợi duyệt. & Sản phẩm, ngày thu hoạch, hạn dùng, sản lượng & Lô chờ duyệt \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}batches/\allowbreak{}\{batchId\}} \newline \textit{nhà cung cấp} & Mở chi tiết một lô; sau khi duyệt sẽ có mã QR. & Mã lô & Thông tin lô, lý do từ chối, mã truy xuất \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}batches/\allowbreak{}\{batchId\}/\allowbreak{}logs} \newline \textit{nhà cung cấp} & Xem nhật ký canh tác của lô. & Mã lô & Các dòng nhật ký \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}batches/\allowbreak{}\{batchId\}/\allowbreak{}logs} \newline \textit{nhà cung cấp} & Ghi một việc đã làm (bón phân, phun, thu hoạch). Sửa sai bằng dòng mới trỏ về dòng cũ. & Ngày, công việc, mô tả, ảnh, dòng được đính chính & Dòng nhật ký vừa ghi \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}certifications} \newline \textit{nhà cung cấp} & Xem chứng nhận đã nộp và kết quả duyệt. & Không & Danh sách chứng nhận \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}certifications} \newline \textit{nhà cung cấp} & Nộp chứng nhận mới để được duyệt trước khi hiển thị công khai. & Loại, số hiệu, cơ quan cấp, ngày cấp, ngày hết hạn, tệp & Chứng nhận chờ duyệt \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.7. Bán sỉ: báo giá, hợp đồng, giao hàng}
+\noindent\emph{Xử lý tại mô-đun:} wholesale, payment, inventory. \emph{Nơi dùng:} Khu khách sỉ; khu nhà cung cấp mục Báo giá.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm bán sỉ: báo giá, hợp đồng, giao hàng}
+\label{tab:api-pl-7} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}wholesale/\allowbreak{}quote-\allowbreak{}requests} \newline \textit{khách sỉ} & Khách sỉ gửi yêu cầu báo giá cho một sản phẩm. & Sản phẩm, số lượng, ngày cần, ghi chú & Yêu cầu vừa gửi \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}wholesale/\allowbreak{}quote-\allowbreak{}requests} \newline \textit{khách sỉ} & Khách sỉ theo dõi các yêu cầu của mình tới bước nào. & Không & Danh sách yêu cầu kèm báo giá, hợp đồng, thanh toán, giao hàng \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}quote-\allowbreak{}requests} \newline \textit{nhà cung cấp} & Nhà cung cấp xem yêu cầu gửi tới mình. & Không & Danh sách yêu cầu \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}quote} \newline \textit{nhà cung cấp} & Nhà cung cấp trả lời một báo giá. & Giá, số lượng, ngày giao, ghi chú & Yêu cầu đã có báo giá \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}wholesale/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}respond} \newline \textit{khách sỉ} & Khách sỉ chấp nhận hoặc từ chối báo giá. Chấp nhận thì sinh hợp đồng. & Quyết định, lý do nếu từ chối & Yêu cầu kèm hợp đồng \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}wholesale/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}request-\allowbreak{}otp} \newline \textit{khách sỉ} & Khách sỉ xin mã để ký hợp đồng (ký trước). & Mã yêu cầu & Xác nhận đã gửi mã \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}wholesale/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}confirm-\allowbreak{}otp} \newline \textit{khách sỉ} & Khách sỉ nhập mã để ký. & Mã 6 số & Hợp đồng có chữ ký bên mua \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}request-\allowbreak{}otp} \newline \textit{nhà cung cấp} & Nhà cung cấp xin mã để ký sau khi khách đã ký. & Mã yêu cầu & Xác nhận đã gửi mã \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}confirm-\allowbreak{}otp} \newline \textit{nhà cung cấp} & Nhà cung cấp nhập mã; đủ hai chữ ký thì hợp đồng giao kết. & Mã 6 số & Hợp đồng đã giao kết \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}wholesale/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}pay/\allowbreak{}otp} \newline \textit{khách sỉ} & Gửi mã xác nhận trước khi trả tiền đơn sỉ. & Mã yêu cầu & Mã phiên OTP và hạn dùng \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}wholesale/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}pay/\allowbreak{}confirm} \newline \textit{khách sỉ} & Thanh toán đơn sỉ kèm mã xác nhận. & Mã phiên OTP, mã 6 số & Đơn sỉ đã thanh toán \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}wholesale/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}pay} \newline \textit{khách sỉ} & Lời gọi không kèm mã. Vì đơn sỉ luôn phải xác thực nâng, máy chủ từ chối và yêu cầu đi qua hai bước ở trên. & Mã yêu cầu & Lỗi yêu cầu mã xác nhận \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}wholesale/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}ship} \newline \textit{nhà cung cấp} & Nhà cung cấp xuất hàng và bắt đầu giao. & Mã yêu cầu & Đơn sỉ đang giao \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}wholesale/\allowbreak{}quote-\allowbreak{}requests/\allowbreak{}\{id\}/\allowbreak{}deliver} \newline \textit{khách sỉ} & Khách sỉ xác nhận đã nhận hàng; hệ thống trừ tồn và tính hoa hồng. & Số lượng từ chối nếu có & Đơn hoàn tất kèm bản đối soát \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}commission-\allowbreak{}settlements} \newline \textit{nhà cung cấp} & Nhà cung cấp xem tiền hàng, hoa hồng và số thực nhận. & Không & Danh sách đối soát \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.8. Thu mua và nhập kho}
+\noindent\emph{Xử lý tại mô-đun:} procurement, inventory. \emph{Nơi dùng:} Khu nhà cung cấp mục Đơn thu mua; phía Farmery chưa có màn hình, gọi trực tiếp.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm thu mua và nhập kho}
+\label{tab:api-pl-8} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}purchase-\allowbreak{}orders} \newline \textit{NV thu mua, quản trị viên} & Nhân viên thu mua xem các đơn thu mua đã lập. & Không & Danh sách đơn thu mua \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}purchase-\allowbreak{}orders} \newline \textit{NV thu mua, quản trị viên} & Lập đơn thu mua từ một lô đã duyệt. & Lô, chào giá, số lượng, đơn giá, hạn giao, kho nhận, ghi chú & Đơn thu mua chờ xác nhận \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}purchase-\allowbreak{}orders} \newline \textit{nhà cung cấp} & Nhà cung cấp xem đơn Farmery đặt mua. & Không & Danh sách đơn thu mua \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}purchase-\allowbreak{}orders/\allowbreak{}\{id\}/\allowbreak{}confirm} \newline \textit{nhà cung cấp} & Nhà cung cấp nhận đơn; sản lượng của lô được giữ chỗ. & Mã đơn thu mua & Đơn đã xác nhận \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}seller/\allowbreak{}purchase-\allowbreak{}orders/\allowbreak{}\{id\}/\allowbreak{}reject} \newline \textit{nhà cung cấp} & Nhà cung cấp từ chối đơn. & Lý do & Đơn đã từ chối \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}purchase-\allowbreak{}orders/\allowbreak{}\{id\}/\allowbreak{}receipts} \newline \textit{NV kho} \newline \textit{(sẽ bổ sung)} & Nhân viên kho nghiệm thu khi hàng về; phần đạt thành tồn của Farmery (FR13.2). & Số đạt, số từ chối, hao hụt, ghi chú, ảnh & Phiếu nghiệm thu, dòng tồn mới \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.9. Kiểm duyệt}
+\noindent\emph{Xử lý tại mô-đun:} operations. \emph{Nơi dùng:} Trang quản trị, mục Kiểm duyệt.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm kiểm duyệt}
+\label{tab:api-pl-9} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}review-\allowbreak{}tasks} \newline \textit{kiểm duyệt viên} & Xem hàng đợi việc chờ duyệt. & Loại việc, trạng thái, con trỏ trang & Danh sách việc kèm hạn xử lý \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}review-\allowbreak{}tasks/\allowbreak{}\{taskId\}} \newline \textit{kiểm duyệt viên} & Mở một việc để xem đủ thông tin trước khi quyết định. & Mã việc & Sản phẩm, lô hoặc chứng nhận cần duyệt kèm minh chứng \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}review-\allowbreak{}tasks/\allowbreak{}\{taskId\}/\allowbreak{}approve} \newline \textit{kiểm duyệt viên} & Duyệt. Với lô, hệ thống sinh mã truy xuất và tạo tồn. & Mã việc & Việc đã duyệt \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}review-\allowbreak{}tasks/\allowbreak{}\{taskId\}/\allowbreak{}reject} \newline \textit{kiểm duyệt viên} & Từ chối, lý do được gửi cho nhà cung cấp. & Lý do & Việc bị từ chối \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.10. Vận hành đơn, giao hàng và đổi trả}
+\noindent\emph{Xử lý tại mô-đun:} retail, fulfillment. \emph{Nơi dùng:} Trang quản trị, mục Vận hành.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm vận hành đơn, giao hàng và đổi trả}
+\label{tab:api-pl-10} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}orders} \newline \textit{NV vận hành, NV kho} & Giám sát đơn lẻ theo trạng thái, tìm theo mã đơn hoặc số điện thoại. & Trạng thái, từ khóa, con trỏ trang & Danh sách đơn \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}orders/\allowbreak{}\{orderId\}} \newline \textit{NV vận hành, NV kho} & Xem chi tiết một đơn. & Mã đơn & Đơn đầy đủ \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}advance} \newline \textit{NV vận hành, NV kho} & Chuyển đơn sang bước kế tiếp (xác nhận, đóng gói, đang giao, đã giao). & Trạng thái đang thấy (tránh hai người cùng bấm), ghi chú & Đơn ở trạng thái mới \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}transfer-\allowbreak{}trips} \newline \textit{NV kho} & Xem các chuyến trung chuyển. & Không & Danh sách chuyến \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}transfer-\allowbreak{}trips} \newline \textit{NV kho} & Gom các đơn đã đóng gói thành một chuyến xe lạnh và cho khởi hành. & Danh sách mã đơn (1--50) & Chuyến đã khởi hành \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}transfer-\allowbreak{}trips/\allowbreak{}\{tripId\}/\allowbreak{}handover} \newline \textit{NV kho} & Bàn giao đơn trong chuyến cho chặng giao cuối. & Mã chuyến & Chuyến đã bàn giao \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}orders/\allowbreak{}\{orderId\}/\allowbreak{}return-\allowbreak{}request/\allowbreak{}resolve} \newline \textit{NV vận hành} & Quyết định một yêu cầu đổi trả. & Hoàn toàn bộ, đổi hàng hoặc từ chối & Đơn sau khi xử lý \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.11. Kho, thu hồi và quản trị}
+\noindent\emph{Xử lý tại mô-đun:} inventory, identity, operations, catalog. \emph{Nơi dùng:} Trang quản trị, mục Kho và Cấu hình.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm kho, thu hồi và quản trị}
+\label{tab:api-pl-11} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}inventory/\allowbreak{}holdings} \newline \textit{NV kho, NV vận hành} & Xem tồn theo lô. & Lọc theo lô, sản phẩm & Dòng tồn: số tồn, số đang giữ, trạng thái khóa \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}inventory/\allowbreak{}holdings/\allowbreak{}\{holdingId\}/\allowbreak{}movements} \newline \textit{NV kho, NV vận hành} & Xem vì sao số tồn của một dòng thay đổi. & Mã dòng tồn & Sổ nhập xuất \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}batches/\allowbreak{}\{batchId\}/\allowbreak{}recall} \newline \textit{NV vận hành} \newline \textit{(sẽ bổ sung)} & Thu hồi một lô có vấn đề: khóa tồn và hiện cảnh báo ở trang truy xuất (FR13.6). & Lý do & Kết quả thu hồi, số dòng tồn bị khóa \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}settings} \newline \textit{quản trị viên, NV vận hành} & Xem cấu hình nền tảng. & Không & Trần COD, giờ chốt, khung giờ, phí giao, hoa hồng, hạn giữ chỗ, thuế \\
+\midrule
+\textbf{\texttt{PUT}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}settings} \newline \textit{quản trị viên} & Đổi cấu hình; chỉ gửi các mục cần đổi. & Các mục cấu hình & Cấu hình mới \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}users/\allowbreak{}\{userId\}/\allowbreak{}lock} \newline \textit{quản trị viên} \newline \textit{(sẽ bổ sung)} & Tạm khóa tài khoản vi phạm (FR10.1). & Lý do & Tài khoản bị khóa \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}users/\allowbreak{}\{userId\}/\allowbreak{}unlock} \newline \textit{quản trị viên} \newline \textit{(sẽ bổ sung)} & Mở khóa tài khoản. & Lý do & Tài khoản hoạt động lại \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}search-\allowbreak{}concepts} \newline \textit{quản trị viên} \newline \textit{(sẽ bổ sung)} & Xem các cặp từ khóa mà từ điển tìm kiếm đã tự thêm hoặc đã loại (FR12.4). & Trạng thái & Danh sách cặp kèm độ tương đồng \\
+\midrule
+\cellcolor{tblaltbg}\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}admin/\allowbreak{}search-\allowbreak{}concepts/\allowbreak{}\{id\}/\allowbreak{}remove} \newline \textit{quản trị viên} \newline \textit{(sẽ bổ sung)} & Gỡ một cặp thêm sai và chặn không cho thêm lại. & Lý do & Cặp đã gỡ \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.12. Thông báo và tệp}
+\noindent\emph{Xử lý tại mô-đun:} notification, media. \emph{Nơi dùng:} Chuông thông báo ở cả hai ứng dụng; biểu mẫu có ảnh.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm thông báo và tệp}
+\label{tab:api-pl-12} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}me/\allowbreak{}notifications} \newline \textit{đã đăng nhập} & Lấy thông báo khi mở chuông. & Con trỏ trang & Danh sách thông báo, số chưa đọc \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}me/\allowbreak{}notifications/\allowbreak{}\{notificationId\}/\allowbreak{}read} \newline \textit{đã đăng nhập} & Đánh dấu một thông báo đã đọc khi người dùng bấm vào. & Mã thông báo & Không \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}me/\allowbreak{}notifications/\allowbreak{}read-\allowbreak{}all} \newline \textit{đã đăng nhập} & Đánh dấu đã đọc tất cả. & Không & Không \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}media} \newline \textit{đã đăng nhập} & Tải một ảnh minh chứng lên. & Tệp ảnh & Mã tệp, đường dẫn xem \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}media/\allowbreak{}presigned} \newline \textit{đã đăng nhập} & Xin đường dẫn tải thẳng lên kho tệp (cho tệp lớn). & Tên tệp, loại, dung lượng, mức truy cập & Mã tệp, đường dẫn tải có hạn \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}media/\allowbreak{}confirm} \newline \textit{đã đăng nhập} & Báo đã tải xong để máy chủ kiểm định dạng và tạo các cỡ ảnh. & Mã tệp & Thông tin tệp \\
+\midrule
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}media/\allowbreak{}\{id\}} \newline \textit{đã đăng nhập} & Lấy thông tin và đường dẫn xem một tệp. & Mã tệp & Thông tin tệp \\
+\midrule
+\end{longtable}
+\endgroup
+
+\subsection*{L.13. Hệ thống và dịch vụ AI nội bộ}
+\noindent\emph{Xử lý tại mô-đun:} system; dịch vụ AI. \emph{Nơi dùng:} Không có màn hình.
+\begingroup
+\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.70cm} L{5.20cm} L{3.00cm} L{2.90cm}}
+\caption{API nhóm hệ thống và dịch vụ AI nội bộ}
+\label{tab:api-pl-13} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{API, ai được gọi} & \textbf{Dùng để làm gì, gọi khi nào} & \textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{\texttt{GET}} \newline \texttt{/\allowbreak{}health} \newline \textit{công khai} & Kiểm tra máy chủ còn sống; công cụ triển khai gọi định kỳ. & Không & Trạng thái, thời gian đã chạy \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}dev/\allowbreak{}reset} \newline \textit{công khai} & Đưa dữ liệu mẫu về ban đầu trước buổi demo; chỉ dùng ở môi trường phát triển. & Không & Không \\
+\midrule
+\textbf{\texttt{POST}} \newline \texttt{/\allowbreak{}embed} \newline \textit{nội bộ} & Đổi câu tìm hoặc mô tả sản phẩm thành vector. Máy chủ chính gọi khi tìm kiếm ngữ nghĩa và khi sản phẩm được duyệt. & Danh sách câu (có token nội bộ) & Tên mô hình, số chiều, các vector \\
+\midrule
+\end{longtable}
+\endgroup

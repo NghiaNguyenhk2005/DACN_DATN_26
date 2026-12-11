@@ -1,5 +1,5 @@
-176	2.62	460.3	SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE
-1887	0.07	135.6	SELECT listing_id, COALESCE(SUM(qty_on_hand - qty_reserved) FILTER (WHERE NOT is_locked), $1) AS available FROM inventory.stock_holdings GROUP BY listing_id
-704	0.05	32.0	SELECT "inventory"."stock_holdings"."id", "inventory"."stock_holdings"."batch_id", "inventory"."stock_holdings"."product_id", "inventory"."stock_holdings"."list
-176	0.15	26.1	INSERT INTO "inventory"."stock_movements" ("holding_id","movement_type","quantity","source_type","source_id","reason","created_at") VALUES ($1,CAST($2::text AS 
-1	23.79	23.8	TRUNCATE inventory.stock_movements, inventory.reservations, inventory.stock_holdings RESTART IDENTITY CASCADE
+174	10.99	1912.2	SELECT * FROM inventory.stock_holdings WHERE listing_id IN ($1) ORDER BY id FOR UPDATE
+1893	0.05	92.8	SELECT listing_id, COALESCE(SUM(qty_on_hand - qty_reserved) FILTER (WHERE NOT is_locked), $1) AS available FROM inventory.stock_holdings GROUP BY listing_id
+174	0.33	58.2	INSERT INTO "inventory"."reservations" ("holding_id","source_type","source_id","quantity","status","created_at") VALUES ($1,$2,$3,$4,CAST($5::text AS "inventory
+1	57.52	57.5	TRUNCATE inventory.stock_movements, inventory.reservations, inventory.stock_holdings RESTART IDENTITY CASCADE
+1	45.05	45.0	INSERT INTO "inventory"."stock_holdings" ("id","batch_id","product_id","listing_id","batch_code","product_name","harvest_date","best_before","owner_type","locat

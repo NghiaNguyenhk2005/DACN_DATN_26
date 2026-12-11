@@ -70,7 +70,7 @@ Bảng~\ref{tab:nfr-matrix} tích hợp mức độ ưu tiên, tính khả thi v
 \endhead
 \bottomrule
 \endfoot
-\textbf{NFR1.1} & Thời gian đáp ứng p95 $< 2$ giây; chịu 100 người dùng đồng thời & Must & High & \textit{Load / Stress Testing:} kịch bản k6 tìm kiếm và đặt hàng ở nhiều mức người dùng đồng thời; thống kê truy vấn của PostgreSQL chỉ ra truy vấn chậm. \\
+\textbf{NFR1.1} & Thời gian đáp ứng p95 $< 2$ giây; chịu 100 concurrent users & Must & High & \textit{Load / Stress Testing:} kịch bản k6 tìm kiếm và đặt hàng ở nhiều mức concurrent users; thống kê truy vấn của PostgreSQL chỉ ra truy vấn chậm. \\
 \textbf{NFR1.2} & Tỷ lệ bán vượt tồn kho (Oversell) = 0\% & Must & Medium & \textit{Concurrency Testing:} nhiều yêu cầu đặt hàng đồng thời trên cùng một dòng tồn có giới hạn; kiểm tra khóa bi quan (pessimistic lock). \\
 \textbf{NFR2.1} & Kiến trúc mở rộng vai trò không lỗi & Should & High & \textit{Regression Testing:} chạy lại bộ kiểm thử tự động khi gắn thêm mô-đun mới. \\
 \textbf{NFR2.2} & Mở rộng theo chiều ngang \textit{(đã thiết kế, chưa hiện thực)} & Could & Medium & \textit{Design Review:} rà soát thiết kế, không đo trong đồ án. \\

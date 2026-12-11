@@ -8,6 +8,7 @@ import { IdentityService } from "./identity.service";
 import { InMemoryAccountRepository } from "./in-memory-account.repository";
 import { InMemoryAddressRepository } from "./in-memory-address.repository";
 import { PrismaAccountRepository } from "./prisma-account.repository";
+import { PrismaAddressRepository } from "./prisma-address.repository";
 
 @Module({
   imports: [CoreModule],
@@ -15,7 +16,7 @@ import { PrismaAccountRepository } from "./prisma-account.repository";
   providers: [
     IdentityService,
     storageProvider(AccountRepository, InMemoryAccountRepository, PrismaAccountRepository),
-    { provide: AddressRepository, useClass: InMemoryAddressRepository },
+    storageProvider(AddressRepository, InMemoryAddressRepository, PrismaAddressRepository),
   ],
   exports: [IdentityService],
 })

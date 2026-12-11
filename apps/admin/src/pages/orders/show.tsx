@@ -8,6 +8,7 @@ import { allowedNextStep, nextOrderStep, ORDER_STATUS } from "../../lib/labels";
 import { currentRoles } from "../../providers/auth-provider";
 import { AdvanceCard } from "./advance-card";
 import { OrderProgress } from "./order-progress";
+import { ReturnCaseCard } from "./return-case-card";
 
 type OrderDetail = Schema<"OrderDetail">;
 type OrderItem = Schema<"OrderItem">;
@@ -49,6 +50,7 @@ export function OrderShow() {
           {order.status === "placed" && (
             <Alert type="info" showIcon message="Đơn trả trước chưa thanh toán: chờ khách thanh toán hoặc hết 15 phút giữ chỗ." />
           )}
+          {order.returnCase && <ReturnCaseCard key={order.id} orderId={order.id} returnCase={order.returnCase} />}
           <Row gutter={[16, 16]}>
             <Col xs={{ span: 24, order: 2 }} lg={{ span: 16, order: 1 }}>
               <Flex vertical gap={16}>
@@ -100,6 +102,7 @@ export function OrderShow() {
                     <Descriptions.Item label="Giao">
                       {dayjs(order.deliveryDate).format("DD/MM/YYYY")} · {order.deliverySlot}
                     </Descriptions.Item>
+                    {order.deliveryNote && <Descriptions.Item label="Ghi chú giao hàng">{order.deliveryNote}</Descriptions.Item>}
                     <Descriptions.Item label="Thanh toán">
                       {order.paymentOption === "cod" ? "Tiền mặt khi nhận (COD)" : "Trả trước"}
                     </Descriptions.Item>

@@ -1608,6 +1608,7 @@ cả cho phần chỉ nhắc tới hoặc đã bỏ.
   thoại thay hàng tab cuộn bằng lưới 3 cột. Bỏ thanh giao hàng, dãy danh mục và footer của người mua trong khu này.
 - Thao tác gửi rồi không sửa được phải có bước xem lại: khai lô, xác nhận đơn thu mua; từ chối đơn thu mua bắt buộc
   ghi lý do (trước đây gửi một câu cố định).
+  SỬA 2026-12-11: sau khi ghép `develop`, lô còn chờ duyệt (hoặc bị từ chối) đã sửa được và lô chờ duyệt rút được; bước xem lại khi khai lô vẫn giữ vì lô đã duyệt thì không sửa được.
 - Ngày thu hoạch được khai trước tối đa 2 ngày theo giờ Việt Nam, cùng một ngưỡng ở form, đối chiếu admin và API.
 - Chuyển trang trong nội dung dùng nút, không dùng link chữ kèm mũi tên.
 - Admin: danh sách đơn theo hàng đợi công việc; chuyển bước hàng loạt gọi API từng đơn, không đổi hợp đồng; Tổng quan

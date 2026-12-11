@@ -8,6 +8,7 @@ import type { Schema } from "@farmery/contract";
 import { api } from "../../lib/api";
 import { HOLDING_LOCATION_LABELS, HOLDING_OWNER_LABELS, MOVEMENT_LABELS } from "../../lib/labels";
 import { unwrap } from "../../lib/problem";
+import { PendingReceipts } from "./pending-receipts";
 import { daysLeft, expiringSoon, QUICK_FILTERS } from "./quick-filters";
 
 type StockHolding = Schema<"StockHolding">;
@@ -52,6 +53,7 @@ export function InventoryList() {
 
   return (
     <List title="Tồn kho theo lô">
+      <PendingReceipts />
       <Flex wrap gap={12} align="center" style={{ marginBottom: 12 }}>
         <Input.Search
           allowClear

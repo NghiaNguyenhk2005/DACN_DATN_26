@@ -14,7 +14,7 @@ export class PrismaProcurementRepository extends ProcurementRepository {
     const batchIds = [...new Set(rows.map((r) => BigInt(r.batchId)))];
     const supplierIds = [...new Set(rows.map((r) => BigInt(r.supplierId)))];
 
-    const [batches, suppliers] = await Promise.all([
+    const [batches, suppliers, receipts] = await Promise.all([
       this.prisma.batch.findMany({
         where: { id: { in: batchIds } },
         include: { product: true },
@@ -22,15 +22,25 @@ export class PrismaProcurementRepository extends ProcurementRepository {
       this.prisma.supplier.findMany({
         where: { id: { in: supplierIds } },
       }),
+      this.prisma.goodsReceipt.findMany({
+        where: { purchaseOrderId: { in: rows.map((r) => BigInt(r.id)) } },
+        orderBy: { inspectedAt: "desc" },
+      }),
     ]);
 
     const batchMap = new Map(batches.map((b: any) => [b.id.toString(), b]));
     const supplierMap = new Map(suppliers.map((s: any) => [s.id.toString(), s]));
+    const receiptMap = new Map<string, any>();
+    for (const r of receipts) {
+      const key = r.purchaseOrderId.toString();
+      if (!receiptMap.has(key)) receiptMap.set(key, r);
+    }
 
     return rows.map((row) => {
       const id = row.id.toString();
       const batch = batchMap.get(row.batchId.toString());
       const supplier = supplierMap.get(row.supplierId.toString());
+      const receipt = receiptMap.get(id);
       const orderedQty = Number(row.orderedQty);
       const unitPrice = Math.round(Number(row.unitPrice));
 
@@ -55,6 +65,19 @@ export class PrismaProcurementRepository extends ProcurementRepository {
         supplierConfirmedAt: row.supplierConfirmedAt instanceof Date ? row.supplierConfirmedAt.toISOString() : null,
         rejectReason: null,
         note: null,
+        goodsReceipt: receipt
+          ? {
+              id: receipt.id.toString(),
+              acceptedQty: Number(receipt.acceptedQty),
+              rejectedQty: Number(receipt.rejectedQty),
+              shrinkageQty: Number(receipt.shrinkageQty),
+              result: receipt.result,
+              targetHoldingId: receipt.targetHoldingId ? receipt.targetHoldingId.toString() : null,
+              note: receipt.note ?? null,
+              inspectedBy: receipt.inspectedBy.toString(),
+              inspectedAt: receipt.inspectedAt instanceof Date ? receipt.inspectedAt.toISOString() : new Date().toISOString(),
+            }
+          : null,
         createdBy: row.createdBy.toString(),
         createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : new Date().toISOString(),
       };
@@ -127,6 +150,23 @@ export class PrismaProcurementRepository extends ProcurementRepository {
       if (patch.status !== undefined) data.status = patch.status;
       if (patch.supplierConfirmedAt !== undefined) {
         data.supplierConfirmedAt = patch.supplierConfirmedAt ? new Date(patch.supplierConfirmedAt) : null;
+      }
+
+      if (patch.goodsReceipt) {
+        await this.prisma.goodsReceipt.create({
+          data: {
+            purchaseOrderId: BigInt(id),
+            acceptedQty: patch.goodsReceipt.acceptedQty,
+            rejectedQty: patch.goodsReceipt.rejectedQty,
+            shrinkageQty: patch.goodsReceipt.shrinkageQty,
+            result: patch.goodsReceipt.result as any,
+            note: patch.goodsReceipt.note ?? null,
+            imageIds: [],
+            targetHoldingId: patch.goodsReceipt.targetHoldingId ? BigInt(patch.goodsReceipt.targetHoldingId) : null,
+            inspectedBy: BigInt(patch.goodsReceipt.inspectedBy),
+            inspectedAt: new Date(patch.goodsReceipt.inspectedAt),
+          },
+        });
       }
 
       const updated = await this.prisma.purchaseOrder.update({

@@ -15,8 +15,8 @@ export type AddressFormState = { message: string; values: Record<string, string>
 
 const ADDRESS_FIELDS = ["label", "recipientName", "phone", "addressLine", "ward", "province"] as const;
 
-/** Thêm địa chỉ ở trang thanh toán; xong thì chọn luôn địa chỉ mới. */
-export async function createAddress(_prev: AddressFormState, formData: FormData): Promise<AddressFormState> {
+/** Lưu địa chỉ ở trang thanh toán rồi chọn địa chỉ vừa lưu. */
+export async function saveAddress(_prev: AddressFormState, formData: FormData): Promise<AddressFormState> {
   const values = Object.fromEntries(ADDRESS_FIELDS.map((k) => [k, String(formData.get(k) ?? "").trim()]));
   const missing = ADDRESS_FIELDS.filter((k) => k !== "label" && !values[k]);
   if (missing.length) return { message: "Vui lòng điền đủ các ô bắt buộc.", values };
@@ -33,7 +33,11 @@ export async function createAddress(_prev: AddressFormState, formData: FormData)
     isDefault: formData.get("isDefault") === "on",
     ...(values.label ? { label: values.label } : {}),
   };
-  const result = await mutate((api) => api.POST("/me/addresses", { body }), "Chưa lưu được địa chỉ.");
+  const addressId = String(formData.get("addressId") ?? "");
+  if (addressId && !ID.test(addressId)) return { message: INVALID.message, values };
+  const result = await mutate((api) => addressId
+    ? api.PUT("/me/addresses/{addressId}", { params: { path: { addressId } }, body })
+    : api.POST("/me/addresses", { body }), "Chưa lưu được địa chỉ.");
   if (!result.ok) {
     if (result.code === "UNAUTHENTICATED") redirect(loginHref("/thanh-toan"));
     return { message: result.message, values };
@@ -41,10 +45,25 @@ export async function createAddress(_prev: AddressFormState, formData: FormData)
   redirect(`/thanh-toan?dia-chi=${result.data.id}`);
 }
 
+export async function deleteAddress(addressId: string): Promise<ActionResult> {
+  if (!ID.test(addressId)) return INVALID;
+  const result = await mutate(
+    async (api) => {
+      const response = await api.DELETE("/me/addresses/{addressId}", { params: { path: { addressId } } });
+      return { ...response, data: response.response.ok ? true : undefined };
+    },
+    "Chưa xóa được địa chỉ.",
+  );
+  if (!result.ok) return result;
+  refresh();
+  return { ok: true, data: null };
+}
+
 export interface PlaceOrderInput {
   addressId: string;
   deliveryDate: string;
   deliverySlot: string;
+  deliveryNote?: string;
   paymentOption: Schema<"PaymentOption">;
   /** UUID sinh một lần mỗi lần mở trang thanh toán: gửi lại không tạo đơn thứ hai. */
   idempotencyKey: string;
@@ -75,13 +94,43 @@ export async function placeOrder(input: PlaceOrderInput): Promise<ActionResult> 
 }
 
 /** Thanh toán giả lập cho đơn trả trước (thay cổng thanh toán ở prototype). */
-export async function payOrder(orderId: string): Promise<ActionResult> {
+export async function requestRetailPaymentOtp(orderId: string): Promise<ActionResult<Schema<"PaymentOtpChallenge">>> {
+  if (!ID.test(orderId)) return INVALID;
+  return mutate(
+    (api) => api.POST("/orders/{orderId}/pay/otp", { params: { path: { orderId } } }),
+    "Chưa gửi được OTP thanh toán.",
+  );
+}
+
+export async function payOrder(orderId: string, proof?: Schema<"PaymentOtpProof">): Promise<ActionResult> {
   if (!ID.test(orderId)) return INVALID;
   const result = await mutate(
-    (api) => api.POST("/orders/{orderId}/pay", { params: { path: { orderId } } }),
+    (api) => proof
+      ? api.POST("/orders/{orderId}/pay/confirm", { params: { path: { orderId } }, body: proof })
+      : api.POST("/orders/{orderId}/pay", { params: { path: { orderId } } }),
     "Chưa thanh toán được. Vui lòng thử lại.",
   );
   return settle(result, orderId);
+}
+
+export async function fileReturn(orderId: string, input: Schema<"RetailReturnInput">): Promise<ActionResult> {
+  if (!ID.test(orderId)) return INVALID;
+  const result = await mutate(
+    (api) => api.POST("/orders/{orderId}/return-request", { params: { path: { orderId } }, body: input }),
+    "Chưa gửi được yêu cầu đổi trả.",
+  );
+  return settle(result, orderId);
+}
+
+export async function restoreExpiredCart(orderId: string): Promise<ActionResult> {
+  if (!ID.test(orderId)) return INVALID;
+  const result = await mutate(
+    (api) => api.POST("/orders/{orderId}/restore-cart", { params: { path: { orderId } } }),
+    "Chưa đưa lại được các món vào giỏ.",
+  );
+  if (!result.ok) return result;
+  revalidatePath("/", "layout");
+  redirect("/gio-hang");
 }
 
 export async function cancelOrder(orderId: string): Promise<ActionResult> {

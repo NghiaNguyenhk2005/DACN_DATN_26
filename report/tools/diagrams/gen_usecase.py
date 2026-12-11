@@ -3,6 +3,7 @@
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from svgkit import Svg, page, wrap
+import uc_catalog as cat
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'design')
 W = 1340
@@ -101,14 +102,14 @@ def overview():
          [('A2', 'Đăng nhập hai lớp, nhận việc và thông báo', 'n')]),
         ('B', 'B. Nguồn cung (FR2–FR4)',
          [('B1', 'Tìm kiếm, quét QR xem truy xuất', 'b'), ('B2', 'Đăng sản phẩm, lô, nhật ký', 'n'),
-          ('B3', 'Đăng ký, xác minh, khai báo chứng nhận', 'n')],
+          ('B3', 'Quản lý hồ sơ, khai báo chứng nhận', 'n')],
          [('B5', 'Hỗ trợ, nhập liệu thay nhà cung cấp', 'd')]),
         ('C', 'C. Giao dịch (FR5–FR7, FR12.2, FR13)',
          [('C5', 'Gửi chào giá lô, xác nhận đơn thu mua', 'n'), ('C3', 'Gửi RFQ, giao kết hợp đồng sỉ', 'n'),
           ('C1', 'UC-C4 Đặt hàng, thanh toán đơn lẻ', 'b'),
           ('C2', 'Mua lại đơn cũ', 'b')],
-         [('C9', 'Định giá bán lẻ', 'n'), ('C6', 'Lập đơn thu mua, nghiệm thu', 'n'),
-          ('C7', 'Đóng gói, in tem, quản lý dòng tồn', 'n')]),
+         [('C9', 'Định giá bán lẻ', 'd'), ('C6', 'Lập đơn thu mua, nghiệm thu', 'n'),
+          ('C7', 'Quản lý dòng tồn, sổ nhập xuất', 'n'), ('C8', 'Đóng gói, in tem QR', 'd')]),
         ('D', 'D. Sau bán (FR8, FR9)',
          [('D2', 'UC-C6 Yêu cầu đổi trả, hoàn tiền', 'b'), ('D1', 'Theo dõi đơn, nhận hóa đơn', 'b'),
           ('D5', 'Đánh giá sản phẩm', 'b')],
@@ -117,7 +118,7 @@ def overview():
          [],
          [('E1', 'Thu hồi lô', 'n'), ('B4', 'UC-B4 Duyệt hồ sơ, sản phẩm và lô', 'n'),
           ('D6', 'Kiểm duyệt đánh giá nghi vấn', 'd'), ('E2', 'Xử lý vi phạm nội dung', 'd'),
-          ('E3', 'Cấu hình nền tảng, tài khoản nội bộ', 'n')]),
+          ('E3', 'Cấu hình nền tảng, khóa tài khoản', 'n')]),
     ]
     s = Svg(W, 1800)
     U = {}
@@ -155,7 +156,7 @@ def overview():
     FX0, FY0 = 1126, U['B5']['y'] - 92
     rx = 1252
     roles = [('sup', 'Hỗ trợ vùng', ['B5']), ('src', 'Nhân viên thu mua', ['C9', 'C6']),
-             ('wh', 'Nhân viên kho', ['C6', 'C7', 'D3']), ('ops', 'Nhân viên vận hành', ['D4', 'E1']),
+             ('wh', 'Nhân viên kho', ['C6', 'C7', 'C8', 'D3']), ('ops', 'Nhân viên vận hành', ['D4', 'E1']),
              ('mod', 'Kiểm duyệt viên', ['B4', 'D6', 'E2']), ('own', 'Quản trị viên', ['E3'])]
     R = {}
     frame_at = len(s.parts)          # khung nền vẽ dưới các tác nhân
@@ -187,7 +188,7 @@ def overview():
         ux = U[k]['R'][0] if side == 'L' else U[k]['L'][0]
         poly(s, [(ux, U[k]['y']), (cxx, U[k]['y']), (cxx, ry + dy), (rx_, ry + dy)], 'open',
              '7 5' if des else None, GREY if des else WIRE)
-        s.label((rx_ + cxx) / 2 - 8, ry + dy + (28 if dy > 0 else 0), lab, 150, size=22, pos='above',
+        s.label((rx_ + cxx) / 2 + 1, ry + dy + (28 if dy > 0 else 0), lab, cxx - rx_ - 8, size=20, pos='above',
                 color=GREY if des else '#33413a')
     s.h = int(max(PB, FY1) + 16)
     leg = ''.join('<span><i class="sw" style="background:%s;border-color:%s;border-width:1.5px"></i>%s</span>'
@@ -195,7 +196,7 @@ def overview():
                   [('A', 'Nền tảng chung'), ('B', 'Nguồn cung'), ('C', 'Giao dịch'), ('D', 'Sau bán'), ('E', 'Vận hành')]) + LEG_UC + \
         '<span><svg width="40" height="28"><rect x="2" y="3" width="36" height="22" rx="4" fill="#f3f8f5" stroke="#12351f" stroke-width="1.5"/></svg>Nối từ biên khung: áp cho mọi vai trò</span>' +         '<span><svg width="60" height="16"><line x1="2" y1="8" x2="54" y2="8" stroke="#44524b" stroke-width="2"/><path d="M47,2 L57,8 L47,14" fill="none" stroke="#44524b" stroke-width="1.8"/></svg>Use case gọi hệ thống bên ngoài (mũi tên chỉ về hệ thống, nhãn ghi nội dung gọi)</span>'
     io.open(os.path.join(OUT, 'usecase-overview.html'), 'w', encoding='utf-8').write(page(
-        '', '', finish(s), leg, 'Mã UC ghi cho các use case có bảng đặc tả.'))
+        '', '', finish(s), leg, 'Mã UC ghi cho ba use case đặc tả ngay trong chương; đặc tả đủ 40 use case ở Phụ lục M.'))
 
 
 # ============================== CHI TIẾT ==============================
@@ -212,6 +213,9 @@ def detail(fname, color, mains, sides, deps, left, right, gens=(), note=''):
     for a, b, kind, *des in deps:
         (xa, ya), (xb, yb) = (U[a]['R'], U[b]['L']) if U[a]['R'][0] < U[b]['L'][0] else (U[a]['L'], U[b]['R'])
         mid = (xa + xb) / 2
+        # đầu mũi tên tách khỏi đường nối tác nhân bên phải
+        if any(b in ks for _, _, ks, *_ in right):
+            xb, yb = xb - 5, yb + 15
         dep(s, [(xa, ya), (xb, yb)] if ya == yb else [(xa, ya), (mid, ya), (mid, yb), (xb, yb)], kind, bool(des and des[0]))
     A = {}
     for side, lst in (('L', left), ('R', right)):
@@ -235,96 +239,123 @@ def run_detail(fname, rows, *a, **kw):
     detail(fname, *a, **kw)
 
 
-def supplier():
-    mains = [('m0', 'Đăng ký, xác minh danh tính (eKYC)', 'n'), ('m1', 'Tải, theo dõi chứng nhận', 'n'),
-             ('m2', 'Theo dõi tồn kho của mình', 'n'), ('m3', 'Gửi chào giá lô cho Farmery', 'n'),
-             ('m4', 'Xác nhận đơn thu mua', 'n'), ('m5', 'Gửi báo giá cho RFQ', 'n'),
-             ('m6', 'Xác nhận giao kết hợp đồng sỉ', 'n'), ('m7', 'Xem doanh thu, đối soát', 'n'),
-             ('m8', 'Xem báo cáo thống kê', 'd'), ('m9', 'Đăng sản phẩm, khai báo lô', 'n'),
-             ('m10', 'Ghi nhật ký canh tác theo lô', 'n')]
-    sides = {'s0': (0, 'Khai báo loại người bán cho thuế', 'n'), 's2': (2, 'UC-B4 Duyệt sản phẩm và lô', 'n'),
-             's9': (9, 'Kiểm tra tính hợp lệ sản phẩm', 'n'), 's10': (10, 'Đính chính bản ghi', 'n')}
-    deps = [('m0', 's0', 'include'), ('m9', 's9', 'include'), ('s10', 'm10', 'extend')]
-    left = [('ncc', 'Nhà cung cấp', ['m%d' % i for i in range(11)], False, 4.4, False),
-            ('sup', 'Hỗ trợ vùng', ['m10'], False, 10.6, False)]
-    right = [('mod', 'Kiểm duyệt viên', ['m1', 's2'], False, 0.9, False),
-             ('src', 'Nhân viên thu mua', ['m4'], False, 3.4, False),
-             ('si', 'Khách sỉ', ['m5', 'm6'], False, 5.2, False)]
-    run_detail('usecase-nha-ban.html', 12.6, PK['A'][1], mains, sides, deps, left, right,
-               note='Hỗ trợ vùng ghi nhật ký thay nhà cung cấp khi cần; hệ thống tự sinh mã QR khi lô được duyệt (bước của UC-B4, không phải use case riêng).')
+def n(code):
+    """Một use case trên sơ đồ: mã và tên lấy từ danh mục."""
+    u = cat.UC[code]
+    return (code, 'UC-%s %s' % (code, u['name']), 'b' if u['axis'] else 'n')
+
+
+def d(key, text):
+    return (key, text, 'd')
+
+
+def actor_row(key, name, ids, row, system=False, design=False):
+    return (key, name, ids, system, row, design)
 
 
 def retail():
-    mains = [('m0', 'Tìm kiếm sản phẩm', 'b'), ('m1', 'Quét QR, xem trang truy xuất', 'b'),
-             ('m2', 'Xem chi tiết, sản phẩm tương tự', 'b'), ('m3', 'Đăng ký tài khoản', 'n'),
-             ('m4', 'Quản lý giỏ hàng', 'b'), ('m5', 'UC-C4 Đặt hàng, thanh toán', 'b'),
-             ('m6', 'Theo dõi đơn hàng', 'b'), ('m7', 'UC-C6 Yêu cầu đổi trả, hoàn tiền', 'b'),
-             ('m8', 'Đánh giá sản phẩm', 'b'), ('m9', 'Mua lại đơn cũ', 'b'),
-             ('m10', 'Nhận hóa đơn điện tử', 'n'), ('m11', 'Đăng ký báo vào mùa', 'd'),
-             ('m12', 'Quản lý sổ địa chỉ, quyền dữ liệu', 'n'), ('m13', 'Danh sách yêu thích', 'd'),
-             ('m14', 'Áp mã giảm giá', 'd')]
-    sides = {'s4': (4, 'Trả khi nhận hàng (COD)', 'n'), 's7': (7, 'Trao đổi theo đơn', 'd')}
-    deps = [('s4', 'm5', 'extend'), ('s7', 'm7', 'extend', True)]
-    left = [('vl', 'Khách vãng lai', ['m0', 'm1', 'm2', 'm3'], False, 0.9, False),
-            ('le', 'Khách lẻ', ['m%d' % i for i in range(4, 15)], False, 8.4, False)]
-    right = [('tt', 'Cổng thanh toán', ['m5'], True, 4.75, False),
-             ('ops', 'Nhân viên vận hành', ['s7'], False, 6.6, True),
-             ('hd', 'Dịch vụ HĐĐT', ['m10'], True, 9.8, False)]
-    run_detail('usecase-nguoi-mua-le.html', 15.2, PK['C'][1], mains, sides, deps, left, right,
-               gens=[('le', 'vl', 20)],
-               note='COD chỉ khi đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng; hoàn tiền đi qua cổng thanh toán. Khách ghi lý do, ảnh minh chứng ngay trên yêu cầu đổi trả.')
+    mains = [n(c) for c in ('A1', 'A2', 'B1', 'B2', 'B3', 'B5', 'A6', 'A3', 'A4', 'A5', 'C1', 'C4', 'C3', 'C5',
+                            'C6', 'D5', 'D6')]
+    sides = {'su': (13, 'Xác thực nâng bằng OTP', 'n')}
+    left = [actor_row('vl', 'Khách vãng lai', ['A1', 'A2', 'B1', 'B2', 'B3', 'B5', 'A6'], 2.6),
+            actor_row('le', 'Khách lẻ', ['A3', 'A4', 'A5', 'C1', 'C4', 'C3', 'C5', 'C6', 'D5', 'D6'], 11.4)]
+    right = [actor_row('tt', 'Cổng thanh toán', ['C4'], 10.4, True),
+             actor_row('hd', 'Dịch vụ HĐĐT', ['D6'], 15.4, True)]
+    run_detail('usecase-nguoi-mua-le.html', 17.2, PK['C'][1], mains, sides, [('su', 'C4', 'extend')], left, right,
+               gens=[('le', 'vl', 20)], note='Xác thực nâng chỉ xảy ra khi đơn từ 2.000.000 đ.')
+
+
+def supplier():
+    mains = [n(c) for c in ('B9', 'B6', 'B7', 'B8', 'C13', 'C8', 'C9', 'C10', 'C11')]
+    mains += [d('x1', 'Xác minh danh tính (eKYC)'), d('x2', 'Khai báo loại người bán')]
+    sides = {'s6': (1, 'UC-B4 Duyệt sản phẩm và lô', 'n'), 's9': (0, 'UC-B10 Duyệt chứng nhận', 'n')}
+    ids = ['B9', 'B6', 'B7', 'B8', 'C13', 'C8', 'C9', 'C10', 'C11', 'x1', 'x2']
+    left = [actor_row('ncc', 'Nhà cung cấp', ids, 4.6)]
+    right = [actor_row('mod', 'Kiểm duyệt viên', ['s9', 's6'], 0.1),
+             actor_row('src', 'Nhân viên thu mua', ['C13'], 3.6),
+             actor_row('si', 'Khách sỉ', ['C8', 'C9', 'C10'], 6.0)]
+    run_detail('usecase-nha-ban.html', 11.4, PK['B'][1], mains, sides, [], left, right,
+               note='Nhà cung cấp gửi, kiểm duyệt viên duyệt rồi mới hiển thị công khai.')
 
 
 def wholesale():
-    mains = [('m0', 'Xem giá sỉ theo MOQ', 'n'), ('m1', 'Gửi yêu cầu báo giá (RFQ)', 'n'),
-             ('m2', 'Nhận báo giá của nhà cung cấp', 'n'), ('m3', 'Chốt báo giá, giao kết hợp đồng', 'n'),
-             ('m4', 'Theo dõi, nhận đơn sỉ một đợt', 'n'), ('m5', 'Thanh toán đơn sỉ', 'n'),
-             ('m7', 'Khiếu nại đơn sỉ', 'n'),
-             ('m9', 'Nộp hồ sơ doanh nghiệp (MST, GPKD)', 'n')]
-    sides = {'s1': (1, 'Kiểm tra đạt MOQ', 'n'), 's4': (4, 'Xác nhận giao kết bằng OTP', 'n')}
-    deps = [('m1', 's1', 'include'), ('m3', 's4', 'include')]
-    left = [('si', 'Khách sỉ', ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm7', 'm9'], False, 3.9, False)]
-    right = [('ncc', 'Nhà cung cấp', ['m2', 'm3'], False, 1.8, False),
-             ('tt', 'Cổng thanh toán', ['m5'], True, 5.0, False),
-             ('ops', 'Nhân viên vận hành', ['m7'], False, 7.0, False),
-             ('mod', 'Kiểm duyệt viên', ['m9'], False, 9.0, False)]
-    run_detail('usecase-nguoi-mua-si.html', 10.6, PK['B'][1], mains, sides, deps, left, right,
-               note='Luồng bán sỉ 3P tối giản: một vòng báo giá (chấp nhận hoặc từ chối), giao một đợt, thanh toán toàn bộ sau khi ký; ký quỹ và giao nhiều đợt đã bỏ. Nhà cung cấp là actor chính cùng khách sỉ ở bước báo giá và giao kết.')
+    mains = [n(c) for c in ('C7', 'C8', 'C9', 'C10')] + [d('x1', 'Nộp hồ sơ doanh nghiệp')]
+    sides = {'s9': (2, 'Ký bằng mã OTP', 'n'), 's10': (4, 'Xác thực nâng bằng OTP', 'n')}
+    deps = [('C9', 's9', 'include'), ('C10', 's10', 'include')]
+    left = [actor_row('si', 'Khách sỉ', ['C7', 'C9', 'C10', 'x1'], 1.6)]
+    right = [actor_row('ncc', 'Nhà cung cấp', ['C8'], 0.4),
+             actor_row('tt', 'Cổng thanh toán', ['C10'], 2.75, True)]
+    run_detail('usecase-nguoi-mua-si.html', 5.9, PK['A'][1], mains, sides, deps, left, right,
+               note='Nhà cung cấp cũng tham gia ký (UC-C9) và giao hàng (UC-C10).')
 
 
 def internal_supply():
-    mains = [('m0', 'Xem chào giá lô của nhà cung cấp', 'n'), ('m1', 'Định giá bán lẻ', 'n'),
-             ('m2', 'Lập đơn thu mua và nghiệm thu', 'n'), ('m3', 'Đóng gói, in tem QR và nhãn', 'n'),
-             ('m4', 'Quản lý dòng tồn, sổ nhập xuất', 'n'), ('m5', 'Lập chuyến trung chuyển', 'n'),
-             ('m6', 'Tạo vận đơn chặng cuối qua 3PL', 'd'), ('m7', 'Sơ chế, phân loại nhiều bước', 'd'),
-             ('m8', 'Kiểm kê định kỳ', 'd'), ('m9', 'Nhập liệu thay nhà cung cấp', 'n')]
-    sides = {'s1': (1, 'Xem dự báo giá', 'd')}
-    deps = [('s1', 'm1', 'extend', True)]
-    left = [('src', 'Nhân viên thu mua', ['m0', 'm1', 'm2'], False, 0.4, False),
-            ('wh', 'Nhân viên kho', ['m2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8'], False, 4.4, False),
-            ('sup', 'Hỗ trợ vùng', ['m9'], False, 8.6, False)]
-    right = [('ncc', 'Nhà cung cấp', ['m2'], False, 1.9, False),
-             ('pl', 'Đơn vị vận chuyển', ['m6'], True, 5.5, True)]
-    run_detail('usecase-noibo-nguonhang.html', 10.6, PK['E'][1], mains, sides, deps, left, right,
-               note='Nhà cung cấp xác nhận đơn thu mua trên ứng dụng mua hàng. Chặng cuối do nhân viên vận hành chuyển bước; kết nối 3PL chưa hiện thực.')
+    mains = [n('C12'), d('x2', 'Xem dự báo giá')] + [n(c) for c in ('C14', 'E1', 'D1', 'D2')]
+    mains += [d('x1', 'Đóng gói, in tem QR và nhãn')]
+    left = [actor_row('src', 'Nhân viên thu mua', ['C12', 'x2'], 0.1),
+            actor_row('wh', 'Nhân viên kho', ['C14', 'E1', 'D1', 'D2', 'x1'], 3.7)]
+    right = [actor_row('ncc', 'Nhà cung cấp', ['C12', 'C14'], 0.3)]
+    run_detail('usecase-noibo-nguonhang.html', 7.4, PK['E'][1], mains, {}, [], left, right,
+               note='Chiều nhận đơn thu mua của nhà cung cấp là UC-C13.')
 
 
 def internal_ops():
-    mains = [('m0', 'Duyệt hồ sơ nhà cung cấp, khách sỉ, chứng nhận', 'n'), ('m1', 'UC-B4 Duyệt sản phẩm và lô', 'n'),
-             ('m2', 'Kiểm duyệt đánh giá nghi vấn', 'n'), ('m3', 'Xử lý vi phạm nội dung', 'n'),
-             ('m4', 'Xử lý khiếu nại, đổi trả', 'n'), ('m5', 'Ra lệnh hoàn tiền', 'n'),
-             ('m6', 'Giám sát đơn, chuyển bước chặng cuối', 'n'), ('m7', 'Thu hồi lô', 'n'), ('m8', 'Xem báo cáo thống kê', 'd'),
-             ('m9', 'Quản lý tài khoản nội bộ, vai trò', 'n'), ('m10', 'Cấu hình biểu phí, ngưỡng, thời hạn', 'n'),
-             ('m11', 'Xem nhật ký thao tác', 'n')]
-    sides = {'s3': (3, 'Hạn chế tài khoản người bán', 'n'), 's4': (4, 'Trao đổi theo đơn', 'd')}
-    deps = [('s3', 'm3', 'extend'), ('s4', 'm4', 'extend', True)]
-    left = [('mod', 'Kiểm duyệt viên', ['m0', 'm1', 'm2', 'm3'], False, 1.0, False),
-            ('ops', 'Nhân viên vận hành', ['m4', 'm5', 'm6', 'm7', 'm8'], False, 5.5, False),
-            ('own', 'Quản trị viên', ['m9', 'm10', 'm11'], False, 9.6, False)]
-    right = [('le', 'Khách lẻ', ['s4'], False, 2.9, True),
-             ('tt', 'Cổng thanh toán', ['m5'], True, 4.85, False)]
-    run_detail('usecase-noibo-vanhanh.html', 12.6, PK['D'][1], mains, sides, deps, left, right,
-               note='Hạn chế tài khoản người bán có hiệu lực sau 5 ngày báo trước, trừ khi cơ quan nhà nước yêu cầu; cấu hình gồm biểu phí, ngưỡng, thời hạn đổi trả, COD, giờ chốt đơn, khung giờ giao.')
+    mains = [n('B4'), n('B10'), d('x1', 'Xử lý vi phạm theo luật ngưỡng')]
+    mains += [n(c) for c in ('D1', 'D3', 'D4', 'E2', 'E3', 'E4', 'B11')] + [d('x2', 'Xem nhật ký thao tác')]
+    left = [actor_row('mod', 'Kiểm duyệt viên', ['B4', 'B10', 'x1'], 0.5),
+            actor_row('ops', 'Nhân viên vận hành', ['D1', 'D3', 'D4', 'E2'], 4.0),
+            actor_row('own', 'Quản trị viên', ['E3', 'E4', 'B11', 'x2'], 8.0)]
+    right = [actor_row('tt', 'Cổng thanh toán', ['D4'], 4.9, True)]
+    run_detail('usecase-noibo-vanhanh.html', 11.4, PK['D'][1], mains, {}, [], left, right)
+
+
+# ============================== PHỤ LỤC M ==============================
+DETAILS = [
+    ('usecase-nguoi-mua-le', 'Use case của khách vãng lai và khách lẻ'),
+    ('usecase-nha-ban', 'Use case của nhà cung cấp'),
+    ('usecase-nguoi-mua-si', 'Use case của khách sỉ'),
+    ('usecase-noibo-nguonhang', 'Use case của nhân viên thu mua và nhân viên kho'),
+    ('usecase-noibo-vanhanh', 'Use case của kiểm duyệt viên, nhân viên vận hành và quản trị viên'),
+]
+
+
+def spec_row(u):
+    head = r'\textbf{UC-%s. %s} \newline \textit{%s} \newline FR%s \newline %s' % (
+        u['code'], u['name'], u['actor'], ', FR'.join(u['fr']), u['scope'])
+    if len(u['steps']) == 1:
+        flow = u['steps'][0]
+    else:
+        flow = r' \newline '.join('%d. %s' % (i, x) for i, x in enumerate(u['steps'], 1))
+    cond = r'\emph{Trước:} ' + u['pre']
+    if u['alt']:
+        cond += r' \newline \emph{Lưu ý:} ' + u['alt']
+    return '%s & %s & %s \\\\\n\\midrule' % (head, flow, cond)
+
+
+def appendix():
+    total = cat.check()
+    L = [r'% Phụ lục M — use case (sinh bởi tools/diagrams/gen_usecase.py từ uc_catalog.py, không sửa tay).', '',
+         r'\section*{Phụ lục M. Use case chi tiết}', r'\label{apdx:usecase}',
+         r'\addcontentsline{toc}{section}{Phụ lục M. Use case chi tiết}', '',
+         r'Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những việc chính. Phụ lục này vẽ riêng cho từng nhóm người dùng (mục M.1) rồi mô tả ngắn cả %d use case nằm trong phạm vi hiện thực (mục M.2); mỗi bảng ghi rõ use case nào mới hiện thực tối giản hoặc bản giả lập. Chức năng nào chưa có màn hình thì được vẽ viền đứt trên sitemap (Hình~\ref{fig:sitemap}). Trong sơ đồ, use case viền đậm nằm trên trục bán lẻ; use case xám nét đứt đã thiết kế nhưng chưa hiện thực và không có bảng mô tả.' % total,
+         '', r'\subsection*{M.1. Sơ đồ theo nhóm người dùng}', '']
+    for name, caption in DETAILS:
+        L += [r'\begin{figure}[H]', r'\centering',
+              r'\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{image/comparison/%s.png}' % name,
+              r'\caption{%s}' % caption, r'\label{fig:%s}' % name, r'\end{figure}', '']
+    L += [r'\clearpage', r'\subsection*{M.2. Mô tả use case}', '']
+    head = r'\textbf{Use case} & \textbf{Luồng chính} & \textbf{Điều kiện, lưu ý} \\'
+    for i, (title, items) in enumerate(cat.GROUPS, 1):
+        L += [r'\begingroup', r'\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{4pt}',
+              r'\begin{longtable}{L{3.80cm} L{6.40cm} L{4.40cm}}',
+              r'\caption{Use case nhóm %s}' % (title[0].lower() + title[1:]), r'\label{tab:uc-pl-%d} \\' % i,
+              r'\toprule', r'\rowcolor{tblheadbg}', head, r'\midrule', r'\endfirsthead',
+              r'\toprule', r'\rowcolor{tblheadbg}', head, r'\midrule', r'\endhead', r'\bottomrule', r'\endfoot']
+        L += [spec_row(u) for u in items]
+        L += [r'\end{longtable}', r'\endgroup', '']
+    io.open(os.path.join(OUT, '..', '..', 'backmatter', 'phuluc-usecase.tex'), 'w', encoding='utf-8',
+            newline='\n').write('\n'.join(L))
+    print('ok phuluc-usecase.tex: %d use case' % total)
 
 
 overview()
@@ -333,4 +364,5 @@ retail()
 wholesale()
 internal_supply()
 internal_ops()
+appendix()
 print('ok')

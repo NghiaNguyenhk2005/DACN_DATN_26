@@ -17,11 +17,13 @@ import {
   XCircle,
 } from "lucide-react";
 import type { Schema } from "@farmery/contract";
+import { PaymentOtpField } from "@/components/farmery/payment-otp-field";
 import { Button } from "@/components/ui/button";
 import {
   confirmContractOtp,
   payWholesaleOrder,
   requestContractOtp,
+  requestWholesalePaymentOtp,
   respondBuyerQuote,
 } from "@/lib/data/wholesale-actions";
 import { formatDateVi, formatQty, formatTimeVi, formatVnd } from "@/lib/format";
@@ -51,6 +53,7 @@ export function WholesaleBuyerClient({
   const [rejectReason, setRejectReason] = useState("");
   const [otpId, setOtpId] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState("");
+  const [paymentProofs, setPaymentProofs] = useState<Record<string, Schema<"PaymentOtpProof"> | undefined>>({});
   const [otpDevHint, setOtpDevHint] = useState<string | null>(null);
 
   const [pending, startTransition] = useTransition();
@@ -139,10 +142,12 @@ export function WholesaleBuyerClient({
 
   // Thanh toán qua PaymentService (DemoPaymentGateway)
   const handlePayOrder = (id: string) => {
+    const proof = paymentProofs[id];
+    if (!proof) return;
     setLoadingId(id);
     setFeedback(null);
     startTransition(async () => {
-      const res = await payWholesaleOrder(id);
+      const res = await payWholesaleOrder(id, proof);
       setLoadingId(null);
       if (res.ok) {
         updateQuoteInState(res.data);
@@ -529,8 +534,10 @@ export function WholesaleBuyerClient({
                     </div>
 
                     <div className="mt-4 border-t border-purple-200 pt-3">
+                      <PaymentOtpField requestOtp={() => requestWholesalePaymentOtp(q.id)} disabled={isLoading}
+                        onChange={(proof) => setPaymentProofs((previous) => ({ ...previous, [q.id]: proof }))} />
                       <Button
-                        disabled={isLoading}
+                        disabled={isLoading || !paymentProofs[q.id]}
                         onClick={() => handlePayOrder(q.id)}
                         className="rounded-btn bg-cta px-6 py-2.5 text-title font-semibold text-white hover:bg-cta-hover"
                       >

@@ -1,20 +1,24 @@
-import { HttpStatus, Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { HttpStatus, Inject, Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import type { Schema } from "@farmery/contract";
 import { Clock } from "../../core/clock";
 import { EventBus } from "../../core/events/event-bus";
 import { KeyedMutex } from "../../core/mutex";
+import { APP_CONFIG, type AppConfig } from "../../core/app-config";
+import { PRISMA_CLIENT, inPrismaTransaction, type PrismaClient } from "../../core/prisma";
 import { ProblemException } from "../../core/problem";
 import { addDays, vnClock } from "../../core/vn-time";
+import { fold } from "../catalog/search/text-match";
 import { CatalogService } from "../catalog/catalog.service";
 import { IdentityService } from "../identity/identity.service";
 import { InventoryService } from "../inventory/inventory.service";
 import { SettingsService } from "../operations/settings.service";
 import type { ResolvedSettings } from "../operations/platform-settings.repository";
 import { PaymentService } from "../payment/payment.service";
+import { FulfillmentRepository } from "./fulfillment.repository";
 import { CartRepository } from "./cart.repository";
 import { canStaffAdvanceTo, isCancellable, nextStaffStep, type RoleCode } from "./order-state-machine";
 import { OrderRepository } from "./order.repository";
-import type { OrderItem, OrderRecord, OrderStatus, OrderStatusEvent } from "./order.types";
+import type { OrderRecord, OrderStatus, OrderStatusEvent } from "./order.types";
 
 export type Cart = Schema<"Cart">;
 export type CheckoutQuote = Schema<"CheckoutQuote">;
@@ -28,11 +32,13 @@ export interface PlaceOrderInput {
   addressId: string;
   deliveryDate: string;
   deliverySlot: string;
+  deliveryNote?: string;
   paymentOption: Schema<"PaymentOption">;
 }
 
 const SWEEP_INTERVAL_MS = 10_000;
 const SLOT_DAYS = 3;
+const RETAIL_OTP_THRESHOLD = 2_000_000;
 const MAX_CART_LINES = 50;
 
 const money = (n: number): number => Math.round(n);
@@ -61,6 +67,7 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly carts: CartRepository,
     private readonly orders: OrderRepository,
+    private readonly fulfillment: FulfillmentRepository,
     private readonly catalog: CatalogService,
     private readonly inventory: InventoryService,
     private readonly identity: IdentityService,
@@ -68,6 +75,8 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
     private readonly settings: SettingsService,
     private readonly clock: Clock,
     private readonly events: EventBus,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(PRISMA_CLIENT) private readonly prisma: PrismaClient | null,
   ) {}
 
   // Đơn quá hạn giữ chỗ tự hủy: quét định kỳ, và quét lại mỗi lần đọc/ghi đơn nên không phụ thuộc vào bộ đếm giờ.
@@ -102,7 +111,11 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
     return { items, subtotal: items.reduce((sum, i) => sum + i.lineTotal, 0) };
   }
 
-  async setCartItem(userId: string, listingId: string, quantity: number): Promise<Cart> {
+  setCartItem(userId: string, listingId: string, quantity: number): Promise<Cart> {
+    return this.withCart(userId, () => this.changeCartItem(userId, listingId, quantity));
+  }
+
+  private async changeCartItem(userId: string, listingId: string, quantity: number): Promise<Cart> {
     if (Math.abs(quantity * 1000 - Math.round(quantity * 1000)) > 1e-6) {
       throw problem(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Số lượng chỉ được có tối đa 3 chữ số thập phân");
     }
@@ -126,8 +139,10 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
   }
 
   async removeCartItem(userId: string, listingId: string): Promise<Cart> {
-    await this.carts.removeLine(userId, listingId);
-    return this.getCart(userId);
+    return this.withCart(userId, async () => {
+      await this.carts.removeLine(userId, listingId);
+      return this.getCart(userId);
+    });
   }
 
   // ---------------------------------------------------------------- tính tiền
@@ -146,6 +161,10 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
     if (cart.items.length === 0) throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "CART_EMPTY", "Giỏ hàng đang trống");
     const address = await this.identity.findAddress(userId, addressId);
     if (!address) throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "ADDRESS_NOT_FOUND", "Địa chỉ giao hàng không hợp lệ");
+    const region = fold(address.province).replace(/[^a-z0-9]/g, "");
+    if (!["hochiminh", "thanhphohochiminh", "tphochiminh", "tphcm", "hcm"].includes(region)) {
+      throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "DELIVERY_AREA_UNSUPPORTED", "Hiện Farmery chỉ giao hàng tại TP. Hồ Chí Minh");
+    }
     const over = checkStock ? cart.items.find((i) => i.quantity > i.available) : undefined;
     if (over) {
       throw problem(
@@ -194,104 +213,128 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
   placeOrder(userId: string, input: PlaceOrderInput): Promise<OrderDetail> {
     return this.mutex.runExclusive(`user:${userId}`, async () => {
       await this.sweepExpired(); // nhả hàng của đơn quá hạn trước khi giữ chỗ
-      const { cart, address, cfg, quote } = await this.prepareCheckout(userId, input.addressId, false);
-
-      const slot = quote.deliverySlots.find((s) => s.date === input.deliveryDate && s.slot === input.deliverySlot);
-      if (!slot || !slot.available) {
-        throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "SLOT_UNAVAILABLE", "Khung giờ giao không còn nhận đơn");
-      }
-      const cod = input.paymentOption === "cod";
-      if (cod && !quote.codAllowed) {
-        throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "COD_NOT_ALLOWED", quote.codReason ?? "Không được chọn COD");
-      }
-
-      const id = await this.orders.nextId();
-      const allocations = await this.inventory.reserve(
-        id,
-        cart.items.map((i) => ({
-          listingId: i.listingId,
-          quantity: i.quantity,
-          productName: i.productName,
-          saleUnit: i.saleUnit,
-        })),
-      );
-
-      try {
-        const items: OrderItem[] = [];
-        for (const line of cart.items) {
-          const parts = allocations.filter((a) => a.listingId === line.listingId);
-          let assigned = 0;
-          for (const [index, part] of parts.entries()) {
-            const batch = await this.catalog.getBatchById(part.batchId);
-            const last = index === parts.length - 1;
-            // Chia tiền theo lô sao cho tổng các dòng đúng bằng tiền của dòng giỏ.
-            const lineTotal = last ? line.lineTotal - assigned : money(line.unitPrice * part.quantity);
-            assigned += lineTotal;
-            items.push({
-              productName: line.productName,
-              saleUnit: line.saleUnit,
-              quantity: part.quantity,
-              unitPrice: line.unitPrice,
-              lineTotal,
-              batchCode: part.batchCode,
-              traceCode: batch?.traceCode ?? "",
-            });
-          }
-        }
-
-        const now = this.clock.now();
-        const stamp = now.toISOString();
-        const day = vnClock(now).date.replaceAll("-", "").slice(2);
-        const seq = await this.orders.nextSequence(day);
-        const addressInput = {
-          ...(address.label ? { label: address.label } : {}),
-          recipientName: address.recipientName,
-          phone: address.phone,
-          addressLine: address.addressLine,
-          ward: address.ward,
-          province: address.province,
-          isDefault: address.isDefault,
-        };
-        const order: OrderRecord = {
-          id,
-          orderCode: `FM-${day}-${String(seq).padStart(4, "0")}`,
-          userId,
-          status: "placed",
-          items,
-          lineCount: cart.items.length,
-          address: addressInput,
-          deliveryDate: input.deliveryDate,
-          deliverySlot: input.deliverySlot,
-          paymentOption: input.paymentOption,
-          subtotal: quote.subtotal,
-          taxAmount: quote.taxAmount,
-          shippingFee: quote.shippingFee,
-          totalAmount: quote.totalAmount,
-          placedAt: stamp,
-          reserveExpiresAt: cod ? null : new Date(now.getTime() + cfg.reservationMinutes * 60_000).toISOString(),
-          timeline: [{ toStatus: "placed", source: "system", note: null, occurredAt: stamp }],
-          cancelReason: null,
-        };
-        if (cod) {
-          await this.payments.confirmCod(id, order.totalAmount);
-          await this.inventory.consume(id);
-          this.transition(order, "paid", "system", "COD hợp lệ, xác nhận ngay");
-        }
-        await this.orders.create(order);
-        await this.carts.clear(userId);
-        await this.events.publish("OrderPlaced", {
-          orderId: order.id,
-          orderCode: order.orderCode,
-          userId,
-          paymentOption: order.paymentOption,
-          totalAmount: order.totalAmount,
-        });
-        return this.toDetail(order);
-      } catch (error) {
-        await this.inventory.release(id, "Đặt đơn thất bại, nhả giữ chỗ");
-        throw error;
-      }
+      const order = await this.inCartTransaction(userId, () => this.persistOrder(userId, input));
+      await this.events.publish("OrderPlaced", {
+        orderId: order.id,
+        orderCode: order.orderCode,
+        userId,
+        paymentOption: order.paymentOption,
+        totalAmount: order.totalAmount,
+      });
+      return this.toDetail(order);
     });
+  }
+
+  private withCart<T>(userId: string, work: () => Promise<T>): Promise<T> {
+    return this.mutex.runExclusive(`user:${userId}`, () => this.inCartTransaction(userId, work));
+  }
+
+  private inCartTransaction<T>(userId: string, work: () => Promise<T>): Promise<T> {
+    if (this.config.storage !== "prisma" || !this.prisma) return work();
+    return inPrismaTransaction(this.prisma, async (tx) => {
+      await tx.$queryRaw`SELECT id FROM identity.users WHERE id = ${BigInt(userId)} FOR UPDATE`;
+      return work();
+    });
+  }
+
+  private async persistOrder(userId: string, input: PlaceOrderInput): Promise<OrderRecord> {
+    const { cart, address, cfg, quote } = await this.prepareCheckout(userId, input.addressId, false);
+
+    const slot = quote.deliverySlots.find((s) => s.date === input.deliveryDate && s.slot === input.deliverySlot);
+    if (!slot || !slot.available) {
+      throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "SLOT_UNAVAILABLE", "Khung giờ giao không còn nhận đơn");
+    }
+    const cod = input.paymentOption === "cod";
+    if (cod && !quote.codAllowed) {
+      throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "COD_NOT_ALLOWED", quote.codReason ?? "Không được chọn COD");
+    }
+
+    const id = await this.orders.nextId();
+    const allocations = await this.inventory.reserve(
+      id,
+      cart.items.map((i) => ({
+        listingId: i.listingId,
+        quantity: i.quantity,
+        productName: i.productName,
+        saleUnit: i.saleUnit,
+      })),
+    );
+
+    try {
+      const items: OrderRecord["items"] = [];
+      for (const line of cart.items) {
+        const parts = allocations.filter((a) => a.listingId === line.listingId);
+        let assigned = 0;
+        for (const [index, part] of parts.entries()) {
+          const batch = await this.catalog.getBatchById(part.batchId);
+          const last = index === parts.length - 1;
+          // Chia tiền theo lô sao cho tổng các dòng đúng bằng tiền của dòng giỏ.
+          const lineTotal = last ? line.lineTotal - assigned : money(line.unitPrice * part.quantity);
+          assigned += lineTotal;
+          items.push({
+            listingId: part.listingId,
+            holdingId: part.holdingId,
+            batchId: part.batchId,
+            productName: line.productName,
+            saleUnit: line.saleUnit,
+            quantity: part.quantity,
+            unitPrice: line.unitPrice,
+            lineTotal,
+            batchCode: part.batchCode,
+            traceCode: batch?.traceCode ?? "",
+          });
+        }
+      }
+
+      const now = this.clock.now();
+      const stamp = now.toISOString();
+      const day = vnClock(now).date.replaceAll("-", "").slice(2);
+      const seq = await this.orders.nextSequence(day);
+      const addressInput = {
+        ...(address.label ? { label: address.label } : {}),
+        recipientName: address.recipientName,
+        phone: address.phone,
+        addressLine: address.addressLine,
+        ward: address.ward,
+        province: address.province,
+        isDefault: address.isDefault,
+      };
+      const order: OrderRecord = {
+        id,
+        orderCode: `FM-${day}-${String(seq).padStart(4, "0")}`,
+        userId,
+        status: "placed",
+        items,
+        lineCount: cart.items.length,
+        address: addressInput,
+        deliveryDate: input.deliveryDate,
+        deliverySlot: input.deliverySlot,
+        deliveryNote: input.deliveryNote?.trim() || undefined,
+        paymentOption: input.paymentOption,
+        subtotal: quote.subtotal,
+        taxAmount: quote.taxAmount,
+        shippingFee: quote.shippingFee,
+        totalAmount: quote.totalAmount,
+        placedAt: stamp,
+        reserveExpiresAt: cod ? null : new Date(now.getTime() + cfg.reservationMinutes * 60_000).toISOString(),
+        timeline: [{ toStatus: "placed", source: "system", note: null, occurredAt: stamp }],
+        cancelReason: null,
+      };
+      if (cod) {
+        await this.payments.confirmCod(id, order.totalAmount);
+        await this.inventory.consume(id);
+        this.transition(order, "paid", "system", "COD hợp lệ, xác nhận ngay");
+      }
+      await this.orders.create(order);
+      await this.carts.clear(userId);
+      return order;
+    } catch (error) {
+      if (this.config.storage !== "prisma" || this.config.inventoryStorage !== "prisma") {
+        if (cod) await this.inventory.returnIn(id, "Đặt đơn thất bại, hoàn tồn COD");
+        await this.inventory.release(id, "Đặt đơn thất bại, nhả giữ chỗ");
+      }
+      throw error;
+    }
   }
 
   async listMyOrders(userId: string, cursor?: string, limit?: number): Promise<OrderPage> {
@@ -303,11 +346,21 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
   async getMyOrder(userId: string, orderId: string): Promise<OrderDetail> {
     const order = await this.loadFresh(orderId);
     if (!order || order.userId !== userId) throw this.notFound(orderId);
-    return this.toDetail(order);
+    return this.detailWithReturn(order);
+  }
+
+  requestPaymentOtp(userId: string, orderId: string): Promise<Schema<"PaymentOtpChallenge">> {
+    return this.withOrder(orderId, async (order) => {
+      if (order.userId !== userId) throw this.notFound(orderId);
+      if (order.status !== "placed" || order.paymentOption !== "prepaid" || order.totalAmount < RETAIL_OTP_THRESHOLD) {
+        throw problem(HttpStatus.CONFLICT, "ORDER_NOT_PAYABLE", "Đơn này không ở trạng thái cần OTP thanh toán");
+      }
+      return this.identity.requestPaymentOtp(userId, `retail:${order.id}`, order.totalAmount);
+    });
   }
 
   /** Thanh toán giả lập cho đơn trả trước: placed → paid, giữ chỗ chuyển thành trừ tồn. */
-  payOrder(userId: string, orderId: string): Promise<OrderDetail> {
+  payOrder(userId: string, orderId: string, proof?: Schema<"PaymentOtpProof">): Promise<OrderDetail> {
     return this.withOrder(orderId, async (order) => {
       if (order.userId !== userId) throw this.notFound(orderId);
       if (order.cancelReason === "reservation_expired") {
@@ -315,6 +368,9 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
       }
       if (order.status !== "placed" || order.paymentOption !== "prepaid") {
         throw problem(HttpStatus.CONFLICT, "ORDER_NOT_PAYABLE", "Đơn này không ở trạng thái chờ thanh toán");
+      }
+      if (order.totalAmount >= RETAIL_OTP_THRESHOLD) {
+        this.identity.verifyPaymentOtp(userId, `retail:${order.id}`, order.totalAmount, proof);
       }
       const charge = await this.payments.charge(order.id, order.totalAmount);
       if (charge.status !== "succeeded") {
@@ -328,6 +384,33 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  async restoreExpiredCart(userId: string, orderId: string): Promise<Cart> {
+    const order = await this.loadFresh(orderId);
+    if (!order || order.userId !== userId) throw this.notFound(orderId);
+    if (order.cancelReason !== "reservation_expired") {
+      throw problem(HttpStatus.CONFLICT, "ORDER_NOT_EXPIRED", "Chỉ đặt lại từ đơn đã quá hạn giữ chỗ");
+    }
+    return this.withCart(userId, async () => {
+      const requested = new Map<string, number>();
+      for (const item of order.items) requested.set(item.listingId, qty((requested.get(item.listingId) ?? 0) + item.quantity));
+      const current = new Map((await this.carts.findLines(userId)).map((line) => [line.listingId, line.quantity]));
+      if (new Set([...requested.keys(), ...current.keys()]).size > MAX_CART_LINES) {
+        throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "CART_LIMIT_REACHED", `Giỏ hàng tối đa ${MAX_CART_LINES} loại sản phẩm`);
+      }
+      for (const [listingId, quantity] of requested) {
+        const listing = await this.catalog.getListing(listingId);
+        const available = await this.inventory.availableForListing(listingId);
+        if (!listing || available < Math.max(quantity, current.get(listingId) ?? 0)) {
+          throw problem(HttpStatus.CONFLICT, "STOCK_CONFLICT", `${listing?.productName ?? "Món trong đơn cũ"} không còn đủ hàng`);
+        }
+      }
+      for (const [listingId, quantity] of requested) {
+        await this.carts.setLine(userId, { listingId, quantity: Math.max(quantity, current.get(listingId) ?? 0) });
+      }
+      return this.getCart(userId);
+    });
+  }
+
   cancelMyOrder(userId: string, orderId: string): Promise<OrderDetail> {
     return this.withOrder(orderId, async (order) => {
       if (order.userId !== userId) throw this.notFound(orderId);
@@ -336,8 +419,8 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
       }
       const refundDue = order.status !== "placed";
       if (refundDue) {
-        await this.inventory.returnIn(order.id, "Khách hủy đơn đã thanh toán, hoàn tồn");
         await this.payments.refund(order.id);
+        await this.inventory.returnIn(order.id, "Khách hủy đơn đã thanh toán, hoàn tồn");
       } else {
         await this.inventory.release(order.id, "Khách hủy đơn");
       }
@@ -351,20 +434,25 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
 
   // ---------------------------------------------------------------- vận hành (nội bộ)
 
-  async listOrders(status?: OrderStatus, cursor?: string, limit?: number): Promise<OrderPage> {
+  async listOrders(status?: OrderStatus, cursor?: string, limit?: number, query?: string): Promise<OrderPage> {
     await this.sweepExpired();
-    const { slice, nextCursor } = pageOf(await this.orders.find({ status }), cursor, limit);
+    const rows = await this.orders.find({ status });
+    const search = query?.trim().toUpperCase();
+    const { slice, nextCursor } = pageOf(
+      search ? rows.filter((order) => order.orderCode.includes(search) || order.address.phone.includes(search)) : rows, cursor, limit,
+    );
     return { items: await Promise.all(slice.map((o) => this.toInternalSummary(o))), nextCursor };
   }
 
   async getOrder(orderId: string): Promise<OrderDetail> {
     const order = await this.loadFresh(orderId);
     if (!order) throw this.notFound(orderId);
-    return { ...this.toDetail(order), buyerName: await this.buyerName(order) };
+    return { ...await this.detailWithReturn(order), buyerName: await this.buyerName(order) };
   }
 
   advanceOrder(orderId: string, roles: readonly RoleCode[], expectedStatus: OrderStatus, note?: string): Promise<OrderDetail> {
-    return this.withOrder(orderId, async (order) => {
+    return this.withFulfillmentOrders([orderId], async ([order]) => {
+      if (!order) throw this.notFound(orderId);
       // So sánh trạng thái ngay trong khóa đơn trước khi chọn bước kế tiếp.
       if (expectedStatus !== order.status) {
         throw problem(
@@ -384,10 +472,130 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
       if (!canStaffAdvanceTo(roles, next)) {
         throw problem(HttpStatus.FORBIDDEN, "FORBIDDEN_ROLE", `Vai trò hiện tại không được chuyển đơn sang ${next}`);
       }
+      if (next === "handed_to_3pl" && await this.fulfillment.hasTrip(orderId)) {
+        throw problem(HttpStatus.CONFLICT, "ORDER_IN_TRANSFER_TRIP", "Hãy bàn giao đơn cùng chuyến trung chuyển");
+      }
+      if (next === "completed") {
+        await this.payments.issueRetailInvoice(order.id, order.address.recipientName, order.totalAmount, order.taxAmount);
+      }
       this.transition(order, next, "staff", note?.trim() ? note.trim() : null);
       await this.orders.update(order);
       return { ...this.toDetail(order), buyerName: await this.buyerName(order) };
     });
+  }
+
+  listTransferTrips(): Promise<Schema<"RetailTransferTrip">[]> {
+    return this.fulfillment.listTrips();
+  }
+
+  departTransferTrip(userId: string, orderIds: string[]): Promise<Schema<"RetailTransferTrip">> {
+    return this.withFulfillmentOrders(orderIds, async (orders) => {
+      for (const order of orders) {
+        if (order.status !== "packing" || await this.fulfillment.hasTrip(order.id)) {
+          throw problem(HttpStatus.CONFLICT, "ORDER_NOT_READY_FOR_TRIP", "Chỉ gộp đơn đã đóng gói và chưa thuộc chuyến");
+        }
+      }
+      const trip = await this.fulfillment.depart(orderIds, userId, this.clock.now());
+      for (const order of orders) {
+        this.transition(order, "on_trip", "staff", `Trung chuyển ${trip.code}`);
+        await this.orders.update(order);
+      }
+      return trip;
+    });
+  }
+
+  async handoverTransferTrip(id: string): Promise<Schema<"RetailTransferTrip">> {
+    const trip = await this.fulfillment.findTrip(id);
+    if (!trip) throw problem(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy chuyến trung chuyển");
+    return this.withFulfillmentOrders(trip.orderIds, async (orders) => {
+      if (orders.some((order) => order.status !== "on_trip")) {
+        throw problem(HttpStatus.CONFLICT, "TRIP_NOT_READY", "Chuyến đã bàn giao hoặc có đơn đã đổi trạng thái");
+      }
+      const updated = await this.fulfillment.handover(trip, this.clock.now());
+      for (const order of orders) {
+        this.transition(order, "handed_to_3pl", "staff", `Đã bàn giao chuyến ${trip.code}`);
+        await this.orders.update(order);
+      }
+      return updated;
+    });
+  }
+
+  fileReturn(userId: string, orderId: string, input: Schema<"RetailReturnInput">): Promise<OrderDetail> {
+    return this.withFulfillmentOrders([orderId], async ([order]) => {
+      if (!order || order.userId !== userId) throw this.notFound(orderId);
+      if (order.status !== "delivered" || await this.fulfillment.findReturn(orderId)) {
+        throw problem(HttpStatus.CONFLICT, "RETURN_NOT_AVAILABLE", "Yêu cầu đổi trả chỉ mở sau khi giao và trước khi hoàn tất đơn");
+      }
+      const reason = input.reason.trim();
+      let photo: URL;
+      try {
+        photo = new URL(input.photoUrl);
+      } catch {
+        throw problem(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Đường dẫn ảnh chưa hợp lệ");
+      }
+      if (reason.length < 3 || photo.protocol !== "https:" || photo.username || photo.password) {
+        throw problem(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Cần lý do và đường dẫn ảnh HTTPS hợp lệ");
+      }
+      const returnCase = await this.fulfillment.fileReturn(orderId, userId, order.totalAmount, { reason, photoUrl: photo.href }, this.clock.now());
+      this.transition(order, "disputed", "system", "Khách gửi yêu cầu đổi trả");
+      await this.orders.update(order);
+      return { ...this.toDetail(order), returnCase };
+    });
+  }
+
+  resolveReturn(actorId: string, orderId: string, decision: Schema<"RetailReturnDecision">): Promise<OrderDetail> {
+    return this.withFulfillmentOrders([orderId], async ([order]) => {
+      if (!order) throw this.notFound(orderId);
+      const entry = await this.fulfillment.findReturn(orderId);
+      if (order.status !== "disputed" || !entry || entry.decision) {
+        throw problem(HttpStatus.CONFLICT, "RETURN_NOT_PENDING", "Yêu cầu đổi trả không còn chờ xử lý");
+      }
+      if (decision === "full_refund") {
+        await this.payments.refund(orderId, { requestedBy: actorId, returnRequestId: entry.id, allowCollectedCod: true });
+        if ((await this.payments.findByOrderId(orderId))?.status !== "refunded") {
+          throw problem(HttpStatus.CONFLICT, "REFUND_FAILED", "Không tìm thấy giao dịch đủ điều kiện hoàn tiền");
+        }
+      }
+      const returnCase = await this.fulfillment.decideReturn(orderId, entry, decision, actorId, order.totalAmount, this.clock.now());
+      this.transition(order, decision === "rejected" ? "completed" : "returned", "staff", "Đã xử lý yêu cầu đổi trả");
+      await this.orders.update(order);
+      return { ...this.toDetail(order), returnCase };
+    });
+  }
+
+  private withFulfillmentOrders<T>(ids: string[], work: (orders: OrderRecord[]) => Promise<T>): Promise<T> {
+    const sorted = [...ids].sort();
+    const visit = (index: number): Promise<T> => {
+      const id = sorted[index];
+      return id ? this.mutex.runExclusive(`order:${id}`, () => visit(index + 1)) : run();
+    };
+    const readOrders = async () => {
+      const orders: OrderRecord[] = [];
+      for (const id of sorted) {
+        const order = await this.orders.findById(id);
+        if (!order) throw this.notFound(id);
+        orders.push(order);
+      }
+      return work(orders);
+    };
+    const run = () => {
+      if (this.config.storage !== "prisma" || !this.prisma) return readOrders();
+      return inPrismaTransaction(this.prisma, async (tx) => {
+        for (const id of sorted) await tx.$queryRaw`SELECT id FROM retail.orders WHERE id = ${BigInt(id)} FOR UPDATE`;
+        return readOrders();
+      });
+    };
+    return visit(0);
+  }
+
+  private async detailWithReturn(order: OrderRecord): Promise<OrderDetail> {
+    const returnCase = await this.fulfillment.findReturn(order.id);
+    const invoice = order.status === "completed" ? await this.payments.findInvoice(order.id) : null;
+    return {
+      ...this.toDetail(order),
+      ...(returnCase ? { returnCase } : {}),
+      ...(invoice ? { invoice: { lookupCode: invoice.lookupCode, total: invoice.total } } : {}),
+    };
   }
 
   // ---------------------------------------------------------------- hết hạn giữ chỗ
@@ -465,16 +673,22 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async toInternalSummary(o: OrderRecord): Promise<OrderSummary> {
-    return { ...this.toSummary(o), buyerName: await this.buyerName(o) };
+    return {
+      ...this.toSummary(o), buyerName: await this.buyerName(o),
+      deliveryDate: o.deliveryDate, deliverySlot: o.deliverySlot, paymentOption: o.paymentOption,
+    };
   }
 
   private toDetail(o: OrderRecord): OrderDetail {
     return {
       ...this.toSummary(o),
-      items: o.items,
+      items: o.items.map(({ productName, saleUnit, quantity, unitPrice, lineTotal, batchCode, traceCode }) => ({
+        productName, saleUnit, quantity, unitPrice, lineTotal, batchCode, traceCode,
+      })),
       address: o.address,
       deliveryDate: o.deliveryDate,
       deliverySlot: o.deliverySlot,
+      ...(o.deliveryNote ? { deliveryNote: o.deliveryNote } : {}),
       paymentOption: o.paymentOption,
       subtotal: o.subtotal,
       taxAmount: o.taxAmount,

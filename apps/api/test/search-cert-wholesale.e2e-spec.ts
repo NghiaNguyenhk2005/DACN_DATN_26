@@ -232,19 +232,24 @@ describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà c
 
         // 9. Có thể thử lại khi cổng thanh toán từ chối hoặc hết hạn.
         const payPath = `/api/wholesale/quote-requests/${rfq.id}/pay`;
+        const paymentProof = async () => {
+          const otp = await post(`${payPath}/otp`, wholesale, {}).expect(200);
+          return { challengeId: otp.body.challengeId, code: otp.body.devCode };
+        };
+        expect((await post(payPath, wholesale, {}).expect(409)).body.code).toBe("PAYMENT_OTP_REQUIRED");
         const charge = jest.spyOn(t.app.get(PaymentGateway), "charge")
           .mockResolvedValueOnce({ status: "failed", reference: null })
           .mockResolvedValueOnce({ status: "expired", reference: null });
         try {
           for (const expected of ["failed", "expired"]) {
-            const rejected = await post(payPath, wholesale, {}).expect(409);
+            const rejected = await post(`${payPath}/confirm`, wholesale, await paymentProof()).expect(409);
             expect(rejected.body.code).toBe("PAYMENT_FAILED");
             expect(await charge.mock.results.at(-1)?.value).toMatchObject({ status: expected });
           }
         } finally {
           charge.mockRestore();
         }
-        const paid = (await post(payPath, wholesale, {}).expect(200)).body;
+        const paid = (await post(`${payPath}/confirm`, wholesale, await paymentProof()).expect(200)).body;
         expect(paid.status).toBe("paid");
         expect(paid.payment).toMatchObject({
           amount: 19000000,
@@ -257,6 +262,16 @@ describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà c
         expect(paid.wholesaleOrder).toMatchObject({
           status: "awaiting_delivery",
         });
+        expect(paid.wholesaleOrder.holdingId).not.toMatch(/^HOLD-/);
+
+        // Kiểm tra tồn kho thực đã giữ chỗ 100 theo FEFO (sản phẩm 1)
+        const warehouseToken = await login(t, "kho@farmery.vn");
+        const holdingsAfterPay = (await get("/api/admin/inventory/holdings?productId=1", warehouseToken).expect(200)).body;
+        const holdingPaid = holdingsAfterPay.find((h: { id: string }) => h.id === paid.wholesaleOrder.holdingId);
+        expect(holdingPaid).toBeDefined();
+        const reservedTotal = holdingsAfterPay.reduce((s: number, h: { qtyReserved: number }) => s + h.qtyReserved, 0);
+        const onHandBeforeDeliver = holdingsAfterPay.reduce((s: number, h: { qtyOnHand: number }) => s + h.qtyOnHand, 0);
+        expect(reservedTotal).toBeGreaterThanOrEqual(100);
 
         // 10. Nhà cung cấp xuất kho và bắt đầu giao hàng 1 đợt (FR6.4)
         const shipped = (await post(`/api/wholesale/quote-requests/${rfq.id}/ship`, seller, {}).expect(200)).body;
@@ -265,15 +280,23 @@ describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà c
         expect(shipped.delivery.status).toBe("shipping");
 
         // 11. Khách sỉ nhận hàng giao 1 đợt, trừ tồn và sinh đối soát hoa hồng (FR6.4, FR7.4)
+        const owner = await login(t, "chu@farmery.vn");
+        await request(t.http()).put("/api/admin/settings").auth(owner, { type: "bearer" })
+          .send({ wholesaleCommissionRate: 0.04 }).expect(200);
         const completed = (await post(`/api/wholesale/quote-requests/${rfq.id}/deliver`, wholesale, { rejectedQty: 0 }).expect(200)).body;
         expect(completed.status).toBe("completed");
         expect(completed.wholesaleOrder.status).toBe("delivered");
         expect(completed.wholesaleOrder.receivedAt).toBeDefined();
+
+        // Tồn kho thực sau khi giao 1 đợt đã trừ 100
+        const holdingsAfterDeliver = (await get("/api/admin/inventory/holdings?productId=1", warehouseToken).expect(200)).body;
+        const onHandAfterDeliver = holdingsAfterDeliver.reduce((s: number, h: { qtyOnHand: number }) => s + h.qtyOnHand, 0);
+        expect(onHandAfterDeliver).toBe(onHandBeforeDeliver - 100);
         expect(completed.settlement).toMatchObject({
           grossAmount: 19000000,
-          commissionRate: 0.05,
-          commissionAmount: 950000,
-          netPayout: 18050000,
+          commissionRate: 0.04,
+          commissionAmount: 760000,
+          netPayout: 18240000,
         });
         expect(completed.settlement).not.toHaveProperty("withholdingRate");
         expect(completed.settlement).not.toHaveProperty("withholdingAmount");
@@ -318,7 +341,10 @@ describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà c
         await post("/api/seller/quote-requests/8003/request-otp", seller, {}).expect(200);
         const done = (await post("/api/seller/quote-requests/8003/confirm-otp", seller, { code: "123456" }).expect(200)).body;
         expect(done).toMatchObject({ status: "confirmed", contract: { status: "concluded" } });
-        await post("/api/wholesale/quote-requests/8003/pay", wholesale, {}).expect(200);
+        const otp = await post("/api/wholesale/quote-requests/8003/pay/otp", wholesale, {}).expect(200);
+        await post("/api/wholesale/quote-requests/8003/pay/confirm", wholesale, {
+          challengeId: otp.body.challengeId, code: otp.body.devCode,
+        }).expect(200);
       });
 
       it("mã ký dùng một lần: chưa xin mã thì bị từ chối, sai 5 lần thì mã hết hiệu lực", async () => {
