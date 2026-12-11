@@ -257,6 +257,16 @@ describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà c
         expect(paid.wholesaleOrder).toMatchObject({
           status: "awaiting_delivery",
         });
+        expect(paid.wholesaleOrder.holdingId).not.toMatch(/^HOLD-/);
+
+        // Kiểm tra tồn kho thực đã giữ chỗ 100 theo FEFO (sản phẩm 1)
+        const warehouseToken = await login(t, "kho@farmery.vn");
+        const holdingsAfterPay = (await get("/api/admin/inventory/holdings?productId=1", warehouseToken).expect(200)).body;
+        const holdingPaid = holdingsAfterPay.find((h: { id: string }) => h.id === paid.wholesaleOrder.holdingId);
+        expect(holdingPaid).toBeDefined();
+        const reservedTotal = holdingsAfterPay.reduce((s: number, h: { qtyReserved: number }) => s + h.qtyReserved, 0);
+        const onHandBeforeDeliver = holdingsAfterPay.reduce((s: number, h: { qtyOnHand: number }) => s + h.qtyOnHand, 0);
+        expect(reservedTotal).toBeGreaterThanOrEqual(100);
 
         // 10. Nhà cung cấp xuất kho và bắt đầu giao hàng 1 đợt (FR6.4)
         const shipped = (await post(`/api/wholesale/quote-requests/${rfq.id}/ship`, seller, {}).expect(200)).body;
@@ -269,6 +279,11 @@ describe("Tìm kiếm có gợi ý, chứng nhận và sản phẩm của nhà c
         expect(completed.status).toBe("completed");
         expect(completed.wholesaleOrder.status).toBe("delivered");
         expect(completed.wholesaleOrder.receivedAt).toBeDefined();
+
+        // Tồn kho thực sau khi giao 1 đợt đã trừ 100
+        const holdingsAfterDeliver = (await get("/api/admin/inventory/holdings?productId=1", warehouseToken).expect(200)).body;
+        const onHandAfterDeliver = holdingsAfterDeliver.reduce((s: number, h: { qtyOnHand: number }) => s + h.qtyOnHand, 0);
+        expect(onHandAfterDeliver).toBe(onHandBeforeDeliver - 100);
         expect(completed.settlement).toMatchObject({
           grossAmount: 19000000,
           commissionRate: 0.05,

@@ -25,4 +25,13 @@ export abstract class InventoryRepository {
 
   /** Khép giữ chỗ của `ref`; không làm gì nếu giữ chỗ không còn ở trạng thái xuất phát của `kind`. */
   abstract settle(ref: string, kind: SettleKind, reason: string, now: string): Promise<void>;
+
+  /** Nhập kho từ nghiệm thu đơn thu mua (FR13.2, FR13.3); trả về id dòng tồn. */
+  abstract receiveFromProcurement(
+    input: OpenFromBatchInput & { sourceId: string; reason: string },
+    now: string,
+  ): Promise<string>;
+
+  /** Khóa toàn bộ dòng tồn của một lô khi thu hồi lô (FR13.6). */
+  abstract lockByBatch(batchId: string, reason: string, now: string): Promise<void>;
 }

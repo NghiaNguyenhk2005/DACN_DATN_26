@@ -2,16 +2,18 @@ import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { createTestApp, login, type TestApp } from "./support";
 
-describe("Đơn thu mua từ Farmery (FR13.1)", () => {
+describe("Đơn thu mua từ Farmery (FR13.1, FR13.2, FR13.3)", () => {
   let t: TestApp;
   let sourcing: string;
+  let warehouse: string;
   let seller: string;
   let retail: string;
 
   beforeAll(async () => {
     t = await createTestApp();
-    [sourcing, seller, retail] = await Promise.all([
+    [sourcing, warehouse, seller, retail] = await Promise.all([
       login(t, "thumua@farmery.vn"),
+      login(t, "kho@farmery.vn"),
       login(t, "seller@farmery.vn"),
       login(t, "khachle@example.com"),
     ]);
@@ -115,5 +117,53 @@ describe("Đơn thu mua từ Farmery (FR13.1)", () => {
 
     // Từ chối lại lần nữa -> 422 INVALID_STATE
     await post("/api/seller/purchase-orders/7003/reject", seller, {}).expect(422);
+  });
+
+  it("nhân viên kho nghiệm thu đơn thu mua đã xác nhận và nhập dòng tồn (FR13.2, FR13.3)", async () => {
+    // Sai vai trò (khách lẻ / nhà cung cấp) -> 403
+    await post("/api/admin/purchase-orders/7002/receive", retail, { acceptedQty: 50 }).expect(403);
+    await post("/api/admin/purchase-orders/7002/receive", seller, { acceptedQty: 50 }).expect(403);
+
+    // Chưa xác nhận (7003 ở trạng thái sent) -> 409
+    await post("/api/admin/purchase-orders/7003/receive", warehouse, { acceptedQty: 50 }).expect(409);
+
+    // Nghiệm thu vượt sản lượng đặt -> 422
+    await post("/api/admin/purchase-orders/7002/receive", warehouse, { acceptedQty: 999 }).expect(422);
+
+    const beforeHoldings = (await get("/api/admin/inventory/holdings?batchId=1002", warehouse).expect(200)).body;
+    const beforeOnHand = beforeHoldings.reduce((s: number, h: { qtyOnHand: number }) => s + h.qtyOnHand, 0);
+
+    // Nghiệm thu đơn 7002 (đặt 80): đạt 70, từ chối 5, hao hụt 5
+    const received = (
+      await post("/api/admin/purchase-orders/7002/receive", warehouse, {
+        acceptedQty: 70,
+        rejectedQty: 5,
+        shrinkageQty: 5,
+        note: "Đạt chuẩn, loại 5 hộp dập nhẹ",
+      }).expect(200)
+    ).body;
+
+    expect(received.status).toBe("completed");
+    expect(received.goodsReceipt).toMatchObject({
+      acceptedQty: 70,
+      rejectedQty: 5,
+      shrinkageQty: 5,
+      result: "partially_accepted",
+    });
+    expect(received.goodsReceipt.targetHoldingId).toBeTruthy();
+
+    // Kiểm tra dòng tồn và sổ nhập xuất đã được cập nhật
+    const afterHoldings = (await get("/api/admin/inventory/holdings?batchId=1002", warehouse).expect(200)).body;
+    const afterOnHand = afterHoldings.reduce((s: number, h: { qtyOnHand: number }) => s + h.qtyOnHand, 0);
+    expect(afterOnHand).toBe(beforeOnHand + 70);
+
+    const movements = (
+      await get(`/api/admin/inventory/holdings/${received.goodsReceipt.targetHoldingId}/movements`, warehouse).expect(200)
+    ).body;
+    expect(movements.some((m: { sourceType: string; sourceId: string; quantity: number }) =>
+      m.sourceType === "procurement_order" && m.sourceId === "7002" && m.quantity === 70)).toBe(true);
+
+    // Nghiệm thu lại lần 2 -> 409
+    await post("/api/admin/purchase-orders/7002/receive", warehouse, { acceptedQty: 10 }).expect(409);
   });
 });

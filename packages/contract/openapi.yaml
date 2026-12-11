@@ -589,6 +589,33 @@ paths:
               schema: { $ref: '#/components/schemas/SellerProduct' }
         '422': { $ref: '#/components/responses/Unprocessable' }
 
+  /seller/products/{productId}:
+    patch:
+      tags: [Seller]
+      operationId: updateSellerProduct
+      summary: Sửa sản phẩm bị từ chối rồi gửi duyệt lại (FR4.1)
+      x-roles: [seller]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductUpdateInput' }
+      responses:
+        '200':
+          description: Đã cập nhật và đưa lại về hàng đợi kiểm duyệt (`pending_review`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SellerProduct' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
   /seller/batches:
     get:
       tags: [Seller]
@@ -643,6 +670,46 @@ paths:
               schema: { $ref: '#/components/schemas/Batch' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Seller]
+      operationId: updateSellerBatch
+      summary: Sửa lô đang chờ duyệt hoặc nộp lại lô bị từ chối (giữ nhật ký canh tác)
+      x-roles: [seller]
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchUpdateInput' }
+      responses:
+        '200':
+          description: Đã cập nhật lô và đưa lại về trạng thái `pending_review`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Batch' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /seller/batches/{batchId}/withdraw:
+    post:
+      tags: [Seller]
+      operationId: withdrawSellerBatch
+      summary: Rút lô đang chờ duyệt (chuyển sang `hidden`)
+      x-roles: [seller]
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+      responses:
+        '200':
+          description: Đã rút lô đang chờ duyệt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Batch' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /seller/batches/{batchId}/logs:
     get:
@@ -1318,8 +1385,8 @@ paths:
     get:
       tags: [Procurement]
       operationId: listAdminPurchaseOrders
-      summary: Danh sách đơn thu mua (FR13.1)
-      x-roles: [staff_sourcing, platform_owner]
+      summary: Danh sách đơn thu mua (FR13.1, FR13.2)
+      x-roles: [staff_sourcing, staff_warehouse, platform_owner]
       responses:
         '200':
           description: Danh sách đơn thu mua toàn nền tảng
@@ -1348,6 +1415,60 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /admin/purchase-orders/{id}/receive:
+    post:
+      tags: [Procurement]
+      operationId: receivePurchaseOrder
+      summary: Nhân viên kho nghiệm thu đơn thu mua và nhập dòng tồn cho Farmery (FR13.2, FR13.3)
+      x-roles: [staff_warehouse, platform_owner]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseOrderReceiptInput' }
+      responses:
+        '200':
+          description: Đã nghiệm thu đơn thu mua và ghi nhận sổ nhập xuất
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /admin/batches/{batchId}/recall:
+    post:
+      tags: [Moderation]
+      operationId: recallBatch
+      summary: Thu hồi lô hàng đã duyệt kèm lý do và khóa dòng tồn liên quan (FR13.6)
+      x-roles: [staff_moderation, platform_owner]
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 5, maxLength: 1000 }
+      responses:
+        '200':
+          description: Đã thu hồi lô, lưu lý do thu hồi và khóa dòng tồn
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Batch' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /admin/settings:
     get:
@@ -2030,6 +2151,7 @@ components:
         categoryId: { $ref: '#/components/schemas/Id' }
         unit: { type: string }
         status: { $ref: '#/components/schemas/ReviewStatus' }
+        rejectReason: { type: [string, 'null'] }
         imageUrl: { type: [string, 'null'], format: uri }
     BatchInput:
       type: object
@@ -2055,10 +2177,35 @@ components:
         declaredQuantity: { type: number }
         status: { $ref: '#/components/schemas/ReviewStatus' }
         rejectReason: { type: [string, 'null'] }
+        recallReason: { type: [string, 'null'], description: Lý do thu hồi lô (FR13.6) }
         traceCode: { type: [string, 'null'], description: Chỉ có khi đã duyệt }
         traceUrl: { type: [string, 'null'], format: uri, description: Đường dẫn in vào QR; chỉ có khi đã duyệt }
         recalledAt: { type: [string, 'null'], format: date-time }
         createdAt: { type: string, format: date-time }
+    BatchUpdateInput:
+      type: object
+      additionalProperties: false
+      properties:
+        harvestDate: { type: string, format: date }
+        bestBefore: { type: string, format: date }
+        declaredQuantity: { type: number, exclusiveMinimum: 0, maximum: 10000000 }
+    ProductUpdateInput:
+      type: object
+      additionalProperties: false
+      properties:
+        categoryId: { $ref: '#/components/schemas/Id' }
+        name: { type: string, minLength: 2, maxLength: 200 }
+        description: { type: string, maxLength: 5000 }
+        unit: { type: string, maxLength: 50 }
+        imageIds:
+          type: array
+          items: { $ref: '#/components/schemas/Id' }
+        referenceRetailPrice: { type: integer, minimum: 0 }
+        seasonality: { type: string, maxLength: 100 }
+        certifications:
+          type: array
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/CertType' }
     FarmingLogInput:
       type: object
       required: [activityDate, activity]
@@ -2522,5 +2669,31 @@ components:
         supplierConfirmedAt: { type: [string, 'null'], format: date-time }
         rejectReason: { type: [string, 'null'] }
         note: { type: [string, 'null'] }
+        goodsReceipt:
+          oneOf:
+            - $ref: '#/components/schemas/GoodsReceipt'
+            - type: 'null'
         createdBy: { $ref: '#/components/schemas/Id' }
         createdAt: { type: string, format: date-time }
+    PurchaseOrderReceiptInput:
+      type: object
+      additionalProperties: false
+      required: [acceptedQty]
+      properties:
+        acceptedQty: { type: number, minimum: 0 }
+        rejectedQty: { type: number, minimum: 0, default: 0 }
+        shrinkageQty: { type: number, minimum: 0, default: 0 }
+        note: { type: string, maxLength: 1000 }
+    GoodsReceipt:
+      type: object
+      required: [id, acceptedQty, rejectedQty, shrinkageQty, result, inspectedBy, inspectedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        acceptedQty: { type: number }
+        rejectedQty: { type: number }
+        shrinkageQty: { type: number }
+        result: { type: string, enum: [accepted, partially_accepted, rejected] }
+        targetHoldingId: { type: [string, 'null'] }
+        note: { type: [string, 'null'] }
+        inspectedBy: { $ref: '#/components/schemas/Id' }
+        inspectedAt: { type: string, format: date-time }
