@@ -114,6 +114,6 @@ jobs:
       - name: Cài thư viện nhẹ (không có sentence-transformers và torch)
         run: |
           python3 -m venv .venv
-          .venv/bin/pip install -q fastapi uvicorn numpy pytest httpx ruff
+          .venv/bin/pip install -q -c constraints.txt fastapi uvicorn numpy pytest httpx ruff
       - run: .venv/bin/ruff check .
       - run: .venv/bin/python -m pytest -q

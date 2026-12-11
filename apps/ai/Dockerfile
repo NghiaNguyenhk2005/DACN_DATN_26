@@ -4,8 +4,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 WORKDIR /srv
+COPY constraints.txt .
 RUN pip install --index-url https://download.pytorch.org/whl/cpu torch \
- && pip install "fastapi>=0.115" "uvicorn>=0.30" "sentence-transformers>=3.0" "numpy>=1.26"
+ && pip install -c constraints.txt "fastapi>=0.115" "uvicorn>=0.30" "sentence-transformers>=3.0" "numpy>=1.26"
 COPY app ./app
 RUN useradd --create-home ai && mkdir -p /models && chown ai /models
 USER ai
