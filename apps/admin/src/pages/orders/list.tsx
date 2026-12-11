@@ -5,12 +5,10 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { Alert, List as AntList, Card, Checkbox, Flex, Grid, Select, Table, Tabs, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import type { Schema } from "@farmery/contract";
-import { api } from "../../lib/api";
-import { fetchAll } from "../../lib/fetch-all";
 import { allowedNextStep, ORDER_QUEUES, ORDER_STATUS } from "../../lib/labels";
-import { unwrap } from "../../lib/problem";
 import { currentRoles } from "../../providers/auth-provider";
 import { BulkAdvance } from "./bulk-advance";
+import { ALL_ORDERS_KEY, loadOrders } from "./load-orders";
 
 type OrderSummary = Schema<"OrderSummary">;
 
@@ -20,18 +18,13 @@ const vnd = (n: number) => `${n.toLocaleString("vi-VN")}₫`;
 const fmtTime = (v: string) => dayjs(v).format("HH:mm DD/MM/YYYY");
 const statusTag = (s: OrderSummary["status"]) => <Tag color={ORDER_STATUS[s].color}>{ORDER_STATUS[s].label}</Tag>;
 
-const loadOrders = () =>
-  fetchAll<OrderSummary>((cursor) =>
-    unwrap(api.GET("/admin/orders", { params: { query: { cursor, limit: 100 } } }), "Không tải được danh sách đơn."),
-  );
-
 export function OrderList() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const screens = Grid.useBreakpoint();
   const roles = currentRoles();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const orders = useQuery({ queryKey: ["orders", "all"], queryFn: loadOrders });
+  const orders = useQuery({ queryKey: ALL_ORDERS_KEY, queryFn: loadOrders });
 
   const warehouseOnly = roles.includes("staff_warehouse") && !roles.includes("staff_operations");
   const defaultKey = warehouseOnly ? "can-dong-goi" : "tat-ca";

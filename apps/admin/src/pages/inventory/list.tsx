@@ -8,6 +8,7 @@ import type { Schema } from "@farmery/contract";
 import { api } from "../../lib/api";
 import { HOLDING_LOCATION_LABELS, HOLDING_OWNER_LABELS, MOVEMENT_LABELS } from "../../lib/labels";
 import { unwrap } from "../../lib/problem";
+import { daysLeft, expiringSoon, QUICK_FILTERS } from "./quick-filters";
 
 type StockHolding = Schema<"StockHolding">;
 type StockMovement = Schema<"StockMovement">;
@@ -15,18 +16,7 @@ type StockMovement = Schema<"StockMovement">;
 const qty = (n: number) => n.toLocaleString("vi-VN");
 const amount = (n: number, unit: string) => <span style={{ whiteSpace: "nowrap" }}>{`${qty(n)} ${unit}`}</span>;
 
-const SOON_DAYS = 3;
-const daysLeft = (date: string) => dayjs(date).diff(dayjs().startOf("day"), "day");
-const expiringSoon = (r: StockHolding) => r.qtyOnHand > 0 && daysLeft(r.bestBefore) <= SOON_DAYS;
 const holder = (r: StockHolding) => `${HOLDING_OWNER_LABELS[r.ownerType]} · ${HOLDING_LOCATION_LABELS[r.locationType]}`;
-
-/** Lọc nhanh, giữ trên URL `/kho?loc=<key>`. */
-const QUICK_FILTERS: { key: string; label: string; match: (r: StockHolding) => boolean }[] = [
-  { key: "tat-ca", label: "Tất cả", match: () => true },
-  { key: "sap-het-han", label: "Sắp hết hạn", match: expiringSoon },
-  { key: "het-hang", label: "Hết hàng", match: (r) => r.qtyOnHand === 0 },
-  { key: "da-khoa", label: "Đã khóa", match: (r) => r.isLocked },
-];
 
 function rowBackground(r: StockHolding) {
   if (r.qtyOnHand === 0) return "#fff1f0";
