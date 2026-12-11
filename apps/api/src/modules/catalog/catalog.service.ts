@@ -275,7 +275,7 @@ export class CatalogService {
     const isRecalled = Boolean(batch.recalledAt);
     const recall = {
       recalled: isRecalled,
-      reason: isRecalled ? batch.rejectReason ?? "Lô hàng đã bị thu hồi" : null,
+      reason: isRecalled ? (batch.recallReason ?? batch.rejectReason ?? "Lô hàng đã bị thu hồi") : null,
       recalledAt: batch.recalledAt ?? null,
     };
 
@@ -314,6 +314,7 @@ export class CatalogService {
       categoryId: p.categoryId ?? "",
       unit: p.unit,
       status: p.status ?? "approved",
+      rejectReason: p.rejectReason ?? null,
       imageUrl: p.imageUrl ?? null,
     };
   }
@@ -384,6 +385,64 @@ export class CatalogService {
     await this.operationsService.createReviewTask("product", created.id, `Sản phẩm ${created.name} — ${profile.displayName}`);
     await this.events.publish("ProductChanged", { productId: created.id, change: "created" });
     return this.toSellerProduct(created);
+  }
+
+  /** Sửa sản phẩm bị từ chối hoặc bản nháp và gửi kiểm duyệt lại (FR4.1). */
+  async updateSellerProduct(
+    user: AuthUser | undefined,
+    productId: string,
+    input: Schema<"ProductUpdateInput">,
+  ): Promise<Schema<"SellerProduct">> {
+    const supplierId = await this.supplierService.requireSupplierId(user?.id);
+    const existing = await this.products.findRecord(productId);
+    if (!existing) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy sản phẩm với ID: ${productId}`);
+    }
+    if (existing.supplier.id !== supplierId) {
+      throw new ProblemException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Bạn không có quyền sửa sản phẩm này.");
+    }
+    if (existing.status !== "rejected" && existing.status !== "draft") {
+      throw new ProblemException(
+        HttpStatus.CONFLICT,
+        "INVALID_STATE",
+        "Chỉ có thể sửa và gửi duyệt lại sản phẩm bị từ chối hoặc bản nháp.",
+      );
+    }
+
+    let categoryId = existing.categoryId ?? "1";
+    let categoryName = existing.categoryName ?? "";
+    if (input.categoryId !== undefined) {
+      const tree = await this.categories.findTree();
+      const flat = tree.flatMap((c) => [c, ...c.children]);
+      const cat = flat.find((c) => c.id === input.categoryId);
+      if (!cat || !cat.isLeaf) {
+        throw new ProblemException(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          "CATEGORY_NOT_LEAF",
+          "Danh mục phải là danh mục lá.",
+        );
+      }
+      categoryId = cat.id;
+      categoryName = cat.name;
+    }
+
+    const updated = await this.products.update(productId, {
+      ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.unit !== undefined ? { unit: input.unit.trim() } : {}),
+      ...(input.categoryId !== undefined ? { categoryId, categoryName } : {}),
+      ...(input.referenceRetailPrice !== undefined ? { referenceRetailPrice: input.referenceRetailPrice } : {}),
+      ...(input.seasonality !== undefined ? { seasonality: input.seasonality } : {}),
+      status: "pending_review",
+      rejectReason: null,
+    });
+    if (!updated) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy sản phẩm với ID: ${productId}`);
+    }
+    const profile = await this.supplierService.getSupplierProfile(supplierId);
+    await this.operationsService.createReviewTask("product", updated.id, `Sản phẩm ${updated.name} — ${profile.displayName}`);
+    await this.events.publish("ProductChanged", { productId: updated.id, change: "created" });
+    return this.toSellerProduct(updated);
   }
 
   /** Dữ liệu cho màn duyệt sản phẩm (ReviewTaskDetail.product). */
@@ -527,6 +586,7 @@ export class CatalogService {
       declaredQuantity: input.declaredQuantity,
       status: "pending_review",
       rejectReason: null,
+      recallReason: null,
       traceCode: null,
       traceUrl: null,
       recalledAt: null,
@@ -675,6 +735,93 @@ export class CatalogService {
       traceCode: null,
       traceUrl: null,
     });
+    return updated!;
+  }
+
+  /** Sửa lô đang chờ duyệt hoặc nộp lại lô bị từ chối (giữ nguyên nhật ký canh tác). */
+  async updateSellerBatch(
+    user: AuthUser | undefined,
+    batchId: string,
+    input: Schema<"BatchUpdateInput">,
+  ): Promise<Batch> {
+    const batch = await this.batches.findById(batchId);
+    if (!batch) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy lô hàng với ID: ${batchId}`);
+    }
+    await this.assertBatchOwnership(batchId, batch, user);
+    if (batch.status !== "pending_review" && batch.status !== "rejected") {
+      throw new ProblemException(
+        HttpStatus.CONFLICT,
+        "INVALID_STATE",
+        "Chỉ có thể sửa lô đang chờ duyệt hoặc nộp lại lô bị từ chối.",
+      );
+    }
+
+    const harvestDate = input.harvestDate ?? batch.harvestDate;
+    const bestBefore = input.bestBefore ?? batch.bestBefore;
+    if (bestBefore <= harvestDate) {
+      throw new ProblemException(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        "INVALID_DATES",
+        "Hạn sử dụng phải sau ngày thu hoạch.",
+      );
+    }
+
+    const wasRejected = batch.status === "rejected";
+    const updated = await this.batches.updateBatch(batchId, {
+      harvestDate,
+      bestBefore,
+      declaredQuantity: input.declaredQuantity ?? batch.declaredQuantity,
+      status: "pending_review",
+      rejectReason: null,
+    });
+    if (!updated) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy lô hàng với ID: ${batchId}`);
+    }
+    if (wasRejected) {
+      await this.operationsService.createBatchReviewTask(updated);
+    }
+    return updated;
+  }
+
+  /** Rút lô đang chờ duyệt (chuyển sang trạng thái `hidden`). */
+  async withdrawSellerBatch(user: AuthUser | undefined, batchId: string): Promise<Batch> {
+    const batch = await this.batches.findById(batchId);
+    if (!batch) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy lô hàng với ID: ${batchId}`);
+    }
+    await this.assertBatchOwnership(batchId, batch, user);
+    if (batch.status !== "pending_review") {
+      throw new ProblemException(
+        HttpStatus.CONFLICT,
+        "INVALID_STATE",
+        "Chỉ có thể rút lô đang ở trạng thái chờ duyệt.",
+      );
+    }
+    const updated = await this.batches.updateBatch(batchId, { status: "hidden" });
+    return updated!;
+  }
+
+  /** Thu hồi lô đã duyệt kèm lý do và khóa mọi dòng tồn liên quan (FR13.6). */
+  async recallBatch(batchId: string, reason: string): Promise<Batch> {
+    const batch = await this.batches.findById(batchId);
+    if (!batch) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy lô hàng với ID: ${batchId}`);
+    }
+    if (batch.status !== "approved" || batch.recalledAt) {
+      throw new ProblemException(
+        HttpStatus.CONFLICT,
+        "INVALID_STATE",
+        "Chỉ thu hồi được lô đã duyệt và chưa bị thu hồi trước đó.",
+      );
+    }
+
+    const cleanReason = reason.trim();
+    const updated = await this.batches.updateBatch(batchId, {
+      recalledAt: new Date().toISOString(),
+      recallReason: cleanReason,
+    });
+    await this.inventory.lockByBatch(batchId, cleanReason);
     return updated!;
   }
 }

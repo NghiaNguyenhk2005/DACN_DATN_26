@@ -5,6 +5,7 @@ import { ProblemException } from "../../core/problem";
 import { vnClock } from "../../core/vn-time";
 import { BatchRepository } from "../catalog/batch.repository";
 import { ProductRepository } from "../catalog/product.repository";
+import { InventoryService } from "../inventory/inventory.service";
 import { SupplierService } from "../supplier/supplier.service";
 import { ProcurementRepository, type PurchaseOrder } from "./procurement.repository";
 
@@ -16,6 +17,7 @@ export class ProcurementService {
     private readonly repo: ProcurementRepository,
     private readonly batches: BatchRepository,
     private readonly products: ProductRepository,
+    private readonly inventory: InventoryService,
     private readonly suppliers: SupplierService,
     private readonly clock: Clock,
   ) {}
@@ -168,6 +170,88 @@ export class ProcurementService {
     const updated = await this.repo.updateStatus(id, {
       status: "cancelled",
       rejectReason: reason?.trim() || "Nhà cung cấp từ chối đơn thu mua.",
+    });
+    if (!updated) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy đơn thu mua.");
+    }
+    return updated;
+  }
+
+  /** Nhân viên kho nghiệm thu đơn thu mua (FR13.2, FR13.3): nhập phần đạt vào dòng tồn và ghi sổ nhập xuất. */
+  async receivePurchaseOrder(
+    userId: string | undefined,
+    id: string,
+    input: Schema<"PurchaseOrderReceiptInput">,
+  ): Promise<PurchaseOrder> {
+    const po = await this.repo.findById(id);
+    if (!po) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy đơn thu mua.");
+    }
+    if (po.status !== "supplier_confirmed") {
+      throw new ProblemException(
+        HttpStatus.CONFLICT,
+        "INVALID_STATE",
+        "Chỉ nghiệm thu được đơn thu mua đã được nhà cung cấp xác nhận.",
+      );
+    }
+
+    const acceptedQty = input.acceptedQty;
+    const rejectedQty = input.rejectedQty ?? 0;
+    const shrinkageQty = input.shrinkageQty ?? 0;
+    if (acceptedQty + rejectedQty + shrinkageQty <= 0 || acceptedQty + rejectedQty + shrinkageQty > po.orderedQty) {
+      throw new ProblemException(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        "VALIDATION_FAILED",
+        `Tổng sản lượng nghiệm thu và từ chối/hao hụt phải lớn hơn 0 và không vượt quá ${po.orderedQty}.`,
+      );
+    }
+
+    const result: Schema<"GoodsReceipt">["result"] =
+      acceptedQty === 0
+        ? "rejected"
+        : rejectedQty > 0 || shrinkageQty > 0 || acceptedQty < po.orderedQty
+          ? "partially_accepted"
+          : "accepted";
+
+    let targetHoldingId: string | null = null;
+    if (acceptedQty > 0) {
+      const [batch, product] = await Promise.all([
+        this.batches.findById(po.batchId),
+        this.products.findById(po.productId),
+      ]);
+      if (!batch || !product) {
+        throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy thông tin lô hoặc sản phẩm.");
+      }
+      targetHoldingId = await this.inventory.receiveFromProcurement({
+        batchId: batch.id,
+        batchCode: batch.batchCode,
+        productId: product.id,
+        listingId: product.listing?.id ?? product.id,
+        productName: product.name,
+        saleUnit: product.unit,
+        quantity: acceptedQty,
+        harvestDate: batch.harvestDate,
+        bestBefore: batch.bestBefore,
+        sourceId: po.id,
+        reason: input.note?.trim() || `Nghiệm thu đơn thu mua ${po.code}`,
+      });
+    }
+
+    const receipt: Schema<"GoodsReceipt"> = {
+      id: String(80000 + Number(po.id)),
+      acceptedQty,
+      rejectedQty,
+      shrinkageQty,
+      result,
+      targetHoldingId,
+      note: input.note?.trim() || null,
+      inspectedBy: userId ?? "303",
+      inspectedAt: this.clock.now().toISOString(),
+    };
+
+    const updated = await this.repo.updateStatus(id, {
+      status: "completed",
+      goodsReceipt: receipt,
     });
     if (!updated) {
       throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy đơn thu mua.");

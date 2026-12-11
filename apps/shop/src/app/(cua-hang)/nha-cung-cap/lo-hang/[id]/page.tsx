@@ -22,6 +22,7 @@ import { formatDateVi, formatQty, formatTimeVi } from "@/lib/format";
 import { ACTIVITY_LABELS } from "@/lib/labels";
 import { BatchQrCard } from "./batch-qr-card";
 import { FarmingLogForm } from "./farming-log-form";
+import { BatchEditActions } from "./batch-edit-actions";
 
 export const metadata: Metadata = { title: "Chi tiết lô" };
 
@@ -106,11 +107,12 @@ export default async function SellerBatchDetailPage({ params, searchParams }: Pa
       {batch.status === "pending_review" && (
         <section className="flex items-start gap-3 rounded-panel border border-warning-line bg-warning-soft px-5 py-4">
           <Clock className="mt-0.5 size-5 flex-none text-warning" aria-hidden />
-          <div>
+          <div className="min-w-0 flex-1">
             <h3 className="text-title font-semibold text-ink">Chờ duyệt — thường trong 48 giờ</h3>
             <p className="mt-0.5 text-small text-ink-2">
               Kiểm duyệt viên xem thông tin lô, nhật ký canh tác và chứng nhận. Lô được duyệt sẽ có mã QR ngay tại đây để in tem.
             </p>
+            <BatchEditActions batch={batch} />
           </div>
         </section>
       )}
@@ -118,23 +120,20 @@ export default async function SellerBatchDetailPage({ params, searchParams }: Pa
       {batch.status === "rejected" && (
         <section className="flex items-start gap-3 rounded-panel border border-danger-line bg-danger-soft px-5 py-4 text-danger-ink">
           <AlertCircle className="mt-0.5 size-5 flex-none text-danger" aria-hidden />
-          <div>
+          <div className="min-w-0 flex-1">
             <h3 className="text-title font-semibold text-danger">Lô bị từ chối</h3>
             <p className="mt-0.5 text-small">
               <strong>Lý do:</strong> {batch.rejectReason ?? "Kiểm duyệt viên chưa ghi lý do."}
             </p>
             <p className="mt-1.5 text-small">
-              Việc cần làm: bổ sung nhật ký canh tác theo lý do trên, rồi{" "}
-              <Link href={`/nha-cung-cap/lo-hang/tao-moi?productId=${batch.productId}`} className="font-semibold">
-                khai báo lại lô
-              </Link>
-              .
+              Việc cần làm: bổ sung nhật ký canh tác hoặc chỉnh sửa thông tin lô bên dưới rồi nộp lại (giữ nguyên nhật ký).
             </p>
+            <BatchEditActions batch={batch} />
           </div>
         </section>
       )}
 
-      {/* Thu hồi: hiện lý do rõ ràng (FR13.6) */}
+      {/* Thu hồi: hiện đúng lý do thu hồi (FR13.6) */}
       {batch.recalledAt && (
         <section className="flex items-start gap-3 rounded-panel border border-danger-line bg-danger-soft px-5 py-4 text-danger-ink">
           <AlertCircle className="mt-0.5 size-5 flex-none text-danger" aria-hidden />
@@ -142,11 +141,9 @@ export default async function SellerBatchDetailPage({ params, searchParams }: Pa
             <h3 className="text-title font-semibold text-danger">
               Lô đã bị thu hồi — {formatTimeVi(batch.recalledAt)}
             </h3>
-            {/* Sử dụng trường lý do thu hồi riêng nếu có, dự phòng rejectReason (FR13.6) */}
-            {((batch as unknown as { recallReason?: string }).recallReason || batch.rejectReason) && (
+            {batch.recallReason && (
               <p className="mt-0.5 text-small">
-                <strong>Lý do thu hồi:</strong>{" "}
-                {((batch as unknown as { recallReason?: string }).recallReason || batch.rejectReason)}
+                <strong>Lý do thu hồi:</strong> {batch.recallReason}
               </p>
             )}
             <p className="mt-1.5 text-small text-ink-2">
