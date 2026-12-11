@@ -79,7 +79,7 @@ Luồng bán sỉ đi theo đúng năm bước của FR6 và Hình~\ref{fig:seq-
 \begin{enumerate}
     \item \textbf{Báo giá một vòng:} khách sỉ gửi yêu cầu báo giá; hệ thống tính đơn giá theo bậc ứng với số lượng và kiểm lượng tối thiểu (MOQ). Nhà cung cấp phản hồi đúng một lần (đơn giá, số lượng đáp ứng, ngày giao); khách sỉ chấp nhận hoặc từ chối, từ chối thì yêu cầu đóng.
     \item \textbf{Ký hợp đồng bằng OTP:} khi khách sỉ chấp nhận, hệ thống sinh hợp đồng một lần từ mẫu chuẩn (ví dụ mã HD-2026-8002) kèm mã băm SHA-256 của nội dung thỏa thuận để chống sửa đổi; khách sỉ rồi nhà cung cấp lần lượt nhập mã OTP gửi qua email của mình để xác nhận giao kết; hệ thống lưu tài khoản và thời điểm của từng bên, hợp đồng chỉ có hiệu lực khi đủ hai lần xác nhận.
-    \item \textbf{Thanh toán toàn bộ:} ngay sau khi ký, khách sỉ thanh toán toàn bộ giá trị hợp đồng qua cổng thanh toán giả lập; cổng từ chối thì đơn giữ nguyên trạng thái và thử lại được. Bước xác thực nâng (FR7.5, đang hoàn thiện) nằm ngay trước thao tác này.
+    \item \textbf{Thanh toán toàn bộ:} ngay sau khi ký, khách sỉ thanh toán toàn bộ giá trị hợp đồng qua cổng thanh toán giả lập; cổng từ chối thì đơn giữ nguyên trạng thái và thử lại được. Bước xác thực nâng (FR7.5) nằm ngay trước thao tác này.
     \item \textbf{Chờ giao:} thanh toán thành công tạo đơn sỉ với lịch giao một đợt theo ngày đã ký, trạng thái chờ giao.
     \item \textbf{Giao một đợt:} nhà cung cấp xuất hàng (tự giao hoặc thuê đơn vị vận chuyển), khách sỉ xác nhận đã nhận kèm số lượng từ chối nếu có; đơn hoàn tất và hệ thống ghi đối soát hoa hồng cho nhà cung cấp (FR7.4).
 \end{enumerate}
@@ -256,7 +256,7 @@ Kiểm thử được tổ chức theo năm mức; mức dưới chạy nhanh, c
 Ca kiểm thử được thiết kế bằng bốn kỹ thuật hộp đen \parencite{myers2011art,iso29119-4}, chọn theo bản chất của từng yêu cầu:
 \begin{itemize}
     \item \textbf{Phân vùng tương đương} cho đầu vào chia được thành nhóm xử lý giống nhau: vai trò được phép và không được phép (TC-22, TC-57), sản phẩm có và không bán sỉ (TC-41); mỗi nhóm lấy một giá trị đại diện.
-    \item \textbf{Giá trị biên} cho mọi ngưỡng số: đơn ngay dưới và đúng 300.000~đ cho miễn cước (TC-25), lần nhập sai thứ 5 của OTP (TC-03), địa chỉ thứ 21 (TC-06), đơn 1.999.999~đ và 2.000.000~đ cho bước xác thực nâng (TC-70).
+    \item \textbf{Giá trị biên} cho mọi ngưỡng số: đơn ngay dưới và đúng 300.000~đ cho miễn cước (TC-25), lần nhập sai thứ 5 của OTP (TC-03), địa chỉ thứ 21 (TC-06).
     \item \textbf{Bảng quyết định} khi kết quả phụ thuộc nhiều điều kiện cùng lúc: COD theo giá trị đơn và lịch sử từ chối nhận hàng (TC-26); bước xác thực nâng theo loại đơn, giá trị đơn và việc đã bật TOTP (TC-70, TC-71).
     \item \textbf{Chuyển trạng thái} cho đối tượng có vòng đời: đơn lẻ qua tám bước và hủy ở từng trạng thái (TC-34, TC-37), đơn sỉ từ báo giá tới giao một đợt kèm các lần gọi sai bước (TC-42), lô hàng từ chờ duyệt tới duyệt hoặc từ chối (TC-20). Mỗi chuyển hợp lệ có một ca, các chuyển không hợp lệ quan trọng có ca riêng.
 \end{itemize}

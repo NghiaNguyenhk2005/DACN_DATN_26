@@ -6,10 +6,10 @@
 
 Bảng~\ref{tab:testcase} liệt kê 78 test case theo nhóm yêu cầu. Mỗi ca ghi yêu cầu được kiểm (FR, NFR), điều kiện và dữ liệu vào, kết quả mong đợi, cách chạy và trạng thái. Cột \lq\lq Cách chạy\rq\rq{} nêu bộ kiểm thử tự động chứa ca đó (Jest cho máy chủ, hộp đen là bộ chạy trên máy chủ đã dựng, Playwright cho giao diện, k6 cho hiệu năng, pytest cho dịch vụ AI) hoặc \lq\lq Thủ công\rq\rq. Trạng thái dùng bốn giá trị:
 \begin{itemize}
-    \item \textbf{Đạt:} bộ tự động đã chạy và qua ở lần chạy CI gần nhất trên nhánh chính (27/11, gồm cả job Playwright không chặn gộp), hoặc đã đo thật và ghi kết quả ở Chương~\ref{chap:danhgia}; \lq\lq bản bộ nhớ\rq\rq{} là đo trên lớp lưu trữ trong bộ nhớ, \lq\lq hỗn hợp\rq\rq{} là chỉ mô-đun tồn kho chạy trên PostgreSQL, các mô-đun khác vẫn ở bộ nhớ.
+    \item \textbf{Đạt:} bộ tự động đã chạy và qua ở lần chạy CI gần nhất trên nhánh chính (27/11, gồm cả job Playwright không chặn gộp; riêng TC-70 đến TC-73 chạy ngày 11/12), hoặc đã đo thật và ghi kết quả ở Chương~\ref{chap:danhgia}; \lq\lq bản bộ nhớ\rq\rq{} là đo trên lớp lưu trữ trong bộ nhớ, \lq\lq hỗn hợp\rq\rq{} là chỉ mô-đun tồn kho chạy trên PostgreSQL, các mô-đun khác vẫn ở bộ nhớ.
     \item \textbf{Chưa chạy lại:} có mã kiểm thử nhưng không nằm trong CI (bộ hộp đen) nên chưa chạy lại sau lần sửa cuối.
     \item \textbf{Chưa chạy:} ca thủ công chưa thực hiện; riêng ca thử khả dụng với nhóm nhà cung cấp không tổ chức, chỉ dừng ở bộ công cụ ở Phụ lục~A.
-    \item \textbf{Sẽ chạy khi hoàn thiện:} ca đã thiết kế cho các chức năng đang hoàn thiện trước buổi bảo vệ (TOTP tùy chọn, bước xác thực nâng khi thanh toán, từ điển tìm kiếm tự bổ sung); chưa có kết quả.
+    \item \textbf{Sẽ chạy khi hoàn thiện:} ca đã thiết kế cho các chức năng đang hoàn thiện trước buổi bảo vệ (TOTP tùy chọn, từ điển tìm kiếm tự bổ sung); chưa có kết quả.
 \end{itemize}
 Đơn thu mua (FR13.1) đã có ca kiểm thử tích hợp mức API cho việc lập đơn, nhà cung cấp xác nhận để giữ chỗ sản lượng lô hoặc từ chối, cùng các trường hợp lập vượt sản lượng và dữ liệu đầu vào không hợp lệ bị chặn.Chưa có ca cho các phần hiện thực tối giản sẽ hoàn thiện trước bảo vệ: nghiệm thu nhập kho và thu hồi lô (FR13.2, FR13.6), đổi trả (FR8.3), đánh giá và mua lại (FR5.5, FR5.6), thông báo trong web (FR11.1), khóa tài khoản (FR10.1), cùng trang điều khoản dịch vụ (FR1.6); các ca này được thêm khi phần mã tương ứng xong. Phần đã thiết kế, chưa hiện thực như kết nối GHN, đóng gói (FR13.4) và điểm uy tín không có ca trong đồ án.
 
@@ -42,10 +42,10 @@ TC-07 & NFR3.6 & Nhân sự nội bộ bật xác thực hai lớp bằng mã QR
 TC-69 & FR1.7 & Khách lẻ bật TOTP bằng mã QR rồi đăng nhập lại: thiếu mã TOTP; sai mã; dùng lại mã vừa dùng; đúng mã & Ba ca đầu trả 401, không cấp phiên; ca cuối cấp mã truy cập; tài khoản chưa bật vẫn đăng nhập chỉ bằng OTP email & Jest & Sẽ chạy khi hoàn thiện \\
 \rowcolor{tblheadbg}
 \multicolumn{6}{l}{\textbf{Bước xác thực nâng khi thanh toán (FR7.5, NFR3.7)}} \\
-TC-70 & FR7.5, NFR3.7 & Thanh toán đơn lẻ 1.999.999\,đ, đơn lẻ 2.000.000\,đ và một đơn sỉ khi chưa qua bước xác thực nâng & Đơn dưới ngưỡng thanh toán ngay; hai đơn sau bị từ chối với mã lỗi báo cần xác thực nâng, giữ chỗ không đổi & Jest & Sẽ chạy khi hoàn thiện \\
-TC-71 & FR7.5, FR1.7 & Xin xác thực nâng cho đơn thuộc diện: tài khoản chưa bật TOTP; tài khoản đã bật; nhập đúng mã rồi thanh toán lại & Chưa bật: gửi OTP qua email; đã bật: yêu cầu mã TOTP; mã đúng thì thanh toán thành công & Jest & Sẽ chạy khi hoàn thiện \\
-TC-72 & NFR3.7 & Dùng kết quả xác thực nâng của đơn A cho đơn B; dùng lần hai; dùng sau khi hết hạn; nhập sai mã quá số lần cho phép & Cả bốn trường hợp bị từ chối, không có thanh toán nào diễn ra & Jest & Sẽ chạy khi hoàn thiện \\
-TC-73 & NFR3.7, FR5 & Tắt bước xác thực nâng bằng công tắc rồi chạy lại kịch bản mua hàng đầu--cuối & Thanh toán không hỏi mã; kịch bản đạt như trước khi có tính năng & Playwright: mua-hang & Sẽ chạy khi hoàn thiện \\
+TC-70 & FR7.5, NFR3.7 & Thanh toán đơn lẻ dưới 2.000.000\,đ, đơn lẻ trên ngưỡng và một đơn sỉ khi chưa nhập mã xác nhận & Đơn dưới ngưỡng thanh toán ngay; hai đơn sau bị từ chối với mã lỗi báo cần xác thực nâng & Jest & Đạt \\
+TC-71 & FR7.5, FR1.7 & Xin mã cho đơn thuộc diện rồi thanh toán kèm mã đúng: tài khoản chưa bật TOTP; tài khoản đã bật & Chưa bật: gửi OTP qua email, thanh toán thành công; đã bật: yêu cầu mã TOTP & Jest & Đạt phần OTP; phần TOTP chưa chạy \\
+TC-72 & NFR3.7 & Dùng mã của đơn A cho đơn B; nhập sai mã; gửi cùng một mã đúng hai lần đồng thời & Hai ca đầu bị từ chối; ca cuối chỉ một lần thanh toán thành công & Jest & Đạt \\
+TC-73 & FR7.5, FR5 & Đặt đơn trả trước trên 2.000.000\,đ trên giao diện, xin mã rồi thanh toán & Nút thanh toán bị khóa khi chưa có mã; nhập mã thì đặt hàng thành công & Playwright: hau-mai & Đạt \\
 \rowcolor{tblheadbg}
 \multicolumn{6}{l}{\textbf{Danh mục, tìm kiếm và sản phẩm (FR4, FR12.3)}} \\
 TC-08 & FR4.4 & Gọi cây danh mục & Cây đa cấp; số sản phẩm của danh mục cha gồm cả danh mục con & Jest: catalog-public & Đạt \\

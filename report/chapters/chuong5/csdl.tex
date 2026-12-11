@@ -151,7 +151,7 @@ Trục bán lẻ, tức đường đi từ tài khoản và sản phẩm tới �
 \subsubsection{Dữ liệu cho hai chức năng sẽ hoàn thiện}
 \label{subsec:csdl-moi}
 
-Hai chức năng sẽ hoàn thiện trước buổi bảo vệ, bước xác thực nâng khi thanh toán (FR7.5) và từ điển tìm kiếm tự bổ sung (FR12.4), cần thêm ba bảng chưa có trong lược đồ hiện tại (Bảng~\ref{tab:csdl-moi}, Phụ lục~D):
+Bước xác thực nâng khi thanh toán (FR7.5) và từ điển tìm kiếm tự bổ sung (FR12.4) cần thêm ba bảng chưa có trong lược đồ hiện tại (Bảng~\ref{tab:csdl-moi}, Phụ lục~D):
 \begin{itemize}
     \item \texttt{step\_up\_tokens} lưu kết quả xác thực nâng, gắn đúng người mua, phiên, đơn và số tiền. Kết quả chỉ dùng được một lần vì việc đánh dấu đã dùng là một câu cập nhật nguyên tử: hai yêu cầu thanh toán đến cùng lúc thì chỉ một yêu cầu thành công. Mã gửi qua email dùng lại bảng mã OTP sẵn có. Bản hiện thực đang giữ trạng thái này trong bộ nhớ máy chủ; bảng dùng khi chuyển sang lưu bền.
     \item \texttt{search\_query\_logs} ghi câu tìm kiếm đã chuẩn hóa và số kết quả. Bảng cố ý không có tài khoản, phiên hay địa chỉ IP nên không truy ngược được người tìm.
