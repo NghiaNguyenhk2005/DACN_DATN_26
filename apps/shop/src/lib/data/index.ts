@@ -50,7 +50,7 @@ async function optional<T>(call: () => Promise<Sent<T>>): Promise<T | null> {
   throw new ApiUnavailableError(response.status);
 }
 
-export type ProductPage = { items: Schema<"ProductCard">[]; nextCursor: string | null };
+export type ProductPage = { items: Schema<"ProductCard">[]; nextCursor: string | null; total: number };
 
 // Layout và trang danh mục cùng cần cây danh mục: gộp thành một lần gọi trong mỗi request.
 export const getCategories = cache((): Promise<Schema<"Category">[]> => required(() => api.GET("/categories")));

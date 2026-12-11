@@ -65,7 +65,12 @@ test.describe("Shop — tìm kiếm có gợi ý, hiểu câu tìm; mua sỉ", (
     await buyer.reload();
     const paidCard = buyer.locator("div.rounded-card", { hasText: "Mã RFQ: #8003" }).first();
     await expect(paidCard.getByText(/đã đủ chữ ký hai bên/)).toBeVisible();
-    await paidCard.getByRole("button", { name: /Thanh toán ngay/ }).click();
+    const pay = paidCard.getByRole("button", { name: /Thanh toán ngay/ });
+    await expect(pay).toBeDisabled();
+    await paidCard.getByRole("button", { name: "Gửi OTP thanh toán", exact: true }).click();
+    const paymentCode = (await paidCard.getByText(/Mã OTP demo [0-9]{6}/).innerText()).slice(-6);
+    await paidCard.getByLabel("Mã OTP thanh toán").fill(paymentCode);
+    await pay.click();
     await expect(paidCard.getByText(/Thanh toán thành công/)).toBeVisible();
   });
 });

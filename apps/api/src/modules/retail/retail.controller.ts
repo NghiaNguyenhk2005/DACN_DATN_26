@@ -51,7 +51,7 @@ export class RetailController {
   @Post("orders")
   placeOrder(
     @CurrentUser() user: AuthUser,
-    @Body() body: { addressId: string; deliveryDate: string; deliverySlot: string; paymentOption: Schema<"PaymentOption"> },
+    @Body() body: { addressId: string; deliveryDate: string; deliverySlot: string; deliveryNote?: string; paymentOption: Schema<"PaymentOption"> },
   ): Promise<Schema<"OrderDetail">> {
     return this.retail.placeOrder(user.id, body);
   }
@@ -61,10 +61,37 @@ export class RetailController {
     return this.retail.getMyOrder(user.id, orderId);
   }
 
+  @Post("orders/:orderId/pay/otp")
+  @HttpCode(HttpStatus.OK)
+  requestPaymentOtp(@CurrentUser() user: AuthUser, @Param("orderId") orderId: string): Promise<Schema<"PaymentOtpChallenge">> {
+    return this.retail.requestPaymentOtp(user.id, orderId);
+  }
+
   @Post("orders/:orderId/pay")
   @HttpCode(HttpStatus.OK)
   payOrder(@CurrentUser() user: AuthUser, @Param("orderId") orderId: string): Promise<Schema<"OrderDetail">> {
     return this.retail.payOrder(user.id, orderId);
+  }
+
+  @Post("orders/:orderId/pay/confirm")
+  @HttpCode(HttpStatus.OK)
+  confirmPayment(
+    @CurrentUser() user: AuthUser, @Param("orderId") orderId: string, @Body() body: Schema<"PaymentOtpProof">,
+  ): Promise<Schema<"OrderDetail">> {
+    return this.retail.payOrder(user.id, orderId, body);
+  }
+
+  @Post("orders/:orderId/return-request")
+  fileReturn(
+    @CurrentUser() user: AuthUser, @Param("orderId") orderId: string, @Body() body: Schema<"RetailReturnInput">,
+  ): Promise<Schema<"OrderDetail">> {
+    return this.retail.fileReturn(user.id, orderId, body);
+  }
+
+  @Post("orders/:orderId/restore-cart")
+  @HttpCode(HttpStatus.OK)
+  restoreCart(@CurrentUser() user: AuthUser, @Param("orderId") orderId: string): Promise<Schema<"Cart">> {
+    return this.retail.restoreExpiredCart(user.id, orderId);
   }
 
   @Post("orders/:orderId/cancel")

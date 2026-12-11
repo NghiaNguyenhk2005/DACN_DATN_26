@@ -1,4 +1,5 @@
 import type { Schema } from "@farmery/contract";
+import type { ProductSort } from "./product-sort";
 
 export type ProductCard = Schema<"ProductCard">;
 export type ProductDetail = Schema<"ProductDetail">;
@@ -25,6 +26,8 @@ export interface ProductFilter {
   inSeason?: boolean;
   minPrice?: number;
   maxPrice?: number;
+  /** `CatalogService` sắp xếp; repository không đọc trường này. */
+  sort?: ProductSort;
   cursor?: string;
   limit?: number;
 }
