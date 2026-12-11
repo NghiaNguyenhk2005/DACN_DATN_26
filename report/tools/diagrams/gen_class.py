@@ -200,7 +200,7 @@ L_INH = ('<span><svg width="46" height="18"><line x1="0" y1="9" x2="30" y2="9" s
 L_DEP = ('<span><svg width="46" height="18"><line x1="0" y1="9" x2="44" y2="9" stroke="%s" stroke-width="3" stroke-dasharray="8 5"/>'
          '<polyline points="32,2 44,9 32,16" fill="none" stroke="%s" stroke-width="2"/></svg>Phụ thuộc, gọi tới</span>' % (ARR, ARR))
 L_DES = ('<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>'
-         'Đã thiết kế, chưa hiện thực</span>' % DES)
+         'Thiết kế, sẽ hoàn thiện (chưa có trong mã nguồn)</span>' % DES)
 
 # ----- 1. lớp miền trục bán lẻ
 Diagram({c: (m, pos, at, me, MOD[m], False) for c, (m, pos, at, me) in CLS.items()}, REL).draw(
@@ -249,15 +249,15 @@ Diagram({
     'IdentityController': ('identity', (0, 0), ['POST /auth/otp, /auth/login', 'POST /auth/register', 'POST /auth/totp/setup', 'GET /me'],
                            [], 'chung', False),
     'IdentityService': ('identity', (1, 0), [], ['requestOtp(email)', 'login(challengeId, code, totpCode?)', 'register(challengeId, code, tên)',
-                                                  'setupTotp(challengeId, code)', 'getMe(userId)'], 'chung', False),
+                                                  'setupTotp(challengeId, code)', 'setupMyTotp, confirmMyTotp, disableMyTotp', 'getMe(userId)'], 'chung', False),
     'TokenService': ('core', (2, 0), [], ['cấp và kiểm phiên đăng nhập'], 'chung', False),
-    'Bước xác thực nâng': ('identity', (3, 0), ['ngưỡng 2.000.000 đ, mọi đơn sỉ', 'cách: mã email hoặc TOTP'],
-                           ['yêu cầu(phiên, đơn)', 'xác minh(mã)', 'dùng(phiên, đơn)'], 'chung', False),
+    'Bước xác thực nâng': ('«thiết kế»', (3, 0), ['ngưỡng 2.000.000 đ, mọi đơn sỉ', 'cách: mã email hoặc TOTP'],
+                           ['yêu cầu(phiên, đơn)', 'xác minh(mã)', 'dùng(phiên, đơn)'], 'chung', True),
     'AccountRepository': ('«abstract»', (0, 1), [], ['findByEmail(email)', 'findById(id)', 'register(...)', 'enableTotp(id, khóa, bước)',
-                                                     'consumeTotp(id, bước)'], 'chung', False),
+                                                     'consumeTotp(id, bước)', 'disableTotp(id)'], 'chung', False),
     'OtpChallenge': ('«nội bộ» identity', (1, 1), ['email', 'codeHash (HMAC)', 'expiresAt', 'attemptsLeft'], [], 'chung', False),
     'OtpSender': ('«abstract» integrations', (2, 1), [], ['send(email, code)'], 'chung', False),
-    'Kết quả bước nâng': ('identity', (3, 1), ['phiên, đơn', 'hết hạn sau thời gian ngắn', 'đã dùng: bool'], [], 'chung', False),
+    'Kết quả bước nâng': ('«thiết kế»', (3, 1), ['phiên, đơn', 'hết hạn sau thời gian ngắn', 'đã dùng: bool'], [], 'chung', True),
     'PrismaAccountRepository': ('identity', (0, 2), ['bảng users, user_roles'], [], 'chung', False),
     'Account': ('identity', (1, 2), ['emails', 'roles: RoleCode[]', 'supplierId', 'refusedCod', 'totpSecretEnc (mã hóa)'], [], 'chung', False),
     'SmtpOtpSender': ('integrations', (2, 2), ['gửi thư qua SMTP'], [], 'chung', False),
@@ -275,5 +275,5 @@ Diagram({
 ], BW2, PX2).draw(
     'class-tai-khoan.html',
     sw('chung', 'Nền tảng chung: identity, core, integrations') + L_COMP + L_INH + L_DEP + L_DES,
-    'Mã TOTP kiểm bằng các hàm của identity (tạo khóa, kiểm mã, mã hóa khóa). Hiện TOTP bắt buộc cho nhân sự nội bộ; '
-    'TOTP tùy chọn cho khách và nhà cung cấp cùng bước xác thực nâng là phần thiết kế (FR1.7, FR7.5).')
+    'Mã TOTP kiểm bằng các hàm của identity (tạo khóa, kiểm mã, mã hóa khóa). TOTP bắt buộc cho nhân sự nội bộ, khách và nhà cung cấp '
+    'tự bật được (FR1.7). Bước xác thực nâng (FR7.5) vẽ nét đứt vì kết quả của nó chưa có bảng lưu bền.')

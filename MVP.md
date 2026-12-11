@@ -12,6 +12,7 @@ ghi hao hụt (FR13.4); ghi nhận đồng ý điều khoản (FR1.6, chỉ gi�
 một bước, giữ chỗ do người bán cấu hình; quy tắc số lượng lấy từ tin bán; chọn nhiều chứng nhận; tìm kiếm trên PostgreSQL
 (pgvector, HNSW); chuyển wholesale và operations sang Prisma. Làm bản mỏng: đơn thu mua (FR13.1), nghiệm thu và nhập tồn,
 thu hồi lô, giao ba chặng, đổi trả hoàn tiền, đánh giá, mua lại, thông báo web.
+Cập nhật 2026-12-12: FR12.4 từ điển tìm kiếm tự bổ sung ghi là hiện thực; dòng tìm kiếm ở mục 6 theo đúng mã (vector trong bộ nhớ, pgvector vẫn *(chỉ thiết kế)*).
 Tài liệu này xác định phần nào của bộ yêu cầu trong báo cáo (mục 4.3, FR1–FR13 và NFR1–NFR9)
 được hiện thực ở phiên bản nộp cuối kỳ, phần nào để sau. Mã yêu cầu dùng đúng mã trong báo cáo.
 
@@ -64,7 +65,7 @@ Một yêu cầu **để sau MVP** khi rơi vào ít nhất một trường hợ
 | FR9 Tương tác | — | 9.1 trao đổi theo đơn, 9.2 yêu thích *(chỉ thiết kế)* | Không trên trục chính, không đo |
 | FR10 Vận hành | 10.1, 10.2, 10.3, 10.5, 10.6, 10.7 | 10.4 báo cáo tổng quan *(chỉ thiết kế)* | Không trên trục chính; dữ liệu mô phỏng chưa đủ để thống kê có ý nghĩa |
 | FR11 Thông báo | 11.1 (thông báo trong web, bản mỏng) | Email theo trạng thái đơn, thông báo đẩy Web Push, kênh SMS *(chỉ thiết kế)*; 11.2 cảnh báo hết hạn, tồn thấp *(chỉ thiết kế)* | Web Push cần service worker, khóa VAPID; SMS tính phí theo tin; 11.2 không đo; siết phạm vi 28/11 |
-| FR12 AI | 12.1 sản phẩm tương tự; 12.2 dự báo giá theo tháng chạy offline trên giá FAOSTAT của bốn mặt hàng khớp, đo MAPE (không có endpoint, không có trang admin); 12.3 tìm sản phẩm theo ngữ nghĩa (chỉ mục bộ nhớ) | Hiển thị dự báo cho nhân viên thu mua; gợi ý cá nhân hóa theo hành vi; tìm nhà cung cấp theo ngữ nghĩa; tìm kiếm trên PostgreSQL (`pgvector`, HNSW) *(chỉ thiết kế)* | Cần dữ liệu tương tác chưa có; dự báo chỉ cần số đo cho Chương 7 |
+| FR12 AI | 12.1 sản phẩm tương tự; 12.2 dự báo giá theo tháng chạy offline trên giá FAOSTAT của bốn mặt hàng khớp, đo MAPE (không có endpoint, không có trang admin); 12.3 tìm sản phẩm theo ngữ nghĩa (chỉ mục bộ nhớ); 12.4 từ điển tìm kiếm tự bổ sung (ghi truy vấn đã chuẩn hóa, không gắn danh tính; đề xuất khái niệm mới từ truy vấn lặp lại ít kết quả, chỉ tự áp dụng khi qua ngưỡng cosine, tần suất và hạn mức mỗi ngày) | Hiển thị dự báo cho nhân viên thu mua; gợi ý cá nhân hóa theo hành vi; tìm nhà cung cấp theo ngữ nghĩa; tìm kiếm trên PostgreSQL (`pgvector`, HNSW) *(chỉ thiết kế)* | Cần dữ liệu tương tác chưa có; dự báo chỉ cần số đo cho Chương 7 |
 | FR13 Thu mua, kho | 13.1 (bản mỏng), 13.2 (bản mỏng), 13.3, 13.6 thu hồi lô (bản mỏng) | 13.4 đóng gói một bước, tem QR bán lẻ, ghi hao hụt *(chỉ thiết kế)*; sơ chế, phân loại nhiều bước; kiểm kê định kỳ *(chỉ thiết kế)* | Kho rút gọn; siết phạm vi 28/11 |
 
 **Đã rút khỏi bộ FR, chuyển hướng phát triển (Chương 8):** FR4.8 đồng bộ TraceViet, FR6.6 ký số,
@@ -117,7 +118,7 @@ bản hoàn chỉnh. Khác biệt chỉ nằm ở các phần giả lập dướ
 | Thanh toán | Bản giả `DemoPaymentGateway`, trả tiền giả lập | Giữ bản giả sau interface, đủ ca thất bại, hết hạn, hoàn tiền; kết nối cổng thật chỉ thiết kế |
 | Giao hàng | Nhân viên bấm chuyển bước thay webhook 3PL | Chuyến trung chuyển do nhân viên kho cập nhật; chặng cuối vẫn do nhân viên cập nhật; GHN chỉ thiết kế |
 | Theo dõi đơn | Hỏi lại mỗi 5 giây | Thông báo trong web ở mỗi bước (FR11.1); email chỉ thiết kế |
-| Tìm kiếm, tương tự | Bỏ dấu + so khớp gần đúng; cùng danh mục | `unaccent` + trigram + vector BGE-M3 (FR12.1, FR12.3) |
+| Tìm kiếm, tương tự | Bỏ dấu + so khớp gần đúng, trộn vector BGE-M3 trong bộ nhớ và từ điển khái niệm tự bổ sung (FR12.1, FR12.3, FR12.4) | Chuyển vào PostgreSQL: `unaccent` + trigram + `pgvector` (HNSW) *(chỉ thiết kế)*; schema và migration đã có bảng `product_embeddings`, mã chưa truy vấn |
 | Tệp | Nhận trực tiếp (Could) | URL ký trước lên MinIO |
 | Ứng dụng mua hàng | Web | PWA cài được, lưu nháp nhật ký khi mất sóng; đồng bộ ngoại tuyến *(chỉ thiết kế)* (NFR7.3) |
 | Bán sỉ, đổi trả, đánh giá | Không có | FR6.1–6.4, FR8.3, FR5.5 |
