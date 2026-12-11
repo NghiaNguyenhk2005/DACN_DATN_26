@@ -1,10 +1,14 @@
-import dayjs from "dayjs";
 import type { Schema } from "@farmery/contract";
 
 type StockHolding = Schema<"StockHolding">;
 
 const SOON_DAYS = 3;
-export const daysLeft = (date: string) => dayjs(date).diff(dayjs().startOf("day"), "day");
+const DAY_MS = 86_400_000;
+/** Số ngày từ hôm nay (giờ Việt Nam, cùng cách dữ liệu mẫu và API tính ngày) tới ngày `date` dạng YYYY-MM-DD. */
+export const daysLeft = (date: string, now: Date = new Date()) => {
+  const today = now.toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  return Math.round((Date.parse(`${date.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_MS);
+};
 export const expiringSoon = (r: StockHolding) => r.qtyOnHand > 0 && daysLeft(r.bestBefore) <= SOON_DAYS;
 
 /** Lọc nhanh tồn kho, giữ trên URL `/kho?loc=<key>`. */
