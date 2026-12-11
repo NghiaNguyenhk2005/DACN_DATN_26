@@ -154,7 +154,7 @@ const ids = fuseRrf([
 \subsection{Thiết kế API}
 \label{sec:thietkeapi}
 
-API theo kiểu REST trên HTTP, dữ liệu JSON. Mọi đường dẫn nằm dưới tiền tố \texttt{/api}; thao tác của ứng dụng nội bộ nằm dưới \texttt{/api/admin} để tách hẳn vùng quyền cao. Tài nguyên đặt tên bằng danh từ số nhiều (\texttt{/orders}, \texttt{/seller/batches}); hành động nghiệp vụ không gói được vào thêm, sửa, xóa viết thành đường dẫn con dạng động từ, gọi bằng POST (\texttt{/orders/\{id\}/pay}, \texttt{/orders/\{id\}/cancel}). API được thiết kế theo hướng hợp đồng trước: một tệp OpenAPI 3.1 gồm 51 đường dẫn, 60 thao tác là nguồn duy nhất (NFR5.2). Máy chủ kiểm dữ liệu vào theo tệp này trước khi tới mã nghiệp vụ, đọc danh sách vai trò khai ở từng thao tác để phân quyền; thao tác có trong hợp đồng mà chưa hiện thực trả 501 thay vì 404 để phân biệt với đường dẫn sai.
+API theo kiểu REST trên HTTP, dữ liệu JSON. Mọi đường dẫn nằm dưới tiền tố \texttt{/api}; thao tác của ứng dụng nội bộ nằm dưới \texttt{/api/admin} để tách hẳn vùng quyền cao. Tài nguyên đặt tên bằng danh từ số nhiều (\texttt{/orders}, \texttt{/seller/batches}); hành động nghiệp vụ không gói được vào thêm, sửa, xóa viết thành đường dẫn con dạng động từ, gọi bằng POST (\texttt{/orders/\{id\}/pay}, \texttt{/orders/\{id\}/cancel}). API được thiết kế theo hướng hợp đồng trước: tệp OpenAPI 3.1 là nguồn đặc tả duy nhất (NFR5.2). Máy chủ kiểm dữ liệu vào theo tệp này trước khi tới mã nghiệp vụ, đọc danh sách vai trò khai ở từng thao tác để phân quyền; thao tác có trong hợp đồng mà chưa hiện thực trả 501 thay vì 404 để phân biệt với đường dẫn sai.
 
 Một số quy ước chung áp cho mọi thao tác:
 \begin{itemize}
@@ -164,35 +164,36 @@ Một số quy ước chung áp cho mọi thao tác:
     \item \textbf{Định dạng lỗi chung:} mọi lỗi trả về dạng \texttt{application/problem+json} theo RFC~9457 \parencite{rfc9457}, gồm mã trạng thái, tiêu đề, một mã lỗi máy đọc được (ví dụ \texttt{STOCK\_CONFLICT}), mô tả cho người đọc và mã yêu cầu để tra nhật ký; lỗi kiểm dữ liệu kèm danh sách trường sai. Lỗi 5xx không trả chi tiết nội bộ.
 \end{itemize}
 
-Bảng~\ref{tab:api-nhom} gom các thao tác theo miền nghiệp vụ, mỗi nhóm nêu vài đường dẫn tiêu biểu (bỏ tiền tố \texttt{/api}) và vai trò được gọi. Bảng~\ref{tab:api-maloi} ghi cách dùng mã trạng thái HTTP.
+Bảng~\ref{tab:api-nhom} cho cái nhìn tổng thể: mỗi nhóm phục vụ việc gì và ai được gọi. Từng API một, kèm input, output và lúc nào được gọi, nằm ở Phụ lục~L. Bảng~\ref{tab:api-maloi} ghi cách dùng mã trạng thái HTTP.
 
 \begingroup
 \tblsetup\tblzebra
-\begin{longtable}{L{2.60cm} L{7.70cm} L{4.55cm}}
-\caption{Nhóm thao tác API theo miền nghiệp vụ}
+\begin{longtable}{L{3.40cm} L{7.40cm} L{4.05cm}}
+\caption{Các nhóm API theo nghiệp vụ}
 \label{tab:api-nhom} \\
 \toprule
 \rowcolor{tblheadbg}
-\textbf{Nhóm} & \textbf{Đường dẫn tiêu biểu} & \textbf{Vai trò được gọi} \\
+\textbf{Nhóm} & \textbf{Dùng để} & \textbf{Ai được gọi} \\
 \midrule
 \endfirsthead
 \toprule
 \rowcolor{tblheadbg}
-\textbf{Nhóm} & \textbf{Đường dẫn tiêu biểu} & \textbf{Vai trò được gọi} \\
+\textbf{Nhóm} & \textbf{Dùng để} & \textbf{Ai được gọi} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-Công khai (FR2, FR4) & \texttt{GET /categories}, \texttt{/products}, \texttt{/products/\{id\}}, \texttt{/search/suggest}, \texttt{/suppliers/\{id\}}, \texttt{/public/trace/\{traceCode\}} & Không cần đăng nhập \\
-Xác thực (FR1) & \texttt{POST /auth/otp}, \texttt{/auth/login}, \texttt{/auth/register}, \texttt{/auth/totp/setup}; \texttt{GET /me} & Công khai; \texttt{/me} cần đăng nhập \\
-Mua lẻ (FR5, FR7) & \texttt{/me/addresses}, \texttt{/cart}, \texttt{/cart/items/\{listingId\}}, \texttt{POST /checkout/quote}, \texttt{/orders}, \texttt{/orders/\{id\}/pay}, \texttt{/orders/\{id\}/cancel} & Khách lẻ \\
-Nhà cung cấp (FR2--FR4) & \texttt{/seller/products}, \texttt{/seller/batches}, \texttt{/seller/batches/\{id\}/logs}, \texttt{/seller/certifications} & Nhà cung cấp \\
-Bán sỉ (FR6) & \texttt{/wholesale/quote-requests}, \texttt{.../\{id\}/respond}, \texttt{.../\{id\}/request-otp}, \texttt{.../\{id\}/confirm-otp}, \texttt{.../\{id\}/pay}, \texttt{.../\{id\}/deliver}; \texttt{/seller/quote-requests/\{id\}/quote}, \texttt{/wholesale/quote-requests/\{id\}/ship} & Khách sỉ; báo giá và xuất hàng: nhà cung cấp \\
-Kiểm duyệt (FR10.1) & \texttt{/admin/review-tasks}, \texttt{.../\{id\}/approve}, \texttt{.../\{id\}/reject} & Kiểm duyệt viên \\
-Vận hành, kho (FR8.1, FR13.3) & \texttt{/admin/orders}, \texttt{/admin/orders/\{id\}/advance}, \texttt{/admin/inventory/holdings}, \texttt{.../\{id\}/movements} & Nhân viên vận hành, nhân viên kho \\
-Cấu hình (FR10.6) & \texttt{GET}, \texttt{PUT /admin/settings} & Đọc: quản trị viên, nhân viên vận hành; ghi: quản trị viên \\
-Tệp & \texttt{POST /media/presigned}, \texttt{/media/confirm} & Người đã đăng nhập \\
-Hệ thống & \texttt{GET /health}; \texttt{POST /dev/reset} (chỉ ở chế độ chạy thử) & Công khai \\
+Đăng nhập, sổ địa chỉ & Nhận mã OTP, đăng ký, đăng nhập; quản lý địa chỉ giao hàng & Mọi người; khách lẻ \\
+Danh mục, tìm kiếm, truy xuất & Duyệt và tìm sản phẩm, xem nguồn gốc theo mã QR & Không cần đăng nhập \\
+Giỏ hàng, đặt đơn & Quản lý giỏ, tính tiền, đặt đơn và giữ chỗ tồn kho & Khách lẻ \\
+Thanh toán, theo dõi đơn & Thanh toán (có xác thực nâng), hủy, đổi trả, mua lại, đánh giá & Khách lẻ \\
+Nhà cung cấp & Đăng sản phẩm, khai báo lô, ghi nhật ký, nộp chứng nhận & Nhà cung cấp \\
+Bán sỉ & Hỏi giá, báo giá, ký hợp đồng bằng OTP, thanh toán, giao hàng, đối soát & Khách sỉ, nhà cung cấp \\
+Thu mua & Lập đơn thu mua, nhà cung cấp xác nhận, nghiệm thu & NV thu mua, NV kho, nhà cung cấp \\
+Kiểm duyệt & Duyệt hoặc từ chối sản phẩm, lô, chứng nhận & Kiểm duyệt viên \\
+Vận hành đơn & Chuyển trạng thái đơn, gom chuyến trung chuyển, xử lý đổi trả & NV vận hành, NV kho \\
+Kho và quản trị & Xem tồn, thu hồi lô, cấu hình, khóa tài khoản, từ điển tìm kiếm & NV kho, NV vận hành, quản trị viên \\
+Thông báo, tệp & Chuông thông báo, tải ảnh minh chứng & Người đã đăng nhập \\
 \end{longtable}
 \endgroup
 
@@ -218,7 +219,7 @@ Hệ thống & \texttt{GET /health}; \texttt{POST /dev/reset} (chỉ ở chế �
 401 & Thiếu hoặc sai mã truy cập (kèm header \texttt{WWW-Authenticate}); OTP đăng nhập hoặc TOTP sai, hết hạn \\
 403 & Đã đăng nhập nhưng vai trò không được gọi thao tác, hoặc tài nguyên thuộc nhà cung cấp khác \\
 404 & Không tồn tại; đơn của khách khác cũng trả 404 để không lộ việc đơn đó tồn tại \\
-409 & Xung đột với trạng thái hiện tại: không đủ tồn khi giữ chỗ, cổng thanh toán từ chối, thanh toán lần hai \\
+409 & Xung đột với trạng thái hiện tại: không đủ tồn khi giữ chỗ, cổng thanh toán từ chối, thanh toán lần hai, thanh toán cần mã xác nhận \\
 422 & Đúng định dạng nhưng vi phạm quy tắc nghiệp vụ: vượt tồn trong giỏ, COD không đủ điều kiện, khung giờ đã qua giờ chốt, gọi sai bước của luồng sỉ \\
 429 & Vượt giới hạn tần suất, kèm header \texttt{Retry-After} \\
 501 & Thao tác có trong hợp đồng nhưng chưa hiện thực \\
@@ -230,15 +231,14 @@ Hệ thống & \texttt{GET /health}; \texttt{POST /dev/reset} (chỉ ở chế �
 
 Đăng nhập gồm hai lời gọi: gửi email để nhận mã OTP, rồi gửi mã (kèm mã TOTP với nhân sự nội bộ) để nhận mã truy cập JWT \parencite{rfc7519}. Mã truy cập ký bằng khóa bí mật của máy chủ, chứa mã tài khoản và danh sách vai trò, hết hạn sau 8 giờ; thuật toán ký, bên phát và bên nhận được cố định khi kiểm nên máy chủ không nhận token không ký hay token của hệ thống khác. Giao diện gửi mã truy cập trong header \texttt{Authorization}. Trước mọi thao tác, cổng bảo vệ chung đọc khai báo của thao tác trong hợp đồng: thao tác công khai thì cho qua; còn lại kiểm chữ ký và hạn của token (sai thì 401), rồi so vai trò trong token với danh sách vai trò được gọi (không khớp thì 403). Quyền trên từng bản ghi, như lô của nhà cung cấp khác hay đơn của khách khác, được kiểm thêm trong mô-đun. Máy chủ không giữ phiên đăng nhập nên chạy được nhiều bản sao; đổi lại, mã truy cập không thu hồi được trước hạn, nên hạn được giữ ở mức một ca làm việc.
 
-Bước xác thực nâng khi thanh toán (FR7.5, NFR3.7) đang được hoàn thiện theo thiết kế dưới đây; phương thức xác thực đã chọn ở mục~\ref{subsec:giaiphap-xacthuc}. Thiết kế đi theo cách của RFC~9470 \parencite{rfc9470}: máy chủ, không phải giao diện, quyết định khi nào cần xác thực lại, nên gọi thẳng API cũng không bỏ qua được bước này.
+Đơn lẻ từ 2.000.000~đ và mọi đơn sỉ còn phải qua bước xác thực nâng khi thanh toán (FR7.5, NFR3.7), theo phương thức đã chọn ở mục~\ref{subsec:giaiphap-xacthuc}. Ý tưởng lấy từ RFC~9470 \parencite{rfc9470}: máy chủ, chứ không phải giao diện, quyết định khi nào cần xác thực lại, nên gọi thẳng API cũng không bỏ qua được.
 \begin{enumerate}
-    \item Khách gọi thanh toán một đơn lẻ có giá trị từ ngưỡng cấu hình (mặc định 2.000.000~đ) hoặc bất kỳ đơn sỉ nào mà chưa kèm kết quả xác thực nâng hợp lệ: máy chủ từ chối bằng lỗi có mã riêng báo cần xác thực nâng (dự kiến 401 như RFC~9470); thanh toán chưa diễn ra, phần giữ chỗ giữ nguyên.
-    \item Giao diện gọi thao tác xin xác thực nâng cho đơn đó (dự kiến là một đường dẫn con của đơn). Máy chủ gửi OTP qua email, hoặc yêu cầu mã TOTP nếu tài khoản đã bật (FR1.7).
-    \item Người dùng nhập mã; mã đúng thì máy chủ cấp một kết quả xác thực ngắn hạn gắn với tài khoản, phiên đăng nhập và mã đơn.
-    \item Giao diện gọi lại thanh toán kèm kết quả đó. Máy chủ kiểm đúng đơn, đúng phiên, chưa dùng, chưa hết hạn, và đánh dấu đã dùng trong cùng giao dịch với thanh toán, nên một kết quả không dùng được cho đơn khác hay dùng lần hai.
+    \item Khách bấm thanh toán mà chưa có mã xác nhận thì máy chủ trả lỗi 409 kèm mã lỗi riêng. Tiền chưa bị trừ và hàng vẫn đang được giữ.
+    \item Giao diện xin mã cho đúng đơn đó, máy chủ gửi OTP qua email.
+    \item Khách nhập mã, giao diện gửi lại yêu cầu thanh toán kèm mã.
+    \item Máy chủ kiểm mã đúng tài khoản, đúng đơn, đúng số tiền và còn hạn. Mã dùng xong là hủy, nên không dùng được cho đơn khác hay dùng lần hai.
 \end{enumerate}
-% SO-DO: thời hạn của kết quả xác thực nâng và mã lỗi cụ thể theo bản cài đặt
-Bước này dùng lại giới hạn số lần nhập sai và tần suất gửi mã của OTP đăng nhập, và có công tắc tắt để luồng thanh toán trở về như trước. Với TOTP tùy chọn (FR1.7), khách và nhà cung cấp bật bằng cách quét mã QR như luồng thiết lập TOTP sẵn có của nhân sự nội bộ; từ khi bật, đăng nhập cũng cần thêm mã TOTP.
+Bước này dùng lại giới hạn số lần nhập sai và tần suất gửi mã của OTP đăng nhập. Sau khi cổng thanh toán từ chối giao dịch, khách xin mã mới trước khi thử thanh toán lại. Với TOTP tùy chọn (FR1.7), thiết kế cho phép khách và nhà cung cấp bật bằng cách quét mã QR như luồng thiết lập TOTP của nhân sự nội bộ.
 
 \subsection{Thiết kế và tổ chức kiểm thử}
 \label{sec:kichbankiemthu}

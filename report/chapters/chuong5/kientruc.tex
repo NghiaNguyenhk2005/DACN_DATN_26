@@ -97,7 +97,14 @@ Vận hành & \texttt{operations} (FR10) & Quyết định duyệt, khóa, thu h
 \subsection{Thiết kế sitemap}
 \label{sec:sitemap}
 
-Sitemap thể hiện tổ chức trang theo cấp bậc~\cite{nngroup_sitemap}, bắc cầu giữa use case (người dùng làm được gì) và thiết kế giao diện; Hình~\ref{fig:sitemap} trình bày hai cấp đầu. Ứng dụng mua hàng có bốn khu theo luồng nghiệp vụ (công khai kèm đăng ký, đăng nhập; khách lẻ; khách sỉ; nhà cung cấp), trục bán lẻ đi trọn từ tìm kiếm, chi tiết, giỏ, thanh toán tới đơn hàng, đổi trả, đánh giá. Ứng dụng nội bộ có sáu mục theo vai trò, mỗi người chỉ thấy mục của vai trò mình. Không có trang tin nhắn chung: đổi trả xử lý ngay trên yêu cầu, còn trao đổi theo đơn (FR9.1) là \emph{hướng phát triển} nên không vẽ. Trang chưa hiện thực, gồm trang đã thiết kế (dự báo giá, bảng giám sát cảnh báo, đóng gói và in tem, nhật ký thao tác, nhập liệu thay) và trang thuộc hướng phát triển (tồn kho của nhà cung cấp, đánh giá nghi vấn), vẽ xám nét đứt. Sitemap độc lập framework: khi hiện thực, mỗi khu ứng với một nhóm route có bố cục và kiểm tra đăng nhập riêng.
+Sitemap cho biết các trang được sắp xếp theo cấp bậc ra sao~\cite{nngroup_sitemap}, là bước chuyển từ use case (người dùng làm được gì) sang giao diện (làm việc đó ở đâu). Hình~\ref{fig:sitemap} trình bày hai cấp đầu của hai ứng dụng:
+
+\begin{itemize}
+  \item \emph{Ứng dụng mua hàng} có bốn khu: công khai, khách lẻ, khách sỉ và nhà cung cấp. Trục bán lẻ đi liền một mạch từ tìm kiếm, xem sản phẩm, giỏ hàng, thanh toán tới theo dõi và đổi trả đơn.
+  \item \emph{Ứng dụng nội bộ} có sáu khu ứng với sáu vai trò; ai đăng nhập thì chỉ thấy mục thuộc vai trò của mình.
+\end{itemize}
+
+Nét vẽ cho biết mức hoàn thành: viền liền là đã có màn hình, viền đứt có màu là chức năng nằm trong phạm vi nhưng màn hình sẽ bổ sung trước buổi bảo vệ, còn ô xám là chưa hiện thực. Hệ thống không có trang tin nhắn chung, vì việc đổi trả được xử lý ngay trên yêu cầu của đơn.
 
 \begin{figure}[!htbp]
 \centering

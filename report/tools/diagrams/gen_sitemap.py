@@ -9,32 +9,35 @@ W = 1340
 INK = '#16241e'
 GREY = '#8a948f'
 LINE = '#44524b'
-D = '*'          # tiền tố đánh dấu trang chưa hiện thực: đã thiết kế hoặc hướng phát triển
+D = '*'          # tiền tố: chưa hiện thực (đã thiết kế hoặc hướng phát triển)
+P = '+'          # tiền tố: trong phạm vi hiện thực nhưng chưa có màn hình
 
 SHOP = [
     ('Công khai', 'không cần đăng nhập', ('#e9edeb', '#4d5c55'), [
-        'Đăng ký, đăng nhập', 'Trang chủ theo mùa', 'Tìm kiếm', 'Danh mục', 'Chi tiết sản phẩm',
-        'Trang truy xuất QR', 'Hồ sơ nguồn gốc nhà cung cấp', 'Sàn sỉ', 'Giới thiệu, chính sách, biểu phí']),
+        'Trang chủ theo mùa', 'Tìm kiếm', 'Danh mục', 'Chi tiết sản phẩm', 'Trang truy xuất QR',
+        'Hồ sơ nguồn gốc nhà cung cấp', 'Đăng ký, đăng nhập', 'Điều khoản dịch vụ']),
     ('Khách lẻ', 'sau đăng nhập', ('#fdf1dc', '#c98a1a'), [
-        'Giỏ hàng', 'Thanh toán', 'Đơn hàng', 'Đổi trả, khiếu nại', 'Đánh giá',
-        'Sổ địa chỉ', 'Cài đặt bảo mật (TOTP)']),
+        'Giỏ hàng', 'Thanh toán, sổ địa chỉ', 'Đơn hàng của tôi', 'Chi tiết đơn, đổi trả',
+        P + 'Đánh giá, mua lại', P + 'Xác thực hai lớp (TOTP)']),
     ('Khách sỉ', 'sau đăng nhập', ('#eef4fb', '#1a5fa8'), [
-        D + 'Hồ sơ doanh nghiệp', 'Địa chỉ nhận', 'Yêu cầu báo giá', 'Hợp đồng', 'Đơn sỉ một đợt', 'Thanh toán',
-        D + 'Khiếu nại']),
+        'Yêu cầu báo giá', 'Ký hợp đồng bằng OTP', 'Thanh toán, nhận hàng',
+        D + 'Hồ sơ doanh nghiệp', D + 'Khiếu nại đơn sỉ']),
     ('Nhà cung cấp', 'sau đăng nhập', ('#eaf7ef', '#1f8a4c'), [
-        'Hồ sơ nguồn gốc', 'Chứng nhận', 'Sản phẩm và lô', 'Nhật ký canh tác', 'Chào giá lô, đơn thu mua',
-        'Báo giá, hợp đồng sỉ', 'Đơn sỉ', 'Đối soát', D + 'Xác minh, loại thuế, xem nhập thay',
-        D + 'Tồn kho của tôi', D + 'Đánh giá, điểm uy tín']),
+        'Tổng quan việc cần làm', 'Hồ sơ, chứng nhận', 'Sản phẩm', 'Lô hàng, nhật ký canh tác',
+        'Chào giá lô, đơn thu mua', 'Báo giá, hợp đồng sỉ', P + 'Đối soát hoa hồng',
+        D + 'Xác minh, loại thuế, xem nhập thay', D + 'Tồn kho của tôi', D + 'Đánh giá, điểm uy tín']),
 ]
 STAFF = [
     ('Hỗ trợ vùng', 'staff_support', [D + 'Nhà cung cấp phụ trách', D + 'Nhập liệu thay nhà cung cấp']),
-    ('Kiểm duyệt', 'staff_moderation', ['Hàng đợi duyệt', D + 'Đánh giá nghi vấn', D + 'Vi phạm nội dung']),
-    ('Thu mua', 'staff_sourcing', [D + 'Chào giá lô', D + 'Đơn thu mua', 'Định giá bán lẻ', D + 'Dự báo giá']),
-    ('Kho', 'staff_warehouse', ['Nghiệm thu', 'Tồn kho, sổ nhập xuất', D + 'Đóng gói, in tem', 'Chuyến trung chuyển']),
-    ('Vận hành', 'staff_operations', ['Đơn hàng, chuyển bước', D + 'Bảng giám sát', 'Khiếu nại, đổi trả',
-                                      D + 'Vi phạm từ đơn hàng', 'Thu hồi lô', 'Cảnh báo tìm kiếm']),
-    ('Quản trị', 'platform_owner', ['Khóa tài khoản', D + 'Tạo tài khoản nội bộ', 'Danh mục',
-                                    'Cấu hình, biểu phí', 'Chính sách', D + 'Nhật ký thao tác', 'Từ điển tìm kiếm']),
+    ('Kiểm duyệt', 'staff_moderation', ['Hàng đợi duyệt', 'Chi tiết, ra quyết định',
+                                        D + 'Đánh giá nghi vấn', D + 'Vi phạm nội dung']),
+    ('Thu mua', 'staff_sourcing', [P + 'Chào giá lô, đơn thu mua', D + 'Định giá bán lẻ', D + 'Dự báo giá']),
+    ('Kho', 'staff_warehouse', ['Tồn kho, sổ nhập xuất', 'Chuyến trung chuyển', P + 'Nghiệm thu, nhập kho',
+                                D + 'Đóng gói, in tem']),
+    ('Vận hành', 'staff_operations', ['Đơn hàng, chuyển bước', 'Xử lý đổi trả', P + 'Thu hồi lô',
+                                      D + 'Bảng giám sát', D + 'Vi phạm từ đơn hàng']),
+    ('Quản trị', 'platform_owner', ['Cấu hình, biểu phí', P + 'Khóa tài khoản', P + 'Từ điển tìm kiếm',
+                                    D + 'Cây danh mục', D + 'Tạo tài khoản nội bộ', D + 'Nhật ký thao tác']),
 ]
 
 
@@ -51,12 +54,12 @@ def pages_col(s, x, y, colw, stroke, pages):
     spine, pw = x + 14, colw - 30
     last = y
     for pg in pages:
-        des = pg.startswith(D)
-        txt = pg[1:] if des else pg
+        des, plan = pg.startswith(D), pg.startswith(P)
+        txt = pg[1:] if des or plan else pg
         h = len(wrap(txt, pw - 12, 22, weight=500)) * 26 + 20
         s.box(x + 30, y, pw, h, [(txt, 22, 500, GREY if des else INK, False)],
               fill='#f6f7f6' if des else '#ffffff', stroke=GREY if des else stroke, rx=8, pad=6,
-              dash='7 5' if des else None)
+              sw=2.5 if plan else 1.6, dash='7 5' if des or plan else None)
         hline(s, spine, x + 30, y + h / 2, stroke)
         last = y + h / 2
         y += h + 10
@@ -81,7 +84,7 @@ COLW, GAP, X0 = 318, 16, 10
 A1Y = 10
 ax = app(s, X0, X0 + 4 * COLW + 3 * GAP, A1Y, 'Ứng dụng mua hàng', 'Next.js, PWA; trang công khai dựng phía máy chủ',
          '#1a5fa8', '#0f3d6e', 'Chung sau đăng nhập',
-         ['Tài khoản, quyền dữ liệu', 'Thông báo'], '#eef4fb')
+         ['Chuông thông báo'], '#eef4fb')
 BY = A1Y + 96 + 22
 AY = BY + 22
 hline(s, X0 + COLW / 2, X0 + 3 * (COLW + GAP) + COLW / 2, BY)
@@ -100,7 +103,7 @@ I1Y = bottom + 30
 CW2, G2 = 210, 12
 X2 = (W - 6 * CW2 - 5 * G2) / 2
 ax = app(s, X2, X2 + 6 * CW2 + 5 * G2, I1Y, 'Ứng dụng nội bộ', 'React, Vite, Refine; menu theo vai trò',
-         '#6b4fa0', '#4a3672', 'Chung cho mọi vai trò', ['Đăng nhập 2FA', 'Hộp việc, thông báo', 'Tài khoản'],
+         '#6b4fa0', '#4a3672', 'Chung cho mọi vai trò', ['Đăng nhập 2FA', 'Tổng quan', 'Thông báo'],
          '#f1eef8')
 BY2 = I1Y + 96 + 22
 RY = BY2 + 22
@@ -119,9 +122,10 @@ s.h = int(bottom2 + 6)
 
 leg = ('<span><i class="sw" style="background:#1a5fa8;border-color:#0f3d6e"></i>Ứng dụng</span>'
        '<span><i class="sw" style="background:#eaf7ef;border-color:#1f8a4c;border-width:5px"></i>Cấp 1: khu vực, vai trò, hoặc nhóm trang dùng chung</span>'
-       '<span><i class="sw" style="background:#fff;border-color:#1f8a4c"></i>Cấp 2: trang, nhóm trang</span>'
+       '<span><i class="sw" style="background:#fff;border-color:#1f8a4c"></i>Cấp 2: trang hoặc chức năng đã có màn hình</span>'
+       '<span><i class="sw" style="background:#fff;border-color:#1f8a4c;border-style:dashed;border-width:3px"></i>Sẽ bổ sung màn hình trước buổi bảo vệ</span>'
        '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Chưa hiện thực</span>')
 io.open(os.path.join(OUT, 'sitemap-tong-quan.html'), 'w', encoding='utf-8').write(page(
     '', '', s.svg(), leg,
-    'Hai ứng dụng gọi chung một API. Đổi trả xử lý ngay trên yêu cầu, không có trang tin nhắn chung.'))
+    'Hai ứng dụng gọi chung một API. Đổi trả nằm trong chi tiết đơn, sổ địa chỉ nằm trong trang thanh toán.'))
 print('ok')
