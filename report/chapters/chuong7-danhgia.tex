@@ -72,8 +72,7 @@ FR2, FR3 & Hồ sơ nhà cung cấp công khai, khai báo và duyệt chứng nh
 FR4 & Đăng bán có ràng buộc danh mục, lô và nhật ký canh tác có đính chính, mã QR truy xuất, tìm kiếm không dấu, gõ sai, có cụm lọc (TC-08--TC-23). & Đạt; báo sai danh mục (FR4.7): hướng phát triển \\
 FR5 & Giỏ hàng, báo giá đơn, giờ chốt, giữ chỗ và tự nhả, hủy đơn, theo dõi tám trạng thái (TC-24--TC-36). Kịch bản mua hàng đầu--cuối bằng Playwright đạt. Đánh giá sau đơn và mua lại (FR5.5, FR5.6, hiện thực tối giản) chưa có ca. & Đạt; mã giảm giá, phản hồi đánh giá, báo có hàng: hướng phát triển \\
 FR6 & Yêu cầu báo giá, một vòng báo giá, chấp nhận hoặc từ chối, xác nhận giao kết hợp đồng bằng mã một lần, thanh toán toàn bộ (TC-41--TC-43, Playwright mua sỉ). & Đạt; thương lượng nhiều vòng, giao nhiều đợt (FR6.5): đã bỏ \\
-FR7 & Thanh toán qua cổng giả lập, COD có điều kiện, thanh toán thất bại và quá hạn (TC-26, TC-29, TC-30, TC-66). Xác thực nâng khi thanh toán (FR7.5, NFR3.7; TC-70--TC-73) sẽ hoàn thiện trước bảo vệ. & Đạt; FR7.5 chưa đo; ký quỹ (FR7.3), khấu trừ thuế thay nhà cung cấp (phần của FR7.4): đã bỏ \\
-% SO-DO: kết quả kiểm FR7.5/NFR3.7 (đơn từ 2.000.000 đ và đơn sỉ bị chặn khi thiếu kết quả xác thực nâng; dùng lại, hết hạn bị từ chối)
+FR7 & Thanh toán qua cổng giả lập, COD có điều kiện, thanh toán thất bại và quá hạn, xác thực nâng bằng mã email (TC-26, TC-29, TC-30, TC-66, TC-70--TC-73). & Đạt phần đã kiểm; TOTP, chỉnh ngưỡng: chưa có; ký quỹ, khấu trừ thuế: đã bỏ \\
 FR8 & Nhân viên kho và vận hành chuyển đơn qua đủ các bước giao ba chặng (TC-37). Đổi trả và hoàn tiền (FR8.3, hiện thực tối giản) đạt ở kiểm thử API và Playwright; phí giao (FR8.2) chưa có ca. & Đạt phần chuyển bước; kết nối GHN: đã thiết kế, chưa hiện thực \\
 FR9 & Trao đổi theo đơn, yêu thích. & Hướng phát triển \\
 FR10 & Duyệt lô, danh sách đơn theo trạng thái và dòng tồn, cấu hình theo vai (TC-20, TC-37, TC-38, TC-40). Khóa, mở khóa tài khoản (hiện thực tối giản) chưa có ca. & Đạt phần đã kiểm; bảng cảnh báo giám sát (FR10.5), giám sát vi phạm bằng luật ngưỡng, hàng đợi khiếu nại, nhật ký thao tác (FR10.2, FR10.3, FR10.7): đã thiết kế, chưa hiện thực; báo cáo thống kê (FR10.4): hướng phát triển \\
@@ -505,7 +504,7 @@ NFR3.2 & Khóa TOTP lưu mã hóa; lưu mã hóa dữ liệu định danh eKYC �
 NFR3.3 & Đăng nhập bằng mã một lần, không lưu mật khẩu & Không phát sinh \\
 NFR3.5 & Hủy mã sau 5 lần sai, tạm khóa sau 10 lần sai trong 15 phút, giới hạn gửi mã và gọi khu đăng nhập (TC-03, TC-04, TC-58) & Đạt \\
 NFR3.6 & Có mã, ca thủ công TC-07 chưa chạy & Chưa đo \\
-NFR3.7 & Sẽ hoàn thiện trước bảo vệ & Chưa đo \\
+NFR3.7 & Mã dùng một lần, đúng đơn (TC-72); chưa gắn phiên & Một phần \\
 NFR4.2 & Chưa thử khôi phục từ bản sao lưu & Chưa đo \\
 NFR5.2 & Quyền và tài liệu cùng sinh từ đặc tả OpenAPI; đường dẫn ngoài đặc tả bị từ chối (TC-57) & Đạt \\
 NFR6.1--NFR6.3 & Bộ công cụ thử khả dụng ở Phụ lục~A, không tổ chức buổi thử & Đã thiết kế, chưa hiện thực \\
@@ -526,6 +525,5 @@ Dự báo giá & MAPE test 1,06--3,35\%; MASE 0,19--0,46; coverage 80\%: cà ph�
     \item \textbf{Precision@5 của sản phẩm tương tự} là 0,56, dưới ngưỡng 0,6; một phần do nhãn (17/39 sản phẩm có ít hơn 5 sản phẩm tương tự hợp lệ), một phần do xếp hạng các vị trí cuối chưa tốt. Tập đo chỉ 39 sản phẩm, dưới mức tối thiểu 50.
     \item \textbf{Câu ngoài danh mục}: bản lai chỉ trả rỗng 2/5 câu trên tập test, vì cosine của câu ngoài danh mục chồng lên cosine của câu trừu tượng; mô hình E5 xếp hạng tốt hơn ở cùng ngưỡng lại không chặn được câu nào.
     \item \textbf{Khoảng dự báo 80\%} chỉ đáng tin với cà phê; với khoai tây, mô hình chọn theo validation còn thua seasonal naive trên test, và cà phê sau khi chỉnh tham số kém hơn bản tham số cố định. Dữ liệu là giá quốc gia công khai, chưa phải giá Đà Lạt hay giá giao dịch.
-    \item \textbf{Phạm vi đo còn hẹp}: tranh chấp giữa hợp đồng sỉ và đơn thu mua chưa đo; chưa thử giao diện với người dùng thật; nhiều ca thủ công (đáp ứng, PWA trên công cụ giả lập, xác thực hai lớp nội bộ, khôi phục sao lưu); chưa quét lỗ hổng tự động; mọi số đo chạy trên một laptop với công cụ đo cùng máy. Tập test tìm kiếm không hoàn toàn chưa nhìn thấy nên số test có thể hơi lạc quan.
-    \item \textbf{Chức năng sẽ hoàn thiện trước bảo vệ} (xác thực nâng khi thanh toán, TOTP tùy chọn, từ điển tìm kiếm tự bổ sung) chưa có số đo trong bản báo cáo này.
+    \item \textbf{Phạm vi đo còn hẹp}: tranh chấp giữa hợp đồng sỉ và đơn thu mua chưa đo; chưa thử giao diện với người dùng thật; TOTP tùy chọn và từ điển tự bổ sung chưa có số đo; nhiều ca thủ công (đáp ứng, PWA trên công cụ giả lập, xác thực hai lớp nội bộ, khôi phục sao lưu); chưa quét lỗ hổng tự động; mọi số đo chạy trên một laptop với công cụ đo cùng máy. Tập test tìm kiếm không hoàn toàn chưa nhìn thấy nên số test có thể hơi lạc quan.
 \end{itemize}
