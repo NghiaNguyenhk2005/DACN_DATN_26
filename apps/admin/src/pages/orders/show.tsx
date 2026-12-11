@@ -6,7 +6,7 @@ import { Alert, App, Button, Card, Descriptions, Flex, Input, Modal, Steps, Tabl
 import dayjs from "dayjs";
 import type { Schema } from "@farmery/contract";
 import { api } from "../../lib/api";
-import { EVENT_SOURCE_LABELS, nextOrderStep, ORDER_STATUS, ORDER_STEPS } from "../../lib/labels";
+import { allowedNextStep, EVENT_SOURCE_LABELS, nextOrderStep,ORDER_STATUS, ORDER_STEPS } from "../../lib/labels";
 import { currentRoles } from "../../providers/auth-provider";
 import { unwrap } from "../../lib/problem";
 
@@ -25,12 +25,7 @@ export function OrderShow() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const roles = currentRoles();
-  const candidate = order ? nextOrderStep(order.status) : null;
-  const next = candidate && (
-    roles.includes("staff_operations") ||
-    (roles.includes("staff_warehouse") && ["packing", "on_trip", "handed_to_3pl"].includes(candidate))
-  ) ? candidate : null;
+  const next = order ? allowedNextStep(order.status, currentRoles()) : null;
   const confirmedNext = expectedStatus ? nextOrderStep(expectedStatus) : null;
 
   const advance = async () => {
