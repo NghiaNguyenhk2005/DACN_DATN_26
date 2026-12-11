@@ -152,7 +152,7 @@ Holt--Winters (ETS) \newline {\footnotesize Holt 1957, Winters 1960} & Làm trơ
 \cmpchosen SARIMA \newline {\footnotesize Box--Jenkins; statsmodels} & ARIMA thêm sai phân và hệ số mùa vụ & Ước lượng được trên chuỗi ngắn; giải thích được; có khoảng dự báo lý thuyết & Giả định tuyến tính, cấu trúc ổn định; nhạy với điểm gãy mức giá & \bChon{} \newline {\footnotesize bậc $(1,1,1)(0,1,1)_{12}$ trên log giá} \\
 \cmpchosen Prophet \newline {\footnotesize Meta, 2017; thư viện prophet} & Cộng xu hướng từng khúc, mùa vụ Fourier, ngày lễ & Ít chỉnh tham số, tách thành phần dễ đọc & Thiết kế cho dữ liệu ngày; với chuỗi tháng ngắn dễ overfitting điểm đổi xu hướng & \bDoichung \\
 \cmpchosen LightGBM \newline {\footnotesize Microsoft, 2017; thư viện lightgbm} & Hồi quy trên giá trễ và tháng, mỗi tầm một mô hình & Học quan hệ phi tuyến; mạnh trong cuộc thi M5 & Cần đủ mẫu; khoảng dự báo phải học riêng bằng quantile regression & \bDoichung{} \newline {\footnotesize đại diện học máy} \\
-LSTM, Transformer \newline {\footnotesize 1997, 2017; deep learning} & Mạng nơ-ron học trực tiếp chuỗi & Mạnh khi có nhiều chuỗi dài, nhiều biến & Vài trăm điểm theo tháng không đủ huấn luyện; khó giải thích; tốn tài nguyên & \bLoai \\
+LSTM, Transformer \newline {\footnotesize 1997, 2017; deep learning} & Mạng nơ-ron học trực tiếp chuỗi & Mạnh khi có nhiều chuỗi dài, nhiều biến & Khoảng 150 điểm theo tháng không đủ huấn luyện; khó giải thích; tốn tài nguyên & \bLoai \\
 \end{longtable}
 \endgroup
 

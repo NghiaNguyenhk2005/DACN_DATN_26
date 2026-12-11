@@ -262,7 +262,7 @@ Seq([('kh', 'Khách lẻ, khách sỉ', 'ứng dụng mua hàng', 'person'), ('g
             ('call', 'gd', 'id', 'Yêu cầu bước nâng cho phiên và đơn này'),
             ('frag', 'alt', [
                 ('tài khoản đã bật TOTP', [
-                    ('dret', 'id', 'kh', 'Yêu cầu mã từ ứng dụng xác thực'),
+                    ('ret', 'id', 'kh', 'Yêu cầu mã từ ứng dụng xác thực'),
                 ]),
                 ('chưa bật TOTP', [
                     ('call', 'id', 'em', 'Gửi mã dùng một lần'),
