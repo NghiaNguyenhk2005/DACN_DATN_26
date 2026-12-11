@@ -27,6 +27,8 @@ interface FarmingLogFormProps {
   existingLogs: Schema<"FarmingLog">[];
   /** Khi được set, form tự mở ở chế độ đính chính cho dòng này */
   initialEditLogId?: string;
+  /** Khi được set, form mở sẵn với loại hoạt động này */
+  openWith?: Schema<"FarmingActivity">;
 }
 
 function getActivitiesForProduct(productName?: string): {
@@ -223,13 +225,13 @@ function newKey() {
     : `${Date.now()}-${Math.random()}`;
 }
 
-export function FarmingLogForm({ batchId, productName, existingLogs, initialEditLogId }: FarmingLogFormProps) {
-  const [isOpen, setIsOpen] = useState(!!initialEditLogId);
+export function FarmingLogForm({ batchId, productName, existingLogs, initialEditLogId, openWith }: FarmingLogFormProps) {
+  const [isOpen, setIsOpen] = useState(!!initialEditLogId || !!openWith);
   const [state, formAction, isPending] = useActionState(appendFarmingLogAction, null);
   const today = todayVn();
   const activities = getActivitiesForProduct(productName);
 
-  const [selectedActivity, setSelectedActivity] = useState<Schema<"FarmingActivity">>("care");
+  const [selectedActivity, setSelectedActivity] = useState<Schema<"FarmingActivity">>(openWith ?? "care");
   const formRef = useRef<HTMLFormElement>(null);
   const descRef = useRef<HTMLTextAreaElement>(null);
   const lastStateRef = useRef<typeof state>(null);
@@ -272,6 +274,13 @@ export function FarmingLogForm({ batchId, productName, existingLogs, initialEdit
       return () => clearTimeout(timer);
     }
   }, [initialEditLogId]);
+
+  // Form mở sẵn thì không qua openForm, nên khôi phục bản nháp ở đây
+  useEffect(() => {
+    if (openWith && descRef.current && !descRef.current.value) {
+      descRef.current.value = localStorage.getItem(draftKey) ?? "";
+    }
+  }, [openWith, draftKey]);
 
   const closeForm = useCallback(() => {
     setIsOpen(false);

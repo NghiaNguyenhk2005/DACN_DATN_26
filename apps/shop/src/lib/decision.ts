@@ -75,6 +75,23 @@ export function suggestedShelfDays(rootCategoryName: string | undefined): number
   return 7;
 }
 
+/** Cộng ngày vào chuỗi YYYY-MM-DD; trả "" khi chuỗi không phải ngày. */
+export function addDays(date: string, days: number): string {
+  const t = Date.parse(`${date}T00:00:00Z`);
+  return Number.isFinite(t) ? new Date(t + days * DAY_MS).toISOString().slice(0, 10) : "";
+}
+
+/** Các mốc hạn sử dụng chọn nhanh khi khai lô, luôn gồm số ngày gợi ý của danh mục. */
+export function shelfDayChoices(suggested: number): number[] {
+  const base = suggested > 60 ? [90, 180] : [3, 5, 7, 14];
+  return [...new Set([...base, suggested])].sort((a, b) => a - b);
+}
+
+/** Số lần sản lượng khai gấp trung bình các lô trước; null khi chưa quá 3 lần. */
+export function unusualQuantityRatio(quantity: number, average: number | null): number | null {
+  return average && quantity > average * 3 ? Math.round(quantity / average) : null;
+}
+
 /** Bậc giá sỉ áp dụng cho sản lượng; null khi chưa đạt bậc thấp nhất. */
 export function wholesaleTier(offer: Schema<"WholesaleOffer">, quantity: number) {
   return [...offer.tiers].sort((a, b) => b.minQuantity - a.minQuantity).find((t) => quantity >= t.minQuantity) ?? null;
