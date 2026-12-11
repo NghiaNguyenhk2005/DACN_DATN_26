@@ -74,7 +74,7 @@ test.describe("Kịch bản mua hàng — khách lẻ, vận hành", () => {
     await ops.goto(`${ADMIN_URL}/van-hanh/${orderId}`);
     for (const step of ["Đang đóng gói", "Lên chuyến trung chuyển"]) {
       await ops.getByRole("button", { name: new RegExp(`Chuyển sang: ${step}`) }).click();
-      await ops.getByRole("dialog").getByRole("button", { name: "Chuyển bước" }).click();
+      await ops.getByRole("tooltip").getByRole("button", { name: "Chuyển bước" }).click();
       await expect(ops.getByText(`Đơn đã chuyển sang: ${step}.`)).toBeVisible();
     }
 

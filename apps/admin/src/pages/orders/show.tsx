@@ -1,176 +1,136 @@
-import { useState } from "react";
 import { Show } from "@refinedev/antd";
-import { useInvalidate, useShow } from "@refinedev/core";
+import { useShow } from "@refinedev/core";
 import { useParams } from "react-router";
-import { Alert, App, Button, Card, Descriptions, Flex, Input, Modal, Steps, Table, Tag, Timeline, Typography } from "antd";
+import { Alert, Card, Col, Descriptions, Flex, Grid, Row, Table, Tag, Typography } from "antd";
 import dayjs from "dayjs";
 import type { Schema } from "@farmery/contract";
-import { api } from "../../lib/api";
-import { allowedNextStep, EVENT_SOURCE_LABELS, nextOrderStep,ORDER_STATUS, ORDER_STEPS } from "../../lib/labels";
+import { allowedNextStep, nextOrderStep, ORDER_STATUS } from "../../lib/labels";
 import { currentRoles } from "../../providers/auth-provider";
-import { unwrap } from "../../lib/problem";
+import { AdvanceCard } from "./advance-card";
+import { OrderProgress } from "./order-progress";
 
 type OrderDetail = Schema<"OrderDetail">;
 type OrderItem = Schema<"OrderItem">;
 
 const vnd = (n: number) => `${n.toLocaleString("vi-VN")}₫`;
-const fmtTime = (v: string) => dayjs(v).format("HH:mm DD/MM/YYYY");
+
+const OFF_FLOW: Partial<Record<OrderDetail["status"], string>> = {
+  disputed: "Khách đang khiếu nại đơn này, đơn tạm dừng cho tới khi khiếu nại được xử lý.",
+  cancelled: "Đơn đã hủy, không cần xử lý tiếp.",
+  returned: "Đơn đã được hoàn hàng, không cần giao tiếp.",
+};
 
 export function OrderShow() {
   const { id = "" } = useParams();
-  const { query, result: order } = useShow<OrderDetail>({ resource: "orders", id });
-  const invalidate = useInvalidate();
-  const { message } = App.useApp();
-  const [expectedStatus, setExpectedStatus] = useState<OrderDetail["status"] | null>(null);
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-
+  const { query, result } = useShow<OrderDetail>({ resource: "orders", id });
+  // Lúc chuyển sang đơn khác, dữ liệu đơn cũ còn được giữ tạm: chỉ dùng khi đúng id.
+  const order = result?.id === id ? result : undefined;
   const next = order ? allowedNextStep(order.status, currentRoles()) : null;
-  const confirmedNext = expectedStatus ? nextOrderStep(expectedStatus) : null;
-
-  const advance = async () => {
-    if (!expectedStatus || busy) return;
-    setBusy(true);
-    try {
-      const trimmed = note.trim();
-      const updated = await unwrap(
-        api.POST("/admin/orders/{orderId}/advance", {
-          params: { path: { orderId: id } },
-          body: { expectedStatus, ...(trimmed ? { note: trimmed } : {}) },
-        }),
-        "Chưa chuyển được bước, vui lòng thử lại.",
-      );
-      message.success(`Đơn đã chuyển sang: ${ORDER_STATUS[updated.status].label}.`);
-      setNote("");
-    } catch (e) {
-      message.error((e as { message: string }).message);
-    } finally {
-      setExpectedStatus(null);
-      setBusy(false);
-      await invalidate({ resource: "orders", invalidates: ["list", "detail"], id });
-    }
-  };
-
-  const stepIndex = order ? ORDER_STEPS.reduce((last, s, i) => (order.timeline.some((e) => e.toStatus === s) ? i : last), 0) : 0;
-  const branch = order && !(ORDER_STEPS as readonly string[]).includes(order.status);
+  const offFlow = order ? OFF_FLOW[order.status] : undefined;
+  // Màn rộng: tiến trình ở cột phải; màn hẹp: xuống cuối để hàng trong đơn nằm trên.
+  const wide = Grid.useBreakpoint().lg;
+  const progress = order && (
+    <Card size="small" title="Tiến trình">
+      <OrderProgress order={order} />
+    </Card>
+  );
 
   return (
     <Show
       title={order ? `Đơn ${order.orderCode}` : "Đơn hàng"}
-      isLoading={query.isLoading}
+      isLoading={!order && !query.isError}
       canEdit={false}
       canDelete={false}
-      headerButtons={() =>
-        next && order && (
-          <Button type="primary" onClick={() => setExpectedStatus(order.status)}>
-            Chuyển sang: {ORDER_STATUS[next].label}
-          </Button>
-        )
-      }
     >
       {query.isError && <Alert type="error" showIcon message={query.error?.message} />}
       {order && (
         <Flex vertical gap={16}>
-          {branch && (
-            <Alert type="warning" showIcon message={`Đơn đang ở nhánh: ${ORDER_STATUS[order.status].label}`} />
-          )}
+          {offFlow && <Alert type="warning" showIcon message={offFlow} />}
           {order.status === "placed" && (
             <Alert type="info" showIcon message="Đơn trả trước chưa thanh toán: chờ khách thanh toán hoặc hết 15 phút giữ chỗ." />
           )}
-          <Card size="small">
-            <Steps
-              size="small"
-              direction="vertical"
-              current={stepIndex}
-              status={branch ? "error" : order.status === "completed" ? "finish" : "process"}
-              items={ORDER_STEPS.map((s) => {
-                const event = order.timeline.filter((e) => e.toStatus === s).at(-1);
-                return {
-                  title: ORDER_STATUS[s].label,
-                  description: event ? fmtTime(event.occurredAt) : undefined,
-                };
-              })}
-            />
-          </Card>
+          <Row gutter={[16, 16]}>
+            <Col xs={{ span: 24, order: 2 }} lg={{ span: 16, order: 1 }}>
+              <Flex vertical gap={16}>
+                <Card size="small" title={`Hàng trong đơn (${order.items.length})`}>
+                  <Table<OrderItem>
+                    dataSource={order.items}
+                    rowKey={(i) => `${i.batchCode}-${i.productName}`}
+                    pagination={false}
+                    size="small"
+                    summary={() => (
+                      <Table.Summary.Row>
+                        <Table.Summary.Cell index={0} colSpan={2}>
+                          Tổng (gồm phí giao {vnd(order.shippingFee)})
+                        </Table.Summary.Cell>
+                        <Table.Summary.Cell index={1} align="right">
+                          <Typography.Text strong>{vnd(order.totalAmount)}</Typography.Text>
+                        </Table.Summary.Cell>
+                      </Table.Summary.Row>
+                    )}
+                  >
+                    <Table.Column<OrderItem>
+                      title="Sản phẩm"
+                      render={(_, i) => (
+                        <Flex vertical>
+                          {i.productName}
+                          <Typography.Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+                            Lô {i.batchCode}
+                          </Typography.Text>
+                        </Flex>
+                      )}
+                    />
+                    <Table.Column<OrderItem>
+                      title="Số lượng"
+                      width={90}
+                      render={(_, i) => `${i.quantity.toLocaleString("vi-VN")} ${i.saleUnit ?? ""}`}
+                    />
+                    <Table.Column<OrderItem> dataIndex="lineTotal" title="Thành tiền" width={105} align="right" render={vnd} />
+                  </Table>
+                </Card>
 
-          <Descriptions size="small" column={{ xs: 1, md: 2 }} bordered>
-            <Descriptions.Item label="Trạng thái">
-              <Tag color={ORDER_STATUS[order.status].color}>{ORDER_STATUS[order.status].label}</Tag>
-            </Descriptions.Item>
-            <Descriptions.Item label="Đặt lúc">{fmtTime(order.placedAt)}</Descriptions.Item>
-            <Descriptions.Item label="Thanh toán">
-              {order.paymentOption === "cod" ? "Tiền mặt khi nhận (COD)" : "Trả trước"}
-            </Descriptions.Item>
-            <Descriptions.Item label="Giao">
-              {dayjs(order.deliveryDate).format("DD/MM/YYYY")} · {order.deliverySlot}
-            </Descriptions.Item>
-            <Descriptions.Item label="Người nhận">
-              {order.address.recipientName} · {order.address.phone}
-            </Descriptions.Item>
-            <Descriptions.Item label="Địa chỉ">
-              {order.address.addressLine}, {order.address.ward}, {order.address.province}
-            </Descriptions.Item>
-          </Descriptions>
+                <Card size="small" title="Giao hàng">
+                  <Descriptions size="small" column={1} bordered>
+                    <Descriptions.Item label="Người nhận">
+                      {order.address.recipientName} · {order.address.phone}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Địa chỉ">
+                      {order.address.addressLine}, {order.address.ward}, {order.address.province}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Giao">
+                      {dayjs(order.deliveryDate).format("DD/MM/YYYY")} · {order.deliverySlot}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Thanh toán">
+                      {order.paymentOption === "cod" ? "Tiền mặt khi nhận (COD)" : "Trả trước"}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Đặt lúc">{dayjs(order.placedAt).format("HH:mm DD/MM/YYYY")}</Descriptions.Item>
+                  </Descriptions>
+                </Card>
+                {!wide && progress}
+              </Flex>
+            </Col>
 
-          <Card size="small" title={`Hàng trong đơn (${order.items.length})`}>
-            <Table<OrderItem>
-              dataSource={order.items}
-              rowKey={(i) => `${i.batchCode}-${i.productName}`}
-              pagination={false}
-              size="small"
-              scroll={{ x: 560 }}
-              summary={() => (
-                <Table.Summary.Row>
-                  <Table.Summary.Cell index={0} colSpan={3}>
-                    Tổng (gồm phí giao {vnd(order.shippingFee)})
-                  </Table.Summary.Cell>
-                  <Table.Summary.Cell index={1} align="right">
-                    <Typography.Text strong>{vnd(order.totalAmount)}</Typography.Text>
-                  </Table.Summary.Cell>
-                </Table.Summary.Row>
-              )}
-            >
-              <Table.Column<OrderItem> dataIndex="productName" title="Sản phẩm" />
-              <Table.Column<OrderItem> dataIndex="batchCode" title="Lô" width={140} />
-              <Table.Column<OrderItem>
-                title="Số lượng"
-                width={110}
-                render={(_, i) => `${i.quantity.toLocaleString("vi-VN")} ${i.saleUnit ?? ""}`}
-              />
-              <Table.Column<OrderItem> dataIndex="lineTotal" title="Thành tiền" width={120} align="right" render={vnd} />
-            </Table>
-          </Card>
-
-          <Card size="small" title="Nhật ký trạng thái">
-            <Timeline
-              items={order.timeline.map((e) => ({
-                children: (
-                  <Flex vertical gap={2}>
-                    <Typography.Text strong>{ORDER_STATUS[e.toStatus].label}</Typography.Text>
-                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                      {fmtTime(e.occurredAt)} · {EVENT_SOURCE_LABELS[e.source]}
+            <Col xs={{ span: 24, order: 1 }} lg={{ span: 8, order: 2 }}>
+              <Flex vertical gap={16}>
+                <Card
+                  size="small"
+                  title="Xử lý đơn"
+                  extra={<Tag color={ORDER_STATUS[order.status].color}>{ORDER_STATUS[order.status].label}</Tag>}
+                >
+                  {next ? (
+                    <AdvanceCard key={order.id} order={order} next={next} />
+                  ) : (
+                    <Typography.Text type="secondary">
+                      {nextOrderStep(order.status) ? "Bước tiếp theo do bộ phận vận hành thực hiện." : "Đơn không có bước nào cần chuyển."}
                     </Typography.Text>
-                    {e.note && <Typography.Text>{e.note}</Typography.Text>}
-                  </Flex>
-                ),
-              }))}
-            />
-          </Card>
+                  )}
+                </Card>
+                {wide && progress}
+              </Flex>
+            </Col>
+          </Row>
         </Flex>
       )}
-
-      <Modal
-        title={confirmedNext ? `Chuyển đơn sang: ${ORDER_STATUS[confirmedNext].label}` : ""}
-        open={expectedStatus !== null}
-        okText="Chuyển bước"
-        cancelText="Hủy"
-        okButtonProps={{ loading: busy }}
-        onOk={advance}
-        onCancel={() => setExpectedStatus(null)}
-      >
-        <Typography.Paragraph type="secondary">Ghi chú (không bắt buộc) hiện trên nhật ký trạng thái của đơn.</Typography.Paragraph>
-        <Input.TextArea rows={3} maxLength={500} showCount value={note} onChange={(e) => setNote(e.target.value)} />
-      </Modal>
     </Show>
   );
 }
