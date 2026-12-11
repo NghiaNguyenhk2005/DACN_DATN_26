@@ -20,7 +20,7 @@ const FIGS = [
     out: "mc-lh-admin-orders.png",
     runs: [
       { json: "admin-orders-desktop-1.json", label: "Cấu hình máy tính (desktop), lượt 1/3" },
-      { json: "admin-orders-mobile-2.json", label: "Cấu hình điện thoại (mobile), lượt 2/3" },
+      { json: "admin-orders-mobile-1.json", label: "Cấu hình điện thoại (mobile), lượt 1/3" },
     ],
   },
 ];

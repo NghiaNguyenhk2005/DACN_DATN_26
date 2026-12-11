@@ -27,6 +27,16 @@ describe("Hành trình mua bán đầu–cuối", () => {
     return call(MAIN(), "POST", "/api/orders", { token, headers, body: { addressId: address, ...(await slot(token, address)), paymentOption } });
   }
 
+  async function payRetail(token: string, orderId: string, totalAmount: number) {
+    const path = `/api/orders/${orderId}/pay`;
+    if (totalAmount < 2_000_000) return call(MAIN(), "POST", path, { token });
+    const otp = await call(MAIN(), "POST", `${path}/otp`, { token });
+    expect(otp.status).toBe(200);
+    return call(MAIN(), "POST", `${path}/confirm`, {
+      token, body: { challengeId: otp.body.challengeId, code: otp.body.devCode },
+    });
+  }
+
   beforeAll(async () => {
     expect((await call(MAIN(), "POST", "/api/dev/reset")).status).toBe(204);
     [seller, moderator, buyer, rival, ops, warehouse, owner] = await Promise.all(
@@ -51,7 +61,7 @@ describe("Hành trình mua bán đầu–cuối", () => {
       expect(cart.status).toBe(200);
       const seededOrder = await order(rival, rivalAddress, "prepaid");
       expect(seededOrder.status).toBe(201);
-      const paid = await call(MAIN(), "POST", `/api/orders/${seededOrder.body.id}/pay`, { token: rival });
+      const paid = await payRetail(rival, seededOrder.body.id, seededOrder.body.totalAmount);
       expect(paid.status).toBe(200);
     }
     expect(await stock()).toBe(0);
@@ -89,7 +99,7 @@ describe("Hành trình mua bán đầu–cuối", () => {
     expect(await stock()).toBe(30);
     expect(await holding()).toMatchObject({ qtyOnHand: 40, qtyReserved: 10 });
 
-    const paid = await call(MAIN(), "POST", `/api/orders/${placed.body.id}/pay`, { token: buyer });
+    const paid = await payRetail(buyer, placed.body.id, placed.body.totalAmount);
     expect(paid.status).toBe(200);
     expect(paid.body.status).toBe("paid");
     expect(await holding()).toMatchObject({ qtyOnHand: 30, qtyReserved: 0 });

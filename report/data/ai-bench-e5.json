@@ -1,0 +1,105 @@
+{
+  "generatedAt": "2026-12-10T15:53:19+0700",
+  "model": "intfloat/multilingual-e5-large",
+  "dim": 1024,
+  "machine": {
+    "cpu": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "threads": 12,
+    "ramGB": 15.7
+  },
+  "device": "CPU",
+  "modelLoadSeconds": 20.7,
+  "peakRssMB": 2952,
+  "scenarios": [
+    {
+      "batchSize": 1,
+      "concurrency": 1,
+      "requests": 100,
+      "errorRate": 0.0,
+      "latencyMs": {
+        "avg": 158.2,
+        "p50": 151.8,
+        "p95": 208.2,
+        "p99": 237.1,
+        "max": 237.1
+      },
+      "requestsPerSecond": 6.32,
+      "textsPerSecond": 6.32
+    },
+    {
+      "batchSize": 1,
+      "concurrency": 4,
+      "requests": 100,
+      "errorRate": 0.0,
+      "latencyMs": {
+        "avg": 700.1,
+        "p50": 699.9,
+        "p95": 863.1,
+        "p99": 1034.0,
+        "max": 1034.0
+      },
+      "requestsPerSecond": 5.64,
+      "textsPerSecond": 5.64
+    },
+    {
+      "batchSize": 1,
+      "concurrency": 8,
+      "requests": 120,
+      "errorRate": 0.0,
+      "latencyMs": {
+        "avg": 1573.1,
+        "p50": 1544.4,
+        "p95": 2123.8,
+        "p99": 2263.9,
+        "max": 2303.0
+      },
+      "requestsPerSecond": 4.87,
+      "textsPerSecond": 4.87
+    },
+    {
+      "batchSize": 1,
+      "concurrency": 16,
+      "requests": 160,
+      "errorRate": 0.0,
+      "latencyMs": {
+        "avg": 2649.2,
+        "p50": 2634.8,
+        "p95": 3328.0,
+        "p99": 3458.9,
+        "max": 3516.6
+      },
+      "requestsPerSecond": 5.77,
+      "textsPerSecond": 5.77
+    },
+    {
+      "batchSize": 16,
+      "concurrency": 1,
+      "requests": 10,
+      "errorRate": 0.0,
+      "latencyMs": {
+        "avg": 544.1,
+        "p50": 556.6,
+        "p95": 585.6,
+        "p99": 585.6,
+        "max": 585.6
+      },
+      "requestsPerSecond": 1.84,
+      "textsPerSecond": 29.4
+    },
+    {
+      "batchSize": 64,
+      "concurrency": 1,
+      "requests": 3,
+      "errorRate": 0.0,
+      "latencyMs": {
+        "avg": 1940.2,
+        "p50": 1940.6,
+        "p95": 2088.1,
+        "p99": 2088.1,
+        "max": 2088.1
+      },
+      "requestsPerSecond": 0.52,
+      "textsPerSecond": 32.98
+    }
+  ]
+}

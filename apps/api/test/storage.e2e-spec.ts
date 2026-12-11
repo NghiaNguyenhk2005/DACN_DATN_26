@@ -69,13 +69,13 @@ describePg("CategoryRepository trên PostgreSQL (STORAGE=prisma)", () => {
     expect(strip(res.body as Category[])).toEqual(strip(createSeed().categories));
   });
 
-  it("migration tạo đủ 65 bảng ở 13 schema và ba extension", async () => {
+  it("migration tạo đủ 66 bảng ở 13 schema và ba extension", async () => {
     const prisma = app.get<PrismaClient>(PRISMA_CLIENT, { strict: false });
     const tables = await prisma.$queryRaw<{ n: number }[]>`
       SELECT count(*)::int AS n FROM information_schema.tables
       WHERE table_type = 'BASE TABLE' AND table_schema IN
         ('catalog','engagement','fulfillment','identity','inventory','media','notification','operations','payment','procurement','retail','supplier','wholesale')`;
-    expect(tables[0]?.n).toBe(65);
+    expect(tables[0]?.n).toBe(66);
     const ext = await prisma.$queryRaw<{ extname: string }[]>`SELECT extname FROM pg_extension`;
     expect(ext.map((e) => e.extname)).toEqual(expect.arrayContaining(["vector", "unaccent", "pg_trgm"]));
   });

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { PRISMA_CLIENT, type PrismaClient } from "../../core/prisma";
+import { PRISMA_CLIENT, currentPrisma, inPrismaTransaction, type PrismaClient } from "../../core/prisma";
 import {
   PaymentRepository,
   type CommissionRecord,
@@ -56,7 +56,7 @@ export class PrismaPaymentRepository extends PaymentRepository {
   }
 
   async findByOrderId(orderId: string): Promise<PaymentRecord | null> {
-    const row = await this.prisma.payment.findUnique({ where: { sourceType_sourceId: source(orderId) } });
+    const row = await currentPrisma(this.prisma).payment.findUnique({ where: { sourceType_sourceId: source(orderId) } });
     if (!row) return null;
     let status: PaymentRecord["status"];
     switch (row.status) {
@@ -89,9 +89,9 @@ export class PrismaPaymentRepository extends PaymentRepository {
       createdAt: new Date(record.createdAt),
       paidAt: record.status === "succeeded" ? new Date(record.createdAt) : null,
     };
-    const inserted = await this.prisma.payment.createMany({ data, skipDuplicates: true });
+    const inserted = await currentPrisma(this.prisma).payment.createMany({ data, skipDuplicates: true });
     if (inserted.count === 1) return true;
-    const updated = await this.prisma.payment.updateMany({
+    const updated = await currentPrisma(this.prisma).payment.updateMany({
       where: { ...key, status: { in: ["failed", "expired"] } },
       data,
     });
@@ -99,7 +99,7 @@ export class PrismaPaymentRepository extends PaymentRepository {
   }
 
   async saveRefund(record: RefundRecord): Promise<boolean> {
-    return this.prisma.$transaction(async (tx) => {
+    return inPrismaTransaction(this.prisma, async (tx) => {
       const payment = await tx.payment.findUniqueOrThrow({ where: { sourceType_sourceId: source(record.orderId) } });
       const updated = await tx.payment.updateMany({
         where: { id: payment.id, status: "succeeded" },
@@ -127,11 +127,11 @@ export class PrismaPaymentRepository extends PaymentRepository {
   }
 
   async saveInvoice(record: InvoiceRecord): Promise<InvoiceRecord> {
-    await this.prisma.invoice.createMany({
+    await currentPrisma(this.prisma).invoice.createMany({
       data: { ...invoiceData(record), kind: "retail_sale" },
       skipDuplicates: true,
     });
-    const row = await this.prisma.invoice.findUniqueOrThrow({ where: { lookupCode: record.lookupCode } });
+    const row = await currentPrisma(this.prisma).invoice.findUniqueOrThrow({ where: { lookupCode: record.lookupCode } });
     return toInvoice(record.orderId, row);
   }
 

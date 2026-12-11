@@ -45,6 +45,7 @@ async function HeaderAccount() {
       cartCount={account?.cartCount}
       isSeller={account?.isSeller}
       isWholesale={account?.isWholesale}
+      notifications={account?.notifications}
     />
   );
 }

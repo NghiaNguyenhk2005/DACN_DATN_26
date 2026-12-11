@@ -3,6 +3,7 @@ import type { Schema } from "@farmery/contract";
 import type { Category } from "./category.repository";
 import type { ProductDetail, ProductSearchResult } from "./product.repository";
 import { CatalogService, type TraceView } from "./catalog.service";
+import type { ProductSort } from "./product-sort";
 
 @Controller()
 export class CatalogController {
@@ -23,6 +24,7 @@ export class CatalogController {
     @Query("inSeason") inSeason?: string | boolean,
     @Query("minPrice") minPrice?: string | number,
     @Query("maxPrice") maxPrice?: string | number,
+    @Query("sort") sort?: ProductSort,
     @Query("cursor") cursor?: string,
     @Query("limit") limit?: string | number,
   ): Promise<ProductSearchResult> {
@@ -45,6 +47,7 @@ export class CatalogController {
       inSeason: parseBool(inSeason),
       minPrice: parseNum(minPrice),
       maxPrice: parseNum(maxPrice),
+      sort,
       cursor,
       limit: parseNum(limit),
     });

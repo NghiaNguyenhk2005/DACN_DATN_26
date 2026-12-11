@@ -78,7 +78,7 @@ async function LeafListing({
           ))}
         </div>
       )}
-      <ProductFilters basePath={basePath} filters={filters}>
+      <ProductFilters basePath={basePath} filters={filters} total={page.total}>
         <ProductResults
           key={JSON.stringify(query)}
           initial={page}
