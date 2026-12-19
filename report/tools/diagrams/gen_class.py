@@ -37,7 +37,7 @@ CLS = {
     'StockMovement': ('inventory', (1, 3), ['movementType', 'quantity', 'source'], ['«chỉ thêm, không sửa»']),
     'OrderItem': ('retail', (2, 3), ['quantity', 'unitPrice: Money', 'batchId', 'holdingId'], []),
     'Review': ('engagement', (3, 3), ['rating: 1..5', 'status'], ['flag()', 'publish()', 'hide()']),
-    'Payment': ('payment', (0, 3), ['method', 'amount: Money', 'status'],
+    'Payment': ('payment', (2, 5), ['method', 'amount: Money', 'status'],
                 ['applyResult(r)', 'refund(amount)']),
     'Order': ('retail', (2, 4), ['orderCode', 'status: OrderStatus', 'deliverySlot', 'total: Money'],
               ['place()', 'advance(to)', 'cancel()', 'complete()']),
@@ -164,9 +164,10 @@ class Diagram:
                     continue
                 dx, dy = nxt[0] - p[0], nxt[1] - p[1]
                 if abs(dy) > abs(dx):
-                    d = 26 if src and kind == 'comp' else 0
+                    left = src and len(pts) > 2  # đường thẳng đứng: hai nhãn cùng phía phải, không chen sang đường kề
+                    d = 26 if left and kind == 'comp' else 0
                     ty = p[1] + (24 + d if dy > 0 else -8 - d)
-                    s.text(p[0] - 10 if src else p[0] + 10, ty, m, 22, 600, MUTED, 'end' if src else 'start')
+                    s.text(p[0] - 10 if left else p[0] + 10, ty, m, 22, 600, MUTED, 'end' if left else 'start')
                 else:
                     d = 34 if src and kind == 'comp' else 8
                     tx = p[0] + (d if dx > 0 else -d)
@@ -214,7 +215,7 @@ L_INH = ('<span><svg width="46" height="18"><line x1="0" y1="9" x2="30" y2="9" s
 L_DEP = ('<span><svg width="46" height="18"><line x1="0" y1="9" x2="44" y2="9" stroke="%s" stroke-width="3" stroke-dasharray="8 5"/>'
          '<polyline points="32,2 44,9 32,16" fill="none" stroke="%s" stroke-width="2"/></svg>Phụ thuộc, gọi tới</span>' % (ARR, ARR))
 L_DES = ('<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>'
-         'Thiết kế, sẽ hoàn thiện (chưa có trong mã nguồn)</span>' % DES)
+         'Hướng phát triển (chưa có trong source code)</span>' % DES)
 
 # ----- 1. lớp miền trục bán lẻ
 Diagram({c: (m, pos, at, me, MOD[m], False) for c, (m, pos, at, me) in CLS.items()}, REL).draw(

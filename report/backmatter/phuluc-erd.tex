@@ -2,9 +2,9 @@
 
 \subsection*{Sơ đồ EERD và ERD theo miền}
 
-Phần này gồm hai loại sơ đồ. Các Hình~\ref{fig:eerd-danh-muc} đến~\ref{fig:eerd-van-hanh} là EERD ở mức khái niệm, cùng ký hiệu với mục~\ref{subsec:eerd}; cộng với Hình~\ref{fig:eerd-tai-khoan} trong thân chương, chúng phủ đủ các bảng của hệ thống. Các Hình~\ref{fig:erd-dinh-danh} đến~\ref{fig:erd-danh-gia-van-hanh} vẽ từng schema ở mức bảng.
+Phần này gồm hai loại sơ đồ. Các Hình~\ref{fig:eerd-danh-muc} đến~\ref{fig:eerd-van-hanh} là EERD ở mức khái niệm, cùng ký hiệu với mục~\ref{subsec:eerd}; cộng với Hình~\ref{fig:eerd-tai-khoan}, \ref{fig:eerd-ton-kho} và \ref{fig:eerd-ban-le} trong thân chương, chúng phủ đủ các bảng của hệ thống. Các Hình~\ref{fig:erd-dinh-danh} đến~\ref{fig:erd-danh-gia-van-hanh} vẽ từng schema ở mức bảng.
 
-Trong sơ đồ mức bảng, mỗi ô chỉ hiện khóa chính, khóa ngoại, một hai cột định danh và một dòng mô tả. Nét liền là khóa ngoại giữa hai bảng cùng schema, nét đứt là tham chiếu sang schema khác bằng định danh; để đỡ rối, hình không vẽ đường tới những bảng được quá nhiều bảng khác trỏ vào, như bảng tài khoản. Hai đầu mỗi đường theo ký hiệu chân chim: phía cha là ``đúng một'' hoặc ``không hoặc một'', phía con là ``không hoặc nhiều''. Bảng nét đứt nền xám là bảng chưa hiện thực.
+Trong sơ đồ mức bảng, mỗi ô chỉ hiện khóa chính, khóa ngoại, một hai cột định danh và một dòng mô tả. Nét liền là khóa ngoại giữa hai bảng cùng schema, nét đứt là tham chiếu sang schema khác bằng định danh; để đỡ rối, hình không vẽ đường tới những bảng được quá nhiều bảng khác trỏ vào, như bảng tài khoản. Hai đầu mỗi đường theo ký hiệu chân chim: phía cha là ``đúng một'' hoặc ``không hoặc một'', phía con là ``không hoặc nhiều''. Bảng nét đứt nền xám là bảng thuộc hướng phát triển.
 
 \begin{figure}[p]
 \centering
@@ -20,24 +20,8 @@ Trong sơ đồ mức bảng, mỗi ô chỉ hiện khóa chính, khóa ngoại,
 \begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/eerd-ban-si.png}
 \end{adjustbox}
-\caption{EERD miền bán sỉ và hợp đồng (schema \texttt{wholesale}). Bản hiện thực chỉ sinh một phiên bản hợp đồng; sửa thành nhiều phiên bản đã bỏ khỏi phạm vi}
+\caption{EERD miền bán sỉ và hợp đồng (schema \texttt{wholesale}). Bản hiện thực chỉ sinh một phiên bản hợp đồng; nhiều phiên bản là hướng phát triển}
 \label{fig:eerd-ban-si}
-\end{figure}
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=\textwidth]{image/comparison/eerd-ton-kho.png}
-\caption{EERD miền tồn kho (schema \texttt{inventory}): chuyên biệt hóa rời nhau theo chủ sở hữu}
-\label{fig:eerd-ton-kho}
-\end{figure}
-
-\begin{figure}[p]
-\centering
-\begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
-\includegraphics[width=\textwidth]{image/comparison/eerd-ban-le.png}
-\end{adjustbox}
-\caption{EERD miền đơn bán lẻ, thanh toán và giao hàng (schema \texttt{retail}, \texttt{payment}, \texttt{fulfillment}): kiểu hợp ``đơn cần thanh toán''}
-\label{fig:eerd-ban-le}
 \end{figure}
 
 \begin{figure}[p]
@@ -45,7 +29,7 @@ Trong sơ đồ mức bảng, mỗi ô chỉ hiện khóa chính, khóa ngoại,
 \begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/eerd-thu-mua.png}
 \end{adjustbox}
-\caption{EERD miền thu mua: từ chào giá của nhà cung cấp tới nghiệm thu và nhập kho; đóng gói và dự báo giá chưa hiện thực}
+\caption{EERD miền thu mua: từ chào giá của nhà cung cấp tới nghiệm thu và nhập kho; đóng gói và dự báo giá là hướng phát triển}
 \label{fig:eerd-thu-mua}
 \end{figure}
 
@@ -54,7 +38,7 @@ Trong sơ đồ mức bảng, mỗi ô chỉ hiện khóa chính, khóa ngoại,
 \begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/eerd-thanh-toan.png}
 \end{adjustbox}
-\caption{EERD hoàn tiền, hóa đơn và đối soát hoa hồng; chi trả nhà cung cấp chưa hiện thực}
+\caption{EERD hoàn tiền, hóa đơn và đối soát hoa hồng; chi trả nhà cung cấp là hướng phát triển}
 \label{fig:eerd-thanh-toan}
 \end{figure}
 
@@ -90,7 +74,7 @@ Trong sơ đồ mức bảng, mỗi ô chỉ hiện khóa chính, khóa ngoại,
 \begin{adjustbox}{max totalsize={\textwidth}{0.9\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/eerd-thong-bao.png}
 \end{adjustbox}
-\caption{EERD miền thông báo: bản hiện thực chỉ có thông báo trên web, các kênh khác chưa hiện thực}
+\caption{EERD miền thông báo: bản hiện thực chỉ có thông báo trên web, các kênh khác là hướng phát triển}
 \label{fig:eerd-thong-bao}
 \end{figure}
 

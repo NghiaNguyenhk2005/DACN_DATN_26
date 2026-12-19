@@ -36,7 +36,7 @@ def sysactor(s, cx, y, name, design=False, w=190):
     st, col = (GREY, GREY) if design else ('#3d4a43', INK)
     lines = [('«hệ thống»', 22, 400, col, False), (name, 22, 700, col, False)]
     if design:
-        lines.append(('chưa hiện thực', 22, 400, GREY, False))
+        lines.append(('hướng phát triển', 22, 400, GREY, False))
     h = 104 if design else 84
     s.box(cx - w / 2, y, w, h, lines, fill='#f6f7f6' if design else '#e4e7e5', stroke=st, rx=8,
           dash='7 5' if design else None, pad=6)
@@ -86,7 +86,7 @@ def finish(s):
 
 LEG_UC = ('<span><svg width="60" height="28"><rect x="2" y="3" width="56" height="22" rx="11" fill="#fff" stroke="#c98a1a" stroke-width="3.4"/></svg>Trục bán lẻ</span>'
           '<span><svg width="60" height="28"><rect x="2" y="3" width="56" height="22" rx="11" fill="#fff" stroke="#55635c" stroke-width="2"/></svg>Use case khác</span>'
-          '<span><svg width="60" height="28"><rect x="2" y="3" width="56" height="22" rx="11" fill="#f6f7f6" stroke="#8a948f" stroke-width="2" stroke-dasharray="6 4"/></svg>Chưa hiện thực</span>'
+          '<span><svg width="60" height="28"><rect x="2" y="3" width="56" height="22" rx="11" fill="#f6f7f6" stroke="#8a948f" stroke-width="2" stroke-dasharray="6 4"/></svg>Hướng phát triển</span>'
           '<span><svg width="60" height="16"><line x1="2" y1="8" x2="44" y2="8" stroke="#44524b" stroke-width="2"/><path d="M44,2 L57,8 L44,14 z" fill="#fff" stroke="#44524b" stroke-width="1.6"/></svg>Tổng quát hóa (con làm được mọi việc của cha)</span>')
 LEG_DEP = ('<span><svg width="60" height="16"><line x1="2" y1="8" x2="54" y2="8" stroke="#44524b" stroke-width="2" stroke-dasharray="7 5"/><path d="M47,2 L57,8 L47,14" fill="none" stroke="#44524b" stroke-width="1.8"/></svg>'
            '«include»: luôn thực hiện; «extend»: chỉ khi thỏa điều kiện</span>')
@@ -336,7 +336,7 @@ def appendix():
     total = cat.check()
     L = [r'% Phụ lục use case (sinh bởi tools/diagrams/gen_usecase.py từ uc_catalog.py, không sửa tay).', '',
          r'\apdxsection{Use case chi tiết}{apdx:usecase}', '',
-         r'Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những việc chính. Phụ lục này vẽ riêng cho từng nhóm người dùng (mục~\\ref{apdx:uc-sodo}) rồi mô tả ngắn cả %d use case nằm trong phạm vi hiện thực (mục~\\ref{apdx:uc-mota}); mỗi bảng ghi rõ use case nào mới hiện thực tối giản hoặc bản giả lập. Chức năng nào chưa có màn hình thì được vẽ viền đứt trên sitemap (Hình~\ref{fig:sitemap}). Trong sơ đồ, use case viền đậm nằm trên trục bán lẻ; use case xám nét đứt đã thiết kế nhưng chưa hiện thực và không có bảng mô tả.' % total,
+         r'Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những việc chính. Phụ lục này vẽ riêng cho từng nhóm người dùng (mục~\\ref{apdx:uc-sodo}) rồi mô tả ngắn cả %d use case nằm trong phạm vi hiện thực (mục~\\ref{apdx:uc-mota}); mỗi bảng ghi rõ use case nào chạy trên bản giả lập. Chức năng nào chưa có màn hình thì được vẽ viền đứt trên sitemap (Hình~\ref{fig:sitemap}). Trong sơ đồ, use case viền đậm nằm trên trục bán lẻ; use case xám nét đứt thuộc hướng phát triển và không có bảng mô tả.' % total,
          '', r'\apdxsub{Sơ đồ theo nhóm người dùng}\label{apdx:uc-sodo}', '']
     for name, caption in DETAILS:
         L += [r'\begin{figure}[H]', r'\centering',

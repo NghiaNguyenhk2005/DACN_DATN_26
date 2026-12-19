@@ -9,6 +9,15 @@ OUT = os.path.join(ROOT, 'tools', 'design')
 
 
 # ---------------------------------------------------------------- đọc DBML
+
+# Ghi chú trong schema.dbml còn nhãn cũ; báo cáo chỉ dùng hai nhãn: hiện thực, hướng phát triển.
+def two_labels(s):
+    for x, y in (('đã thiết kế, chưa hiện thực', 'hướng phát triển'), ('hiện thực tối giản', 'hiện thực'),
+                 ('đã bỏ khỏi phạm vi', 'hướng phát triển'), ('chỉ thiết kế', 'hướng phát triển'),
+                 ('chưa hiện thực', 'hướng phát triển'), ('đã bỏ)', 'hướng phát triển)')):
+        s = s.replace(x, y)
+    return s
+
 def split_attrs(s):
     out, cur, q = [], '', False
     for ch in s:
@@ -55,7 +64,7 @@ def parse(path):
                             t['pk'] = [c.strip() for c in k.group(1).split(',')]
                         i += 1
                 elif l.strip().startswith('Note:'):
-                    t['note'] = re.match(r"^\s+Note: '(.*)'", l).group(1)
+                    t['note'] = two_labels(re.match(r"^\s+Note: '(.*)'", l).group(1))
                 else:
                     c = re.match(r'^  (\w+) (\S+)(?: \[(.*)\])?$', l)
                     if c:
@@ -71,7 +80,7 @@ def parse(path):
                             elif a.startswith('ref:'):
                                 col['ref'] = ('1' if '-' in a.split()[1] else 'n', a.split()[2].rsplit('.', 1)[0])
                             elif a.startswith('note:'):
-                                col['note'] = re.match(r"note: '(.*)'", a).group(1)
+                                col['note'] = two_labels(re.match(r"note: '(.*)'", a).group(1))
                             elif a.startswith('default:'):
                                 col['default'] = a.split(':', 1)[1].strip().strip("'")
                         t['cols'].append(col)
@@ -646,7 +655,7 @@ def legend():
         return ('<svg width="54" height="24" viewBox="0 0 54 24"><line x1="0" y1="12" x2="52" y2="12" stroke="%s" '
                 'stroke-width="2.4"/>%s</svg>' % (col, sym_svg((52, 12), (-1, 0), spec, col)))
     return ('<span><i class="sw" style="background:#fff;border-color:#1f8a4c"></i>Bảng (khung màu theo schema)</span>'
-            '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Bảng chưa hiện thực</span>'
+            '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Bảng thuộc hướng phát triển</span>'
             '<span><i class="ln"></i>Khóa ngoại cùng schema</span>'
             '<span><i class="ln" style="border-top:3px dashed #6b7872"></i>Tham chiếu định danh (RB3)</span>'
             '<span>%sĐúng một (FK bắt buộc)</span>'
@@ -775,7 +784,7 @@ def appendix():
              'ngoại vật lý, theo ràng buộc RB3 tại mục~\\ref{sec:kientruc}; tính nhất quán do mô-đun sở hữu bảng đích '
              'bảo đảm qua giao diện công khai và sự kiện.')
     L.append('\\end{itemize}')
-    L.append('Bảng có ghi chú \\emph{đã thiết kế, chưa hiện thực}, \\emph{hướng phát triển} hoặc \\emph{đã bỏ} có '
+    L.append('Bảng có ghi chú \\emph{hướng phát triển} có '
              'trong lược đồ để không phải đổi cấu trúc khi mở rộng, nhưng bản hiện thực không ghi dữ liệu vào.')
     L.append('')
     for bname, schemas in BLOCKS:
@@ -989,7 +998,7 @@ def eerd_legend():
     tot = mini('<line x1="2" y1="13" x2="44" y2="13" stroke="#44524b" stroke-width="7"/>'
                '<line x1="2" y1="13" x2="44" y2="13" stroke="#fff" stroke-width="2.6"/>')
     return ('<span>%sThực thể (màu theo khối)</span><span>%sThực thể yếu</span><span>%sThực thể ở hình khác</span>'
-            '<span>%sChưa hiện thực hoặc hướng phát triển</span><span>%sQuan hệ</span><span>%sQuan hệ xác định</span>'
+            '<span>%sHướng phát triển</span><span>%sQuan hệ</span><span>%sQuan hệ xác định</span>'
             '<span>%sTham gia toàn phần</span><span><b>d</b>/<b>o</b>: chuyên biệt hóa rời nhau/chồng lấn; '
             '<b>∪</b>: kiểu hợp</span><span><u>khóa</u>, khóa riêng phần gạch đứt, {thuộc tính đa trị}</span>'
             ) % (ent, weak, ref, dsg, dia, idia, tot)

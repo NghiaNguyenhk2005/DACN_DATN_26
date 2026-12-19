@@ -82,7 +82,7 @@ trong đó FCP là thời điểm vẽ nội dung đầu tiên và SI (Speed Ind
 \clearpage
 \apdxsection{Kiến thức nền tảng về các bài toán AI}{apdx:ai-nentang}
 
-Farmery xét bốn nhóm bài toán AI hỗ trợ ra quyết định. Ba nhóm có mô-đun hiện thực là tìm kiếm ngữ nghĩa, gợi ý sản phẩm và dự báo giá; nhóm thứ tư, giám sát bất thường, được thiết kế bằng luật ngưỡng thay cho học máy và chưa hiện thực. Thiết kế chi tiết ở mục~\ref{sec:thietkeAI}, hiện thực ở mục~\ref{sec:hienthucAI}.
+Farmery xét bốn nhóm bài toán AI hỗ trợ ra quyết định. Ba nhóm có mô-đun hiện thực là tìm kiếm ngữ nghĩa, gợi ý sản phẩm và dự báo giá; nhóm thứ tư, giám sát bất thường, được thiết kế bằng luật ngưỡng thay cho học máy và là hướng phát triển. Thiết kế chi tiết ở mục~\ref{sec:thietkeAI}, hiện thực ở mục~\ref{sec:hienthucAI}.
 
 \apdxsub{Tìm kiếm theo ngữ nghĩa}
 \label{subsec:semanticsearch}
@@ -145,7 +145,7 @@ Chẳng hạn một chỉ số tăng từ 0,50 lên 0,80 là mức cải thiện
 \apdxsub{Dự báo giá nông sản}
 \label{subsec:nguondulieunongsan}
 
-Dự báo giá là bài toán chuỗi thời gian, kết hợp mô hình thống kê (ARIMA, SARIMA) với học máy khi dữ liệu đủ lớn \parencite{hyndman2021forecasting}. Kết quả giúp nhân viên thu mua quyết định mua lô nào, giá nào và đặt giá bán lẻ còn lãi sau hao hụt; màn hình hiển thị dự báo cho nhân viên thu mua đã thiết kế, chưa hiện thực; mô hình hiện chạy offline. Hướng này đã được kiểm chứng: Ninjacart dự báo nhu cầu bằng học máy \parencite{ninjacart}, Farm2Market công bố độ chính xác khoảng 82\% \parencite{farm2market_2025}. Dự báo nhu cầu cần dữ liệu giao dịch mà nền tảng mới chưa có nên để ở hướng phát triển.
+Dự báo giá là bài toán chuỗi thời gian, kết hợp mô hình thống kê (ARIMA, SARIMA) với học máy khi dữ liệu đủ lớn \parencite{hyndman2021forecasting}. Kết quả giúp nhân viên thu mua quyết định mua lô nào, giá nào và đặt giá bán lẻ còn lãi sau hao hụt; màn hình hiển thị dự báo cho nhân viên thu mua là hướng phát triển; mô hình hiện chạy offline. Hướng này đã được kiểm chứng: Ninjacart dự báo nhu cầu bằng học máy \parencite{ninjacart}, Farm2Market công bố độ chính xác khoảng 82\% \parencite{farm2market_2025}. Dự báo nhu cầu cần dữ liệu giao dịch mà nền tảng mới chưa có nên để ở hướng phát triển.
 
 Dữ liệu mở về nông sản rất hạn chế: mục ``Nông nghiệp'' trên Cổng dữ liệu mở quốc gia chỉ có hai bộ dữ liệu \parencite{opendata_govvn}, còn số liệu của Cục Thống kê theo quý và năm \parencite{cucthongke_nongnghiep} chỉ đủ dựng đường nền theo mùa vụ. Hướng khả thi vì vậy kết hợp ba lớp dữ liệu:
 \begin{itemize}
@@ -193,4 +193,4 @@ Với $n$ điểm kiểm tra có giá thật $y_t$ và giá dự báo $\hat{y}_t
 
 \apdxsub{Giám sát dấu hiệu bất thường}
 
-Farmery thiết kế lớp cảnh báo bằng \emph{luật ngưỡng} do quản trị viên cấu hình, đặt trước bước nhân sự xem xét (đã thiết kế, chưa hiện thực; Bảng~\ref{tab:giamsat-o}), chẳng hạn nhiều đánh giá năm sao từ cùng một người mua trong thời gian ngắn, tỷ lệ hủy đơn vượt mức, hoặc giá lệch quá biên độ so với median danh mục. Học máy phát hiện bất thường \parencite{chandola2009anomaly} cần lưu lượng giao dịch lớn và tập nhãn gian lận đã xác nhận, điều nền tảng mới chưa có nên không kiểm chứng được bằng số đo (mục~\ref{sec:muctieudanhgia}); thay luật ngưỡng bằng học máy là hướng phát triển (Chương~\ref{chap:ketluan}).
+Farmery thiết kế lớp cảnh báo bằng \emph{luật ngưỡng} do quản trị viên cấu hình, đặt trước bước nhân sự xem xét (là hướng phát triển; Bảng~\ref{tab:giamsat-o}), chẳng hạn nhiều đánh giá năm sao từ cùng một người mua trong thời gian ngắn, tỷ lệ hủy đơn vượt mức, hoặc giá lệch quá biên độ so với median danh mục. Học máy phát hiện bất thường \parencite{chandola2009anomaly} cần lưu lượng giao dịch lớn và tập nhãn gian lận đã xác nhận, điều nền tảng mới chưa có nên không kiểm chứng được bằng số đo (mục~\ref{sec:muctieudanhgia}); thay luật ngưỡng bằng học máy là hướng phát triển (Chương~\ref{chap:ketluan}).

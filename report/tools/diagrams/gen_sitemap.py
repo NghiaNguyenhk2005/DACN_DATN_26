@@ -18,7 +18,7 @@ SHOP = [
         'Hồ sơ nguồn gốc nhà cung cấp', 'Đăng ký, đăng nhập', 'Điều khoản dịch vụ']),
     ('Khách lẻ', 'sau đăng nhập', ('#fdf1dc', '#c98a1a'), [
         'Giỏ hàng', 'Thanh toán, sổ địa chỉ', 'Đơn hàng của tôi', 'Chi tiết đơn, đổi trả',
-        P + 'Đánh giá, mua lại', P + 'Xác thực hai lớp (TOTP)']),
+        'Đánh giá, mua lại', 'Xác thực hai lớp (TOTP)']),
     ('Khách sỉ', 'sau đăng nhập', ('#eef4fb', '#1a5fa8'), [
         'Yêu cầu báo giá', 'Ký hợp đồng bằng OTP', 'Thanh toán, nhận hàng',
         D + 'Hồ sơ doanh nghiệp', D + 'Khiếu nại đơn sỉ']),
@@ -123,8 +123,7 @@ s.h = int(bottom2 + 6)
 leg = ('<span><i class="sw" style="background:#1a5fa8;border-color:#0f3d6e"></i>Ứng dụng</span>'
        '<span><i class="sw" style="background:#eaf7ef;border-color:#1f8a4c;border-width:5px"></i>Cấp 1: khu vực, vai trò, hoặc nhóm trang dùng chung</span>'
        '<span><i class="sw" style="background:#fff;border-color:#1f8a4c"></i>Cấp 2: trang hoặc chức năng đã có màn hình</span>'
-       '<span><i class="sw" style="background:#fff;border-color:#1f8a4c;border-style:dashed;border-width:3px"></i>Chức năng trong phạm vi, chưa có màn hình</span>'
-       '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Chưa hiện thực</span>')
+       '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Hướng phát triển</span>')
 io.open(os.path.join(OUT, 'sitemap-tong-quan.html'), 'w', encoding='utf-8').write(page(
     '', '', s.svg(), leg,
     'Hai ứng dụng gọi chung một API. Đổi trả nằm trong chi tiết đơn, sổ địa chỉ nằm trong trang thanh toán.'))

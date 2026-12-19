@@ -4,7 +4,7 @@
 
 Các mô-đun của máy chủ nghiệp vụ chỉ gọi nhau trực tiếp khi cần kết quả ngay trong
 cùng một giao dịch (giữ chỗ, trừ tồn, tạo giao dịch thanh toán, tạo giao hàng).
-Mọi phụ thuộc còn lại đi qua sự kiện phát qua bus sự kiện (chạy trong tiến trình máy chủ; Redis đã thiết kế, chưa hiện thực): mô-đun phát không cần biết
+Mọi phụ thuộc còn lại đi qua sự kiện phát qua bus sự kiện (chạy trong tiến trình máy chủ; Redis là hướng phát triển): mô-đun phát không cần biết
 ai nhận, mô-đun nhận xử lý ngoài đường giao dịch chính. Bảng~\ref{tab:sukien}
 liệt kê các sự kiện, mô-đun phát và từng mô-đun nhận; mỗi bên nhận xử lý độc
 lập, một sự kiện bị gửi lại nhiều lần chỉ có tác dụng một lần (bên nhận chống lặp trong bộ nhớ).
@@ -27,12 +27,12 @@ lập, một sự kiện bị gửi lại nhiều lần chỉ có tác dụng m�
 \bottomrule
 \endfoot
 \texttt{UserVerified} & \texttt{identity} & \texttt{supplier}, \texttt{notification} & Mở quyền đăng bán cho nhà cung cấp đã xác minh; báo kết quả cho người dùng \\
-\texttt{CertExpired} & \texttt{supplier} & \texttt{catalog}, \texttt{notification} & Ẩn nhãn chứng nhận hết hạn trên sản phẩm và trang truy xuất; nhắc nhà cung cấp gia hạn \emph{(đã thiết kế, chưa hiện thực: quét 01:00 hằng ngày, nhắc khi còn 30 và 7 ngày)} \\
+\texttt{CertExpired} & \texttt{supplier} & \texttt{catalog}, \texttt{notification} & Ẩn nhãn chứng nhận hết hạn trên sản phẩm và trang truy xuất; nhắc nhà cung cấp gia hạn \emph{(là hướng phát triển: quét 01:00 hằng ngày, nhắc khi còn 30 và 7 ngày)} \\
 \texttt{BatchApproved} & \texttt{catalog} & \texttt{inventory}, \texttt{notification} & Mở dòng tồn của nhà cung cấp cho lô; báo nhà cung cấp lô đã được duyệt \\
 \texttt{ProductChanged} & \texttt{catalog} & Dịch vụ AI & Tính lại vector của sản phẩm \\
 \texttt{ProductEmbedded} & Dịch vụ AI & \texttt{catalog} & Lưu vector mới cho tìm kiếm theo ngữ nghĩa và sản phẩm tương tự \\
 \texttt{StockLow} & \texttt{inventory} & \texttt{notification}, \texttt{operations} & Báo chủ dòng tồn và nhân viên thu mua; đưa lên bảng giám sát \emph{(hướng phát triển)} \\
-\texttt{BatchRecalled} & \texttt{inventory} & \texttt{retail}, \texttt{wholesale}, \texttt{catalog}, \texttt{notification} & Hiện cảnh báo thu hồi trên trang truy xuất; lập danh sách đơn đã bán từ lô và báo người mua \emph{(đã thiết kế, chưa hiện thực)} \\
+\texttt{BatchRecalled} & \texttt{inventory} & \texttt{retail}, \texttt{wholesale}, \texttt{catalog}, \texttt{notification} & Hiện cảnh báo thu hồi trên trang truy xuất; lập danh sách đơn đã bán từ lô và báo người mua (hướng phát triển) \\
 \texttt{ProcurementReceived} & \texttt{procurement} & \texttt{retail}, \texttt{payment}, \texttt{notification} & Gửi thông báo có hàng cho người đã đăng ký \emph{(hướng phát triển)}; ghi khoản phải trả nhà cung cấp; báo nhà cung cấp kết quả nghiệm thu \\
 \texttt{OrderPlaced} & \texttt{retail} & \texttt{notification} & Xác nhận đơn cho khách \\
 \texttt{OrderCancelled} & \texttt{retail} & \texttt{inventory}, \texttt{payment}, \texttt{notification} & Nhả giữ chỗ; hoàn tiền nếu đã trả; báo khách \\

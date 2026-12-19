@@ -109,6 +109,33 @@ Hình~\ref{fig:mc-dubao} là hai bảng MAPE, MASE và coverage khoảng 80\% tr
 \label{fig:mc-dubao}
 \end{figure}
 
+Hình~\ref{fig:timkiem-k} vẽ nDCG@k, Recall@k và Precision@k của tìm kiếm theo $k$; Bảng~\ref{tab:sosanhmohinhdubao} tách sai số của mô hình dự báo được chọn theo từng mặt hàng và theo tầm dự báo.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{image/comparison/ai-at-k-ch7-search.png}
+\caption{nDCG@k, Recall@k và Precision@k theo $k$ trên tập dev và tập test; đường đứt nét xám là trần của Precision@k do số sản phẩm liên quan của mỗi câu}
+\label{fig:timkiem-k}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Mô hình được chọn trên khúc test: các chỉ số sai số (MAE, RMSE tính bằng triệu đồng/tấn), và MAPE theo forecast horizon}
+\label{tab:sosanhmohinhdubao}
+\tblsetup\tblzebra\setlength{\tabcolsep}{2pt}\footnotesize
+\begin{tabular}{L{1.30cm} L{1.70cm} L{1.15cm} L{1.30cm} L{0.90cm} L{1.10cm} L{1.10cm} L{1.75cm} L{0.72cm} L{0.72cm} L{0.72cm}}
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mặt hàng} & \textbf{Mô hình} & \textbf{MAPE (\%)} & \textbf{sMAPE (\%)} & \textbf{MAE} & \textbf{RMSE} & \textbf{MASE} & \textbf{Coverage 80\%} & \textbf{h=1} & \textbf{h=2} & \textbf{h=3} \\
+\midrule
+Chè & SARIMA & 1,06 & 1,07 & 0,11 & 0,15 & 0,22 & 100\% & 0,87 & 1,13 & 1,18 \\
+Cà phê & SARIMA & 3,35 & 3,51 & 0,66 & 1,30 & 0,46 & 83\% & 1,46 & 1,89 & 6,71 \\
+Khoai tây & SARIMA & 2,47 & 2,44 & 0,39 & 0,46 & 0,32 & 100\% & 2,29 & 2,79 & 2,34 \\
+Nấm & LightGBM & 1,56 & 1,58 & 1,94 & 2,66 & 0,19 & 42\% & 1,31 & 1,17 & 2,21 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{table}[htbp]
 \centering
 \caption{Chỉ số tải trang trên mobile (median 3 lượt); hai cột cuối đo khi mã giao diện đã có trong cache}

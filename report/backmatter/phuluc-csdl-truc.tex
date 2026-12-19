@@ -83,7 +83,7 @@ Bảng~\ref{tab:csdl-truc} liệt kê đủ cột của 19 bảng trên đườn
 \texttt{reference\_retail\_\allowbreak{}price} & decimal(14,2) & -- & -- & Giá bán lẻ tham khảo do nhà cung cấp khai \\
 \texttt{tax\_group} & varchar & -- & -- & Nhóm thuế \\
 \texttt{seasonality} & varchar & -- & -- & Khoảng tháng vào mùa \\
-\texttt{search\_tsv} & tsvector & -- & GIN & Văn bản tìm kiếm đã bỏ dấu; bản hiện thực tìm trong bộ nhớ, cột dành cho phương án đã thiết kế, chưa hiện thực \\
+\texttt{search\_tsv} & tsvector & -- & GIN & Văn bản tìm kiếm đã bỏ dấu; bản hiện thực tìm trong bộ nhớ, cột dành cho phương án là hướng phát triển \\
 \texttt{status} & review\_status & NN, DF \texttt{draft} & đx & Nháp, chờ duyệt, đã duyệt, từ chối, ẩn \\
 \texttt{reviewed\_by} & bigint & $\rightarrow$identity.users & -- & Kiểm duyệt viên \\
 \texttt{created\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc tạo \\
@@ -213,14 +213,14 @@ Bảng~\ref{tab:csdl-truc} liệt kê đủ cột của 19 bảng trên đườn
 \texttt{status} & payment\_status & NN, DF \texttt{pending} & -- & Chờ, thành công, thất bại, hết hạn, hủy, đã hoàn \\
 \texttt{gateway\_txn\_ref} & varchar & UQ & UQ & Mã đối soát; kết quả gửi lặp chỉ xử lý một lần \\
 \texttt{paid\_at} & timestamp & -- & -- & Lúc thanh toán xong \\
-\texttt{escrow\_status} & varchar & -- & -- & Ký quỹ đã bỏ khỏi phạm vi; cột không dùng \\
+\texttt{escrow\_status} & varchar & -- & -- & Ký quỹ là hướng phát triển; cột không dùng \\
 \texttt{created\_at} & timestamp & NN, DF \texttt{now()} & -- & Lúc tạo \\
 \tbhead{fulfillment.shipments}{vận đơn chặng cuối, mỗi đơn một vận đơn}
 \texttt{id} & bigint & PK & PK & Định danh vận đơn \\
 \texttt{order\_id} & bigint & $\rightarrow$retail.orders, UQ, NN & UQ & Đơn được giao \\
 \texttt{trip\_id} & bigint & FK$\rightarrow$transfer\_trips & -- & Chuyến trung chuyển chặng giữa \\
-\texttt{carrier} & varchar & NN, DF \texttt{internal} & -- & Nhân viên vận hành chuyển bước; kết nối GHN đã thiết kế, chưa hiện thực \\
-\texttt{carrier\_order\_code} & varchar & UQ & UQ & Mã vận đơn của đơn vị giao hàng (đã thiết kế, chưa hiện thực) \\
+\texttt{carrier} & varchar & NN, DF \texttt{internal} & -- & Nhân viên vận hành chuyển bước; kết nối GHN là hướng phát triển \\
+\texttt{carrier\_order\_code} & varchar & UQ & UQ & Mã vận đơn của đơn vị giao hàng (hướng phát triển) \\
 \texttt{carrier\_fee} & decimal(14,2) & NN & -- & Cước chặng cuối \\
 \texttt{middle\_leg\_fee} & decimal(14,2) & NN & -- & Phần bù chặng giữa chia theo đơn \\
 \texttt{slot\_start} & timestamp & NN & -- & Đầu khung giờ giao \\

@@ -1649,3 +1649,29 @@ lục L trong khi đó là danh mục API). Mục "Hiện trạng" dừng ở 06
 - Thuật ngữ: dùng "hybrid search" (không dùng "tìm kiếm lai"), "kiểm thử đầu--cuối", "thử khả dụng".
 **Bối cảnh:** danh sách góp ý ngày 19/12/2026 về bố cục, hướng logic tham chiếu và cách trình bày kết quả.
 **Đánh đổi:** người đọc phải mở phụ lục để xem từng mã FR; tài liệu tham khảo chữ nhỏ hơn thân bài.
+
+### Chương 5–7 gọn theo mục, bảng kết quả có ngưỡng và mức kết luận — 2026-12-19
+Tags: #status/active #type/decision #area/report
+**Quyết định:**
+- Chương 5 và 6 chỉ chia tới `\subsection`: mỗi phần thiết kế (kiến trúc, giao diện, tuần tự và lớp, CSDL, API, AI, chính sách) là một `\section`; không có mục nào chỉ có một tiểu mục.
+- Bỏ phần giải thích chung chung (quy tắc ánh xạ EERD sang quan hệ theo giáo trình, quy ước ký hiệu mũi tên); mục lược đồ quan hệ chỉ nêu 4 quyết định riêng của Farmery.
+- Thiết kế API có nội dung chính: bảng API của trục bán lẻ (bước, thao tác, vai trò, lỗi nghiệp vụ) và một ví dụ yêu cầu, phản hồi đặt đơn. Giá trị trong ví dụ là minh họa.
+- Chương 6 có mục "Giao diện đã hiện thực" với ảnh chụp ứng dụng nội bộ và kênh nhà cung cấp ngày 11/12/2026.
+- Cách chia dữ liệu và ngưỡng nghiệm thu AI chuyển từ Chương 5 sang đầu mục đánh giá AI ở Chương 7.
+- Bảng kết quả ở Chương 7: Lighthouse tách thành 2 bảng (điểm hạng mục; chỉ số thời gian), đủ cột M và D, có dòng ngưỡng, số chưa đạt in đậm màu đỏ, có đoạn "Cách đọc kết quả" trước bảng. Bảng theo nhóm FR dùng 3 mức (Đạt / Đạt một phần / Không xét) và cột "Chưa có ca". Bảng NFR có cột Ngưỡng, Kết quả đo và 5 mức kết luận có định nghĩa (Đạt / Một phần / Chưa đạt / Chưa đo / Không áp dụng).
+- Không xoay ngang trang nào: sau khi rút gọn ô, các bảng vừa khổ dọc.
+**Bối cảnh:** góp ý ngày 19/12 (đợt 2): hai chương thiết kế và hiện thực chia quá sâu, nhiều giải thích không cần thiết, thiếu nội dung chính; bảng nhiều số nhưng không giải thích thang đo, bảng front-end thiếu cột desktop, ô dài dòng, giá trị định tính khó đánh giá.
+**Đánh đổi:** kết luận NFR1.1 ở phía máy chủ nay ghi cả số đợt đo lại trên PostgreSQL (p95 1,1–2,0 s ở 200 VUs), kém đẹp hơn con số 50 ms của đợt đầu nhưng khớp với phần thân Chương 7.
+
+### Báo cáo chỉ dùng hai nhãn, thuật ngữ kỹ thuật giữ tiếng Anh, Chương 5 còn 6 mục — 2026-12-19
+Tags: #status/active #type/decision #area/report
+**Quyết định:**
+- Trạng thái trong toàn báo cáo (chữ, bảng, chú giải hình) chỉ có hai nhãn: *hiện thực* và *hướng phát triển*. Bỏ "đã thiết kế, chưa hiện thực", "hiện thực tối giản", "đã bỏ khỏi phạm vi"; phần mới chạy luồng chính ghi "hiện thực luồng chính". Checklist dùng \iyes (trọn) / \ipart (hiện thực, một phần là hướng phát triển) / \ino (hướng phát triển): FR 22/21/18, NFR 10/13/3 + 1 không phát sinh. Script sơ đồ sinh đúng hai nhãn; `gen_erd.py` chuẩn hóa ghi chú cũ của `schema.dbml` khi sinh, sitemap bỏ trạng thái "trong phạm vi, chưa có màn hình".
+- Thuật ngữ giữ tiếng Anh: source code, open source, hash, cardholder data, nhóm lựa chọn công nghệ (Storefront, Backend framework, ORM, Database...). Thống nhất "mô-đun" (không dùng "module").
+- Chương 5 gom thành 6 mục: Phân tích, Giải pháp, Thiết kế hệ thống, CSDL, API và tích hợp (chính sách bên thứ ba là mục con), AI. CSDL giải thích vì sao có 13 schema và 67 bảng, đặt 3 EERD trong thân, gộp phân lớp với cách lưu xuống bảng, bỏ câu quy tắc ánh xạ và hình ví dụ giỏ hàng.
+- Tham chiếu tới chương sau trong Chương 1–5 chuyển vào footnote; footnote cho thuật ngữ và nguồn công thức (3P/1P, B2B/B2C, MOQ, 3PL, eKYC, INP, median, công thức giá vốn).
+- Phần kiểm thử, đánh giá không ghi ngày đo, ngày chạy (ảnh minh chứng ở phụ lục vẫn giữ ngày).
+- Để giữ 150 trang: bảng hiệu năng suy luận và đối chứng Multilingual-E5 chuyển sang phụ lục BGE-M3; đường cong @k và bảng sai số theo tầm dự báo sang phụ lục minh chứng; hai EERD tài khoản và tồn kho chung một trang.
+**Bối cảnh:** góp ý ngày 19/12/2026 (đợt 3).
+**Đánh đổi:** thân bài cộng tài liệu tham khảo còn dư 1 trang; mọi bổ sung sau phải bù bằng cách chuyển nội dung xuống phụ lục. `gen_erd`, `gen_usecase`, `gen_quanhe`, `gen_api` vẫn sinh tiêu đề phụ lục kiểu cũ, chạy lại phải khôi phục các file `.tex` phụ lục tương ứng.
+

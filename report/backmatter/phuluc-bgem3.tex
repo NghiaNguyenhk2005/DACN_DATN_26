@@ -38,3 +38,61 @@ Farmery chỉ dùng biểu diễn dense. Vai trò khớp theo từ đã do full-
     \item \emph{Nhúng câu tìm:} mỗi câu tìm của khách được nhúng bằng cùng mô hình.
     \item \emph{So khớp:} sản phẩm được xếp theo cosine giữa vector câu tìm và vector sản phẩm, chỉ giữ sản phẩm vượt một ngưỡng tối thiểu chọn qua bộ đánh giá; danh sách này được hợp nhất với kết quả từ khóa bằng RRF (mục~\ref{subsec:giaiphap-hopnhat}). Sản phẩm tương tự là các láng giềng gần nhất theo cosine của chính vector sản phẩm.
 \end{itemize}
+
+\apdxsub{Đối chứng với Multilingual-E5}\label{subsec:bgem3-e5}
+
+Multilingual-E5 cỡ lớn \parencite{wang2024me5} được chạy trên cùng dịch vụ, cùng dữ liệu và cùng bộ câu, ở hai ngưỡng: 0,45 như BGE-M3, và ngưỡng chỉnh lại trên tập dev theo đúng tiêu chí đã dùng để chọn 0,45 cho BGE-M3 (trong các ngưỡng mà bản lai vẫn trả rỗng mọi câu ngoài danh mục của dev, lấy ngưỡng có nDCG@10 của nhánh vector cao nhất); quét ngưỡng 0,45--0,95 cho ngưỡng 0,84. Bảng~\ref{tab:ketquaE5} nêu kết quả.
+
+\begin{table}[htbp]
+\centering
+\caption{BGE-M3 và Multilingual-E5 trên cùng bộ câu: nDCG@10, Recall@10, Precision@5, MRR và số câu ngoài danh mục trả rỗng}
+\label{tab:ketquaE5}
+\tblsetup\tblzebra\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{L{3.90cm} L{0.88cm} L{0.92cm} L{0.80cm} L{0.80cm} L{0.80cm} L{0.88cm} L{0.92cm} L{0.80cm} L{0.80cm} L{0.80cm}}
+\toprule
+\rowcolor{tblheadbg}
+& \multicolumn{5}{l}{\textbf{Tập dev}} & \multicolumn{5}{l}{\textbf{Tập test}} \\
+\rowcolor{tblheadbg}
+\textbf{Mô hình, chế độ, ngưỡng} & nDCG & Recall & P@5 & MRR & Rỗng & nDCG & Recall & P@5 & MRR & Rỗng \\
+\midrule
+BGE-M3, vector, 0,45 & 0,53 & 0,52 & 0,30 & 0,66 & 3/3 & 0,46 & 0,53 & 0,24 & 0,46 & 5/5 \\
+\textbf{BGE-M3, lai, 0,45 (bản chốt)} & \textbf{0,95} & \textbf{0,97} & \textbf{0,63} & \textbf{0,98} & \textbf{3/3} & \textbf{0,80} & \textbf{0,85} & \textbf{0,46} & \textbf{0,84} & \textbf{2/5} \\
+E5, vector, 0,45 & 0,72 & 0,76 & 0,44 & 0,82 & 0/3 & 0,72 & 0,79 & 0,34 & 0,77 & 0/5 \\
+E5, lai, 0,45 & 0,94 & 0,97 & 0,65 & 0,95 & 0/3 & 0,88 & 0,94 & 0,50 & 0,91 & 0/5 \\
+E5, vector, 0,84 & 0,24 & 0,23 & 0,13 & 0,27 & 3/3 & 0,24 & 0,23 & 0,13 & 0,28 & 5/5 \\
+E5, lai, 0,84 & 1,00 & 1,00 & 0,67 & 1,00 & 3/3 & 0,82 & 0,84 & 0,50 & 0,83 & 2/5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ở cùng ngưỡng 0,45, E5 xếp hạng nhỉnh hơn BGE-M3: bản lai trên tập test đạt nDCG@10 0,88 so với 0,80, riêng bộ mở rộng 0,92 so với 0,67. Nhưng E5 \textbf{không chặn được câu ngoài danh mục nào} (0/3 ở dev, 0/5 ở test), vì điểm cosine của E5 dồn vào vùng cao: cosine cao nhất của các câu ngoài danh mục ở tập dev nằm trong khoảng 0,78--0,84. Muốn chặn như BGE-M3 phải nâng ngưỡng lên 0,84, và khi đó nhánh vector gần như mất tác dụng: nDCG@10 của riêng vector rơi từ 0,72 xuống 0,24 và chỉ 28\% câu test còn nhận được ít nhất một kết quả đúng từ nhánh này. Bản lai ở ngưỡng 0,84 (0,82 trên test, cùng 2/5 câu rỗng) gần bằng BGE-M3 (0,80) chủ yếu nhờ từ khóa và từ điển. Ngưỡng của E5 cũng rất hẹp: từ 0,79 đến 0,84, số câu ngoài danh mục của dev bị chặn tăng từ 1/3 lên 3/3 trong khi nDCG@10 của nhánh vector giảm từ 0,58 xuống 0,24, nên chỉ cần dữ liệu sản phẩm thay đổi là ngưỡng phải chỉnh lại. Với cùng yêu cầu chặn câu ngoài danh mục, chênh lệch giữa hai mô hình (0,02 nDCG@10 trên 25 câu) nằm trong mức nhiễu của bộ câu nhỏ, trong khi BGE-M3 giữ được nhánh vector có ích ở ngưỡng dễ đặt hơn. Đồ án vì vậy giữ BGE-M3, và sẽ so lại khi bộ câu đủ lớn để phân biệt được mức chênh như trên. Với sản phẩm tương tự, E5 cho Precision@5 0,54 so với 0,56 của BGE-M3.
+
+\apdxsub{Hiệu năng suy luận trên CPU}\label{subsec:bgem3-hieunang}
+
+Bảng~\ref{tab:hieunangAI} là số đo của embedding service trên CPU khi thay đổi batch size và concurrency, cùng hai cấu hình đối chứng của Multilingual-E5.
+
+\begin{table}[!htbp]
+\centering
+\caption{Latency (ms) và throughput của embedding service trên CPU, BGE-M3 và đối chứng}
+\label{tab:hieunangAI}
+\tblsetup\tblzebra\footnotesize
+\begin{tabular}{L{1.10cm} L{1.80cm} L{1.30cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.00cm} L{1.90cm}}
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Batch size} & \textbf{Concurrency} & \textbf{Average (ms)} & \textbf{p50} & \textbf{p95} & \textbf{p99} & \textbf{max} & \textbf{Error rate} & \textbf{Throughput (câu/s)} \\
+\midrule
+1 & 1 & 136 & 134 & 169 & 188 & 188 & 0\% & 7,4 \\
+1 & 4 & 522 & 525 & 598 & 690 & 690 & 0\% & 7,5 \\
+1 & 8 & 1\,012 & 1\,041 & 1\,131 & 1\,180 & 1\,192 & 0\% & 7,7 \\
+1 & 16 & 2\,128 & 2\,201 & 2\,461 & 2\,769 & 2\,792 & 0\% & 7,1 \\
+16 & 1 & 456 & 449 & 500 & 500 & 500 & 0\% & 35,1 \\
+64 & 1 & 1\,719 & 1\,713 & 1\,800 & 1\,800 & 1\,800 & 0\% & 37,2 \\
+\midrule
+\multicolumn{9}{l}{\textit{Đối chứng Multilingual-E5}} \\
+1 & 1 & 158 & 152 & 208 & 237 & 237 & 0\% & 6,3 \\
+64 & 1 & 1\,940 & 1\,941 & 2\,088 & 2\,088 & 2\,088 & 0\% & 33,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Throughput đứng quanh 7,5 câu mỗi giây dù tăng concurrency, còn latency tăng tuyến tính: các request đang được xử lý lần lượt. p95 dưới 1 giây giữ được tới khoảng 4 câu mới đồng thời, vượt ở 8 câu. Gộp batch tăng throughput khoảng năm lần, nên khi tải tìm kiếm tăng, việc cần làm là gom các câu đến cùng lúc vào một batch hoặc chạy trên GPU.

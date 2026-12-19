@@ -80,9 +80,9 @@ Mọi đường dẫn từ đây trở xuống (`chapters/`, `backmatter/`, `too
 | `chuong2-kienthuc-nentang.tex` | "Đặc thù nông sản và khung pháp lý": 2.1 Đặc điểm hàng nông sản · 2.2 Bối cảnh chính sách (`tab:phaply`) và chữ ký số qua VNeID. Lý thuyết nền và kiến thức AI chuyển sang `backmatter/phuluc-kienthuc.tex` | Xong |
 | `chuong3-congtrinh-lienquan.tex` | 3.1 Nghiên cứu liên quan · 3.2 Nền tảng liên quan · 3.3 Nguyên nhân các nền tảng chưa kết hợp hai luồng · 3.4 Khoảng trống và vị trí của Farmery (tổng–phân–hợp, `tab:researchgap`) | Xong |
 | `chuong4-hethong-dexuat.tex` | 4.1 Giới thiệu hệ thống Farmery (C4 ngữ cảnh) · 4.2 Ngữ cảnh nghiệp vụ (BMC, 10 quy trình, chính sách) · 4.3 Người dùng, vấn đề nghiên cứu, thách thức · 4.4 Yêu cầu hệ thống (bảng 13 nhóm `tab:fr-nhom`, `tab:nfr`, yêu cầu dữ liệu; danh sách FR đầy đủ `tab:fr` ở phụ lục yêu cầu). Mã FR/NFR chỉ xuất hiện từ 4.4; không ghi nhãn trạng thái hiện thực | Xong |
-| `chuong5-phantich-thietke.tex` + `chuong5/*.tex` | 5.1 Phân tích (`phantich`) · 5.2 Giải pháp công nghệ (`giaiphap`) · 5.3 Thiết kế: kiến trúc, sitemap, lược đồ tuần tự đặt hàng (các lược đồ khác ở `phuluc-tuantu.tex`), lược đồ lớp (`kientruc`) · CSDL (`csdl`) · API (`api`) · AI (`ai`) · chính sách bên thứ ba (`chinhsach`) | Xong |
-| `chuong6-hienthuc-kiemthu.tex` | 6.1 Hiện thực (môi trường, cây thư mục `fig:caythumuc`, đóng gói, mô-đun, giải thuật) · 6.2 Kiểm thử (tổ chức kiểm thử, kết quả CI `fig:kt-ci`) | Xong |
-| `chuong7-danhgia.tex` | 7.1 Phương pháp · 7.2 Chức năng · 7.3 Back-end · 7.4 Front-end · 7.5 Mô-đun AI · 7.6 Tổng hợp | Xong |
+| `chuong5-phantich-thietke.tex` + `chuong5/*.tex` | 5.1 Phân tích (`phantich`) · 5.2 Giải pháp công nghệ (`giaiphap`) · 5.3 Thiết kế hệ thống: kiến trúc và container, mô-đun, giao diện, lược đồ tuần tự, lược đồ lớp (`kientruc`; tuần tự khác ở `phuluc-tuantu.tex`) · 5.4 CSDL: lý do 13 schema/67 bảng, miền dữ liệu, 3 EERD trong thân (tài khoản, tồn kho, bán lẻ), ràng buộc toàn vẹn (`csdl`) · 5.5 API và tích hợp (`api`, kèm `chinhsach` là 1 `\subsection`) · 5.6 AI (`ai`). Chỉ chia tới `\subsection` | Xong |
+| `chuong6-hienthuc-kiemthu.tex` | 6.1 Môi trường và cấu trúc mã nguồn (`fig:caythumuc`) · 6.2 Hiện thực các mô-đun chính · 6.3 Giải thuật · 6.4 Giao diện đã hiện thực (ảnh ở `image/giaodien/`) · 6.5 Kiểm thử (kết quả CI `fig:kt-ci`) | Xong |
+| `chuong7-danhgia.tex` | 7.1 Phương pháp · 7.2 Chức năng (`tab:datFR` theo nhóm, 2 mức có chữ, FR9 ghi chú cuối bảng) · 7.3 Back-end · 7.4 Front-end (2 bảng Lighthouse M/D có ngưỡng, chú giải thuật ngữ) · 7.5 Mô-đun AI (bảng hiệu năng suy luận và đối chứng E5 ở `phuluc-bgem3.tex`; đường cong @k và sai số theo tầm dự báo ở `phuluc-minhchung.tex`) · 7.6 Tổng hợp (`tab:datNFR`). Không ghi ngày đo, ngày chạy | Xong |
 | `chuong8-tongket.tex` | 8.1 Đối sánh kết quả với mục tiêu (tổng quát, V1–V4 `tab:doichieuvande`, MT1–MT7 `tab:doichieumuctieu`, bốn nhóm đánh giá) · 8.2 Kế hoạch hoàn thiện (`tab:kehoach-gd1`, giai đoạn hai) · 8.3 Hướng phát triển | Xong |
 
 ## `report/backmatter/` — Phụ lục
@@ -102,7 +102,7 @@ Chữ cái phụ lục đánh tự động bằng macro `\apdxsection{tiêu đ�
 | `phuluc-bgem3.tex` | Mô hình nhúng BGE-M3 |
 | `phuluc-sukien.tex` | Danh mục 17 sự kiện nghiệp vụ. `apps/api/test/events.e2e-spec.ts` đọc các dòng bảng của file này để kiểm tên sự kiện: đổi tên hay thứ tự phải sửa cả hai |
 | `phuluc-tuantu.tex` | Lược đồ tuần tự bổ sung (bước nâng, hợp đồng sỉ, tìm kiếm, từ điển, kết nối ngoài) |
-| `phuluc-csdl.tex`, `phuluc-erd.tex`, `phuluc-csdl-truc.tex` | Từ điển dữ liệu (`tab:db-<schema>`, **sinh** bằng `gen_erd.py`) và ERD theo miền |
+| `phuluc-csdl.tex`, `phuluc-erd.tex`, `phuluc-csdl-truc.tex` | Từ điển dữ liệu (`tab:db-<schema>`, khung sinh bằng `gen_erd.py` nhưng đã sửa tay: chạy lại script thì khôi phục file `.tex`) và ERD theo miền |
 | `phuluc-quanhe.tex` | Lược đồ quan hệ và chiến lược chỉ mục |
 | `phuluc-api.tex` | Danh mục API (**sinh** bằng `tools/diagrams/gen_api.py`) |
 | `phuluc-testcase.tex` | Bộ test case |

@@ -15,7 +15,7 @@ Phụ lục này trình bày năm lược đồ tuần tự bổ sung cho Hình~
 \label{fig:seq-buoc-nang}
 \end{figure}
 
-Hình~\ref{fig:seq-hop-dong-si} đi trọn luồng sỉ: báo giá, ký hợp đồng bằng OTP, thanh toán toàn bộ, chờ giao, giao một đợt. RFQ dưới MOQ bị từ chối ngay kèm lượng tối thiểu. Nhà cung cấp báo giá đúng một lượt; khách sỉ chấp nhận thì hệ thống sinh hợp đồng một lần từ mẫu chuẩn kèm mã băm SHA-256, mỗi bên xác nhận giao kết bằng mã gửi qua email. Ngay sau khi ký, khách sỉ thanh toán toàn bộ giá trị hợp đồng qua cổng, có bước xác thực nâng; nhà cung cấp xuất kho giao một đợt, khách xác nhận nhận hàng và hệ thống lập đối soát hoa hồng. Tiền đã thu đủ trước khi giao và hàng chỉ giao một lần, nên không còn khoản nào phải giữ lại theo mốc giao; ký quỹ vì thế đã bỏ khỏi phạm vi.
+Hình~\ref{fig:seq-hop-dong-si} đi trọn luồng sỉ: báo giá, ký hợp đồng bằng OTP, thanh toán toàn bộ, chờ giao, giao một đợt. RFQ dưới MOQ bị từ chối ngay kèm lượng tối thiểu. Nhà cung cấp báo giá đúng một lượt; khách sỉ chấp nhận thì hệ thống sinh hợp đồng một lần từ mẫu chuẩn kèm mã băm SHA-256, mỗi bên xác nhận giao kết bằng mã gửi qua email. Ngay sau khi ký, khách sỉ thanh toán toàn bộ giá trị hợp đồng qua cổng, có bước xác thực nâng; nhà cung cấp xuất kho giao một đợt, khách xác nhận nhận hàng và hệ thống lập đối soát hoa hồng. Tiền đã thu đủ trước khi giao và hàng chỉ giao một lần, nên không còn khoản nào phải giữ lại theo mốc giao; ký quỹ vì thế là hướng phát triển.
 
 \begin{figure}[!htbp]
 \centering
@@ -26,7 +26,7 @@ Hình~\ref{fig:seq-hop-dong-si} đi trọn luồng sỉ: báo giá, ký hợp đ
 \label{fig:seq-hop-dong-si}
 \end{figure}
 
-Hình~\ref{fig:seq-tim-kiem} bổ sung cho Hình~\ref{fig:ai-timkiem}: hình đó mô tả dữ liệu đi qua các bước xử lý, còn lược đồ tuần tự cho thấy thành phần nào gọi thành phần nào và đường lùi nằm ở đâu. Mô-đun sản phẩm chạy song song hai nhánh. Nhánh ngữ nghĩa gọi dịch vụ AI để nhúng câu tìm; nếu chỉ mục vector chưa dựng xong, dịch vụ AI lỗi hoặc không trả lời trong 2 giây, nhánh này lùi về từ điển khái niệm, nên khách vẫn nhận kết quả từ khóa cộng từ điển thay vì báo lỗi. Hai danh sách được hợp nhất bằng RRF, chỉ khi cả hai rỗng mới thử khớp gần đúng. Từ khóa và vector đều chạy trong bộ nhớ của máy chủ nghiệp vụ; chỉ mục vector trong PostgreSQL (pgvector) \emph{đã thiết kế, chưa hiện thực}.
+Hình~\ref{fig:seq-tim-kiem} bổ sung cho Hình~\ref{fig:ai-timkiem}: hình đó mô tả dữ liệu đi qua các bước xử lý, còn lược đồ tuần tự cho thấy thành phần nào gọi thành phần nào và đường lùi nằm ở đâu. Mô-đun sản phẩm chạy song song hai nhánh. Nhánh ngữ nghĩa gọi dịch vụ AI để nhúng câu tìm; nếu chỉ mục vector chưa dựng xong, dịch vụ AI lỗi hoặc không trả lời trong 2 giây, nhánh này lùi về từ điển khái niệm, nên khách vẫn nhận kết quả từ khóa cộng từ điển thay vì báo lỗi. Hai danh sách được hợp nhất bằng RRF, chỉ khi cả hai rỗng mới thử khớp gần đúng. Từ khóa và vector đều chạy trong bộ nhớ của máy chủ nghiệp vụ; chỉ mục vector trong PostgreSQL (pgvector) là hướng phát triển.
 
 \begin{figure}[!htbp]
 \centering
@@ -37,7 +37,7 @@ Hình~\ref{fig:seq-tim-kiem} bổ sung cho Hình~\ref{fig:ai-timkiem}: hình đ�
 \label{fig:seq-tim-kiem}
 \end{figure}
 
-Hình~\ref{fig:seq-tu-dien} là vòng tự bổ sung từ điển (FR12.4, mục~\ref{subsec:ai-tudien}) ở mức tương tác. Khi công tắc đang bật, mỗi lượt tìm ở trang đầu, không có bộ lọc, mô-đun sản phẩm ghi câu đã chuẩn hóa và số kết quả vào nhật ký ẩn danh; gợi ý khi gõ và lượt chạy bộ đo không được ghi. Định kỳ hoặc khi quản trị viên bấm chạy ngay, hệ thống gom các câu lặp lại mà ít kết quả, nhờ dịch vụ AI nhúng, so với vector sản phẩm để đề xuất danh mục, rồi kiểm năm ràng buộc trước khi tự thêm vào từ điển. Ba tình huống bất thường (dịch vụ AI không phản hồi, đề xuất vượt hạn mức ngày, tỷ lệ truy vấn rỗng tăng đột biến) thành cảnh báo hiện ở trang \emph{Từ điển tìm kiếm} của trang quản trị, nơi nhân viên vận hành xem và xác nhận (FR12.4); bảng giám sát cảnh báo chung (FR10.5) vẫn đã thiết kế, chưa hiện thực (Bảng~\ref{tab:giamsat-o}). Quản trị viên bật tắt công tắc và gỡ từng cặp trên trang này; danh sách chặn sửa qua API.
+Hình~\ref{fig:seq-tu-dien} là vòng tự bổ sung từ điển (FR12.4, mục~\ref{subsec:ai-tudien}) ở mức tương tác. Khi công tắc đang bật, mỗi lượt tìm ở trang đầu, không có bộ lọc, mô-đun sản phẩm ghi câu đã chuẩn hóa và số kết quả vào nhật ký ẩn danh; gợi ý khi gõ và lượt chạy bộ đo không được ghi. Định kỳ hoặc khi quản trị viên bấm chạy ngay, hệ thống gom các câu lặp lại mà ít kết quả, nhờ dịch vụ AI nhúng, so với vector sản phẩm để đề xuất danh mục, rồi kiểm năm ràng buộc trước khi tự thêm vào từ điển. Ba tình huống bất thường (dịch vụ AI không phản hồi, đề xuất vượt hạn mức ngày, tỷ lệ truy vấn rỗng tăng đột biến) thành cảnh báo hiện ở trang \emph{Từ điển tìm kiếm} của trang quản trị, nơi nhân viên vận hành xem và xác nhận (FR12.4); bảng giám sát cảnh báo chung (FR10.5) vẫn là hướng phát triển (Bảng~\ref{tab:giamsat-o}). Quản trị viên bật tắt công tắc và gỡ từng cặp trên trang này; danh sách chặn sửa qua API.
 
 \begin{figure}[!htbp]
 \centering
@@ -48,13 +48,13 @@ Hình~\ref{fig:seq-tu-dien} là vòng tự bổ sung từ điển (FR12.4, mục
 \label{fig:seq-tu-dien}
 \end{figure}
 
-Hai kết nối thật \emph{đã thiết kế, chưa hiện thực} được gom vào Hình~\ref{fig:seq-ket-noi-ngoai} vì cùng một khuôn: Farmery gọi ra qua lớp tích hợp có thời gian chờ và thử lại (NFR7.1), còn kết quả từ bên ngoài đi vào qua địa chỉ nhận thông báo, được kiểm chữ ký và chỉ xử lý một lần. Với VNPay, khách được chuyển sang trang của cổng, kết quả về qua IPN kèm chữ ký rồi mới phát sự kiện thanh toán thành công. Với GHN, khi đơn đã về kho TP.HCM, mô-đun giao hàng tạo vận đơn, sau đó mỗi lần GHN đổi trạng thái thì cập nhật trạng thái giao của đơn; giao thất bại thì tạo việc cho nhân viên vận hành. Bản hiện thực thay hai phần này bằng cổng giả lập trả kết quả ngay trong lời gọi thu tiền và nhân viên vận hành tự chuyển bước chặng cuối, nên khi kết nối thật chỉ cần thay lớp tích hợp.
+Hai kết nối thật là hướng phát triển được gom vào Hình~\ref{fig:seq-ket-noi-ngoai} vì cùng một khuôn: Farmery gọi ra qua lớp tích hợp có thời gian chờ và thử lại (NFR7.1), còn kết quả từ bên ngoài đi vào qua địa chỉ nhận thông báo, được kiểm chữ ký và chỉ xử lý một lần. Với VNPay, khách được chuyển sang trang của cổng, kết quả về qua IPN kèm chữ ký rồi mới phát sự kiện thanh toán thành công. Với GHN, khi đơn đã về kho TP.HCM, mô-đun giao hàng tạo vận đơn, sau đó mỗi lần GHN đổi trạng thái thì cập nhật trạng thái giao của đơn; giao thất bại thì tạo việc cho nhân viên vận hành. Bản hiện thực thay hai phần này bằng cổng giả lập trả kết quả ngay trong lời gọi thu tiền và nhân viên vận hành tự chuyển bước chặng cuối, nên khi kết nối thật chỉ cần thay lớp tích hợp.
 
 \begin{figure}[!htbp]
 \centering
 \begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/seq-ket-noi-ngoai.png}
 \end{adjustbox}
-\caption{Lược đồ tuần tự kết nối thật với VNPay và GHN (đã thiết kế, chưa hiện thực)}
+\caption{Lược đồ tuần tự kết nối thật với VNPay và GHN (hướng phát triển)}
 \label{fig:seq-ket-noi-ngoai}
 \end{figure}
