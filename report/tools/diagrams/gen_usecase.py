@@ -336,7 +336,7 @@ def appendix():
     total = cat.check()
     L = [r'% Phụ lục use case (sinh bởi tools/diagrams/gen_usecase.py từ uc_catalog.py, không sửa tay).', '',
          r'\apdxsection{Use case chi tiết}{apdx:usecase}', '',
-         r'Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những việc chính. Phụ lục này vẽ riêng cho từng nhóm người dùng (mục~\\ref{apdx:uc-sodo}) rồi mô tả ngắn cả %d use case nằm trong phạm vi hiện thực (mục~\\ref{apdx:uc-mota}); mỗi bảng ghi rõ use case nào chạy trên bản giả lập. Chức năng nào chưa có màn hình thì được vẽ viền đứt trên sitemap (Hình~\ref{fig:sitemap}). Trong sơ đồ, use case viền đậm nằm trên trục bán lẻ; use case xám nét đứt thuộc hướng phát triển và không có bảng mô tả.' % total,
+         r'Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những việc chính. Phụ lục này vẽ riêng cho từng nhóm người dùng (mục~\ref{apdx:uc-sodo}) rồi mô tả ngắn cả %d use case nằm trong phạm vi hiện thực (mục~\ref{apdx:uc-mota}); mỗi bảng ghi rõ use case nào chạy trên bản giả lập hoặc mới thực hiện được qua API. Trong sơ đồ, use case viền đậm nằm trên trục bán lẻ; use case xám nét đứt thuộc hướng phát triển và không có bảng mô tả.' % total,
          '', r'\apdxsub{Sơ đồ theo nhóm người dùng}\label{apdx:uc-sodo}', '']
     for name, caption in DETAILS:
         L += [r'\begin{figure}[H]', r'\centering',

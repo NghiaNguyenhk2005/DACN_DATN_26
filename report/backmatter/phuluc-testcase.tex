@@ -119,7 +119,7 @@ TC-55 & NFR2.1 & Duyệt lô; bên nhận khác ném lỗi; gửi lại cùng m�
 TC-56 & FR5, FR7.1 & Đặt đơn; trả tiền; hủy đơn đã trả; hủy đơn chưa trả; đơn quá hạn giữ chỗ & Phát đúng \texttt{OrderPlaced}, \texttt{PaymentSucceeded}, \texttt{OrderCancelled}, \texttt{Refunded}; hủy chưa trả không hoàn tiền & Jest: events & Đạt \\
 \rowcolor{tblheadbg}
 \multicolumn{6}{l}{\textbf{Phi chức năng: bảo mật, hiệu năng, giao diện (NFR1, NFR3, NFR5--NFR7)}} \\
-TC-57 & NFR3.1, NFR5.2 & Gọi thiếu token; sai vai trò; dữ liệu vào sai hợp đồng; đường dẫn ngoài hợp đồng & 401; 403; 400 \texttt{problem+json}; 404 (thao tác chưa làm trả 501) & Jest: app & Đạt \\
+TC-57 & NFR3.1, NFR5.2 & Gọi thiếu token; sai vai trò; dữ liệu vào sai hợp đồng; đường dẫn ngoài hợp đồng & 401; 403; 400 \texttt{problem+json}; 404 (thao tác thuộc hướng phát triển trả 501) & Jest: app & Đạt \\
 TC-58 & NFR3.5 & Vượt ngưỡng gọi \texttt{/api/auth}; gọi \texttt{/health} & 429 \texttt{problem+json} kèm \texttt{Retry-After}; \texttt{/health} không bị tính & Jest: hardening; hộp đen: security & Đạt \\
 TC-59 & NFR3 & Khởi động production với khóa JWT ngắn; thiếu SMTP; CORS dấu \texttt{*} & Từ chối khởi động; nguồn lạ bị CORS chặn & Jest: hardening & Đạt \\
 TC-60 & NFR3 & Token sai: cắt chữ ký, \texttt{alg: none}, ký bằng thuật toán khác, sai issuer hoặc audience & 401 kèm \texttt{WWW-Authenticate} & Hộp đen: security & Đạt \\

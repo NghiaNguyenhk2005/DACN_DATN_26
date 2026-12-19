@@ -308,7 +308,7 @@ Seq([('ks', 'Khách sỉ', 'ứng dụng mua hàng', 'person'), ('ws', 'Bán s�
             ('call', 'nc', 'ws', 'Nhập mã'),
             ('self', 'ws', 'Ghi xác nhận nhà cung cấp; đủ hai bên thì hợp đồng có hiệu lực'),
             ('call', 'ks', 'ws', 'Thanh toán toàn bộ hợp đồng'),
-            ('dself', 'ws', 'Bước xác thực nâng (thiết kế)'),
+            ('dself', 'ws', 'Bước xác thực nâng'),
             ('call', 'ws', 'pm', 'Thu tiền qua cổng giả lập, như đơn lẻ'),
             ('ret', 'pm', 'ws', 'Thành công'),
             ('self', 'ws', 'Lập đơn sỉ giao một đợt, "chờ giao"'),

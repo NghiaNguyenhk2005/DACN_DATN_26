@@ -221,12 +221,12 @@ Kiểm thử tích hợp chạy 37 ca trên PostgreSQL thật. Mười khách c�
 \begin{itemize}
     \item \textbf{Phân quyền theo vai (NFR3.1):} gọi khu nhà cung cấp không có token, sai vai trò, xem lô của người khác; khách A đọc, thanh toán, hủy đơn của khách B; người mua gọi API nội bộ (TC-22, TC-57, TC-62): đều bị chặn đúng mã. Ngoài ra, bộ kiểm thử tự động ma trận phân quyền (\texttt{rbac-matrix.e2e-spec.ts}) quét toàn bộ đặc tả OpenAPI với 72 endpoint có khai báo \texttt{x-roles} và thử gọi từng endpoint bằng token đơn vai trò của toàn bộ các vai trò không đủ quyền (trong 9 vai trò RBAC): kết quả chặn đúng mã \texttt{403 FORBIDDEN\_ROLE} đạt \textbf{562/562 phép thử (tỷ lệ 100\%)}.
     \item \textbf{Xác thực (FR1.2, NFR3.5):} mã dùng một lần hết hạn sau 10 phút, dùng lại bị từ chối, mỗi mã sai 5 lần thì hủy, sai 10 lần trong 15 phút thì tạm khóa đăng nhập bằng email đó; gửi mã quá số lần cho phép và gọi dồn vào khu đăng nhập bị chặn 429 (TC-02--TC-04, TC-58). Đăng nhập bằng mã một lần nên hệ thống không lưu mật khẩu; yêu cầu hash mật khẩu (NFR3.3) không phát sinh ở bản hiện thực.
-    \item \textbf{Cấu hình:} máy chủ từ chối khởi động ở chế độ production với khóa ký token yếu, thiếu cấu hình gửi thư hoặc CORS mở cho mọi nguồn (TC-59).
+    \item \textbf{Cấu hình:} máy chủ từ chối khởi động ở chế độ production với khóa ký token yếu, thiếu cấu hình gửi thư hoặc CORS mở cho mọi nguồn\footnote{Cross-Origin Resource Sharing: cơ chế trình duyệt cho phép hoặc chặn trang web ở tên miền khác gọi API.} (TC-59).
     \item \textbf{Khóa dòng:} tranh chấp tồn ở trên (NFR4.1).
 \end{itemize}
 Bộ kiểm thử black-box đạt 128/128 ca, gồm kiểm tra token không hợp lệ, header bảo mật, giới hạn gửi OTP, luồng xác minh email mới và hết hạn giữ chỗ theo giờ thật. Đồ án chưa chạy công cụ quét lỗ hổng tự động. Bắt buộc xác thực hai lớp cho nhân sự nội bộ (NFR3.6) có mã nhưng ca thủ công TC-07 chưa chạy.
 
-\noindent\textbf{Rà soát dữ liệu cá nhân (NFR8.2, NFR3.2).} Rà soát source code và PostgreSQL bằng dữ liệu giả lập: khóa TOTP của nhân sự nội bộ được mã hóa AES-256-GCM, mã OTP email chỉ lưu dạng HMAC. Tên, điện thoại và địa chỉ giao hàng (sổ địa chỉ và bản chụp trên đơn) vẫn đọc trực tiếp được trong cơ sở dữ liệu; ảnh eKYC, số định danh và mã số thuế chưa được lưu nên chưa rà được. Ghi nhận đồng ý chính sách và quyền tải, xóa toàn bộ dữ liệu còn ở mức thiết kế, nên chưa xác nhận đạt NFR8.2.
+\noindent\textbf{Rà soát dữ liệu cá nhân (NFR8.2, NFR3.2).} Rà soát source code và PostgreSQL bằng dữ liệu giả lập: khóa TOTP của nhân sự nội bộ được mã hóa AES-256-GCM, mã OTP email chỉ lưu dạng HMAC. Tên, điện thoại và địa chỉ giao hàng (sổ địa chỉ và bản chụp trên đơn) vẫn đọc trực tiếp được trong cơ sở dữ liệu; ảnh eKYC, số định danh và mã số thuế chưa được lưu nên chưa rà được. Ghi nhận đồng ý chính sách và quyền tải, xóa toàn bộ dữ liệu là hướng phát triển, nên chưa xác nhận đạt NFR8.2.
 
 \noindent\textbf{Thời gian chờ và thử lại khi thanh toán (NFR7.1).} Kiểm thử Jest với cổng thanh toán giả lập, đo hai lần, cho kết quả gần như nhau. Latency 4\,500 ms: giao dịch thành công qua một lần gọi (4\,515 ms). Latency 5\,250 ms: ba lần gọi bị ngắt sau 5\,009, 5\,008 và 5\,001 ms, hai khoảng chờ trước khi thử lại là 263 và 511 ms, giao dịch hết hạn sau 15\,792 ms. \textbf{Đạt} trên bản giả lập; kết nối thật là hướng phát triển.
 
@@ -373,7 +373,7 @@ Hai phần của tập test cho thấy vai trò khác nhau của hai nhánh. Ở
 
 \noindent\textbf{Đối chứng Multilingual-E5.} Multilingual-E5 cỡ lớn \parencite{wang2024me5} được chạy trên cùng dịch vụ, cùng dữ liệu và cùng bộ câu; cách chọn ngưỡng và số đo đầy đủ ở Phụ lục~\ref{subsec:bgem3-e5} (Bảng~\ref{tab:ketquaE5}). Ở cùng ngưỡng 0,45, E5 xếp hạng nhỉnh hơn (nDCG@10 của bản lai trên tập test 0,88 so với 0,80) nhưng \textbf{không chặn được câu ngoài danh mục nào}. Muốn chặn như BGE-M3 phải nâng ngưỡng lên 0,84, khi đó nhánh vector gần như mất tác dụng (nDCG@10 của riêng vector từ 0,72 xuống 0,24) và bản lai chỉ hơn BGE-M3 0,02, nằm trong mức nhiễu của bộ câu nhỏ. Đồ án vì vậy giữ BGE-M3 và sẽ so lại khi bộ câu đủ lớn. Với sản phẩm tương tự, E5 cho Precision@5 0,54 so với 0,56 của BGE-M3.
 
-\noindent\textbf{Giới hạn.} Chỉ có 39 sản phẩm, nhãn do một người gán, bộ mở rộng chỉ 10 câu trong danh mục và 2 câu ngoài danh mục, nên các số đo cho thấy xu hướng chứ chưa đủ làm bằng chứng thống kê. Chỉ mục vector nằm trong bộ nhớ của API; lưu vector bằng pgvector với chỉ mục HNSW là hướng phát triển.
+\noindent\textbf{Giới hạn.} Chỉ có 39 sản phẩm, nhãn do một người gán, bộ mở rộng chỉ 10 câu trong danh mục và 2 câu ngoài danh mục, nên các số đo cho thấy xu hướng chứ chưa đủ làm bằng chứng thống kê. Chỉ mục vector nằm trong bộ nhớ của API; lưu vector bằng pgvector với chỉ mục HNSW\footnote{Hierarchical Navigable Small World: cấu trúc chỉ mục tìm láng giềng gần đúng, giúp tìm vector nhanh khi dữ liệu lớn.} là hướng phát triển.
 
 \subsection{Sản phẩm tương tự}
 
@@ -461,7 +461,7 @@ Trung bình bốn mặt hàng, SARIMA có MAPE thấp nhất trên cả hai khú
 Bảng~\ref{tab:datNFR} đặt cạnh nhau ngưỡng đã chốt ở Phụ lục~\ref{apdx:nguong} và số đo thật cho từng yêu cầu phi chức năng và từng mô-đun AI. Cột kết luận dùng năm mức, mỗi mức có điều kiện rõ ràng:
 \begin{itemize}
     \item \iyes{} \textbf{Đạt}: có số đo hoặc ca kiểm, và kết quả nằm trong ngưỡng. Với mô-đun AI, ghi thêm ``mức Tốt'' khi kết quả vượt cả mức Tốt của thang ba mức ở Bảng~\ref{tab:thangdoAI}.
-    \item \ipart{} \textbf{Một phần}: kết quả trong ngưỡng ở một phần phạm vi yêu cầu, phần còn lại chưa làm hoặc chưa đo.
+    \item \ipart{} \textbf{Một phần}: kết quả trong ngưỡng ở một phần phạm vi yêu cầu, phần còn lại là hướng phát triển hoặc chưa đo.
     \item \ino{} \textbf{Chưa đạt}: có số đo và số đo nằm ngoài ngưỡng.
     \item \textbf{Chưa đo}: yêu cầu đã có cách kiểm nhưng chưa có số đo hoặc ca kiểm chưa chạy.
     \item \textbf{Không áp dụng}: bản hiện thực không có đối tượng mà yêu cầu nhắm tới.

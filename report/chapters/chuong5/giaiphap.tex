@@ -26,7 +26,7 @@ Admin app (ứng dụng nội bộ) & React 19, Vite 8, Refine 5, Ant Design 5 &
 Repository & Monorepo pnpm 9, Turborepo 2 & Chia sẻ kiểu dữ liệu sinh từ API giữa ba ứng dụng; chỉ dựng lại phần bị ảnh hưởng & Polyrepo, Nx \\
 \cmpgrp{4}{Backend, database và AI} \\*
 Backend framework & NestJS 11 (Node.js, TypeScript 5.9) & Chung ngôn ngữ với giao diện; mô-đun và guard phù hợp phân quyền nhiều vai trò (NFR3.6) & Spring Boot, FastAPI, Laravel \\
-ORM & Prisma 7 & Lược đồ khai báo một nơi, sinh kiểu và migration; riêng giữ chỗ và trừ tồn viết SQL thô \texttt{SELECT \ldots{} FOR UPDATE} trong giao dịch, gom ở một lớp & TypeORM, Drizzle \\
+ORM\footnote{Object-Relational Mapping: thư viện ánh xạ bảng trong cơ sở dữ liệu thành đối tượng trong mã, sinh sẵn câu truy vấn.} & Prisma 7 & Lược đồ khai báo một nơi, sinh kiểu và migration; riêng giữ chỗ và trừ tồn viết SQL thô \texttt{SELECT \ldots{} FOR UPDATE} trong giao dịch, gom ở một lớp & TypeORM, Drizzle \\
 Database & PostgreSQL 17 & Giao dịch có khóa dòng để chống bán vượt (NFR4.1), JSON có chỉ mục cho nhật ký canh tác; vector sẽ lưu ngay trong PostgreSQL bằng pgvector (hướng phát triển) & MySQL, MongoDB \\
 Search & Chỉ mục trong bộ nhớ máy chủ & Với vài chục tới vài trăm sản phẩm, khớp từ khóa và so vector trong bộ nhớ đủ nhanh cho 100 concurrent users (NFR1.1) và các bộ lọc FR4.5. Chuyển sang full-text và pgvector khi danh mục lớn hơn là hướng phát triển & Search engine riêng \\
 AI service & Python, FastAPI, sentence-transformers & Thư viện machine learning cần dùng (embedding model, statsmodels, Prophet, LightGBM) đều thuộc hệ sinh thái Python; tách tiến trình để khi dịch vụ AI dừng, hệ thống vẫn chạy với chất lượng thấp hơn & Chạy mô hình ngay trong máy chủ Node.js \\
@@ -36,7 +36,7 @@ Event bus và cache & Bus sự kiện trong tiến trình; Redis (hướng phát
 Payment gateway & VNPay (thử nghiệm) & Gom nhiều phương thức sau một lần tích hợp, có môi trường thử nghiệm; PayOS cho VietQR. Bản hiện thực dùng bản giả lập cùng giao diện; kết nối thật là hướng phát triển & -- \\
 Last-mile shipping & GHN (thử nghiệm) & Có API vận đơn, webhook, môi trường thử nghiệm; kết nối GHN là hướng phát triển; bản hiện thực để nhân viên kho và nhân viên vận hành tự chuyển bước cả ba chặng & -- \\
 E-invoice & Lớp tích hợp, bản giả lập & Cùng giao diện với nhà cung cấp thật (VNPT, Viettel, MISA); kết nối thật cần hợp đồng và chứng thư số nên là hướng phát triển & -- \\
-Notification & Thông báo web, email SMTP & Thông báo trong web cho mọi sự kiện đơn, thanh toán, lô; email SMTP gửi mã OTP; trang đơn tự hỏi lại trạng thái theo chu kỳ ngắn; Web Push theo chuẩn W3C và SMS khi cần báo ngoài trình duyệt & -- \\
+Notification & Thông báo web, email SMTP\footnote{Simple Mail Transfer Protocol: giao thức chuẩn để gửi email.} & Thông báo trong web cho mọi sự kiện đơn, thanh toán, lô; email SMTP gửi mã OTP; trang đơn tự hỏi lại trạng thái theo chu kỳ ngắn; Web Push theo chuẩn W3C và SMS khi cần báo ngoài trình duyệt & -- \\
 \end{longtable}
 \endgroup
 
@@ -83,7 +83,7 @@ Kết quả của ma trận được quyết định bởi ba lý do chính:
 \begin{itemize}
     \item \textbf{Một ngôn ngữ cho cả ba ứng dụng.} Next.js, NestJS và Prisma cùng dùng TypeScript và chung kiểu dữ liệu sinh từ đặc tả API, nên khi API đổi, trình biên dịch báo lỗi ngay ở giao diện. Spring Boot, FastAPI và Laravel đều mạnh nhưng buộc nhóm viết hai ngôn ngữ và tự đồng bộ kiểu.
     \item \textbf{Một thư viện giao diện.} Nuxt đáp ứng SSR tương đương Next.js, nhưng ứng dụng nội bộ đã dùng React; chọn Vue đồng nghĩa với duy trì hai thư viện giao diện. Angular đầy đủ nhưng nặng và tốn công học nhất.
-    \item \textbf{Một hệ quản trị cơ sở dữ liệu cho ba nhu cầu.} PostgreSQL vừa có giao dịch với khóa dòng cho tồn kho, vừa có JSONB có chỉ mục cho nhật ký canh tác, vừa lưu được vector qua pgvector. MySQL đáp ứng giao dịch nhưng hỗ trợ JSON và vector hạn chế hơn; MongoDB không hợp với dữ liệu quan hệ chặt như đơn, lô, tồn kho, hợp đồng vốn cần ràng buộc khóa ngoại.
+    \item \textbf{Một hệ quản trị cơ sở dữ liệu cho ba nhu cầu.} PostgreSQL vừa có giao dịch với khóa dòng cho tồn kho, vừa có JSONB\footnote{Kiểu dữ liệu JSON lưu dạng nhị phân của PostgreSQL, truy vấn và đánh chỉ mục được theo từng trường.} có chỉ mục cho nhật ký canh tác, vừa lưu được vector qua pgvector. MySQL đáp ứng giao dịch nhưng hỗ trợ JSON và vector hạn chế hơn; MongoDB không hợp với dữ liệu quan hệ chặt như đơn, lô, tồn kho, hợp đồng vốn cần ràng buộc khóa ngoại.
 \end{itemize}
 Lựa chọn này có hai điểm yếu đã biết: NestJS trẻ hơn Spring Boot, và Prisma không diễn đạt được khóa dòng nên phần giữ chỗ và trừ tồn phải viết SQL thô, gom riêng ở một lớp để dễ kiểm.
 
@@ -150,13 +150,13 @@ Với dự báo giá, thay vì chọn trước một mô hình, hệ thống ch�
 \endhead
 \bottomrule
 \endfoot
-\cmpchosen Seasonal naive \newline {\footnotesize Mốc kinh điển; tự viết} & Lấy giá cùng tháng năm trước & Không cần huấn luyện; nắm được mùa vụ & Không theo kịp xu hướng hay thay đổi mức giá & \bMoc{} \newline {\footnotesize MASE lấy làm thang} \\
-ARIMA không mùa vụ \newline {\footnotesize Box--Jenkins, 1970} & Tự hồi quy và trung bình trượt trên chuỗi đã sai phân & Ít tham số, có khoảng dự báo & Bỏ qua chu kỳ 12 tháng vốn rõ ở nông sản & \bLoai{} \newline {\footnotesize thay bằng SARIMA} \\
+\cmpchosen Seasonal naive \newline {\footnotesize Mốc kinh điển; tự viết} & Lấy giá cùng tháng năm trước & Không cần huấn luyện; nắm được mùa vụ & Không theo kịp xu hướng hay thay đổi mức giá & \bMoc{} \newline {\footnotesize MASE lấy làm thang\footnote{Mean Absolute Scaled Error: sai số tuyệt đối chia cho sai số của seasonal naive; dưới 1 nghĩa là tốt hơn baseline đó (Phụ lục~\ref{subsec:chisodubao}).}} \\
+ARIMA không mùa vụ\footnote{AutoRegressive Integrated Moving Average: mô hình chuỗi thời gian dự báo từ các giá trị và sai số quá khứ; SARIMA thêm thành phần mùa vụ.} \newline {\footnotesize Box--Jenkins, 1970} & Tự hồi quy và trung bình trượt trên chuỗi đã sai phân & Ít tham số, có khoảng dự báo & Bỏ qua chu kỳ 12 tháng vốn rõ ở nông sản & \bLoai{} \newline {\footnotesize thay bằng SARIMA} \\
 Holt--Winters (ETS) \newline {\footnotesize Holt 1957, Winters 1960} & Làm trơn mũ cho mức, xu hướng, mùa vụ & Đơn giản, nhanh & Trùng vai trò với SARIMA; khoảng dự báo kém linh hoạt hơn & \bLoai{} \newline {\footnotesize giữ SARIMA làm đại diện} \\
 \cmpchosen SARIMA \newline {\footnotesize Box--Jenkins; statsmodels} & ARIMA thêm sai phân và hệ số mùa vụ & Ước lượng được trên chuỗi ngắn; giải thích được; có khoảng dự báo lý thuyết & Giả định tuyến tính, cấu trúc ổn định; nhạy với điểm gãy mức giá & \bChon{} \newline {\footnotesize bậc $(1,1,1)(0,1,1)_{12}$ trên log giá} \\
 \cmpchosen Prophet \newline {\footnotesize Meta, 2017; thư viện prophet} & Cộng xu hướng từng khúc, mùa vụ Fourier, ngày lễ & Ít chỉnh tham số, tách thành phần dễ đọc & Thiết kế cho dữ liệu ngày; với chuỗi tháng ngắn dễ overfitting điểm đổi xu hướng & \bDoichung \\
 \cmpchosen LightGBM \newline {\footnotesize Microsoft, 2017; thư viện lightgbm} & Hồi quy trên giá trễ và tháng, mỗi tầm một mô hình & Học quan hệ phi tuyến; mạnh trong cuộc thi M5 & Cần đủ mẫu; khoảng dự báo phải học riêng bằng quantile regression & \bDoichung{} \newline {\footnotesize đại diện học máy} \\
-LSTM, Transformer \newline {\footnotesize 1997, 2017; deep learning} & Mạng nơ-ron học trực tiếp chuỗi & Mạnh khi có nhiều chuỗi dài, nhiều biến & Khoảng 150 điểm theo tháng không đủ huấn luyện; khó giải thích; tốn tài nguyên & \bLoai \\
+LSTM, Transformer\footnote{LSTM (Long Short-Term Memory) là mạng nơ-ron hồi quy nhớ được phụ thuộc dài; Transformer là kiến trúc dựa trên cơ chế attention.} \newline {\footnotesize 1997, 2017; deep learning} & Mạng nơ-ron học trực tiếp chuỗi & Mạnh khi có nhiều chuỗi dài, nhiều biến & Khoảng 150 điểm theo tháng không đủ huấn luyện; khó giải thích; tốn tài nguyên & \bLoai \\
 \end{longtable}
 \endgroup
 

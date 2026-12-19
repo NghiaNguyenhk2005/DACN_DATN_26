@@ -37,7 +37,7 @@ Hai điểm đáng chú ý ở Bảng~\ref{tab:container-io}: tệp đi thẳng 
 \endfoot
 Ứng dụng mua hàng & Next.js, PWA & Thao tác của khách và nhà cung cấp & Lời gọi \texttt{/api}; tệp tải thẳng lên kho tệp; trang truy xuất dựng sẵn phía máy chủ \\
 Ứng dụng nội bộ & React, Vite, Refine & Thao tác sáu vai trò sau đăng nhập hai lớp & Lời gọi \texttt{/api/admin}; ảnh nghiệm thu tải thẳng lên kho tệp \\
-Máy chủ nghiệp vụ & NestJS, 13 mô-đun & Yêu cầu REST; kết quả của dịch vụ AI; webhook bên ngoài (hướng phát triển) & Phản hồi JSON; sự kiện qua bus sự kiện (Redis là hướng phát triển); lời gọi hệ thống ngoài \\
+Máy chủ nghiệp vụ & NestJS, 13 mô-đun & Yêu cầu REST\footnote{Representational State Transfer: kiểu API thao tác trên tài nguyên có địa chỉ URL bằng các phương thức HTTP như GET, POST.}; kết quả của dịch vụ AI; webhook bên ngoài (hướng phát triển) & Phản hồi JSON; sự kiện qua bus sự kiện (Redis là hướng phát triển); lời gọi hệ thống ngoài \\
 Cơ sở dữ liệu & PostgreSQL & Đọc, ghi của từng mô-đun trên schema riêng & Dữ liệu nghiệp vụ; chỉ mục vector pgvector (hướng phát triển) \\
 Lưu trữ tệp & MinIO (S3) (hướng phát triển) & Tệp tải lên qua đường dẫn ký trước & Ảnh công khai WebP nhiều cỡ; tệp riêng tư qua đường dẫn hạn ngắn. Hiện máy chủ lưu siêu dữ liệu tệp và cấp đường dẫn dạng S3, chưa nối kho tệp thật \\
 Sự kiện và cache & Bus trong tiến trình; Redis (hướng phát triển) & Sự kiện, tác vụ nền, dữ liệu đọc nhiều & Sự kiện cho mô-đun và dịch vụ AI đã đăng ký \\
@@ -185,13 +185,13 @@ Hai lược đồ lớp còn lại vẽ ở mức source code cho hai miền có
 \label{fig:class-tim-kiem}
 \end{figure}
 
-Ở miền tài khoản (Hình~\ref{fig:class-tai-khoan}), đăng nhập dùng mã gửi qua email; mã chỉ được giữ ở dạng hash, có hạn dùng và giới hạn số lần nhập sai. Khóa TOTP được mã hóa trước khi lưu vào tài khoản; TOTP bắt buộc với nhân sự nội bộ, còn khách và nhà cung cấp tự bật được ở trang bảo mật tài khoản (FR1.7). Bước xác thực nâng và kết quả của nó vẽ nét đứt: phần này dùng lại kênh gửi mã và cách kiểm TOTP sẵn có, chỉ thêm ràng buộc kết quả gắn với phiên, với đơn và chỉ dùng một lần.
+Ở miền tài khoản (Hình~\ref{fig:class-tai-khoan}), đăng nhập dùng mã gửi qua email; mã chỉ được giữ ở dạng hash, có hạn dùng và giới hạn số lần nhập sai. Khóa TOTP được mã hóa trước khi lưu vào tài khoản; TOTP bắt buộc với nhân sự nội bộ, còn khách và nhà cung cấp tự bật được ở trang bảo mật tài khoản (FR1.7). Bước xác thực nâng dùng lại kênh gửi mã và cách kiểm TOTP sẵn có, chỉ thêm ràng buộc kết quả gắn với phiên, với đơn và chỉ dùng một lần.
 
 \begin{figure}[!htbp]
 \centering
 \begin{adjustbox}{max totalsize={\textwidth}{0.92\textheight},center}
 \includegraphics[width=\textwidth]{image/comparison/class-tai-khoan.png}
 \end{adjustbox}
-\caption{Lược đồ lớp của miền tài khoản, gồm phần thiết kế của bước xác thực nâng}
+\caption{Lược đồ lớp của miền tài khoản, gồm bước xác thực nâng khi thanh toán}
 \label{fig:class-tai-khoan}
 \end{figure}

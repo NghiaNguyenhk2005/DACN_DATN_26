@@ -71,7 +71,7 @@ def icon(both=False, dash=False, color=ARR, w=3):
 LEG_ARROWS = ('<span>%sMột chiều: chỉ gửi đi</span>' % icon() +
               '<span>%sHai chiều: có dữ liệu trả về, nhãn ghi "phần gửi; phần nhận về" theo bên gọi</span>' % icon(both=True) +
               '<span>%sTới hệ thống thuộc hướng phát triển</span>' % icon(both=True, dash=True, color=GREY))
-LEG_EXT = ('<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống ngoài thuộc phạm vi hiện thực</span>' % EXT +
+LEG_EXT = ('<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống ngoài đã hiện thực (thật hoặc bản giả lập)</span>' % EXT +
            '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Hệ thống ngoài thuộc hướng phát triển</span>' % DES)
 LEG_PERSON = '<span><i class="sw" style="background:%s;border-color:%s;border-radius:14px"></i>Người dùng</span>' % PERSON
 
