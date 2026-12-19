@@ -98,7 +98,7 @@ Mô-đun: `identity` (OTP, tài khoản, địa chỉ), `retail` (giỏ, báo gi
 Mọi trạng thái đều nằm trong bộ nhớ và được `POST /dev/reset` đưa về ban đầu.
 
 **Tài khoản đăng nhập** (OTP luôn là `123456`; email lạ trả 404): `khachle@example.com` (khách lẻ, có sẵn một địa chỉ ở
-TP.HCM), `khachtuchoi@example.com` (từng từ chối COD), `seller@farmery.vn` hoặc `nongdan@example.com` (nhà cung cấp 101),
+TP.HCM), `khachtuchoi@example.com` (từng từ chối COD), `khachsi@example.com` (người mua sỉ, kiêm khách lẻ), `seller@farmery.vn` hoặc `nongdan@example.com` (nhà cung cấp 101),
 `vanhanh@farmery.vn`, `kho@farmery.vn`, `thumua@farmery.vn`, `hotro@farmery.vn`, `chu@farmery.vn` (mỗi vai trò một người),
 `staff@example.com` / `kiemduyet@farmery.vn` (tài khoản tổng hợp cho dev: kiểm duyệt, vận hành, kho, chủ nền tảng).
 

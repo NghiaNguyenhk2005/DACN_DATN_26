@@ -23,6 +23,27 @@ pnpm dev          # chạy đồng thời 3 app
 
 Ở `DEMO_MODE` (mặc định khi chạy cục bộ) mã OTP hiện ngay trên màn hình đăng nhập, không cần hộp thư.
 
+### Tài khoản demo
+
+Đăng nhập bằng email, mã OTP là `123456`; mã ký hợp đồng sỉ ở `DEMO_MODE` cũng là `123456`. Mã xác thực khi thanh toán sinh ngẫu nhiên nhưng hiện kèm trên màn hình ở
+`DEMO_MODE`. Email không có trong danh sách sẽ không đăng nhập được.
+
+| Vai trò | Email | Dùng ở |
+|---|---|---|
+| Khách lẻ (có sẵn địa chỉ ở TP.HCM) | `khachle@example.com` | Ứng dụng mua hàng |
+| Khách lẻ từng từ chối nhận hàng COD | `khachtuchoi@example.com` | Ứng dụng mua hàng |
+| Người mua sỉ (kiêm khách lẻ) | `khachsi@example.com` | Ứng dụng mua hàng |
+| Nhà cung cấp (HTX Dâu tây Đà Lạt) | `seller@farmery.vn` hoặc `nongdan@example.com` | Ứng dụng mua hàng, khu nhà cung cấp |
+| Nhân viên vận hành | `vanhanh@farmery.vn` | Ứng dụng nội bộ |
+| Nhân viên kho | `kho@farmery.vn` | Ứng dụng nội bộ |
+| Nhân viên thu mua | `thumua@farmery.vn` | Ứng dụng nội bộ |
+| Nhân viên hỗ trợ | `hotro@farmery.vn` | Ứng dụng nội bộ |
+| Chủ nền tảng | `chu@farmery.vn` | Ứng dụng nội bộ |
+| Tài khoản tổng hợp (kiểm duyệt, vận hành, kho, chủ nền tảng) | `kiemduyet@farmery.vn` | Ứng dụng nội bộ |
+
+Muốn đưa dữ liệu về trạng thái ban đầu giữa hai lần demo thì gọi `POST /api/dev/reset`. Danh sách đầy đủ, kể cả các
+email phụ của từng tài khoản, nằm ở `apps/api/src/modules/identity/seed-accounts.ts`.
+
 Các lệnh khác (chạy từ gốc, giống CI): `pnpm lint:spec` (kiểm `openapi.yaml`), `pnpm generate` (sinh kiểu từ hợp đồng),
 `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. Chạy riêng một gói: `pnpm --filter @farmery/api dev`.
 
