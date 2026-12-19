@@ -1,16 +1,14 @@
-% Phụ lục I — lược đồ quan hệ và chiến lược chỉ mục (sinh bởi tools/diagrams/gen_quanhe.py).
+% Phụ lục: lược đồ quan hệ và chiến lược chỉ mục (sinh bởi tools/diagrams/gen_quanhe.py).
 
-\section*{Phụ lục I. Lược đồ quan hệ và chiến lược chỉ mục}
-\label{apdx:quanhe}
-\addcontentsline{toc}{section}{Phụ lục I. Lược đồ quan hệ và chiến lược chỉ mục}
+\apdxsection{Lược đồ quan hệ và chiến lược chỉ mục}{apdx:quanhe}
 
 Phụ lục này trình bày lược đồ quan hệ thu được khi ánh xạ các sơ đồ EERD và ERD ở mục~\ref{sec:csdl}. Trong mỗi hình, một bảng là một hàng ô và một ô là một cột. Khóa chính được gạch chân và đứng đầu hàng, tiếp theo là các khóa ngoại in nghiêng, sau cùng là những thuộc tính còn lại.
 
 Từ mỗi khóa ngoại có một mũi tên chạy về khóa chính của bảng được tham chiếu; các mũi tên cùng đích dùng chung một màu để dễ lần theo. Nét liền là khóa ngoại thật giữa hai bảng cùng schema, còn nét đứt là tham chiếu sang schema khác, ở đó cơ sở dữ liệu chỉ lưu định danh. Bảng đích nằm ở hình khác được vẽ thu gọn ở cuối hình.
 
-\subsection*{I.1. Lược đồ quan hệ}
+\apdxsub{Lược đồ quan hệ}
 
-Tám hình dưới đây phủ đủ 65 bảng của lược đồ hiện tại, cùng ba bảng đã thiết kế cho phần xác thực nâng và từ điển tìm kiếm. Bảng vẽ nét đứt trên nền xám là bảng chưa hiện thực. Kiểu dữ liệu, ràng buộc và ý nghĩa của từng cột có ở Phụ lục~D.
+Tám hình dưới đây phủ đủ 65 bảng của lược đồ hiện tại, cùng ba bảng đã thiết kế cho phần xác thực nâng và từ điển tìm kiếm. Bảng vẽ nét đứt trên nền xám là bảng chưa hiện thực. Kiểu dữ liệu, ràng buộc và ý nghĩa của từng cột có ở Phụ lục~\ref{apdx:tudien}.
 
 \begin{figure}[H]
 \centering
@@ -69,7 +67,7 @@ Tám hình dưới đây phủ đủ 65 bảng của lược đồ hiện tại,
 \end{figure}
 
 \clearpage
-\subsection*{I.2. Chiến lược chỉ mục}
+\apdxsub{Chiến lược chỉ mục}\label{apdx:chimuc}
 
 Chỉ mục được chọn theo truy vấn thực tế của hệ thống, không theo từng cột. Khóa chính và ràng buộc duy nhất luôn có chỉ mục B-tree đi kèm; PostgreSQL không tự tạo chỉ mục cho khóa ngoại nên các cột khóa ngoại dùng thường xuyên được liệt kê ở bảng đề xuất.
 

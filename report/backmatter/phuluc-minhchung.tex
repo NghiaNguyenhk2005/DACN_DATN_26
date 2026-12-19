@@ -1,12 +1,10 @@
-% Phụ lục K — ảnh chụp đầu ra thật của các công cụ đo cho số liệu Chương 7; ảnh dựng bằng tools/minhchung/.
+% Phụ lục: ảnh chụp đầu ra thật của các công cụ đo cho số liệu Chương 7; ảnh dựng bằng tools/minhchung/.
 
-\section*{Phụ lục K. Ảnh minh chứng số đo đánh giá}
-\label{apdx:minhchung}
-\addcontentsline{toc}{section}{Phụ lục K. Ảnh minh chứng số đo đánh giá}
+\apdxsection{Ảnh minh chứng số đo đánh giá}{apdx:minhchung}
 
 Phụ lục này lưu ảnh đầu ra của các công cụ đo dùng ở Chương~\ref{chap:danhgia}, để người đọc đối chiếu số trong bảng với đầu ra gốc. Ảnh thuộc hai loại, ghi rõ ở chú thích từng hình. Loại thứ nhất là \emph{ảnh chụp báo cáo} do chính công cụ sinh ra (báo cáo Lighthouse dựng lại từ tệp JSON của lượt đo, báo cáo HTML của Playwright) hoặc ảnh chụp đầu ra của lệnh vừa chạy lại. Loại thứ hai là \emph{đầu ra lưu lại} của lượt đo (tệp tổng kết của k6, thống kê của PostgreSQL, tệp kết quả của bộ đo AI) được in nguyên văn vào một khung kiểu cửa sổ dòng lệnh; không số nào được gõ tay hay làm tròn lại. Các đường dẫn chứa tên người dùng của máy và tên tài khoản kho mã được thay bằng nhãn trong ngoặc nhọn.
 
-\subsection*{K.1. Kiểm thử chức năng và chất lượng mã}
+\apdxsub{Kiểm thử chức năng và chất lượng mã}
 
 Hình~\ref{fig:mc-playwright} là trang tổng quan của báo cáo Playwright ở lần chạy toàn bộ ngày 04/12/2026, khi bộ kiểm thử đầu--cuối có 28 ca: đạt 28/28 trong 2,6 phút. Hình~\ref{fig:mc-jest} là đầu ra của bộ Jest phía máy chủ cùng ngày (17 tệp, 180 ca: 161 đạt, 19 bỏ qua), kèm coverage trên ngưỡng. Số mới nhất, sau khi bộ kiểm thử được bổ sung, ở Bảng~\ref{tab:ketquaKiemThu}. Hình~\ref{fig:mc-ci} là các lần chạy tích hợp liên tục gần nhất trên nhánh phát triển, trong đó lần chạy xanh gồm đủ bốn việc: kiểm tra mã và kiểm thử đơn vị, kiểm thử trên PostgreSQL, kiểm thử đầu--cuối và kiểm thử dịch vụ AI.
 
@@ -32,7 +30,7 @@ Hình~\ref{fig:mc-playwright} là trang tổng quan của báo cáo Playwright �
 \end{figure}
 
 \clearpage
-\subsection*{K.2. Hiệu năng và chống bán vượt phía máy chủ}
+\apdxsub{Hiệu năng và chống bán vượt phía máy chủ}
 
 Hình~\ref{fig:mc-k6-tai} là phần tổng kết k6 của lượt 200 concurrent users số 1, ứng với cột 200 VUs ở Bảng~\ref{tab:ketquaTai} (p95 luồng duyệt của lượt này 59,1 ms, cao nhất trong ba lượt có median 49,7 ms; throughput 220,4 req/s; error rate 0\%). Hình~\ref{fig:mc-k6-oversell} là lượt chống bán vượt số 1, ứng với cột Lượt 1 của Bảng~\ref{tab:ketquaOversell}: 181 đơn được nhận, 2\,319 đơn bị từ chối vì hết tồn, 0 vòng bán vượt và tồn giữ chỗ khớp tổng đơn ở cả 50 vòng. Hình~\ref{fig:mc-pg} là năm truy vấn tốn thời gian nhất của PostgreSQL sau lượt 100 VUs số 1, cho thấy câu khóa dòng \texttt{FOR UPDATE} đứng đầu với số lần gọi bằng số đơn được tạo trong lượt.
 
@@ -58,7 +56,7 @@ Hình~\ref{fig:mc-k6-tai} là phần tổng kết k6 của lượt 200 concurren
 \end{figure}
 
 \clearpage
-\subsection*{K.3. Lighthouse}
+\apdxsub{Lighthouse}
 
 Các Hình~\ref{fig:mc-lh-home} đến~\ref{fig:mc-lh-admin} minh chứng cho Bảng~\ref{tab:ketquaLighthouse}. Mỗi ảnh là phần đầu báo cáo Lighthouse (bốn vòng điểm và bảng chỉ số) do bộ sinh báo cáo của Lighthouse 13.7 dựng lại từ tệp JSON của lượt đo ngày 10/12/2026; vùng giữa có vòng điểm lớn, ảnh màn hình thu nhỏ và thang màu được cắt bỏ, đánh dấu bằng đường đứt nét. Lượt được chụp là lượt có Performance score bằng median ba lượt của trang. Bảng ở Chương~\ref{chap:danhgia} lấy median riêng cho từng chỉ số nên LCP và TBT trong bảng có thể khác lượt được chụp một chút (chênh lệch chỉ vài chục ms), còn Performance score trùng nhau. Hình~\ref{fig:mc-lh-admin} đặt hai cấu hình của cùng trang đơn vận hành cạnh nhau để thấy chênh lệch: điểm 100 trên máy tính và 85 trên điện thoại, chủ yếu do TBT 34 ms so với 530 ms.
 
@@ -91,7 +89,7 @@ Các Hình~\ref{fig:mc-lh-home} đến~\ref{fig:mc-lh-admin} minh chứng cho B�
 \end{figure}
 
 \clearpage
-\subsection*{K.4. Mô-đun AI}
+\apdxsub{Mô-đun AI}
 
 Hình~\ref{fig:mc-ai} in lại bảng chỉ số từ tệp kết quả mà bộ đo AI ghi ra ở lượt ngày 10/12/2026 (dịch vụ nhúng BGE-M3 thật), kèm tổng kết Jest của cùng lượt. Các giá trị giữ đủ bốn chữ số; làm tròn hai chữ số thì ra đúng các dòng của Bảng~\ref{tab:ketquaTimKiem} (ví dụ nDCG@10 của bản lai: 0,9525 ở tập dev và 0,7991 ở tập test) và Bảng~\ref{tab:ketquaTuongTu} (Precision@5 của láng giềng BGE-M3: 0,5641). Cột cuối của phần tìm kiếm là tỷ lệ câu ngoài danh mục trả rỗng, trong ngoặc là số câu ngoài danh mục.
 
@@ -129,7 +127,7 @@ Time to Interactive (s) & 4,91 & 4,62 & 4,63 & 4,33 & 4,66 & 4,29 & 4,10 & 2,13 
 \end{tabular}
 \end{table}
 
-\subsection*{K.5. Từ điển tìm kiếm tự bổ sung}
+\apdxsub{Từ điển tìm kiếm tự bổ sung}
 
 Bảng~\ref{tab:cosineTuDien} liệt kê từng câu trong lượt đo với BGE-M3 (nạp ở bfloat16) trên 39 sản phẩm mẫu; đầu ra lưu lại của lượt đo ngày 11/12/2026. Mười bốn câu hợp lệ được tìm lặp năm lần rồi chạy vòng đề xuất ở ngưỡng 0,45; tám câu ngoài danh mục chỉ đo cosine, cột kết quả của chúng suy ra từ ngưỡng.
 

@@ -1,10 +1,11 @@
+\FloatBarrier
 \subsection{Thiết kế cơ sở dữ liệu}
 \label{sec:csdl}
 
 \label{subsec:dacta-csdl}
 Cơ sở dữ liệu được thiết kế theo bốn bước quen thuộc: xác định dữ liệu cần lưu, gom chúng thành thực thể theo từng miền, vẽ lược đồ thực thể -- liên kết mở rộng (EERD), rồi ánh xạ EERD sang lược đồ quan hệ \parencite{elmasri2016fundamentals}. Kết quả là một cơ sở dữ liệu PostgreSQL gồm 13 schema, 67 bảng, 588 cột và 48 khóa ngoại. Mỗi schema trùng với một mô-đun (Bảng~\ref{tab:module-io}) và do mô-đun đó sở hữu; muốn trỏ sang dữ liệu của mô-đun khác thì chỉ lưu định danh, không tạo khóa ngoại (RB3, mục~\ref{sec:kientruc}).
 
-Mục này chỉ giữ những gì cần để hiểu thiết kế. Chi tiết nằm ở phụ lục: từ điển dữ liệu và các sơ đồ ở Phụ lục~D, lược đồ quan hệ của toàn bộ bảng ở Phụ lục~I.
+Mục này chỉ giữ những gì cần để hiểu thiết kế. Chi tiết nằm ở phụ lục: từ điển dữ liệu và các sơ đồ ở Phụ lục~\ref{apdx:tudien}, lược đồ quan hệ của toàn bộ bảng ở Phụ lục~\ref{apdx:quanhe}.
 
 \subsubsection{Yêu cầu dữ liệu}
 
@@ -41,7 +42,7 @@ Nhà cung cấp (\texttt{supplier}) & Hồ sơ nhà cung cấp, chứng nhận c
 Danh mục và truy xuất (\texttt{catalog}) & Cây danh mục, sản phẩm, lô hàng kèm mã QR, nhật ký canh tác, vector sản phẩm & Lô là đơn vị truy xuất; nhật ký đã công khai không sửa trực tiếp \\
 Tồn kho (\texttt{inventory}) & Dòng tồn, bút toán nhập xuất, giữ chỗ, thu hồi lô; lượt đóng gói (đã thiết kế, chưa hiện thực) & Dòng tồn theo lô, chủ sở hữu và nơi chứa; mọi thay đổi số tồn có một bút toán \\
 Thu mua (\texttt{procurement}) & Chào giá, đơn thu mua, phiếu nghiệm thu, kết quả dự báo giá (đã thiết kế, chưa hiện thực) & Phần nghiệm thu đạt chuyển sang dòng tồn của Farmery \\
-Đơn bán lẻ (\texttt{retail}) & Tin bán lẻ, giỏ hàng, đơn, dòng đơn, mốc trạng thái; mã giảm giá (hướng phát triển) & Dòng đơn chụp tên và giá lúc mua; đơn trả trước có hạn giữ chỗ \\
+Đơn bán lẻ (\texttt{retail}) & Tin bán lẻ, giỏ hàng, đơn, dòng đơn, mốc trạng thái & Dòng đơn chụp tên và giá lúc mua; đơn trả trước có hạn giữ chỗ \\
 Đơn sỉ (\texttt{wholesale}) & Bậc giá sỉ, yêu cầu báo giá, báo giá, hợp đồng (một phiên bản), xác nhận giao kết, đơn sỉ & Hợp đồng lưu mã băm văn bản; mỗi bên xác nhận bằng OTP \\
 Thanh toán (\texttt{payment}) & Giao dịch thanh toán, hoàn tiền, hóa đơn, đối soát hoa hồng; chi trả nhà cung cấp (đã thiết kế, chưa hiện thực) & Chỉ lưu trạng thái và mã đối soát, không lưu thông tin thẻ \\
 Giao hàng, sau bán (\texttt{fulfillment}, \texttt{engagement}) & Chuyến trung chuyển, vận đơn, sự kiện vận đơn, khiếu nại, đánh giá; điểm uy tín (đã thiết kế, chưa hiện thực) & Khiếu nại có hạn theo nhóm hàng; mỗi dòng đơn một đánh giá \\
@@ -64,7 +65,7 @@ Các miền nối với nhau như thế nào được tóm gọn ở Hình~\ref{
 \subsubsection{Lược đồ EERD theo miền}
 \label{subsec:eerd}
 
-Dữ liệu được mô hình hóa bằng 12 lược đồ EERD, mỗi lược đồ cho một mảng nghiệp vụ, theo ký hiệu của \textcite{elmasri2016fundamentals}: thực thể là hình chữ nhật (thực thể yếu có khung đôi), quan hệ là hình thoi, nét đôi là tham gia toàn phần, số trên đường nối là tỷ số lực lượng. Thực thể nền xám đã được định nghĩa ở hình khác và chỉ vẽ lại để thấy chỗ nối; thực thể nét đứt là dữ liệu đã thiết kế nhưng chưa hiện thực, hoặc dành cho hướng phát triển. Hình~\ref{fig:eerd-tai-khoan} là lược đồ của miền tài khoản; các lược đồ còn lại đặt ở Phụ lục~D, tra theo Bảng~\ref{tab:eerd-quanhe}.
+Dữ liệu được mô hình hóa bằng 12 lược đồ EERD, mỗi lược đồ cho một mảng nghiệp vụ, theo ký hiệu của \textcite{elmasri2016fundamentals}: thực thể là hình chữ nhật (thực thể yếu có khung đôi), quan hệ là hình thoi, nét đôi là tham gia toàn phần, số trên đường nối là tỷ số lực lượng. Thực thể nền xám đã được định nghĩa ở hình khác và chỉ vẽ lại để thấy chỗ nối; thực thể nét đứt là dữ liệu đã thiết kế nhưng chưa hiện thực, hoặc dành cho hướng phát triển. Hình~\ref{fig:eerd-tai-khoan} là lược đồ của miền tài khoản; các lược đồ còn lại đặt ở Phụ lục~\ref{apdx:tudien}, tra theo Bảng~\ref{tab:eerd-quanhe}.
 
 \begin{figure}[tbp]
 \centering
@@ -137,12 +138,12 @@ Toàn bộ EERD được ánh xạ theo cùng một bộ quy tắc \parencite{el
     \item \emph{Tham chiếu xuyên schema} (94 cột) chỉ lưu định danh; mô-đun sở hữu bảng đích chịu trách nhiệm giữ đúng. Trong hình, đó là các mũi tên nét đứt.
     \item \emph{Miền giá trị}: trạng thái và phân loại dùng 41 kiểu liệt kê; ràng buộc giữa nhiều cột dùng \texttt{CHECK}, như $0 \le$ \texttt{qty\_reserved} $\le$ \texttt{qty\_on\_hand}, để chính cơ sở dữ liệu từ chối giao dịch làm bán vượt \parencite{postgresql16constraints}.
 \end{itemize}
-Chỉ mục được chọn theo truy vấn thực tế chứ không theo cột; danh sách đầy đủ ở mục I.2 của Phụ lục~I.
+Chỉ mục được chọn theo truy vấn thực tế chứ không theo cột; danh sách đầy đủ ở mục~\ref{apdx:chimuc}.
 
 \subsubsection{Bảng của trục bán lẻ}
 \label{subsec:csdl-bang}
 
-Trục bán lẻ, tức đường đi từ tài khoản và sản phẩm tới đơn đã thanh toán và vận đơn, gồm 19 bảng; cột, kiểu, ràng buộc và ý nghĩa của từng cột được liệt kê ở Bảng~\ref{tab:csdl-truc} (Phụ lục~D). Trong đó có hai ràng buộc gánh phần lớn tính đúng:
+Trục bán lẻ, tức đường đi từ tài khoản và sản phẩm tới đơn đã thanh toán và vận đơn, gồm 19 bảng; cột, kiểu, ràng buộc và ý nghĩa của từng cột được liệt kê ở Bảng~\ref{tab:csdl-truc} (Phụ lục~\ref{apdx:tudien}). Trong đó có hai ràng buộc gánh phần lớn tính đúng:
 \begin{itemize}
     \item Ràng buộc \texttt{CHECK} trên dòng tồn khiến mọi giao dịch đẩy số giữ chỗ vượt số tồn bị từ chối, kể cả khi mã ứng dụng có lỗi. Cùng với khóa dòng lúc giữ chỗ, đây là chốt chống bán vượt.
     \item Ràng buộc duy nhất trên cặp nguồn của thanh toán khiến cổng thanh toán có gửi lại kết quả nhiều lần cũng không tạo ra hai giao dịch cho một đơn.
@@ -151,7 +152,7 @@ Trục bán lẻ, tức đường đi từ tài khoản và sản phẩm tới �
 \subsubsection{Dữ liệu của từ điển tìm kiếm và bước xác thực nâng}
 \label{subsec:csdl-moi}
 
-Từ điển tìm kiếm tự bổ sung (FR12.4) thêm hai bảng đã hiện thực trong \texttt{catalog}; bước xác thực nâng khi thanh toán (FR7.5) cần thêm một bảng chưa có trong lược đồ hiện tại (Bảng~\ref{tab:csdl-moi}, Phụ lục~D):
+Từ điển tìm kiếm tự bổ sung (FR12.4) thêm hai bảng đã hiện thực trong \texttt{catalog}; bước xác thực nâng khi thanh toán (FR7.5) cần thêm một bảng chưa có trong lược đồ hiện tại (Bảng~\ref{tab:csdl-moi}, Phụ lục~\ref{apdx:tudien}):
 \begin{itemize}
     \item \texttt{search\_query\_logs} ghi câu tìm đã chuẩn hóa (chữ thường, giữ dấu để embedding model đọc đúng) và số kết quả. Bảng cố ý không có tài khoản, phiên hay địa chỉ IP nên không truy ngược được người tìm.
     \item \texttt{search\_concepts} giữ các cặp từ khóa -- đích (tên danh mục, không có khóa ngoại); ràng buộc duy nhất trên cặp này khiến vòng đề xuất chạy lại không tạo dòng trùng. Cặp đã áp dụng không bị xóa mà chuyển sang ``đã gỡ'' kèm người gỡ và lý do, để còn xem lại và không bị thêm lại.

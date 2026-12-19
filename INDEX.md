@@ -76,32 +76,41 @@ Mọi đường dẫn từ đây trở xuống (`chapters/`, `backmatter/`, `too
 
 | File | Nội dung | Trạng thái |
 |---|---|---|
-| `chuong1-gioithieu.tex` | 1.1 Động cơ (bối cảnh, 4 vấn đề V1–V4) · 1.2 Mục tiêu (MT1–MT7, mục tiêu đánh giá) · 1.3 Phạm vi (không gian, thời gian, nội dung, mức hiện thực, giới hạn kỹ thuật) · 1.4 Ý nghĩa · 1.5 Cấu trúc báo cáo | Xong (5 trang) |
-| `chuong2-kienthuc-nentang.tex` | 2.1 Đặc điểm hàng nông sản (phạm vi, khác biệt, chứng nhận, vì sao xuất khẩu ngoài phạm vi) · 2.2 Bối cảnh chính sách (**bảng pháp lý** `tab:phaply`) · 2.3 Lý thuyết nền (hai trục TMĐT và SFSC, GS1/blockchain/TraceViet, uy tín, công nghệ–doanh thu–kho 3PL) · 2.4 Ứng dụng AI (gồm nguồn dữ liệu giá) | Xong (8 trang) |
-| `chuong3-congtrinh-lienquan.tex` | 3.1 Nghiên cứu liên quan · 3.2 Nền tảng trong nước/quốc tế (một bảng so sánh, bảng quốc tế gộp thành đoạn) · 3.3 Vì sao các nền tảng hiện có chưa đi theo hướng này · 3.4 Khoảng trống nghiên cứu (`tab:researchgap`) | Xong (5 trang); còn TODO 3.1 |
-| `chuong4-hethong-dexuat.tex` | 4.1 Ngữ cảnh nghiệp vụ (hai luồng, **BMC dạng bảng `tab:bmc`**, điều kiện hòa vốn 1P, 10 quy trình dạng gạch đầu dòng, bảng `tab:chi-thiet-ke`, chính sách) · 4.2 Mô tả hệ thống (5 khối, hai ứng dụng, sơ đồ ngữ cảnh C4, nhóm người dùng + 6 vai trò, 4 persona dạng bảng) · 4.3 Yêu cầu (FR1–FR13 và NFR1–NFR9 dạng bảng `tab:fr`, `tab:nfr`; yêu cầu dữ liệu) | Xong (24 trang) |
-| `chuong5-phantich-thietke.tex` | 5.1 Phân tích: 2 sơ đồ hoạt động UML (thu mua, đặt hàng) · use case tổng quan · đặc tả UC-B4, UC-C4, UC-C6 · 5.2 Giải pháp công nghệ (một bảng `tab:congnghe` + đoạn AI) · 5.3 Thiết kế: kiến trúc C4 (container, 13 mô-đun, bảng I/O) · sitemap · lược đồ tuần tự (đặt hàng, hợp đồng sỉ) · lược đồ lớp miền · CSDL (chỉ ERD tổng quan; 10 ERD theo miền ở Phụ lục D) · mô-đun AI · chính sách bên thứ ba | Xong (23 trang) |
-| `chuong6-hienthuc-kiemthu.tex` | 6.1 Hiện thực (môi trường, triển khai, các mô-đun, giải thuật) · 6.2 Giao diện, API và kiểm thử (TODO: thiết kế API, UI/UX, test case, kết quả — chuyển từ 5.3.7–5.3.9 cũ) | §6.1 đã có nội dung các mô-đun; §6.2 còn TODO |
-| `chuong7-danhgia.tex` | 7.1 Mục tiêu và phương pháp (6 trụ cột) · 7.2 Chức năng · 7.3 Back-end · 7.4 Front-end · 7.5 Mô-đun AI (không còn Kết chương) | Phương pháp, công cụ đã chốt; số liệu chờ đo thật |
-| `chuong8-tongket.tex` | Kết quả · Hạn chế · Hướng phát triển (gồm các mã FR đã rút: TraceViet, ký số, khan hiếm, thuê kho, chào sỉ tồn dư, đội giao riêng) | Phần hạn chế và hướng phát triển xong |
+| `chuong1-gioithieu.tex` | 1.1 Động cơ (bối cảnh, 4 vấn đề V1–V4) · 1.2 Mục tiêu (mục tiêu tổng quát, MT1–MT7 phát biểu dạng kết quả, mục tiêu đánh giá) · 1.3 Phạm vi · 1.4 Ý nghĩa (thực tiễn; khoa học và kỹ thuật) · 1.5 Cấu trúc báo cáo. Không tham chiếu tới mục chương sau | Xong |
+| `chuong2-kienthuc-nentang.tex` | "Đặc thù nông sản và khung pháp lý": 2.1 Đặc điểm hàng nông sản · 2.2 Bối cảnh chính sách (`tab:phaply`) và chữ ký số qua VNeID. Lý thuyết nền và kiến thức AI chuyển sang `backmatter/phuluc-kienthuc.tex` | Xong |
+| `chuong3-congtrinh-lienquan.tex` | 3.1 Nghiên cứu liên quan · 3.2 Nền tảng liên quan · 3.3 Nguyên nhân các nền tảng chưa kết hợp hai luồng · 3.4 Khoảng trống và vị trí của Farmery (tổng–phân–hợp, `tab:researchgap`) | Xong |
+| `chuong4-hethong-dexuat.tex` | 4.1 Giới thiệu hệ thống Farmery (C4 ngữ cảnh) · 4.2 Ngữ cảnh nghiệp vụ (BMC, 10 quy trình, chính sách) · 4.3 Người dùng, vấn đề nghiên cứu, thách thức · 4.4 Yêu cầu hệ thống (bảng 13 nhóm `tab:fr-nhom`, `tab:nfr`, yêu cầu dữ liệu; danh sách FR đầy đủ `tab:fr` ở phụ lục yêu cầu). Mã FR/NFR chỉ xuất hiện từ 4.4; không ghi nhãn trạng thái hiện thực | Xong |
+| `chuong5-phantich-thietke.tex` + `chuong5/*.tex` | 5.1 Phân tích (`phantich`) · 5.2 Giải pháp công nghệ (`giaiphap`) · 5.3 Thiết kế: kiến trúc, sitemap, lược đồ tuần tự đặt hàng (các lược đồ khác ở `phuluc-tuantu.tex`), lược đồ lớp (`kientruc`) · CSDL (`csdl`) · API (`api`) · AI (`ai`) · chính sách bên thứ ba (`chinhsach`) | Xong |
+| `chuong6-hienthuc-kiemthu.tex` | 6.1 Hiện thực (môi trường, cây thư mục `fig:caythumuc`, đóng gói, mô-đun, giải thuật) · 6.2 Kiểm thử (tổ chức kiểm thử, kết quả CI `fig:kt-ci`) | Xong |
+| `chuong7-danhgia.tex` | 7.1 Phương pháp · 7.2 Chức năng · 7.3 Back-end · 7.4 Front-end · 7.5 Mô-đun AI · 7.6 Tổng hợp | Xong |
+| `chuong8-tongket.tex` | 8.1 Đối sánh kết quả với mục tiêu (tổng quát, V1–V4 `tab:doichieuvande`, MT1–MT7 `tab:doichieumuctieu`, bốn nhóm đánh giá) · 8.2 Kế hoạch hoàn thiện (`tab:kehoach-gd1`, giai đoạn hai) · 8.3 Hướng phát triển | Xong |
 
-## `report/backmatter/` — Phụ lục A–G
+## `report/backmatter/` — Phụ lục
 
-Phụ lục đã được tinh giản từ 21 mục (A–W) xuống 7 mục để thân báo cáo ngắn lại; chữ cái đánh lại liên tục. Mỗi
-phụ lục dùng `\section*` nên trong thân phải viết thẳng "Phụ lục B", không dùng `\ref`.
+Chữ cái phụ lục đánh tự động bằng macro `\apdxsection{tiêu đề}{nhãn}` (mục con `\apdxsub`, `\apdxsubsub`) khai ở `main.tex`; trong thân viết `Phụ lục~\ref{nhãn}`, không gõ chữ cái cứng. Thứ tự `\input` trong `phuluc.tex` theo lần đầu phụ lục được nhắc trong thân; thêm hay chuyển phụ lục thì sắp lại theo quy tắc này. Bảng, hình, công thức trong phụ lục đánh số `PL.n`.
 
-| File | Nội dung |
+| File | Nội dung (theo thứ tự trong `phuluc.tex`) |
 |---|---|
-| `phuluc.tex` | Khung phụ lục; `\input` các file bên dưới theo thứ tự A–F |
-| `phuluc-khaosat.tex` | **Phụ lục A** — bộ công cụ đánh giá khả dụng (A.1–A.6) |
-| `phuluc-tos.tex`, `phuluc-chinhsach.tex` | **Phụ lục B** — B.1 Điều khoản dịch vụ (17 điều, viết để đọc độc lập) · B.2 bộ chính sách (`tab:bochinhsach`) |
-| `phuluc-yeucau.tex` | **Phụ lục C** — truy vết user story → yêu cầu, bảng FR theo nhóm người dùng |
-| `phuluc-csdl.tex`, `phuluc-erd.tex` | **Phụ lục D** — bảng mô tả 65 bảng theo 13 schema `tab:db-<schema>` (mục đích, số cột, khóa; **sinh tự động** từ `schema.dbml` bằng `gen_erd.py`, không sửa tay; đủ từng cột nằm trong `schema.dbml`) và 10 ERD theo miền (viết tay, `fig:erd-*`) |
-| `phuluc-nguong.tex`, `phuluc-matran.tex` | **Phụ lục E** — E.1 ngưỡng NFR và AI kèm căn cứ (`tab:nguongNFR`, `tab:nguongAI`) · E.2 ma trận Priority/Feasibility/Testability |
-| `phuluc-sukien.tex` | **Phụ lục G** — danh mục 17 sự kiện nghiệp vụ (bên phát, bên nhận, tác dụng). `apps/api/test/events.e2e-spec.ts` đọc file này để kiểm tên sự kiện trong mã khớp báo cáo: đổi tên hay thứ tự sự kiện phải sửa cả hai |
-| `phuluc-congnghe.tex` | **Phụ lục F** — đối sánh các hướng tiếp cận cho 5 nhóm AI (`tab:sosanh-ai`); bảng công nghệ nền đã gộp vào `tab:congnghe` ở Ch.5 |
-| `kehoach.tex` | Kế hoạch hai giai đoạn (giữa kỳ 15/10/2026, nộp báo cáo cuối kỳ trước 21/12/2026) và chặng sau nộp tới bảo vệ 06/01/2027, kèm rủi ro tiến độ; tuần 4 (16–22/10) là prototype, tuần 5 thay lớp lưu trữ bằng Prisma Không còn `\input` từ `main.tex` (không thuộc yêu cầu nộp); giữ làm tài liệu riêng |
-| `tailieuthamkhao.tex` | `\printbibliography` |
+| `phuluc.tex` | Khung phụ lục, `\input` các file bên dưới |
+| `phuluc-kienthuc.tex` | Cơ sở lý thuyết kinh tế và công nghệ (`sec:lythuyet`) · Kiến thức nền tảng về các bài toán AI (`apdx:ai-nentang`); chuyển từ Ch.2 cũ |
+| `phuluc-tos.tex`, `phuluc-chinhsach.tex` | Điều khoản dịch vụ (17 điều) và bộ chính sách (`tab:bochinhsach`) |
+| `phuluc-nguong.tex`, `phuluc-matran.tex` | Ngưỡng NFR và AI kèm căn cứ (`tab:nguongNFR`, `tab:nguongAI`) · ma trận Priority/Feasibility/Testability |
+| `phuluc-yeucau.tex` | Danh sách yêu cầu chức năng `tab:fr` · truy vết user story → yêu cầu · FR theo nhóm người dùng |
+| `phuluc-checklist.tex` | Checklist trạng thái từng FR, NFR tại thời điểm nộp (`tab:checklist-fr`, `tab:checklist-nfr`); trạng thái NFR căn theo `tab:datNFR` Ch.7 |
+| `phuluc-usecase.tex` | Use case chi tiết (**sinh** bởi `tools/diagrams/gen_usecase.py`) |
+| `phuluc-congnghe.tex` | Hồ sơ công nghệ và mô hình được đối sánh |
+| `phuluc-bgem3.tex` | Mô hình nhúng BGE-M3 |
+| `phuluc-sukien.tex` | Danh mục 17 sự kiện nghiệp vụ. `apps/api/test/events.e2e-spec.ts` đọc các dòng bảng của file này để kiểm tên sự kiện: đổi tên hay thứ tự phải sửa cả hai |
+| `phuluc-tuantu.tex` | Lược đồ tuần tự bổ sung (bước nâng, hợp đồng sỉ, tìm kiếm, từ điển, kết nối ngoài) |
+| `phuluc-csdl.tex`, `phuluc-erd.tex`, `phuluc-csdl-truc.tex` | Từ điển dữ liệu (`tab:db-<schema>`, **sinh** bằng `gen_erd.py`) và ERD theo miền |
+| `phuluc-quanhe.tex` | Lược đồ quan hệ và chiến lược chỉ mục |
+| `phuluc-api.tex` | Danh mục API (**sinh** bằng `tools/diagrams/gen_api.py`) |
+| `phuluc-testcase.tex` | Bộ test case |
+| `phuluc-minhchung.tex` | Ảnh minh chứng số đo (dựng bằng `tools/minhchung/`) |
+| `phuluc-khaosat.tex` | Bộ công cụ đánh giá khả dụng |
+| `phuluc-phancong.tex` | Phân công nhiệm vụ (`tab:phancong`) |
+| `phuluc-chuahienthuc.tex`, `kehoach.tex` | Không còn `\input`; giữ làm tài liệu riêng |
+| `tailieuthamkhao.tex` | `\printbibliography` cỡ chữ nhỏ, giãn dòng đơn; chỉ in nguồn được trích dẫn |
 
 ## `report/frontmatter/` — Phần mở đầu
 

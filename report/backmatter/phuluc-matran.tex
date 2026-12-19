@@ -1,6 +1,6 @@
-% Phụ lục E (mục E.2) — hai ma trận đánh giá yêu cầu, tách khỏi thân báo cáo.
+% Phụ lục: hai ma trận đánh giá yêu cầu, tách khỏi thân báo cáo.
 
-\subsection*{E.2. Ma trận Priority, Feasibility và Testability}
+\apdxsub{Ma trận Priority, Feasibility và Testability}
 \label{apdx:matran}
 
 Hai bảng dưới đây đánh giá toàn bộ yêu cầu chức năng và phi chức năng theo ba
@@ -81,7 +81,7 @@ Bảng~\ref{tab:nfr-matrix} tích hợp mức độ ưu tiên, tính khả thi v
 \textbf{NFR4.1} & Nhất quán giao dịch cơ sở dữ liệu & Must & High & \textit{ACID Concurrency Test:} Giả lập lỗi mạng giữa bước trừ tồn và sinh đơn $\rightarrow$ Rollback hoàn toàn. \\
 \textbf{NFR5.1} & Mã nguồn tách mô-đun theo nghiệp vụ & Must & High & \textit{Manual Checklist / Static Check:} mỗi mô-đun chỉ đọc ghi qua repository của mình, mô-đun khác gọi qua service; kiểm tra phụ thuộc chéo trong CI. \\
 \textbf{NFR5.2} & Tài liệu API theo OpenAPI & Must & High & \textit{Contract Check:} đối chiếu tệp hợp đồng OpenAPI với danh sách FR; CI kiểm phản hồi theo hợp đồng. \\
-\textbf{NFR6.1} & Khả dụng cho nông dân (TCR $\ge 80\%$) & Should & Medium & \textit{Usability Test (đã thiết kế, chưa hiện thực):} buổi thử ba tác vụ theo bộ công cụ Phụ lục A, không tổ chức trong đồ án; kiểm tra tiếp cận bằng axe-core. \\
+\textbf{NFR6.1} & Khả dụng cho nông dân (TCR $\ge 80\%$) & Should & Medium & \textit{Usability Test (đã thiết kế, chưa hiện thực):} buổi thử ba tác vụ theo bộ công cụ Phụ lục~\ref{apdx:khaosat}, không tổ chức trong đồ án; kiểm tra tiếp cận bằng axe-core. \\
 \textbf{NFR7.3} & Ứng dụng web cài đặt được (PWA) & Must & Medium & \textit{Manual Checklist:} kiểm cài đặt và bản nháp khi mất mạng trên công cụ giả lập thiết bị của trình duyệt; kiểm trên điện thoại thật đã bỏ; đồng bộ ngoại tuyến là hướng phát triển. \\
 \textbf{NFR8.1--8.5} & Tuân thủ pháp lý: thương mại điện tử, dữ liệu cá nhân, hóa đơn, thuế, lưu trữ & Must & Medium & \textit{Compliance Checklist:} đối chiếu từng nghĩa vụ ở Bảng~\ref{tab:phaply} với tính năng tương ứng; NFR8.3 kiểm trọn vẹn khi kết nối hóa đơn thật, NFR8.4 đã bỏ khỏi phạm vi. \\
 \textbf{NFR9.1} & Tính bất biến của nhật ký canh tác & Must & High & \textit{Audit Trail Verification:} Rà soát log CSDL không cho phép lệnh \texttt{UPDATE}, \texttt{DELETE} trực tiếp trên bản ghi nhật ký. \\

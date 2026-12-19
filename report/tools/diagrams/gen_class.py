@@ -103,7 +103,10 @@ class Diagram:
             return {'top': (x + w * f, y), 'bottom': (x + w * f, y + h), 'left': (x, y + 40),
                     'right': (x + w, y + 40)}[side]
 
-        for a, b, kind, ma, mb in self.rel:
+        def _same(rl):
+            ra, rb = self.rect(rl[0]), self.rect(rl[1])
+            return abs(ra[0] - rb[0]) < 1
+        for a, b, kind, ma, mb in sorted(self.rel, key=lambda rl: not _same(rl)):
             ra, rb = self.rect(a), self.rect(b)
             if ra[1] + ra[3] <= rb[1]:
                 sa, sb = 'bottom', 'top'
@@ -113,9 +116,20 @@ class Diagram:
                 sa, sb = 'right', 'left'
             else:
                 sa, sb = 'left', 'right'
-            ka = used.setdefault((a, sa), [0]); kb = used.setdefault((b, sb), [0])
-            pa, pb = port(ra, sa, ka[0]), port(rb, sb, kb[0])
-            ka[0] += 1; kb[0] += 1
+            ka = used.setdefault((a, sa), set()); kb = used.setdefault((b, sb), set())
+            same_col = sa in ('top', 'bottom') and abs(ra[0] - rb[0]) < 1
+            if same_col and 0 not in ka and 0 not in kb:  # cùng cột: nối thẳng ở giữa
+                ia = ib = 0
+            else:
+                def pick(used_, toward_right):
+                    pref = [2, 1, 0] if toward_right else [1, 2, 0]   # 0.7 / 0.3 / 0.5 của cạnh
+                    return next((k for k in pref + list(range(3, 9)) if k not in used_), 0)
+                if sa in ('top', 'bottom'):
+                    ia = pick(ka, rb[0] > ra[0]); ib = pick(kb, ra[0] > rb[0])
+                else:
+                    ia = min(k for k in range(9) if k not in ka); ib = min(k for k in range(9) if k not in kb)
+            ka.add(ia); kb.add(ib)
+            pa, pb = port(ra, sa, ia), port(rb, sb, ib)
             if sa in ('top', 'bottom'):
                 pts = [pa, pb] if abs(pa[0] - pb[0]) < 1 else [pa, (pa[0], (pa[1] + pb[1]) / 2), (pb[0], (pa[1] + pb[1]) / 2), pb]
             else:

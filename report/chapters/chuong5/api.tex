@@ -1,0 +1,89 @@
+% Thiết kế API: quy ước chung, nhóm API, mã trạng thái, xác thực và phân quyền.
+\subsection{Thiết kế API}
+\label{sec:thietkeapi}
+
+API theo kiểu REST trên HTTP, dữ liệu JSON. Mọi đường dẫn nằm dưới tiền tố \texttt{/api}; thao tác của ứng dụng nội bộ nằm dưới \texttt{/api/admin} để tách hẳn vùng quyền cao. Tài nguyên đặt tên bằng danh từ số nhiều (\texttt{/orders}, \texttt{/seller/batches}); hành động nghiệp vụ không gói được vào thêm, sửa, xóa viết thành đường dẫn con dạng động từ, gọi bằng POST (\texttt{/orders/\{id\}/pay}, \texttt{/orders/\{id\}/cancel}). API được thiết kế theo hướng contract-first (hợp đồng trước): tệp OpenAPI 3.1 là nguồn đặc tả duy nhất (NFR5.2). Máy chủ kiểm dữ liệu vào theo tệp này trước khi tới mã nghiệp vụ, đọc danh sách vai trò khai ở từng thao tác để phân quyền; thao tác có trong hợp đồng mà chưa hiện thực trả 501 thay vì 404 để phân biệt với đường dẫn sai.
+
+Một số quy ước chung áp cho mọi thao tác:
+\begin{itemize}
+    \item \textbf{Kiểu dữ liệu:} mã định danh là chuỗi chữ số (cơ sở dữ liệu dùng số nguyên 64 bit, trả chuỗi để JavaScript không tràn số); tiền là số nguyên VND; thời gian theo ISO-8601. Trang công khai tra theo mã truy xuất, không lộ mã nội bộ.
+    \item \textbf{Phân trang theo con trỏ (cursor-based pagination):} danh sách trả các phần tử kèm con trỏ trang sau (rỗng khi hết), mỗi trang 1--100 phần tử, mặc định 20. Con trỏ do máy chủ phát, giá trị tự đặt bị từ chối. Danh sách đơn được chèn mới liên tục nên phân trang theo số trang dễ lặp hoặc sót phần tử; con trỏ tránh được việc này.
+    \item \textbf{Chống gửi trùng:} thao tác tạo mới nhận khóa chống trùng (\texttt{Idempotency-Key}); gửi lại cùng khóa trả lại kết quả cũ. Khóa bắt buộc khi đặt đơn.
+    \item \textbf{Định dạng lỗi chung:} mọi lỗi trả về dạng \texttt{application/problem+json} theo RFC~9457 \parencite{rfc9457}, gồm mã trạng thái, tiêu đề, một mã lỗi máy đọc được (ví dụ \texttt{STOCK\_CONFLICT}), mô tả cho người đọc và mã yêu cầu để tra nhật ký; lỗi kiểm dữ liệu kèm danh sách trường sai. Lỗi 5xx không trả chi tiết nội bộ.
+\end{itemize}
+
+Bảng~\ref{tab:api-nhom} cho cái nhìn tổng thể: mỗi nhóm phục vụ việc gì và ai được gọi. Từng API một, kèm input, output và lúc nào được gọi, nằm ở Phụ lục~\ref{apdx:api}. Bảng~\ref{tab:api-maloi} ghi cách dùng mã trạng thái HTTP.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{3.40cm} L{7.40cm} L{4.05cm}}
+\caption{Các nhóm API theo nghiệp vụ}
+\label{tab:api-nhom} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Nhóm} & \textbf{Dùng để} & \textbf{Ai được gọi} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Nhóm} & \textbf{Dùng để} & \textbf{Ai được gọi} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Đăng nhập, sổ địa chỉ & Nhận mã OTP, đăng ký, đăng nhập; quản lý địa chỉ giao hàng & Mọi người; khách lẻ \\
+Danh mục, tìm kiếm, truy xuất & Duyệt và tìm sản phẩm, xem nguồn gốc theo mã QR & Không cần đăng nhập \\
+Giỏ hàng, đặt đơn & Quản lý giỏ, tính tiền, đặt đơn và giữ chỗ tồn kho & Khách lẻ \\
+Thanh toán, theo dõi đơn & Thanh toán (có xác thực nâng), hủy, đổi trả, mua lại, đánh giá & Khách lẻ \\
+Nhà cung cấp & Đăng sản phẩm, khai báo lô, ghi nhật ký, nộp chứng nhận & Nhà cung cấp \\
+Bán sỉ & Hỏi giá, báo giá, ký hợp đồng bằng OTP, thanh toán, giao hàng, đối soát & Khách sỉ, nhà cung cấp \\
+Thu mua & Lập đơn thu mua, nhà cung cấp xác nhận, nghiệm thu & NV thu mua, NV kho, nhà cung cấp \\
+Kiểm duyệt & Duyệt hoặc từ chối sản phẩm, lô, chứng nhận & Kiểm duyệt viên \\
+Vận hành đơn & Chuyển trạng thái đơn, gom chuyến trung chuyển, xử lý đổi trả & NV vận hành, NV kho \\
+Kho và quản trị & Xem tồn, thu hồi lô, cấu hình, khóa tài khoản, từ điển tìm kiếm & NV kho, NV vận hành, quản trị viên \\
+Thông báo, tệp & Chuông thông báo, tải ảnh minh chứng & Người đã đăng nhập \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{1.40cm} L{13.45cm}}
+\caption{Cách dùng mã trạng thái HTTP}
+\label{tab:api-maloi} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mã} & \textbf{Khi nào trả} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mã} & \textbf{Khi nào trả} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+200, 201 & Thành công; 201 khi tạo tài nguyên mới \\
+400 & Dữ liệu sai hợp đồng (sai kiểu, sai định dạng, thiếu trường), JSON hỏng, con trỏ phân trang tự đặt; mã OTP ký hợp đồng sỉ sai \\
+401 & Thiếu hoặc sai mã truy cập (kèm header \texttt{WWW-Authenticate}); OTP đăng nhập hoặc TOTP sai, hết hạn \\
+403 & Đã đăng nhập nhưng vai trò không được gọi thao tác, hoặc tài nguyên thuộc nhà cung cấp khác \\
+404 & Không tồn tại; đơn của khách khác cũng trả 404 để không lộ việc đơn đó tồn tại \\
+409 & Xung đột với trạng thái hiện tại: không đủ tồn khi giữ chỗ, cổng thanh toán từ chối, thanh toán lần hai, thanh toán cần mã xác nhận \\
+422 & Đúng định dạng nhưng vi phạm quy tắc nghiệp vụ: vượt tồn trong giỏ, COD không đủ điều kiện, khung giờ đã qua giờ chốt, gọi sai bước của luồng sỉ \\
+429 & Vượt giới hạn tần suất, kèm header \texttt{Retry-After} \\
+501 & Thao tác có trong hợp đồng nhưng chưa hiện thực \\
+\end{longtable}
+\endgroup
+
+\subsubsection{Xác thực và phân quyền}
+\label{subsec:api-xacthuc}
+
+Đăng nhập gồm hai lời gọi: gửi email để nhận mã OTP, rồi gửi mã (kèm mã TOTP với nhân sự nội bộ) để nhận mã truy cập JWT \parencite{rfc7519}. Mã truy cập ký bằng khóa bí mật của máy chủ, chứa mã tài khoản và danh sách vai trò, hết hạn sau 8 giờ; thuật toán ký, bên phát và bên nhận được cố định khi kiểm nên máy chủ không nhận token không ký hay token của hệ thống khác. Giao diện gửi mã truy cập trong header \texttt{Authorization}. Trước mọi thao tác, cổng bảo vệ chung đọc khai báo của thao tác trong hợp đồng: thao tác công khai thì cho qua; còn lại kiểm chữ ký và hạn của token (sai thì 401), rồi so vai trò trong token với danh sách vai trò được gọi (không khớp thì 403). Quyền trên từng bản ghi, như lô của nhà cung cấp khác hay đơn của khách khác, được kiểm thêm trong mô-đun. Máy chủ không giữ phiên đăng nhập nên chạy được nhiều bản sao; đổi lại, mã truy cập không thu hồi được trước hạn, nên hạn được giữ ở mức một ca làm việc.
+
+Đơn lẻ từ 2.000.000~đ và mọi đơn sỉ còn phải qua bước xác thực nâng khi thanh toán (FR7.5, NFR3.7), theo phương thức đã chọn ở mục~\ref{subsec:giaiphap-xacthuc}. Ý tưởng lấy từ RFC~9470 \parencite{rfc9470}: máy chủ, chứ không phải giao diện, quyết định khi nào cần xác thực lại, nên gọi thẳng API cũng không bỏ qua được.
+\begin{enumerate}
+    \item Khách bấm thanh toán mà chưa có mã xác nhận thì máy chủ trả lỗi 409 kèm mã lỗi riêng. Tiền chưa bị trừ và hàng vẫn đang được giữ.
+    \item Giao diện xin mã cho đúng đơn đó, máy chủ gửi OTP qua email.
+    \item Khách nhập mã, giao diện gửi lại yêu cầu thanh toán kèm mã.
+    \item Máy chủ kiểm mã đúng tài khoản, đúng đơn, đúng số tiền và còn hạn. Mã dùng xong là hủy, nên không dùng được cho đơn khác hay dùng lần hai.
+\end{enumerate}
+Bước này dùng lại giới hạn số lần nhập sai và tần suất gửi mã của OTP đăng nhập. Sau khi cổng thanh toán từ chối giao dịch, khách xin mã mới trước khi thử thanh toán lại. Khách và nhà cung cấp bật TOTP tùy chọn (FR1.7) ở trang bảo mật tài khoản: xác nhận bằng mã gửi tới email, quét mã QR rồi nhập mã đầu tiên; tắt cần mã hiện tại. Chưa có mã khôi phục, mất ứng dụng xác thực thì phải nhờ quản trị viên gỡ.

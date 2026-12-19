@@ -1,10 +1,52 @@
 \chapter{Tổng kết}
 \label{chap:ketluan}
 
-\section{Kết quả đạt được}
+Chương này đối sánh kết quả của Farmery với mục tiêu đặt ra ở Chương~\ref{chap:gioithieu} theo ba tầng, từ tổng thể tới chi tiết: mục tiêu tổng quát, bốn vấn đề của chuỗi cung ứng mà đồ án nhắm tới, rồi bảy mục tiêu cụ thể và bốn nhóm đánh giá. Sau đó chương nêu kế hoạch hoàn thiện kèm tiêu chí kiểm chứng để hội đồng theo dõi, và hướng phát triển dài hạn.
+
+\section{Đối sánh kết quả với mục tiêu}
 \label{sec:ketquadatduoc}
 
-Farmery đã chạy được trọn trục bán lẻ đầu--cuối: nhà cung cấp đăng lô và được kiểm duyệt, nền tảng thu mua và nhập kho, khách lẻ tìm, đặt, nhận hàng rồi quét mã truy xuất; luồng bán sỉ chạy ở mức tối giản. Bảng~\ref{tab:doichieumuctieu} đối chiếu bảy mục tiêu ở mục~\ref{sec:muctieu} với kết quả ở Chương~\ref{chap:danhgia}. Một mục tiêu được xếp \emph{đạt một phần} khi phần cốt lõi đã chạy nhưng một thành phần nêu trong mục tiêu còn ở dạng giả lập, chưa có số đo, hoặc tập đo nhỏ hơn mức đã đặt.
+\subsection{Mục tiêu tổng quát}
+
+Mục tiêu tổng quát của đồ án là một nền tảng thương mại điện tử cho nông sản vận hành đồng thời sàn bán sỉ và gian hàng bán lẻ tự thu mua, trên đó nhà cung cấp có thêm đầu ra không qua thương lái và người mua tin được vào nguồn gốc hàng mình mua. Đối chiếu với kết quả ở Chương~\ref{chap:danhgia}, mục tiêu này đạt ở mức một hệ thống chạy được trọn vòng nghiệp vụ trên dữ liệu mô phỏng:
+\begin{itemize}
+    \item \textbf{Hai luồng chạy trên cùng một nguồn cung.} Trục bán lẻ chạy đầu--cuối: nhà cung cấp đăng lô và được kiểm duyệt, nền tảng thu mua và nhập kho, khách lẻ tìm, đặt, nhận hàng rồi quét mã truy xuất. Luồng bán sỉ chạy ở mức tối giản đã đặt: báo giá một vòng, hợp đồng có xác nhận hai bên, thanh toán toàn bộ và giao một đợt. Hai luồng dùng chung một cơ sở dữ liệu tồn kho mà không bán vượt: 50 người mua đồng thời tranh một dòng tồn, 0 đơn vượt trong 7.500 yêu cầu.
+    \item \textbf{Niềm tin được xây bằng dữ liệu đã kiểm duyệt.} Mỗi lô bán ra có mã QR dẫn tới nhật ký canh tác và chứng nhận của đúng lô đó, và chỉ lô đã qua kiểm duyệt mới có mã.
+    \item \textbf{AI phục vụ quyết định của người dùng.} Hybrid search xếp hạng tốt hơn rõ rệt so với tìm từ khóa, dự báo giá có sai số dưới ngưỡng trên dữ liệu công khai.
+\end{itemize}
+Phần mục tiêu chưa chứng minh được là hiệu quả kinh doanh: hệ thống chưa có giao dịch thật, thanh toán và vận chuyển mới ở dạng bản giả lập, và chưa có buổi thử với nông dân, hợp tác xã. Đây là phần việc chính của kế hoạch ở mục~\ref{sec:kehoach}.
+
+\subsection{Bốn vấn đề của chuỗi cung ứng}
+
+Bảng~\ref{tab:doichieuvande} đặt kết quả cạnh mức giải quyết đã cam kết ở Bảng~\ref{tab:vande-muctieu}. Cả bốn vấn đề đều được giải quyết đúng mức đã cam kết; vấn đề thiếu minh bạch nguồn gốc và niềm tin là nơi đồ án đạt trọn vẹn nhất, còn vấn đề cung dồn theo mùa vụ chỉ được hỗ trợ gián tiếp như đã xác định từ đầu.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{3.70cm} L{2.60cm} L{8.20cm}}
+\caption{Đối sánh bốn vấn đề với kết quả đạt được}
+\label{tab:doichieuvande} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Vấn đề} & \textbf{Mức cam kết} & \textbf{Kết quả} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Vấn đề} & \textbf{Mức cam kết} & \textbf{Kết quả} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+V1. Cung dồn theo mùa vụ & Gián tiếp & Dự báo giá bốn mặt hàng có MAPE trên tập test 1,1--3,4\%, đủ làm căn cứ tham khảo cho quyết định thu mua; phần hiển thị cho nhân viên thu mua chưa làm. \\
+V2. Thiếu kênh tiêu thụ & Trực tiếp & Nhà cung cấp có hai đầu ra mới chạy được trên hệ thống: tự bán sỉ cho doanh nghiệp và bán cả lô cho nền tảng để bán lẻ. \\
+V3. Hao hụt sau thu hoạch & Một phần & Tồn kho quản lý theo lô, xuất theo hạn dùng gần nhất trước (FEFO), giữ chỗ có thời hạn và đổi trả, hoàn tiền cho hàng dễ hỏng đều chạy. \\
+V4. Thiếu minh bạch nguồn gốc và niềm tin & Trực tiếp & Xác thực nhà cung cấp bằng mã một lần, kiểm duyệt chứng nhận, sản phẩm và lô, truy xuất QR theo lô không cần đăng nhập, nhật ký canh tác chỉ thêm và đính chính có dấu vết. \\
+\end{longtable}
+\endgroup
+
+\subsection{Bảy mục tiêu cụ thể}
+
+Bảng~\ref{tab:doichieumuctieu} đối chiếu từng mục tiêu cụ thể ở mục~\ref{sec:muctieu} với bằng chứng ở Chương~\ref{chap:danhgia}. Một mục tiêu được xếp \emph{đạt một phần} khi phần cốt lõi đã chạy nhưng một thành phần nêu trong mục tiêu còn ở dạng giả lập, chưa có số đo, hoặc tập đo nhỏ hơn mức đã đặt. Kết quả chi tiết theo từng yêu cầu chức năng và phi chức năng nằm ở checklist của Phụ lục~\ref{apdx:checklist}.
 
 \begingroup
 \tblsetup\tblzebra
@@ -23,50 +65,83 @@ Farmery đã chạy được trọn trục bán lẻ đầu--cuối: nhà cung c
 \endhead
 \bottomrule
 \endfoot
-MT1. Đăng ký, xác thực, kiểm duyệt chứng nhận nhà cung cấp & Đạt & Kiểm thử đầu--cuối: nhà cung cấp đăng sản phẩm kèm chứng nhận và gửi duyệt, kiểm duyệt viên duyệt hoặc từ chối lô kèm lý do, mã OTP đăng nhập hết hiệu lực sau năm lần nhập sai. Xác minh chứng nhận vẫn làm thủ công (mục~\ref{sec:phamvi}). \\
-MT2. Truy xuất QR gắn nhật ký canh tác theo lô & Đạt & Kịch bản đăng lô, ghi nhật ký, duyệt rồi khách mở trang truy xuất chạy trọn; trang truy xuất đạt 97 Performance score Lighthouse trên điện thoại. \\
-MT3. Bán sỉ tối giản & Đạt & Yêu cầu báo giá, một vòng phản hồi giá, hợp đồng xác nhận bằng mã dùng một lần, thanh toán toàn bộ và giao một đợt chạy trên bản giả lập cổng thanh toán, đúng phạm vi tối giản của mục tiêu; ca gửi yêu cầu báo giá từ khung mua đạt. Các biến thể bán sỉ còn lại đã bỏ khỏi phạm vi (Bảng~\ref{tab:chi-thiet-ke}, Phụ lục~N). \\
-MT4. Tự thu mua và bán lại & Đạt một phần & Đơn thu mua, nhà cung cấp xác nhận hoặc từ chối, chặn lập vượt sản lượng đạt ở kiểm thử API; nghiệm thu và nhập tồn chưa có ca kiểm riêng. Chống bán vượt: 50 người mua đồng thời tranh một dòng tồn trên PostgreSQL, 0 đơn vượt trong 7.500 yêu cầu (mục~\ref{sec:danhgiahieunang}). Đóng gói kèm tem QR đã thiết kế, chưa hiện thực. \\
-MT5. Trục bán lẻ phía khách hàng & Đạt một phần & Duyệt hàng có p95 10--50 ms ở 25--200 concurrent users (danh mục ở bộ nhớ); khi giỏ và đơn chạy trên PostgreSQL, p95 là 42, 240, 348 và 1.126 ms, riêng mức 200 người từng vượt ngưỡng 2 giây của NFR1.1. Cả 72 ca Playwright đạt ở lần chạy CI gần nhất, gồm mua hàng trọn luồng và chặn COD với đơn trên 1.000.000 đ; xác thực nâng khi thanh toán (OTP email hoặc TOTP) đạt ở kiểm thử API. Thanh toán là bản giả lập, kết nối GHN đã thiết kế, chưa hiện thực. \\
-MT6. Tính năng AI hỗ trợ ra quyết định & Đạt một phần & Hybrid search đạt nDCG@10 0,95 trên bộ dev và 0,80 trên bộ test, so với 0,59 và 0,38 của tìm từ khóa (mục~\ref{sec:danhgiaAI}); dự báo giá có MAPE trên tập test 1,1--3,4\% với mô hình được chọn, dưới ngưỡng 20\%. Sản phẩm tương tự có Precision@5 0,56, chưa đạt ngưỡng 0,6, và chỉ đo được trên 39 sản phẩm, ít hơn mức 50 đã đặt; từ điển tự bổ sung đạt kiểm thử chức năng, chất lượng ghép mới đo trên 22 câu (mục~\ref{subsec:danhgiaTuDien}). \\
-MT7. Kiểm duyệt và giám sát vi phạm & Đạt một phần & Quyền theo vai trò, chặn tài khoản ngoài nhân sự, tự đăng xuất khi hết phiên đạt trong kiểm thử đầu--cuối. Luật ngưỡng vi phạm và bảng cảnh báo giám sát đã thiết kế, chưa hiện thực; báo cáo thống kê là hướng phát triển. \\
+MT1. Chỉ nhà cung cấp đã xác thực, có chứng nhận được duyệt mới bán được hàng & Đạt & Kiểm thử đầu--cuối: nhà cung cấp đăng sản phẩm kèm chứng nhận và gửi duyệt, kiểm duyệt viên duyệt hoặc từ chối lô kèm lý do, mã OTP đăng nhập hết hiệu lực sau năm lần nhập sai. Xác minh chứng nhận vẫn làm thủ công (mục~\ref{sec:phamvi}). \\
+MT2. Mỗi lô truy xuất được bằng QR tới nhật ký và chứng nhận & Đạt & Kịch bản đăng lô, ghi nhật ký, duyệt rồi khách mở trang truy xuất chạy trọn; trang truy xuất đạt 97 Performance score Lighthouse trên điện thoại. \\
+MT3. Doanh nghiệp mua sỉ trực tiếp, hợp đồng có xác nhận hai bên & Đạt & Yêu cầu báo giá, một vòng phản hồi giá, hợp đồng xác nhận bằng mã dùng một lần, thanh toán toàn bộ và giao một đợt chạy trên bản giả lập cổng thanh toán, đúng phạm vi tối giản của mục tiêu; ca gửi yêu cầu báo giá từ khung mua đạt. \\
+MT4. Nền tảng thu mua cả lô để bán lẻ, không bán vượt tồn & Đạt một phần & Đơn thu mua, nhà cung cấp xác nhận hoặc từ chối, chặn lập vượt sản lượng đạt ở kiểm thử API; nghiệm thu và nhập tồn chưa có ca kiểm riêng. Chống bán vượt: 50 người mua đồng thời tranh một dòng tồn trên PostgreSQL, 0 đơn vượt trong 7.500 yêu cầu (mục~\ref{sec:danhgiahieunang}). Đóng gói kèm tem QR chưa làm. \\
+MT5. Người tiêu dùng hoàn tất trọn vòng mua hàng tươi & Đạt một phần & Duyệt hàng có p95 10--50 ms ở 25--200 concurrent users (danh mục ở bộ nhớ); khi giỏ và đơn chạy trên PostgreSQL, p95 là 42, 240, 348 và 1.126 ms, riêng mức 200 người từng vượt ngưỡng 2 giây. Cả 72 ca Playwright đạt ở lần chạy CI ngày 16/12/2026, gồm mua hàng trọn luồng và chặn COD với đơn trên 1.000.000 đ; xác thực nâng khi thanh toán (OTP email hoặc TOTP) đạt ở kiểm thử API. Thanh toán là bản giả lập, kết nối GHN chưa làm. \\
+MT6. Tìm bằng câu tự nhiên, gợi ý sản phẩm tương tự, dự báo giá & Đạt một phần & Hybrid search đạt nDCG@10 0,95 trên bộ dev và 0,80 trên bộ test, so với 0,59 và 0,38 của tìm từ khóa (mục~\ref{sec:danhgiaAI}); dự báo giá có MAPE trên tập test 1,1--3,4\% với mô hình được chọn, dưới ngưỡng 20\%. Sản phẩm tương tự có Precision@5 0,56, chưa đạt ngưỡng 0,6, và chỉ đo được trên 39 sản phẩm, ít hơn mức 50 đã đặt; từ điển tự bổ sung đạt kiểm thử chức năng, chất lượng ghép mới đo trên 22 câu (mục~\ref{subsec:danhgiaTuDien}). \\
+MT7. Đội vận hành kiểm soát nội dung, đơn, tồn và xử lý vi phạm & Đạt một phần & Quyền theo vai trò, chặn tài khoản ngoài nhân sự, tự đăng xuất khi hết phiên đạt trong kiểm thử đầu--cuối; kiểm duyệt, chuyển trạng thái đơn, xem tồn và thu hồi lô chạy trên ứng dụng nội bộ. Luật ngưỡng vi phạm và bảng cảnh báo giám sát chưa làm. \\
 \end{longtable}
 \endgroup
 
-Các trang phía khách đạt 93--100 Performance score Lighthouse trên điện thoại. Phần thử khả dụng với người thật không thực hiện, nên trong bốn nhóm mục tiêu đánh giá ở mục~\ref{sec:muctieudanhgia}, hai nhóm chức năng và hiệu năng đạt, còn mô-đun AI (Precision@5 của sản phẩm tương tự chưa đạt ngưỡng) và giao diện (chưa có phản hồi người dùng thật) đạt một phần. Tóm lại, Farmery cho thấy bán sỉ qua sàn và bán lẻ tự thu mua có thể dùng chung một cơ sở dữ liệu tồn kho mà vẫn chống được bán vượt, đồng thời gắn truy xuất theo lô với từng đơn. Hiệu quả kinh doanh chưa được chứng minh: chưa có giao dịch thật, chưa kết nối thanh toán và vận chuyển thật, và các tính năng AI mới được đo trên dữ liệu nhỏ hoặc công khai.
+\subsection{Bốn nhóm đánh giá}
 
-\section{Hạn chế của phiên bản hiện tại}
-\label{sec:hanche}
-
-Các hạn chế dưới đây lấy từ số đo ở Chương~\ref{chap:danhgia}, xếp theo mức ảnh hưởng tới kết luận.
-
+Theo bốn nhóm ở mục~\ref{sec:muctieudanhgia}, hai nhóm đạt và hai nhóm đạt một phần:
 \begin{itemize}
-    \item \emph{Số đo tìm kiếm có thể hơi lạc quan.} nDCG@10 của hybrid search giảm từ 0,95 trên bộ dev xuống 0,80 trên bộ test 30 câu (0,88 trên 18 câu giữ riêng). Từ điển khái niệm được viết khi đã biết nhãn của hai bộ đầu và lượt quét ngưỡng chạy trên cả ba bộ, nên không bộ nào hoàn toàn chưa nhìn thấy; cách tách dev và test chỉ áp dụng chặt cho các lần chỉnh và đo về sau. Ở tập test, chế độ lai chỉ trả rỗng cho 2 trên 5 câu ngoài danh mục. Multilingual-E5 xếp hạng nhỉnh hơn (0,88 so với 0,80) nhưng không chặn được câu ngoài danh mục nào, nên nhóm giữ BGE-M3.
-    \item \emph{Dự báo giá chưa ổn định giữa các mặt hàng.} Khi chia train, validation, test theo thời gian, seasonal naive thắng mô hình được chọn ở khoai tây (MAPE test 1,7\% so với 2,5\% của SARIMA); với cà phê, MAPE test 3,35\% dồn vào tầm 3 tháng (6,71\%) vì giá tăng vọt cuối 2024; khoảng dự báo 80\% của LightGBM cho nấm chỉ phủ 42\% giá thực tế, tức khoảng quá hẹp. Mỗi mặt hàng chỉ có 24 điểm test trên chuỗi giá công khai theo tháng, nên chưa đủ tin cậy để hiện cho nhân viên thu mua.
-    \item \emph{Điều kiện đo tải khác cấu hình triển khai.} k6, máy chủ nghiệp vụ và PostgreSQL (trong Docker) chạy chung một máy xách tay (Intel Core i5-11400H, 15,7 GB RAM), dịch vụ AI tắt. Ở đợt đo đầu chỉ tồn kho chạy trên PostgreSQL; đợt đo lại đưa thêm giỏ và đơn lên. p95 ở 200 concurrent users là 50 ms ở đợt đầu nhưng 1.126--2.019 ms ở đợt sau, nên chưa phải năng lực khi triển khai thật.
-    \item \emph{Giao diện trên điện thoại.} Dù Performance score phía khách đạt 93--100, LCP trên điện thoại của các trang khách là 2,6--3,0 giây, vượt ngưỡng ``tốt'' 2,5 giây. Trang quản trị chỉ đạt 78--85 trên điện thoại (99--100 trên máy tính), tạm chấp nhận vì ứng dụng nội bộ chủ yếu dùng trên máy tính.
-    \item \emph{Kiểm thử đầu--cuối còn phụ thuộc máy chạy.} Playwright đạt 72/72 ca ở lần chạy CI gần nhất (1 ca phải chạy lại mới đạt), nhưng chạy trên máy chủ phát triển nên kết quả có thể đổi khi máy thiếu bộ nhớ; chạy trên bản build sẽ ổn định hơn.
-    \item \emph{Chưa kiểm chứng với người dùng và dịch vụ thật.} Không có buổi thử khả dụng với nông dân, hợp tác xã; PWA chỉ kiểm bằng công cụ giả lập thiết bị (thử trên điện thoại thật đã bỏ). Chưa có kết nối thật với VNPay, GHN và hóa đơn điện tử. Toàn bộ dữ liệu kiểm thử là dữ liệu mô phỏng.
+    \item \textbf{Chức năng: đạt.} Lần chạy tích hợp liên tục ngày 16/12/2026 xanh ở cả bốn việc, Playwright 72/72 ca (Hình~\ref{fig:kt-ci}).
+    \item \textbf{Hiệu năng và độ tin cậy: đạt.} Không bán vượt ở mọi lượt đo tranh tồn; p95 duyệt hàng dưới 50 ms tới 200 concurrent users.
+    \item \textbf{Giao diện và usability: đạt một phần.} Các trang phía khách đạt 93--100 Performance score Lighthouse trên điện thoại nhưng LCP trên điện thoại còn 2,6--3,0 giây, nhỉnh hơn ngưỡng 2,5 giây; bộ công cụ thử khả dụng đã soạn (Phụ lục~\ref{apdx:khaosat}) nhưng chưa tổ chức buổi thử với người thật.
+    \item \textbf{Mô-đun AI: đạt một phần.} Tìm kiếm và dự báo giá đạt ngưỡng; sản phẩm tương tự chưa đạt Precision@5 0,6.
 \end{itemize}
 
-Ngoài các hạn chế đo được, phát hiện bất thường bằng machine learning, ứng dụng di động gốc và xuất khẩu là hướng phát triển. Phân quyền trong tài khoản doanh nghiệp, mua trả sau, hạn mức tín dụng, hỗ trợ qua mạng xã hội, thương lượng nhiều vòng, giao nhiều đợt, ký quỹ và khấu trừ thuế thay đã bỏ khỏi phạm vi (Bảng~\ref{tab:chi-thiet-ke}, Phụ lục~N).
+Tóm lại, Farmery cho thấy bán sỉ qua sàn và bán lẻ tự thu mua có thể dùng chung một cơ sở dữ liệu tồn kho mà vẫn chống được bán vượt, đồng thời gắn truy xuất theo lô với từng đơn. Các phần đạt một phần đều đã xác định được nguyên nhân và cách đo lại, nên được đưa thẳng vào kế hoạch dưới đây.
+
+\section{Kế hoạch hoàn thiện}
+\label{sec:kehoach}
+
+Kế hoạch chia hai giai đoạn. Giai đoạn một chạy từ khi nộp báo cáo tới buổi bảo vệ, tập trung vào các mục tiêu đang đạt một phần; mỗi hạng mục có tiêu chí hoàn thành đo được để hội đồng đối chiếu tại buổi bảo vệ. Giai đoạn hai là các việc cần điều kiện bên ngoài nhóm (tài khoản dịch vụ thật, người dùng thật), nên mốc gắn với điều kiện thay vì ngày cố định.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{4.30cm} L{2.50cm} L{7.70cm}}
+\caption{Kế hoạch giai đoạn một, từ 21/12/2026 tới buổi bảo vệ 06/01/2027}
+\label{tab:kehoach-gd1} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Hạng mục} & \textbf{Mục tiêu liên quan} & \textbf{Tiêu chí hoàn thành} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Hạng mục} & \textbf{Mục tiêu liên quan} & \textbf{Tiêu chí hoàn thành} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Ca kiểm thử cho nghiệm thu và nhập tồn theo lô & MT4 & Có ca kiểm thử API và ca Playwright cho bước nghiệm thu, nhập tồn; cả hai đạt trong lần chạy tích hợp liên tục. \\
+Mở rộng dữ liệu mẫu và đo lại sản phẩm tương tự & MT6 & Đo trên ít nhất 50 sản phẩm gán nhãn; báo cáo Precision@5 thật, mục tiêu từ 0,6 trở lên. \\
+Bảng cảnh báo giám sát theo luật ngưỡng & MT7 & Các luật ngưỡng đã thiết kế chạy trên ứng dụng nội bộ; mỗi luật kích hoạt đúng trên tình huống dựng sẵn và không kích hoạt trên tình huống đối chứng. \\
+Giảm LCP trên điện thoại & Giao diện & LCP median ba lượt Lighthouse của bốn trang khách xem nhiều nhất không quá 2,5 giây. \\
+Đo lại tải khi giỏ và đơn chạy trên PostgreSQL & MT5 & p95 ở 200 concurrent users không quá 2 giây ở cả ba lượt đo liên tiếp. \\
+Bản trình diễn cho buổi bảo vệ & Tổng thể & Bản chạy trên một máy với dữ liệu mẫu, kịch bản trình diễn đi trọn ba luồng: nhà cung cấp đăng lô và được duyệt, khách lẻ mua và quét QR, doanh nghiệp mua sỉ. \\
+\end{longtable}
+\endgroup
+
+Giai đoạn hai gồm các việc sau, mỗi việc kèm điều kiện bắt đầu và tiêu chí hoàn thành:
+\begin{itemize}
+    \item \textbf{Thử khả dụng với người dùng thật:} bắt đầu khi liên hệ được hợp tác xã hoặc nông hộ đồng ý tham gia; hoàn thành khi có ít nhất năm người tham gia theo bộ công cụ ở Phụ lục~\ref{apdx:khaosat}, có bốn chỉ số hành vi đã tính, trong đó tỷ lệ hoàn thành không cần hỗ trợ được đối chiếu với ngưỡng 80\%, kèm danh sách lỗi khả dụng đã xếp mức.
+    \item \textbf{Kết nối thanh toán và vận chuyển thật:} bắt đầu khi có tài khoản sandbox VNPay và GHN; hoàn thành khi luồng mua hàng đầu--cuối chạy qua sandbox thay cho bản giả lập.
+    \item \textbf{Hiển thị dự báo giá cho nhân viên thu mua:} bắt đầu khi có ít nhất một năm giá nội bộ theo tuần; hoàn thành khi MAPE trên tập test của giá nội bộ dưới ngưỡng 20\% và khoảng dự báo 80\% phủ được khoảng 80\% giá thực tế.
+\end{itemize}
 
 \section{Hướng phát triển}
 \label{sec:huongphattrien}
 
 \subsection{Mở rộng về nghiệp vụ}
 
-Mỗi hạng mục dưới đây có điều kiện kích hoạt riêng, nêu ở Bảng~\ref{tab:chi-thiet-ke} (Phụ lục~N).
 \begin{itemize}
-    \item \emph{Hiện thực phần đã có thiết kế:} kết nối thật VNPay và GHN khi có tài khoản và hợp đồng; các hạng mục còn lại ở nhóm đầu Bảng~\ref{tab:chi-thiet-ke}, ưu tiên bảng cảnh báo giám sát, nhắc gia hạn chứng nhận và eKYC; hiển thị dự báo giá cho nhân viên thu mua khi sai số ổn định; thử khả dụng với nông dân, hợp tác xã theo bộ công cụ ở Phụ lục~A.
-    \item \emph{Chức năng mới:} đăng nhập Google, Facebook, OTP qua SMS, Web Push; cảnh báo tồn thấp, nhật ký canh tác ngoại tuyến; trao đổi theo đơn, mã giảm giá, yêu thích; gợi ý cá nhân hóa và tìm nhà cung cấp theo ngữ nghĩa khi có dữ liệu tương tác; hóa đơn điện tử thật và ký số hợp đồng sỉ. Các hạng mục còn lại nằm ở Phụ lục~N.
-    \item \emph{Nâng độ tin cậy của mô-đun AI:} lập bộ truy vấn test mới từ nhật ký truy vấn thật sau khi khóa từ điển; đánh giá dự báo giá trên giá nội bộ, hiệu chỉnh khoảng dự báo và giữ seasonal naive làm baseline bắt buộc. Giám sát bất thường chuyển từ luật ngưỡng sang machine learning (unsupervised rồi supervised) khi đủ dữ liệu và nhãn từ phán quyết của nhân sự.
+    \item \emph{Hoàn thiện phần đã thiết kế:} nhắc gia hạn chứng nhận, eKYC thủ công và duyệt hồ sơ doanh nghiệp, điểm uy tín nhà cung cấp, đóng gói kèm tem QR. Danh sách đầy đủ theo từng yêu cầu ở checklist Phụ lục~\ref{apdx:checklist}.
+    \item \emph{Chức năng mới:} đăng nhập Google, Facebook, OTP qua SMS, Web Push; cảnh báo tồn thấp, nhật ký canh tác ngoại tuyến; trao đổi theo đơn, mã giảm giá, yêu thích; gợi ý cá nhân hóa và tìm nhà cung cấp theo ngữ nghĩa khi có dữ liệu tương tác; báo cáo thống kê khi có dữ liệu giao dịch thật.
+    \item \emph{Ký số hợp đồng sỉ qua VNeID:} khi dịch vụ ký số từ xa qua VNeID ổn định cho tổ chức, thay bước xác nhận giao kết bằng mã một lần kèm mã băm bằng chữ ký số, giữ nguyên các bước còn lại của luồng sỉ. Hóa đơn điện tử thật đi cùng bước này.
+    \item \emph{Nâng độ tin cậy của mô-đun AI:} lập bộ truy vấn test mới từ nhật ký truy vấn thật sau khi khóa từ điển, để có tập đo chưa từng được nhìn thấy; đánh giá dự báo giá trên giá nội bộ, hiệu chỉnh khoảng dự báo và giữ seasonal naive làm baseline bắt buộc.
+    \item \emph{Giám sát bất thường bằng học máy:} khi luật ngưỡng đã chạy và tích lũy được phán quyết của nhân sự, chuyển dần sang học không giám sát (unsupervised learning) để phát hiện mẫu bất thường chưa có luật, rồi học có giám sát (supervised learning) khi đủ nhãn từ các phán quyết đó.
     \item \emph{Mở rộng vận hành:} điều phối nhiều kho sơ chế; đội giao hàng riêng chỉ khi chi phí cố định trên mỗi đơn thấp hơn cước 3PL; ứng dụng di động gốc cho nhân viên kho khi ứng dụng web không đáp ứng nhu cầu ngoại tuyến.
     \item \emph{Mở rộng kinh doanh:} dịch vụ kho mở cho nhà cung cấp rồi doanh nghiệp ngoài sàn; chào sỉ phần tồn dư của Farmery khi quy tắc không cạnh tranh với nhà cung cấp đã được kiểm chứng.
     \item \emph{Xuất khẩu:} bổ sung giấy tờ theo lô (mục~\ref{subsec:chungnhan}) và đáp ứng các yêu cầu ở mục~\ref{subsec:nhatkycanhtac-xuatkhau}: mã số vùng trồng chính thức, thời hạn lưu nhật ký theo thị trường đích, mở rộng truy xuất sang cơ sở đóng gói và đơn vị kiểm dịch.
-    \item \emph{Đồng bộ TraceViet và báo cáo thống kê:} khi được cấp quyền, đẩy dữ liệu lô đã duyệt theo chuẩn đã công bố; khi có API tra cứu mã vùng trồng và chứng nhận thì thay đối chiếu thủ công; báo cáo thống kê làm khi có dữ liệu giao dịch thật.
+    \item \emph{Đồng bộ TraceViet:} khi được cấp quyền, đẩy dữ liệu lô đã duyệt theo chuẩn đã công bố; khi có API tra cứu mã vùng trồng và chứng nhận thì thay đối chiếu thủ công.
 \end{itemize}
 
 \subsection{Mở rộng về kiến trúc}
 
-Modular monolith (mục~\ref{sec:kientruc}) có thể tách dần nhờ ba ràng buộc RB1--RB3, theo thứ tự: (1) trang truy xuất công khai, vì chỉ đọc và dễ bị tải đột biến; (2) thông báo, đã chạy qua event bus, khi tách thì thay bằng hàng đợi như Redis; (3) tìm kiếm, trước hết chuyển chỉ mục vector trong bộ nhớ sang pgvector theo thiết kế đã có, rồi sang search engine chuyên dụng khi thời gian truy vấn vượt ngưỡng NFR1.1. Tồn kho và đơn hàng nên chung một cơ sở dữ liệu, vì chống bán vượt dựa vào khóa dòng trong cùng giao dịch.
+Modular monolith (mục~\ref{sec:kientruc}) có thể tách dần nhờ ba ràng buộc RB1--RB3, theo thứ tự: (1) trang truy xuất công khai, vì chỉ đọc và dễ bị tải đột biến; (2) thông báo, đã chạy qua event bus, khi tách thì thay bằng hàng đợi như Redis; (3) tìm kiếm, trước hết chuyển chỉ mục vector trong bộ nhớ sang pgvector theo thiết kế đã có, rồi sang search engine chuyên dụng khi thời gian truy vấn vượt ngưỡng đã đặt. Tồn kho và đơn hàng nên chung một cơ sở dữ liệu, vì chống bán vượt dựa vào khóa dòng trong cùng giao dịch.

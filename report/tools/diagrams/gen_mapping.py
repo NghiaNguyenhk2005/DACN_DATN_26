@@ -266,6 +266,7 @@ def draw(fname, names):
         s.add(w_)
     for px, py, col_ in heads:
         s.add('<path d="M%g,%g l-5,9 h10 z" fill="%s"/>' % (px, py, col_))
+    pk_marks = []
     for b in boxes:
         if b[0] == 'title':
             _, x, ty, title, vn, schema, design, future, stroke = b
@@ -284,8 +285,7 @@ def draw(fname, names):
                    italic=bool(c['ref']))
             if c['pk']:
                 tw = len(c['name']) * CH * 0.95
-                s.add('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="1.6"/>'
-                      % (x + (w - tw) / 2, cy + 24, x + (w + tw) / 2, cy + 24, tc))
+                pk_marks.append((cy, x, w, x + (w - tw) / 2, x + (w + tw) / 2, tc))
         elif b[0] == 'stub':
             _, x, sy, label, vn = b
             s.rect(x, sy, 40, CELL_H, '#e4e7e5', '#7d8882', 1.4, 0)
@@ -296,6 +296,17 @@ def draw(fname, names):
             s.text(x + 48, sy + 28, vn, 13.5, 400, '#55635c', 'start', italic=True)
         else:
             s.text(b[1], b[2], b[3], 15, 700, '#55635c', 'start')
+    # khóa ghép: các ô khóa chính liền nhau trên cùng hàng dùng chung một nét gạch chân liền
+    pk_marks.sort()
+    groups = []
+    for m in pk_marks:
+        if groups and abs(groups[-1][-1][0] - m[0]) < 1 and abs(groups[-1][-1][1] + groups[-1][-1][2] - m[1]) < 2:
+            groups[-1].append(m)
+        else:
+            groups.append([m])
+    for g in groups:
+        s.add('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="1.6"/>'
+              % (g[0][3], g[0][0] + 24, g[-1][4], g[0][0] + 24, g[0][5]))
     leg = ('<span><svg width="44" height="26"><rect x="1" y="3" width="42" height="20" fill="#eef4fb" stroke="#1a5fa8"/>'
            '<text x="22" y="17" font-size="14" text-anchor="middle" font-weight="800" text-decoration="underline">id</text></svg>Khóa chính (gạch chân)</span>'
            '<span><svg width="70" height="26"><text x="2" y="18" font-size="16" font-style="italic" font-family="Consolas">fk_id</text></svg>Khóa ngoại (in nghiêng)</span>'

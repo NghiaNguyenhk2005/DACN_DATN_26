@@ -20,12 +20,11 @@ Farmery có ba tính năng AI: tìm kiếm ngữ nghĩa, gợi ý sản phẩm t
 \endhead
 \bottomrule
 \endfoot
-\textbf{Ai dùng, ở đâu} & Khách vãng lai, khách lẻ; ô tìm kiếm và trang kết quả của ứng dụng mua hàng & Khách vãng lai, khách lẻ; trang chi tiết sản phẩm & Nhân viên thu mua; màn hình lập đơn thu mua \emph{(đã thiết kế, chưa hiện thực)} \\
+\textbf{Ai dùng, ở đâu} & Khách vãng lai, khách lẻ; ô tìm kiếm và trang kết quả của ứng dụng mua hàng & Khách vãng lai, khách lẻ; trang chi tiết sản phẩm & Nhân viên thu mua; màn hình lập đơn thu mua \\
 \textbf{Vào $\rightarrow$ ra} & Câu tìm hoặc từ khóa (có thể không dấu, sai chính tả) $\rightarrow$ sản phẩm xếp theo điểm hợp nhất & Sản phẩm đang xem $\rightarrow$ tối đa 5 sản phẩm gần nghĩa nhất còn hàng & Mặt hàng và chuỗi giá theo tháng $\rightarrow$ giá dự báo kèm khoảng dự báo 80\% \\
 \textbf{Mô hình} & Khớp từ khóa theo từ (bỏ dấu, ưu tiên tên rồi danh mục rồi mô tả) cộng vector BGE-M3 và từ điển khái niệm, hợp nhất bằng reciprocal rank fusion (RRF) & Láng giềng gần nhất theo cosine trên vector BGE-M3; thiếu thì bù sản phẩm cùng danh mục & Chuỗi thời gian có mùa vụ (SARIMA, Prophet) và LightGBM, so với mốc seasonal naive \\
 \textbf{Dữ liệu} & Tên, danh mục, vùng trồng, chứng nhận, mô tả của sản phẩm đã duyệt; vector tính lại khi sản phẩm đổi & Vector dùng chung với tìm kiếm & Giá nhà sản xuất theo tháng của FAOSTAT cho bốn mặt hàng có chuỗi đủ dài; chạy offline theo lô \\
 \textbf{Chỉ số} & nDCG@k, Recall@k, Precision@k, HitRate@k, MRR so với chỉ tìm từ khóa; p95 dưới 1 giây & Precision@k trên tập gán nhãn tay & MAPE trên khúc test tách theo thời gian; MASE và coverage khoảng 80\% là chỉ số phụ \\
-\textbf{Mức hiện thực} & Hiện thực; tìm nhà cung cấp theo ngữ nghĩa là \emph{hướng phát triển} & Hiện thực; gợi ý cá nhân hóa theo hành vi là \emph{hướng phát triển} & Huấn luyện và đo offline; hiển thị cho nhân viên thu mua \emph{(đã thiết kế, chưa hiện thực)} \\
 \end{longtable}
 \endgroup
 
@@ -104,4 +103,4 @@ Các chỉ số tìm kiếm được đo ở $k = 1, 3, 5, 10, 15, 20$. Mốc 1 
 \subsubsection{Ngưỡng chất lượng mục tiêu}
 \label{subsec:nguongAI}
 
-Ba tính năng chưa có dữ liệu vận hành thật, nên ngưỡng được đặt ngay ở bước thiết kế, trước khi có số đo, để Chương~\ref{chap:danhgia} đối chiếu mà không chọn chỉ số theo kết quả. Tìm kiếm nghiệm thu bằng nDCG@10 và Recall@10 so với chỉ tìm từ khóa, sản phẩm tương tự bằng Precision@5 trên tập gán nhãn tay, dự báo giá bằng MAPE trên khúc test. Mức tăng tỷ lệ nhấp (CTR) chỉ áp dụng khi có gợi ý cá nhân hóa (\emph{hướng phát triển}). Bảng~\ref{tab:nguongAI} (Phụ lục~E) nêu từng ngưỡng kèm lý do chọn.
+Ba tính năng chưa có dữ liệu vận hành thật, nên ngưỡng được đặt ngay ở bước thiết kế, trước khi có số đo, để Chương~\ref{chap:danhgia} đối chiếu mà không chọn chỉ số theo kết quả. Tìm kiếm nghiệm thu bằng nDCG@10 và Recall@10 so với chỉ tìm từ khóa, sản phẩm tương tự bằng Precision@5 trên tập gán nhãn tay, dự báo giá bằng MAPE trên khúc test. Bảng~\ref{tab:nguongAI} (Phụ lục~\ref{apdx:nguong}) nêu từng ngưỡng kèm lý do chọn.

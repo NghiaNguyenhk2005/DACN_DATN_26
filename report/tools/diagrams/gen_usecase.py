@@ -106,17 +106,17 @@ def overview():
          [('B5', 'Hỗ trợ, nhập liệu thay nhà cung cấp', 'd')]),
         ('C', 'C. Giao dịch (FR5–FR7, FR12.2, FR13)',
          [('C5', 'Gửi chào giá lô, xác nhận đơn thu mua', 'n'), ('C3', 'Gửi RFQ, giao kết hợp đồng sỉ', 'n'),
-          ('C1', 'UC-C4 Đặt hàng, thanh toán đơn lẻ', 'b'),
+          ('C1', 'Đặt hàng, thanh toán đơn lẻ', 'b'),
           ('C2', 'Mua lại đơn cũ', 'b')],
          [('C9', 'Định giá bán lẻ', 'd'), ('C6', 'Lập đơn thu mua, nghiệm thu', 'n'),
           ('C7', 'Quản lý dòng tồn, sổ nhập xuất', 'n'), ('C8', 'Đóng gói, in tem QR', 'd')]),
         ('D', 'D. Sau bán (FR8, FR9)',
-         [('D2', 'UC-C6 Yêu cầu đổi trả, hoàn tiền', 'b'), ('D1', 'Theo dõi đơn, nhận hóa đơn', 'b'),
+         [('D2', 'Yêu cầu đổi trả, hoàn tiền', 'b'), ('D1', 'Theo dõi đơn, nhận hóa đơn', 'b'),
           ('D5', 'Đánh giá sản phẩm', 'b')],
          [('D3', 'Lập chuyến trung chuyển, vận đơn', 'n'), ('D4', 'Xử lý khiếu nại, đổi trả', 'n')]),
         ('E', 'E. Vận hành (FR10)',
          [],
-         [('E1', 'Thu hồi lô', 'n'), ('B4', 'UC-B4 Duyệt hồ sơ, sản phẩm và lô', 'n'),
+         [('E1', 'Thu hồi lô', 'n'), ('B4', 'Duyệt hồ sơ, sản phẩm và lô', 'n'),
           ('D6', 'Kiểm duyệt đánh giá nghi vấn', 'd'), ('E2', 'Xử lý vi phạm nội dung', 'd'),
           ('E3', 'Cấu hình nền tảng, khóa tài khoản', 'n')]),
     ]
@@ -196,7 +196,7 @@ def overview():
                   [('A', 'Nền tảng chung'), ('B', 'Nguồn cung'), ('C', 'Giao dịch'), ('D', 'Sau bán'), ('E', 'Vận hành')]) + LEG_UC + \
         '<span><svg width="40" height="28"><rect x="2" y="3" width="36" height="22" rx="4" fill="#f3f8f5" stroke="#12351f" stroke-width="1.5"/></svg>Nối từ biên khung: áp cho mọi vai trò</span>' +         '<span><svg width="60" height="16"><line x1="2" y1="8" x2="54" y2="8" stroke="#44524b" stroke-width="2"/><path d="M47,2 L57,8 L47,14" fill="none" stroke="#44524b" stroke-width="1.8"/></svg>Use case gọi hệ thống bên ngoài (mũi tên chỉ về hệ thống, nhãn ghi nội dung gọi)</span>'
     io.open(os.path.join(OUT, 'usecase-overview.html'), 'w', encoding='utf-8').write(page(
-        '', '', finish(s), leg, 'Mã UC ghi cho ba use case đặc tả ngay trong chương; đặc tả đủ 40 use case ở Phụ lục M.'))
+        '', '', finish(s), leg, 'Mỗi ô gộp một nhóm use case cùng mục đích; mã và đặc tả đủ 40 use case ở phụ lục.'))
 
 
 # ============================== CHI TIẾT ==============================
@@ -334,16 +334,15 @@ def spec_row(u):
 
 def appendix():
     total = cat.check()
-    L = [r'% Phụ lục M — use case (sinh bởi tools/diagrams/gen_usecase.py từ uc_catalog.py, không sửa tay).', '',
-         r'\section*{Phụ lục M. Use case chi tiết}', r'\label{apdx:usecase}',
-         r'\addcontentsline{toc}{section}{Phụ lục M. Use case chi tiết}', '',
-         r'Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những việc chính. Phụ lục này vẽ riêng cho từng nhóm người dùng (mục M.1) rồi mô tả ngắn cả %d use case nằm trong phạm vi hiện thực (mục M.2); mỗi bảng ghi rõ use case nào mới hiện thực tối giản hoặc bản giả lập. Chức năng nào chưa có màn hình thì được vẽ viền đứt trên sitemap (Hình~\ref{fig:sitemap}). Trong sơ đồ, use case viền đậm nằm trên trục bán lẻ; use case xám nét đứt đã thiết kế nhưng chưa hiện thực và không có bảng mô tả.' % total,
-         '', r'\subsection*{M.1. Sơ đồ theo nhóm người dùng}', '']
+    L = [r'% Phụ lục use case (sinh bởi tools/diagrams/gen_usecase.py từ uc_catalog.py, không sửa tay).', '',
+         r'\apdxsection{Use case chi tiết}{apdx:usecase}', '',
+         r'Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những việc chính. Phụ lục này vẽ riêng cho từng nhóm người dùng (mục~\\ref{apdx:uc-sodo}) rồi mô tả ngắn cả %d use case nằm trong phạm vi hiện thực (mục~\\ref{apdx:uc-mota}); mỗi bảng ghi rõ use case nào mới hiện thực tối giản hoặc bản giả lập. Chức năng nào chưa có màn hình thì được vẽ viền đứt trên sitemap (Hình~\ref{fig:sitemap}). Trong sơ đồ, use case viền đậm nằm trên trục bán lẻ; use case xám nét đứt đã thiết kế nhưng chưa hiện thực và không có bảng mô tả.' % total,
+         '', r'\apdxsub{Sơ đồ theo nhóm người dùng}\label{apdx:uc-sodo}', '']
     for name, caption in DETAILS:
         L += [r'\begin{figure}[H]', r'\centering',
               r'\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{image/comparison/%s.png}' % name,
               r'\caption{%s}' % caption, r'\label{fig:%s}' % name, r'\end{figure}', '']
-    L += [r'\clearpage', r'\subsection*{M.2. Mô tả use case}', '']
+    L += [r'\clearpage', r'\apdxsub{Mô tả use case}\label{apdx:uc-mota}', '']
     head = r'\textbf{Use case} & \textbf{Luồng chính} & \textbf{Điều kiện, lưu ý} \\'
     for i, (title, items) in enumerate(cat.GROUPS, 1):
         L += [r'\begingroup', r'\tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{4pt}',

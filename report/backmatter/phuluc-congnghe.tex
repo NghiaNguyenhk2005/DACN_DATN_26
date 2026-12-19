@@ -1,12 +1,10 @@
-% Phụ lục F — hồ sơ chi tiết các công nghệ và mô hình được đối sánh ở mục Giải pháp công nghệ (Chương 5).
+% Phụ lục: hồ sơ chi tiết các công nghệ và mô hình được đối sánh ở mục Giải pháp công nghệ (Chương 5).
 
-\section*{Phụ lục F. Hồ sơ công nghệ và mô hình được đối sánh}
-\label{apdx:congnghe}
-\addcontentsline{toc}{section}{Phụ lục F. Hồ sơ công nghệ và mô hình được đối sánh}
+\apdxsection{Hồ sơ công nghệ và mô hình được đối sánh}{apdx:congnghe}
 
 Mục~\ref{sec:giaiphapcongnghe} nêu kết luận chọn công nghệ và mô hình cùng lý do chính. Phụ lục này ghi hồ sơ của từng phương án để người đọc đối chiếu: đơn vị phát triển, năm ra đời, giấy phép, kiến trúc hoặc cơ chế chính, ưu và nhược điểm. Thông tin lấy từ tài liệu chính thức, bài báo gốc và thẻ mô hình công bố cùng mã nguồn, không phải số đo của nhóm. Dòng tô nền là phương án được chọn; phiên bản dùng trong đồ án ghi ở Bảng~\ref{tab:congnghe}.
 
-\subsection*{F.1. Nền tảng phần mềm}
+\apdxsub{Nền tảng phần mềm}
 
 Bảng~\ref{tab:hoso-giaodien} đến Bảng~\ref{tab:hoso-dulieu} trình bày các công nghệ theo ba tầng: giao diện và kho mã, máy chủ và truy cập dữ liệu, lưu trữ dữ liệu. Ưu và nhược điểm được viết theo góc nhìn của Farmery, tức một nhóm ba người xây hệ thống nhiều vai trò bằng TypeScript trong một học kỳ.
 
@@ -92,9 +90,9 @@ Redis \newline {\footnotesize S.\ Sanfilippo, 2009; giấy phép đổi năm 202
 \end{longtable}
 \endgroup
 
-\subsection*{F.2. Mô hình nhúng văn bản}
+\apdxsub{Mô hình nhúng văn bản}
 
-Ưu và nhược điểm của các mô hình nhúng với nhu cầu của Farmery ở Bảng~\ref{tab:sosanh-nhung}. Bảng~\ref{tab:hoso-nhung} ghi hồ sơ kỹ thuật theo bài báo gốc và thẻ mô hình công bố; Bảng~\ref{tab:huanluyen-nhung} bổ sung phần quyết định chất lượng truy hồi: mô hình học từ dữ liệu nào, bằng cách nào, và phải dùng ra sao khi truy hồi. Kiến trúc và cách huấn luyện BGE-M3 được trình bày kỹ hơn ở Phụ lục~J.
+Ưu và nhược điểm của các mô hình nhúng với nhu cầu của Farmery ở Bảng~\ref{tab:sosanh-nhung}. Bảng~\ref{tab:hoso-nhung} ghi hồ sơ kỹ thuật theo bài báo gốc và thẻ mô hình công bố; Bảng~\ref{tab:huanluyen-nhung} bổ sung phần quyết định chất lượng truy hồi: mô hình học từ dữ liệu nào, bằng cách nào, và phải dùng ra sao khi truy hồi. Kiến trúc và cách huấn luyện BGE-M3 được trình bày kỹ hơn ở Phụ lục~\ref{apdx:bgem3}.
 
 \begingroup
 \tblsetup\tblzebra
@@ -146,7 +144,7 @@ OpenAI text-embedding-3 & Không công bố & Không công bố; số chiều r�
 \end{longtable}
 \endgroup
 
-\subsection*{F.3. Mô hình dự báo giá}
+\apdxsub{Mô hình dự báo giá}
 
 Bảng~\ref{tab:hoso-dubao} ghi nguồn gốc, thư viện và độ phức tạp của các mô hình dự báo được xét ở Bảng~\ref{tab:sosanhdubao}. Số tham số tính theo cấu hình Farmery dùng; với chuỗi giá theo tháng chỉ vài trăm điểm, số tham số là yếu tố chính quyết định mô hình có khớp quá mức hay không.
 

@@ -1,9 +1,106 @@
-% Phụ lục C — bảng truy vết yêu cầu, tách khỏi thân báo cáo.
-% User story và phần dẫn nằm tại mục 4.3.
+% Phụ lục truy vết yêu cầu: danh sách yêu cầu chức năng đầy đủ, truy vết user story, đối chiếu nhóm người dùng.
 
-\section*{Phụ lục C. Truy vết từ nhu cầu người dùng tới yêu cầu}
-\label{apdx:yeucau}
-\addcontentsline{toc}{section}{Phụ lục C. Truy vết từ nhu cầu người dùng tới yêu cầu}
+\apdxsection{Danh sách và truy vết yêu cầu chức năng}{apdx:yeucau}
+
+\apdxsub{Danh sách yêu cầu chức năng}
+
+Bảng~\ref{tab:fr} liệt kê toàn bộ yêu cầu chức năng. Các mã FR4.8, FR6.6, FR11.3, FR13.5 và FR13.7 đã được gỡ khỏi bộ yêu cầu trong quá trình siết phạm vi; các mã còn lại giữ nguyên số để không lệch truy vết với use case và ca kiểm thử.
+
+\begingroup
+\tblsetup\tblzebra
+\begin{longtable}{L{1.40cm} L{13.50cm}}
+\caption{Danh sách yêu cầu chức năng}
+\label{tab:fr} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mã} & \textbf{Yêu cầu} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mã} & \textbf{Yêu cầu} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR1. Tài khoản và phân quyền}} \\
+FR1.1 & Đăng ký, đăng nhập theo vai trò riêng, bằng email; đăng nhập bằng số điện thoại hoặc mạng xã hội (OAuth 2.0). \\
+FR1.2 & Xác thực OTP khi đăng ký, khôi phục mật khẩu và thao tác nhạy cảm. \\
+FR1.3 & Đăng ký doanh nghiệp mua sỉ kèm giấy phép kinh doanh và mã số thuế; kiểm duyệt viên xác minh trước khi cấp quyền xem bảng giá sỉ và gửi RFQ. \\
+FR1.4 & Xác minh danh tính nhà cung cấp (eKYC) trước khi cấp quyền đăng bán: kiểm duyệt viên đối chiếu thủ công ảnh giấy tờ và chân dung; đối chiếu khuôn mặt tự động. \\
+FR1.5 & Quản lý sổ địa chỉ giao nhận (nhiều địa chỉ, nhãn, mặc định). \\
+FR1.6 & Công khai điều khoản dịch vụ; ghi nhận đồng ý với điều khoản và chính sách bảo mật (phiên bản, thời điểm), cho xem, tải, sửa, yêu cầu xóa dữ liệu cá nhân theo thời hạn lưu bắt buộc (NFR8.2, NFR8.5). \\
+FR1.7 & Khách và nhà cung cấp tự chọn bật xác thực hai lớp bằng ứng dụng tạo mã TOTP; khi đã bật, đăng nhập cần thêm mã TOTP và bước xác thực nâng (FR7.5) dùng mã TOTP thay cho mã gửi qua email. \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR2. Hồ sơ nhà cung cấp}} \\
+FR2.1 & Thiết lập hồ sơ (tên, ảnh, mô tả, vùng trồng); hồ sơ là trang nguồn gốc công khai, không phải gian hàng riêng. \\
+FR2.2 & Báo cáo doanh thu, số đơn, sản phẩm bán chạy cho nhà cung cấp. \\
+FR2.3 & Nhà cung cấp theo dõi tồn kho của mình theo lô (chi tiết ở FR13). \\
+FR2.4 & Khai báo loại người bán cho nghĩa vụ thuế (tự sản xuất; hộ hoặc cá nhân kinh doanh; doanh nghiệp hoặc hợp tác xã) và nhóm thuế sản phẩm, kiểm duyệt viên xác nhận; dùng cho hóa đơn (FR7.2). \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR3. Chứng nhận chất lượng}} \\
+FR3.1 & Tải lên chứng nhận VietGAP, GlobalGAP, hữu cơ, OCOP, HACCP kèm tệp, mã số, cơ quan cấp, ngày hết hạn. \\
+FR3.2 & Kiểm duyệt viên duyệt hoặc từ chối chứng nhận trước khi hiển thị công khai. \\
+FR3.3 & Theo dõi hiệu lực, tự đánh dấu hết hạn; nhắc gia hạn trước 30 và 7 ngày. \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR4. Sản phẩm và truy xuất nguồn gốc}} \\
+FR4.1 & Đăng bán sản phẩm kèm ảnh, mô tả, đơn vị tính, giá lẻ và bảng giá sỉ theo bậc. \\
+FR4.2 & Ghi nhật ký canh tác theo lô; lô được duyệt có mã QR duy nhất, ai quét cũng xem trang truy xuất không cần đăng nhập; nhân viên hỗ trợ vùng nhập thay được, ghi người nhập, thời điểm, lý do và đánh dấu là nhập thay. \\
+FR4.3 & Giữ chỗ và trừ tồn trên đúng dòng tồn, tránh bán vượt. \\
+FR4.4 & Phân loại theo danh mục đa cấp chuyên ngành nông sản. \\
+FR4.5 & Tìm kiếm và lọc (giá, vùng, chứng nhận, đánh giá, còn hàng), chấp nhận gõ không dấu, sai chính tả, kết hợp tìm kiếm ngữ nghĩa và từ điển tự bổ sung (FR12.3, FR12.4); sắp xếp kết quả tìm kiếm và danh mục theo giá, giá mỗi ki-lô-gam, mới thu hoạch, hạn sử dụng, kèm tổng số kết quả. \\
+FR4.6 & Ràng buộc hợp lệ khi đăng bán: danh mục lá thuộc cây danh mục đóng, đơn vị tính và trường bắt buộc theo danh mục; đối chiếu danh sách loại trừ. \\
+FR4.7 & Tiếp nhận báo cáo của người mua về sản phẩm sai danh mục, đưa vào hàng đợi kiểm duyệt. \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR5. Bán lẻ (B2C)}} \\
+FR5.1 & Giỏ hàng gồm sản phẩm của gian hàng bán lẻ Farmery, bên bán duy nhất ở luồng này. \\
+FR5.2 & Đặt hàng: chọn địa chỉ, khung giờ, thanh toán; hiển thị đủ tiền hàng, thuế, cước; giữ chỗ cho đơn chờ thanh toán và tự nhả khi quá hạn; đơn sau giờ chốt vào chuyến kế tiếp. \\
+FR5.3 & Mã giảm giá của gian hàng bán lẻ. \\
+FR5.4 & Theo dõi đơn trên dòng thời gian tám trạng thái; hủy đơn trước đóng gói; Farmery chịu trách nhiệm trực tiếp với khách lẻ. \\
+FR5.5 & Đánh giá sản phẩm sau khi đơn hoàn tất, điểm tổng hợp vào uy tín nhà cung cấp gốc; Farmery phản hồi công khai một lần dưới mỗi đánh giá. \\
+FR5.6 & Mua lại: tạo giỏ mới từ sản phẩm của đơn cũ, chỉ lấy sản phẩm còn bán. \\
+FR5.7 & Đăng ký nhận thông báo khi sản phẩm có hàng hoặc vào mùa. \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR6. Bán sỉ (B2B)}} \\
+FR6.1 & Doanh nghiệp mua sỉ gửi RFQ cho một hoặc nhiều nhà cung cấp, nêu số lượng, thời gian giao, tiêu chuẩn chất lượng. \\
+FR6.2 & Nhà cung cấp phản hồi một báo giá (giá bậc, số lượng, ngày giao); bên mua chấp nhận hoặc từ chối; thương lượng nhiều vòng. \\
+FR6.3 & Khi báo giá được chấp nhận, hệ thống sinh hợp đồng một lần từ mẫu chuẩn; hai bên xác nhận giao kết bằng mã dùng một lần qua email, hệ thống lưu tài khoản, thời điểm, mã băm văn bản; bên mua thanh toán toàn bộ qua cổng ngay sau khi ký, rồi nhà cung cấp giao một đợt; nhiều phiên bản hợp đồng. \\
+FR6.4 & Tự áp khung giá sỉ khi đạt MOQ thỏa thuận trong hợp đồng. \\
+FR6.5 & Lịch giao nhiều đợt trên một hợp đồng. \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR7. Thanh toán, hóa đơn và thuế}} \\
+FR7.1 & Chuyển khoản, VietQR, ví điện tử qua cổng trung gian được cấp phép, và COD có điều kiện; hoàn tiền qua cổng theo quyết định khiếu nại. Kết nối VNPay nhận thông báo kết quả thanh toán (IPN). \\
+FR7.2 & Phát hành hóa đơn điện tử cho đơn lẻ khi hoàn tất, kèm mã tra cứu, qua nhà cung cấp hóa đơn điện tử. \\
+FR7.3 & Ký quỹ cho đơn sỉ vượt ngưỡng. \\
+FR7.4 & Đối soát đơn sỉ: tính hoa hồng, xuất hóa đơn dịch vụ; khấu trừ và nộp thuế thay nhà cung cấp là hộ, cá nhân kinh doanh. \\
+FR7.5 & Xác thực nâng khi thanh toán: đơn lẻ có giá trị từ ngưỡng cấu hình (mặc định 2.000.000 đ) và mọi lần thanh toán đơn sỉ chỉ được thực hiện sau khi người mua nhập đúng mã dùng một lần gửi qua email, hoặc mã TOTP nếu tài khoản đã bật (FR1.7); kết quả xác thực gắn với phiên và đơn, chỉ dùng một lần (NFR3.7). \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR8. Giao hàng và khiếu nại}} \\
+FR8.1 & Giao đơn lẻ ba chặng: nhà cung cấp tự đưa hàng về kho; nhân viên kho lập chuyến trung chuyển xe lạnh sau giờ chốt và cập nhật trạng thái; chặng cuối giao theo khung giờ khách chọn, nhân viên vận hành chuyển trạng thái; kết nối GHN để tạo vận đơn và nhận cập nhật trạng thái. \\
+FR8.2 & Tính phí giao gồm cước 3PL và phần bù chặng giữa, miễn khi vượt ngưỡng, hiển thị trước khi xác nhận đơn. \\
+FR8.3 & Đổi trả, hoàn tiền, khiếu nại theo chính sách: thời hạn theo nhóm hàng, minh chứng ảnh hoặc video; hoàn tiền không cần trả hàng dưới ngưỡng (ghi bút toán hủy), quyết định trong thời hạn cam kết (FR10.3). \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR9. Tương tác người dùng}} \\
+FR9.1 & Trao đổi bất đồng bộ gắn với đơn hoặc khiếu nại giữa khách và nhân viên vận hành; không có nhắn tin tự do giữa người dùng. \\
+FR9.2 & Danh sách sản phẩm yêu thích. \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR10. Vận hành và quản trị}} \\
+FR10.1 & Kiểm duyệt sản phẩm, lô, chứng nhận; duyệt hồ sơ nhà cung cấp và doanh nghiệp mua sỉ; tạm khóa, mở khóa tài khoản vi phạm. \\
+FR10.2 & Giám sát vi phạm bằng luật ngưỡng (sản phẩm sai thông tin, gian lận đơn), xử lý phân cấp; gắn cờ đánh giá giả. \\
+FR10.3 & Hàng đợi khiếu nại, đổi trả có hạn xử lý, tự nâng ưu tiên khi quá hạn; phân xử khi có tranh chấp. \\
+FR10.4 & Báo cáo thống kê tổng quan (giá trị giao dịch, người dùng hoạt động, tỷ lệ hoàn tất). \\
+FR10.5 & Giám sát tồn kho và giao hàng: danh sách đơn theo trạng thái, dòng tồn kèm sổ nhập xuất; bảng cảnh báo lô sắp hết hạn, chuyến trong ngày, đơn trễ và sự cố, cảnh báo luật ngưỡng, cảnh báo của từ điển tìm kiếm (FR12.4) và cảnh báo tồn thấp. \\
+FR10.6 & Cấu hình: cây danh mục, ngưỡng luật giám sát, biểu phí, thời hạn khiếu nại, ngưỡng hoàn tiền không cần trả hàng, COD, giờ chốt, khung giờ giao, ngưỡng miễn cước, ngưỡng giá trị cần xác thực nâng, công tắc và danh sách chặn của từ điển tìm kiếm; tạo tài khoản nội bộ và gán vai trò. \\
+FR10.7 & Ghi nhật ký thao tác nhân sự có tác động tới dữ liệu người dùng (duyệt, khóa, phân xử, thu hồi, nhập thay) kèm người thực hiện, thời điểm, lý do; nhà cung cấp xem được thao tác làm thay mình. \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR11. Thông báo}} \\
+FR11.1 & Thông báo trong web ở hai ứng dụng khi đơn, thanh toán, lô đổi trạng thái, có đánh dấu đã đọc; email theo trạng thái đơn, đổi trả, khiếu nại, RFQ, hợp đồng, thông báo đẩy, báo hàng về (FR5.7) và SMS. \\
+FR11.2 & Cảnh báo chứng nhận sắp hết hạn và tồn chạm ngưỡng tối thiểu. \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR12. Hỗ trợ AI}}\label{subsec:FR-AI} \\
+FR12.1 & Gợi ý sản phẩm tương tự ở trang chi tiết theo độ gần vector mô tả; cá nhân hóa theo lịch sử. \\
+FR12.2 & Dự báo xu hướng giá theo mùa vụ, chạy offline và đo MAPE; hiển thị cho nhân viên thu mua. \\
+FR12.3 & Tìm kiếm theo ngữ nghĩa hiểu câu tự nhiên (``rau ăn lẩu'', ``trái cây ít ngọt''); tìm nhà cung cấp theo ngữ nghĩa cho khách sỉ. \\
+FR12.4 & Từ điển tìm kiếm tự bổ sung: ghi nhật ký truy vấn đã chuẩn hóa, không gắn danh tính người dùng; đề xuất khái niệm mới từ truy vấn lặp lại nhưng ít kết quả, ghép với sản phẩm gần nhất theo vector BGE-M3; đề xuất chỉ tự áp dụng khi qua đủ ràng buộc (ngưỡng tương đồng cosine, tần suất tối thiểu, hạn mức mỗi ngày, danh sách chặn, không trùng khái niệm có sẵn), mọi thay đổi được lưu lịch sử. Hệ thống cảnh báo nhân viên vận hành khi tỷ lệ truy vấn không có kết quả tăng đột biến, số đề xuất vượt hạn mức hoặc dịch vụ AI không phản hồi; quản trị viên tắt được cơ chế bằng một công tắc và gỡ từng cặp sai ngay trên trang quản trị. \\
+\multicolumn{2}{l}{\cellcolor{tblaltbg}\textbf{FR13. Thu mua và quản lý kho (luồng 1P)}} \\
+FR13.1 & Nhân viên thu mua lập đơn thu mua từ chào giá lô; đơn có hiệu lực khi nhà cung cấp xác nhận, từ đó sản lượng được giữ chỗ. \\
+FR13.2 & Nhân viên kho nghiệm thu, ghi phần đạt, phần từ chối, hao hụt; phần đạt thành dòng tồn của Farmery, giữ mã lô, nhật ký, QR. \\
+FR13.3 & Quản lý tồn theo dòng tồn (lô, chủ sở hữu, nơi chứa); mọi thay đổi qua sổ nhập xuất theo nguồn giao dịch, không sửa trực tiếp số tồn. \\
+FR13.4 & Đóng gói thành đơn vị bán lẻ trong một bước, in tem QR và nhãn bắt buộc, ghi hao hụt; sơ chế nhiều bước và kiểm kê. \\
+FR13.6 & Thu hồi lô kèm lý do: khóa mọi dòng tồn của lô ở cả hai luồng, hiện cảnh báo trên trang truy xuất; lập danh sách đơn đã bán, thông báo người mua. \\
+\end{longtable}
+\endgroup
+
+\apdxsub{Truy vết từ nhu cầu người dùng tới yêu cầu}
 
 Bảng~\ref{tab:truyvet-us} truy vết từ từng user story nêu tại
 mục~\ref{sec:yeucau} sang các mã yêu cầu tương ứng.

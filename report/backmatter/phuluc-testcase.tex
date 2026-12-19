@@ -1,13 +1,11 @@
-% Phụ lục H — bộ test case.
+% Phụ lục: bộ test case.
 
-\section*{Phụ lục H. Bộ test case}
-\label{apdx:testcase}
-\addcontentsline{toc}{section}{Phụ lục H. Bộ test case}
+\apdxsection{Bộ test case}{apdx:testcase}
 
 Bảng~\ref{tab:testcase} liệt kê 78 test case theo nhóm yêu cầu. Mỗi ca ghi yêu cầu được kiểm (FR, NFR), điều kiện và dữ liệu vào, kết quả mong đợi, cách chạy và trạng thái. Cột \lq\lq Cách chạy\rq\rq{} nêu bộ kiểm thử tự động chứa ca đó (Jest cho máy chủ, hộp đen là bộ chạy trên máy chủ đã dựng, Playwright cho giao diện, k6 cho hiệu năng, pytest cho dịch vụ AI) hoặc \lq\lq Thủ công\rq\rq. Trạng thái dùng ba giá trị:
 \begin{itemize}
     \item \textbf{Đạt:} bộ tự động đã chạy và qua ở lần chạy CI gần nhất trên nhánh chính (27/11, gồm cả job Playwright không chặn gộp; riêng TC-69 đến TC-78 và bộ hộp đen chạy ngày 11--12/12), hoặc đã đo thật và ghi kết quả ở Chương~\ref{chap:danhgia}; \lq\lq bản bộ nhớ\rq\rq{} là đo trên lớp lưu trữ trong bộ nhớ, \lq\lq hỗn hợp\rq\rq{} là chỉ mô-đun tồn kho chạy trên PostgreSQL, các mô-đun khác vẫn ở bộ nhớ.
-    \item \textbf{Chưa chạy:} ca thủ công chưa thực hiện; riêng ca thử khả dụng với nhóm nhà cung cấp không tổ chức, chỉ dừng ở bộ công cụ ở Phụ lục~A.
+    \item \textbf{Chưa chạy:} ca thủ công chưa thực hiện; riêng ca thử khả dụng với nhóm nhà cung cấp không tổ chức, chỉ dừng ở bộ công cụ ở Phụ lục~\ref{apdx:khaosat}.
 \end{itemize}
 Một số chức năng đã có ca kiểm thử tự động nhưng chưa được đánh mã trong bảng:
 \begin{itemize}
@@ -116,7 +114,7 @@ TC-77 & FR12.4, FR10.5 & Tỷ lệ truy vấn rỗng tăng đột biến so vớ
 TC-78 & FR12.4 & Quản trị viên tắt công tắc; nhân viên vận hành thử tắt & Ngừng ghi nhật ký và ngừng tự áp dụng, tìm kiếm dùng từ điển gốc; nhân viên vận hành bị từ chối 403 & Jest: search-dictionary & Đạt \\
 \rowcolor{tblheadbg}
 \multicolumn{6}{l}{\textbf{Sự kiện giữa các mô-đun (NFR2.1, NFR5.1)}} \\
-TC-54 & NFR2.1 & Đối chiếu tên 17 sự kiện trong mã với Phụ lục G & Khớp từng tên; sự kiện đã có điểm phát đều nằm trong danh mục & Jest: events & Đạt \\
+TC-54 & NFR2.1 & Đối chiếu tên 17 sự kiện trong mã với Phụ lục~\ref{apdx:sukien} & Khớp từng tên; sự kiện đã có điểm phát đều nằm trong danh mục & Jest: events & Đạt \\
 TC-55 & NFR2.1 & Duyệt lô; bên nhận khác ném lỗi; gửi lại cùng một sự kiện & Kho mở dòng tồn đúng số khai báo; yêu cầu duyệt không hỏng; chỉ có tác dụng một lần & Jest: events & Đạt \\
 TC-56 & FR5, FR7.1 & Đặt đơn; trả tiền; hủy đơn đã trả; hủy đơn chưa trả; đơn quá hạn giữ chỗ & Phát đúng \texttt{OrderPlaced}, \texttt{PaymentSucceeded}, \texttt{OrderCancelled}, \texttt{Refunded}; hủy chưa trả không hoàn tiền & Jest: events & Đạt \\
 \rowcolor{tblheadbg}
@@ -132,6 +130,6 @@ TC-64 & NFR1.2, NFR4.1 & 3 lượt, mỗi lượt 50 vòng, mỗi vòng 50 ngư�
 TC-65 & NFR1.1, NFR1.2 & Chạy lại hai kịch bản k6 với tồn kho trên PostgreSQL 17 (khóa dòng \texttt{FOR UPDATE}); danh mục, giỏ, đơn vẫn ở bộ nhớ & Đạt cùng ngưỡng của TC-63 và TC-64 & k6: browse, oversell & Đạt (hỗn hợp) \\
 TC-66 & NFR7.1 & Cổng thanh toán giả lập chậm hơn 5 giây & Hết thời gian chờ, thử lại tối đa 2 lần có giãn cách & Jest: payment-lifecycle & Đạt \\
 TC-67 & NFR7.2 & Mở các màn chính ở điện thoại, máy tính bảng, máy tính và hai trình duyệt & Không vỡ bố cục, không cuộn ngang & Thủ công & Chưa chạy \\
-TC-68 & NFR6.1--6.3 & Nhóm nhà cung cấp làm ba tác vụ: đăng lô, ghi nhật ký, tìm và mở QR & Từ 80\% hoàn thành không cần hỗ trợ & Thủ công (Phụ lục A) & Chưa chạy \\
+TC-68 & NFR6.1--6.3 & Nhóm nhà cung cấp làm ba tác vụ: đăng lô, ghi nhật ký, tìm và mở QR & Từ 80\% hoàn thành không cần hỗ trợ & Thủ công (Phụ lục~\ref{apdx:khaosat}) & Chưa chạy \\
 \end{longtable}
 \endgroup

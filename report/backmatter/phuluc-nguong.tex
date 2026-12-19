@@ -1,10 +1,8 @@
-% Phụ lục E (mục E.1) — bảng ngưỡng đo lường, tách khỏi thân báo cáo.
+% Phụ lục: bảng ngưỡng đo lường, tách khỏi thân báo cáo.
 
-\section*{Phụ lục E. Ngưỡng đo lường và ma trận ưu tiên}
-\label{apdx:nguong}
-\addcontentsline{toc}{section}{Phụ lục E. Ngưỡng đo lường và ma trận ưu tiên}
+\apdxsection{Ngưỡng đo lường và ma trận ưu tiên}{apdx:nguong}
 
-\subsection*{E.1. Ngưỡng đo lường và căn cứ}
+\apdxsub{Ngưỡng đo lường và căn cứ}
 
 Bảng~\ref{tab:nguongNFR} trình bày ngưỡng đo lường cho các yêu cầu phi chức
 năng tại mục~\ref{sec:yeucauphichucnang}; Bảng~\ref{tab:nguongAI} trình bày
@@ -69,7 +67,7 @@ Xuất phát từ thiệt hại thực tế nếu mất dữ liệu: nhật ký 
 100\% endpoint thuộc các nhóm FR1--FR13 (mục~\ref{sec:yeucauchucnang}) được document hóa theo OpenAPI/Swagger. &
 Xuất phát từ nhu cầu của đội vận hành nội bộ: nhân viên thu mua, nhân viên kho và nhân viên vận hành phải tra cứu và đối soát dữ liệu hằng ngày, endpoint không có tài liệu là chỗ họ phải hỏi lại đội kỹ thuật. Dùng chính danh sách FRx.x đã đặc tả làm checklist đối chiếu, tránh bỏ sót các endpoint ít được chú ý nhưng vẫn được sử dụng thường xuyên. \\
 \textbf{NFR6.1--6.3} &
-\emph{Đã thiết kế, chưa hiện thực} (đồ án không tổ chức buổi thử; bộ công cụ ở Phụ lục~A). Trong usability test với đại diện nhóm nông dân/HTX (mục~\ref{sec:danhgiaux}), tỷ lệ hoàn thành không cần hỗ trợ cho ba tác vụ --- đăng lô hàng, ghi nhật ký canh tác, tìm và mở mã QR --- đạt tối thiểu 80\%; báo cáo kèm median thời gian hoàn thành, số lần nhờ giúp và số lỗi phải làm lại cho từng tác vụ (Phụ lục A). Không có lỗi tiếp cận mức nghiêm trọng trong kiểm tra axe-core theo WCAG mức AA. &
+\emph{Đã thiết kế, chưa hiện thực} (đồ án không tổ chức buổi thử; bộ công cụ ở Phụ lục~\ref{apdx:khaosat}). Trong usability test với đại diện nhóm nông dân/HTX (mục~\ref{sec:danhgiaux}), tỷ lệ hoàn thành không cần hỗ trợ cho ba tác vụ --- đăng lô hàng, ghi nhật ký canh tác, tìm và mở mã QR --- đạt tối thiểu 80\%; báo cáo kèm median thời gian hoàn thành, số lần nhờ giúp và số lỗi phải làm lại cho từng tác vụ (Phụ lục~\ref{apdx:khaosat}). Không có lỗi tiếp cận mức nghiêm trọng trong kiểm tra axe-core theo WCAG mức AA. &
 Xuất phát từ điểm đau đã xác định của nhà cung cấp: họ ngại biểu mẫu phần mềm phức tạp và lo tốn thời gian canh tác (persona 1, mục~\ref{sec:doituongnguoidung}), nên chỉ cần một lần thất bại là họ bỏ hẳn, quay về bán cho thương lái. Chọn ba tác vụ đăng lô hàng, ghi nhật ký canh tác và tìm, mở mã QR làm phép đo vì đó là việc họ phải làm lặp đi lặp lại; ngưỡng 80\% nghĩa là cứ năm người thì nhiều nhất một người cần trợ giúp --- mức mà đội hỗ trợ vùng còn kham được. \\
 \textbf{NFR7.1} &
 100\% tích hợp với bên thứ ba (đơn vị vận chuyển 3PL, cổng thanh toán) thực hiện qua REST API có tài liệu; mỗi lần gọi có thời gian chờ tối đa 5 giây và có cơ chế thử lại khi gặp lỗi tạm thời. Trong đồ án, đo trên lớp tích hợp với bản giả lập cổng thanh toán và hóa đơn điện tử, giả latency để kiểm thời gian chờ và thử lại; kết nối đơn vị vận chuyển \emph{đã thiết kế, chưa hiện thực}. &

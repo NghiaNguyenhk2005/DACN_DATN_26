@@ -1638,3 +1638,14 @@ lục L trong khi đó là danh mục API). Mục "Hiện trạng" dừng ở 06
 - Gỡ `\input{backmatter/kehoach}` và khối đếm bảng/hình `KH.` khỏi `main.tex`; câu cuối mục bố cục ở Chương 1 bỏ nhắc kế hoạch. File `backmatter/kehoach.tex` giữ nguyên trong repo làm tài liệu riêng.
 **Bối cảnh:** hai mục này không nằm trong yêu cầu nộp của báo cáo.
 **Đánh đổi:** báo cáo không còn lịch tuần và bảng rủi ro tiến độ; `MVP.md` vẫn trỏ tới `kehoach.tex` cho thứ tự cắt khi chậm tiến độ.
+
+### Chỉnh báo cáo theo góp ý ngày 19/12: phụ lục tự đánh chữ, giới hạn 150 trang, Chương 8 có kế hoạch — 2026-12-19
+**Quyết định:**
+- Giới hạn 150 trang tính phần thân cộng tài liệu tham khảo. Để vừa: danh sách 61 yêu cầu chức năng (`tab:fr`) chuyển xuống phụ lục yêu cầu, thân Chương 4 giữ bảng 13 nhóm; danh mục tài liệu tham khảo in cỡ chữ nhỏ, giãn dòng đơn và bỏ `\nocite{*}` (chỉ in nguồn được trích dẫn).
+- Chữ cái phụ lục đánh tự động (`\apdxsection`), thân bài tham chiếu bằng `\ref`; thứ tự phụ lục theo lần đầu được nhắc trong thân. Bỏ "Phần chưa hiện thực", thêm checklist FR/NFR và Phân công nhiệm vụ; mục 2.3, 2.4 cũ và lược đồ tuần tự phụ chuyển xuống phụ lục.
+- Chương 1–4 không dùng mã FR/NFR trước mục Yêu cầu hệ thống, không tham chiếu tới mục chương sau, không ghi nhãn trạng thái hiện thực; trạng thái chỉ còn ở checklist, Chương 6–8.
+- Thiết kế API chuyển từ Chương 6 sang Chương 5; mục 6.2 là "Kiểm thử", có ảnh kết quả lần chạy CI.
+- Chương 8: bỏ mục Hạn chế, thay bằng đối sánh ba tầng (mục tiêu tổng quát, V1–V4, MT1–MT7) và Kế hoạch hoàn thiện có tiêu chí đo được.
+- Thuật ngữ: dùng "hybrid search" (không dùng "tìm kiếm lai"), "kiểm thử đầu--cuối", "thử khả dụng".
+**Bối cảnh:** danh sách góp ý ngày 19/12/2026 về bố cục, hướng logic tham chiếu và cách trình bày kết quả.
+**Đánh đổi:** người đọc phải mở phụ lục để xem từng mã FR; tài liệu tham khảo chữ nhỏ hơn thân bài.
