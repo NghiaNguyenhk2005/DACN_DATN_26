@@ -1,12 +1,10 @@
-% Phụ lục M — use case (sinh bởi tools/diagrams/gen_usecase.py từ uc_catalog.py, không sửa tay).
+% Phụ lục use case (sinh bởi tools/diagrams/gen_usecase.py từ uc_catalog.py, không sửa tay).
 
-\section*{Phụ lục M. Use case chi tiết}
-\label{apdx:usecase}
-\addcontentsline{toc}{section}{Phụ lục M. Use case chi tiết}
+\apdxsection{Use case chi tiết}{apdx:usecase}
 
-Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những việc chính. Phụ lục này vẽ riêng cho từng nhóm người dùng (mục M.1) rồi mô tả ngắn cả 40 use case nằm trong phạm vi hiện thực (mục M.2); mỗi bảng ghi rõ use case nào mới hiện thực tối giản hoặc bản giả lập. Chức năng nào chưa có màn hình thì được vẽ viền đứt trên sitemap (Hình~\ref{fig:sitemap}). Trong sơ đồ, use case viền đậm nằm trên trục bán lẻ; use case xám nét đứt đã thiết kế nhưng chưa hiện thực và không có bảng mô tả.
+Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những việc chính. Phụ lục này vẽ riêng cho từng nhóm người dùng (mục~\ref{apdx:uc-sodo}) rồi mô tả ngắn cả 40 use case nằm trong phạm vi hiện thực (mục~\ref{apdx:uc-mota}); mỗi bảng ghi rõ use case nào chạy trên bản giả lập hoặc mới thực hiện được qua API. Trong sơ đồ, use case viền đậm nằm trên trục bán lẻ; use case xám nét đứt thuộc hướng phát triển và không có bảng mô tả.
 
-\subsection*{M.1. Sơ đồ theo nhóm người dùng}
+\apdxsub{Sơ đồ theo nhóm người dùng}\label{apdx:uc-sodo}
 
 \begin{figure}[H]
 \centering
@@ -44,7 +42,7 @@ Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những vi
 \end{figure}
 
 \clearpage
-\subsection*{M.2. Mô tả use case}
+\apdxsub{Mô tả use case}\label{apdx:uc-mota}
 
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{4pt}
@@ -71,9 +69,9 @@ Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những vi
 \midrule
 \textbf{UC-A4. Quản lý sổ địa chỉ} \newline \textit{Khách lẻ} \newline FR1.5 \newline đã hiện thực & 1. Xem các địa chỉ đã lưu. \newline 2. Thêm, sửa, xóa hoặc chọn địa chỉ mặc định. & \emph{Trước:} Đã đăng nhập. \newline \emph{Lưu ý:} Thiếu thông tin người nhận: không lưu. \\
 \midrule
-\textbf{UC-A5. Xem thông báo} \newline \textit{Người đã đăng nhập} \newline FR11.1 \newline hiện thực tối giản & 1. Chuông hiện số thông báo chưa đọc. \newline 2. Mở danh sách, bấm một thông báo để tới đơn hoặc lô liên quan. \newline 3. Đánh dấu đã đọc. & \emph{Trước:} Đã đăng nhập. \newline \emph{Lưu ý:} Email và thông báo đẩy thuộc hướng phát triển. \\
+\textbf{UC-A5. Xem thông báo} \newline \textit{Người đã đăng nhập} \newline FR11.1 \newline hiện thực & 1. Chuông hiện số thông báo chưa đọc. \newline 2. Mở danh sách, bấm một thông báo để tới đơn hoặc lô liên quan. \newline 3. Đánh dấu đã đọc. & \emph{Trước:} Đã đăng nhập. \newline \emph{Lưu ý:} Email và thông báo đẩy thuộc hướng phát triển. \\
 \midrule
-\textbf{UC-A6. Xem điều khoản dịch vụ} \newline \textit{Khách vãng lai} \newline FR1.6 \newline đã hiện thực & 1. Mở trang điều khoản từ chân trang. \newline 2. Đọc điều khoản và chính sách. & \emph{Trước:} Không. \newline \emph{Lưu ý:} Ghi nhận đồng ý và quyền dữ liệu: đã thiết kế, chưa hiện thực. \\
+\textbf{UC-A6. Xem điều khoản dịch vụ} \newline \textit{Khách vãng lai} \newline FR1.6 \newline đã hiện thực & 1. Mở trang điều khoản từ chân trang. \newline 2. Đọc điều khoản và chính sách. & \emph{Trước:} Không. \newline \emph{Lưu ý:} Ghi nhận đồng ý và quyền dữ liệu: là hướng phát triển. \\
 \midrule
 \end{longtable}
 \endgroup
@@ -139,13 +137,13 @@ Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những vi
 \endfoot
 \textbf{UC-C1. Quản lý giỏ hàng} \newline \textit{Khách lẻ} \newline FR5.1 \newline đã hiện thực & 1. Thêm sản phẩm, đổi số lượng, bỏ sản phẩm. \newline 2. Xem tạm tính và còn thiếu bao nhiêu để miễn phí giao. & \emph{Trước:} Đã đăng nhập. \newline \emph{Lưu ý:} Vượt tồn: báo số tối đa còn mua được. \\
 \midrule
-\textbf{UC-C3. Mua lại đơn cũ} \newline \textit{Khách lẻ} \newline FR5.6 \newline hiện thực tối giản & 1. Mở đơn cũ, chọn mua lại. \newline 2. Hệ thống đưa các mặt hàng còn bán vào giỏ. & \emph{Trước:} Có đơn đã đặt trước đó. \newline \emph{Lưu ý:} Mặt hàng đã ngừng bán: báo và bỏ qua. \\
+\textbf{UC-C3. Mua lại đơn cũ} \newline \textit{Khách lẻ} \newline FR5.6 \newline hiện thực & 1. Mở đơn cũ, chọn mua lại. \newline 2. Hệ thống đưa các mặt hàng còn bán vào giỏ. & \emph{Trước:} Có đơn đã đặt trước đó. \newline \emph{Lưu ý:} Mặt hàng đã ngừng bán: báo và bỏ qua. \\
 \midrule
 \textbf{UC-C4. Đặt hàng và thanh toán} \newline \textit{Khách lẻ} \newline FR4.3, FR5.2, FR7.1, FR7.5, FR8.2 \newline đã hiện thực & Đặc tả đầy đủ ở Bảng~\ref{tab:uc-c4}. & \emph{Trước:} Giỏ có hàng. \\
 \midrule
 \textbf{UC-C5. Theo dõi và hủy đơn} \newline \textit{Khách lẻ} \newline FR5.4 \newline đã hiện thực & 1. Xem danh sách đơn và dòng thời gian. \newline 2. Hủy nếu đơn chưa đóng gói; tồn được nhả. & \emph{Trước:} Đã đặt đơn. \newline \emph{Lưu ý:} Đơn đã đóng gói: không hủy được. \\
 \midrule
-\textbf{UC-C6. Yêu cầu đổi trả, hoàn tiền} \newline \textit{Khách lẻ} \newline FR8.3 \newline hiện thực tối giản & Đặc tả đầy đủ ở Bảng~\ref{tab:uc-c6}. & \emph{Trước:} Đơn đã giao. \\
+\textbf{UC-C6. Yêu cầu đổi trả, hoàn tiền} \newline \textit{Khách lẻ} \newline FR8.3 \newline hiện thực & Đặc tả đầy đủ ở Bảng~\ref{tab:uc-c6}. & \emph{Trước:} Đơn đã giao. \\
 \midrule
 \textbf{UC-C7. Gửi yêu cầu báo giá} \newline \textit{Khách sỉ} \newline FR6.1, FR6.4 \newline đã hiện thực & 1. Chọn sản phẩm, nhập số lượng và ngày cần. \newline 2. Gửi yêu cầu tới nhà cung cấp. & \emph{Trước:} Tài khoản mua sỉ. \newline \emph{Lưu ý:} Chưa đạt số lượng tối thiểu: không gửi được. \\
 \midrule
@@ -157,11 +155,11 @@ Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những vi
 \midrule
 \textbf{UC-C11. Xem đối soát hoa hồng} \newline \textit{Nhà cung cấp} \newline FR7.4 \newline đã hiện thực & Xem tiền hàng, tỷ lệ hoa hồng, số thực nhận từng đơn. & \emph{Trước:} Có đơn sỉ đã hoàn tất. \newline \emph{Lưu ý:} Chưa có màn hình, xem qua API. \\
 \midrule
-\textbf{UC-C12. Lập đơn thu mua} \newline \textit{Nhân viên thu mua} \newline FR13.1 \newline hiện thực tối giản & 1. Chọn lô, nhập số lượng, đơn giá, hạn giao. \newline 2. Gửi đơn cho nhà cung cấp. & \emph{Trước:} Lô đã được duyệt. \newline \emph{Lưu ý:} Chưa có màn hình, thực hiện qua API. \\
+\textbf{UC-C12. Lập đơn thu mua} \newline \textit{Nhân viên thu mua} \newline FR13.1 \newline hiện thực & 1. Chọn lô, nhập số lượng, đơn giá, hạn giao. \newline 2. Gửi đơn cho nhà cung cấp. & \emph{Trước:} Lô đã được duyệt. \newline \emph{Lưu ý:} Chưa có màn hình, thực hiện qua API. \\
 \midrule
-\textbf{UC-C13. Xác nhận đơn thu mua} \newline \textit{Nhà cung cấp} \newline FR13.1 \newline hiện thực tối giản & 1. Xem số lượng và giá. \newline 2. Xác nhận; sản lượng của lô được giữ chỗ. & \emph{Trước:} Có đơn thu mua chờ xác nhận. \newline \emph{Lưu ý:} Từ chối kèm lý do. \\
+\textbf{UC-C13. Xác nhận đơn thu mua} \newline \textit{Nhà cung cấp} \newline FR13.1 \newline hiện thực & 1. Xem số lượng và giá. \newline 2. Xác nhận; sản lượng của lô được giữ chỗ. & \emph{Trước:} Có đơn thu mua chờ xác nhận. \newline \emph{Lưu ý:} Từ chối kèm lý do. \\
 \midrule
-\textbf{UC-C14. Nghiệm thu, nhập kho} \newline \textit{Nhân viên kho} \newline FR13.2 \newline hiện thực tối giản & 1. Ghi số đạt, số loại, hao hụt. \newline 2. Phần đạt thành tồn của Farmery, giữ nguyên mã lô và QR. & \emph{Trước:} Đơn thu mua đã xác nhận, hàng đã về. \newline \emph{Lưu ý:} Không đạt toàn bộ: không tạo tồn. \\
+\textbf{UC-C14. Nghiệm thu, nhập kho} \newline \textit{Nhân viên kho} \newline FR13.2 \newline hiện thực & 1. Ghi số đạt, số loại, hao hụt. \newline 2. Phần đạt thành tồn của Farmery, giữ nguyên mã lô và QR. & \emph{Trước:} Đơn thu mua đã xác nhận, hàng đã về. \newline \emph{Lưu ý:} Không đạt toàn bộ: không tạo tồn. \\
 \midrule
 \end{longtable}
 \endgroup
@@ -185,13 +183,13 @@ Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những vi
 \endfoot
 \textbf{UC-D1. Chuẩn bị và đóng gói đơn} \newline \textit{Nhân viên kho, vận hành} \newline FR5.4, FR10.5 \newline đã hiện thực & 1. Mở danh sách đơn theo trạng thái. \newline 2. Xác nhận, đóng gói và chuyển đơn sang bước kế tiếp. & \emph{Trước:} Đơn đã thanh toán hoặc COD. \newline \emph{Lưu ý:} Người khác vừa đổi trạng thái: hệ thống báo để tải lại. \\
 \midrule
-\textbf{UC-D2. Lập chuyến trung chuyển} \newline \textit{Nhân viên kho} \newline FR8.1 \newline hiện thực tối giản & 1. Chọn các đơn, cho chuyến khởi hành. \newline 2. Tới nơi thì bàn giao cho chặng cuối. & \emph{Trước:} Có đơn đã đóng gói. \newline \emph{Lưu ý:} Đơn chưa đóng gói không đưa vào chuyến được. \\
+\textbf{UC-D2. Lập chuyến trung chuyển} \newline \textit{Nhân viên kho} \newline FR8.1 \newline hiện thực & 1. Chọn các đơn, cho chuyến khởi hành. \newline 2. Tới nơi thì bàn giao cho chặng cuối. & \emph{Trước:} Có đơn đã đóng gói. \newline \emph{Lưu ý:} Đơn chưa đóng gói không đưa vào chuyến được. \\
 \midrule
-\textbf{UC-D3. Cập nhật giao chặng cuối} \newline \textit{Nhân viên vận hành} \newline FR8.1 \newline hiện thực tối giản & 1. Chuyển đơn sang đang giao rồi đã giao. \newline 2. Khách nhận thông báo; đơn hoàn tất sinh hóa đơn. & \emph{Trước:} Đơn đã bàn giao. \newline \emph{Lưu ý:} Kết nối đơn vị vận chuyển: đã thiết kế, chưa hiện thực. \\
+\textbf{UC-D3. Cập nhật giao chặng cuối} \newline \textit{Nhân viên vận hành} \newline FR8.1 \newline hiện thực & 1. Chuyển đơn sang đang giao rồi đã giao. \newline 2. Khách nhận thông báo; đơn hoàn tất sinh hóa đơn. & \emph{Trước:} Đơn đã bàn giao. \newline \emph{Lưu ý:} Kết nối đơn vị vận chuyển: là hướng phát triển. \\
 \midrule
-\textbf{UC-D4. Xử lý yêu cầu đổi trả} \newline \textit{Nhân viên vận hành} \newline FR8.3, FR7.1 \newline hiện thực tối giản & 1. Xem lý do và ảnh. \newline 2. Chọn hoàn tiền, đổi hàng hoặc từ chối. \newline 3. Nếu hoàn tiền, hệ thống gọi cổng hoàn tiền. & \emph{Trước:} Khách đã gửi yêu cầu. \newline \emph{Lưu ý:} Từ chối: đơn trở về hoàn tất. \\
+\textbf{UC-D4. Xử lý yêu cầu đổi trả} \newline \textit{Nhân viên vận hành} \newline FR8.3, FR7.1 \newline hiện thực & 1. Xem lý do và ảnh. \newline 2. Chọn hoàn tiền, đổi hàng hoặc từ chối. \newline 3. Nếu hoàn tiền, hệ thống gọi cổng hoàn tiền. & \emph{Trước:} Khách đã gửi yêu cầu. \newline \emph{Lưu ý:} Từ chối: đơn trở về hoàn tất. \\
 \midrule
-\textbf{UC-D5. Đánh giá sản phẩm} \newline \textit{Khách lẻ} \newline FR5.5 \newline hiện thực tối giản & 1. Chọn sản phẩm trong đơn, cho điểm, viết nhận xét. \newline 2. Đánh giá hiện ở trang sản phẩm. & \emph{Trước:} Đơn đã hoàn tất. \newline \emph{Lưu ý:} Mỗi dòng đơn đánh giá một lần. \\
+\textbf{UC-D5. Đánh giá sản phẩm} \newline \textit{Khách lẻ} \newline FR5.5 \newline hiện thực & 1. Chọn sản phẩm trong đơn, cho điểm, viết nhận xét. \newline 2. Đánh giá hiện ở trang sản phẩm. & \emph{Trước:} Đơn đã hoàn tất. \newline \emph{Lưu ý:} Mỗi dòng đơn đánh giá một lần. \\
 \midrule
 \textbf{UC-D6. Nhận hóa đơn điện tử} \newline \textit{Khách lẻ} \newline FR7.2 \newline bản giả lập & Mở chi tiết đơn, xem mã tra cứu hóa đơn. & \emph{Trước:} Đơn đã hoàn tất. \newline \emph{Lưu ý:} Kết nối nhà cung cấp hóa đơn thật: hướng phát triển. \\
 \midrule
@@ -217,11 +215,11 @@ Sơ đồ tổng quan ở Hình~\ref{fig:usecase-overview} chỉ vẽ những vi
 \endfoot
 \textbf{UC-E1. Theo dõi tồn kho} \newline \textit{Nhân viên kho} \newline FR13.3, FR10.5 \newline đã hiện thực & 1. Xem tồn theo lô: số tồn, số đang giữ. \newline 2. Mở một dòng để xem sổ nhập xuất. & \emph{Trước:} Đã đăng nhập. \newline \emph{Lưu ý:} Không sửa trực tiếp số tồn. \\
 \midrule
-\textbf{UC-E2. Thu hồi lô} \newline \textit{Nhân viên vận hành} \newline FR13.6 \newline hiện thực tối giản & 1. Chọn lô, ghi lý do thu hồi. \newline 2. Hệ thống khóa tồn và hiện cảnh báo ở trang truy xuất. & \emph{Trước:} Phát hiện lô có vấn đề. \newline \emph{Lưu ý:} Báo cho người đã mua: đã thiết kế, chưa hiện thực. \\
+\textbf{UC-E2. Thu hồi lô} \newline \textit{Nhân viên vận hành} \newline FR13.6 \newline hiện thực & 1. Chọn lô, ghi lý do thu hồi. \newline 2. Hệ thống khóa tồn và hiện cảnh báo ở trang truy xuất. & \emph{Trước:} Phát hiện lô có vấn đề. \newline \emph{Lưu ý:} Báo cho người đã mua: là hướng phát triển. \\
 \midrule
 \textbf{UC-E3. Cấu hình nền tảng} \newline \textit{Quản trị viên} \newline FR10.6 \newline đã hiện thực & 1. Xem cấu hình hiện hành. \newline 2. Đổi phí giao, giờ chốt, trần COD, hoa hồng. & \emph{Trước:} Đã đăng nhập. \newline \emph{Lưu ý:} Nhân viên vận hành chỉ được xem. \\
 \midrule
-\textbf{UC-E4. Khóa, mở khóa tài khoản} \newline \textit{Quản trị viên} \newline FR10.1 \newline hiện thực tối giản & 1. Tìm tài khoản, khóa kèm lý do. \newline 2. Mở khóa khi đã xử lý xong. & \emph{Trước:} Tài khoản vi phạm. \newline \emph{Lưu ý:} Tài khoản bị khóa không đăng nhập được. \\
+\textbf{UC-E4. Khóa, mở khóa tài khoản} \newline \textit{Quản trị viên} \newline FR10.1 \newline hiện thực & 1. Tìm tài khoản, khóa kèm lý do. \newline 2. Mở khóa khi đã xử lý xong. & \emph{Trước:} Tài khoản vi phạm. \newline \emph{Lưu ý:} Tài khoản bị khóa không đăng nhập được. \\
 \midrule
 \end{longtable}
 \endgroup

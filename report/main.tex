@@ -10,6 +10,7 @@
 \usepackage{color}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage{placeins}
 % Thu hẹp khoảng trắng quanh hình/bảng — mặc định của lớp report khá rộng,
 % gây cảm giác trang bị loãng khi có nhiều hình liên tiếp.
 \setlength{\intextsep}{8pt plus 2pt minus 2pt}
@@ -77,6 +78,8 @@
 \definecolor{bgphattrien}{HTML}{C77700}
 \definecolor{iconno}{HTML}{C62828}
 \newcommand{\cmphead}{\rowcolor{cmphead}}
+\definecolor{hlcolor}{HTML}{0057D9}
+\newcommand{\hl}[1]{\textbf{\textcolor{hlcolor}{#1}}}
 \newcommand{\cth}[1]{\textcolor{white}{\textbf{#1}}}
 \newcommand{\cmpgrp}[2]{\rowcolor{cmpgroup}\multicolumn{#1}{l}{\textbf{#2}}}
 \newcommand{\cmpchosen}{\rowcolor{cmpchosen}}
@@ -144,6 +147,18 @@
 \renewcommand*\l@table{\@dottedtocline{1}{1.5em}{3.2em}}
 \makeatother
 
+% Phụ lục đánh chữ tự động theo thứ tự \input trong backmatter/phuluc.tex;
+% \ref{apdx:...} trả về chữ (A, B...) hoặc số mục con (B.1, B.2.1).
+\newcounter{apdx}
+\renewcommand{\theapdx}{\Alph{apdx}}
+\newcounter{apdxsub}[apdx]
+\renewcommand{\theapdxsub}{\theapdx.\arabic{apdxsub}}
+\newcounter{apdxsubsub}[apdxsub]
+\renewcommand{\theapdxsubsub}{\theapdxsub.\arabic{apdxsubsub}}
+\newcommand{\apdxsection}[2]{\refstepcounter{apdx}\section*{Phụ lục \theapdx. #1}\label{#2}\addcontentsline{toc}{section}{Phụ lục \theapdx. #1}}
+\newcommand{\apdxsub}[1]{\refstepcounter{apdxsub}\subsection*{\theapdxsub. #1}}
+\newcommand{\apdxsubsub}[1]{\refstepcounter{apdxsubsub}\subsubsection*{\theapdxsubsub. #1}}
+
 \definecolor{backcolour}{rgb}{0.95,0.95,0.92}
  \lstset{frame=tb,
     backgroundcolor=\color{backcolour},
@@ -191,28 +206,31 @@ KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH
 \begin{center}
 Giảng viên hướng dẫn: Võ Thị Ngọc Châu\\
 \vspace{0.7cm}
-\begin{tabular}{|c|c|c|c|}
+\begin{tabular}{|c|c|c|}
 \hline
-\textbf{STT} & \textbf{Họ tên SV} & \textbf{MSSV} & \textbf{\% Hoàn thành}\\
+\textbf{STT} & \textbf{Họ tên SV} & \textbf{MSSV}\\
 \hline
-{1} & {Nguyễn Đức Nghĩa}& {2312266} & \multirow{1}{*}{100\%}\\
+{1} & {Nguyễn Đức Nghĩa}& {2312266}\\
 \hline
-{2} & {Trần Tiến Khải} & {2311566} & \multirow{1}{*}{100\%}\\
+{2} & {Trần Tiến Khải} & {2311566}\\
 \hline
-{3} & {Phạm Bùi Trí Dũng} & {2310569} & \multirow{1}{*}{100\%}\\
+{3} & {Phạm Bùi Trí Dũng} & {2310569}\\
 \hline
 \end{tabular}
 
 \vfill
-Thành phố Hồ Chí Minh, tháng ... năm 2026
+Thành phố Hồ Chí Minh, tháng 12 năm 2026
 
 \end{center}
 \end{titlepage}
 
-% ===================== TRANG BÌA PHỤ =====================
-\input{frontmatter/biaphu}
+% ===================== TRANG BÌA PHỤ (tạm tắt; bỏ dấu % ở dòng dưới để bật lại) =====================
+%\input{frontmatter/biaphu}
 
 \pagenumbering{roman}
+
+% ===================== LỜI CAM ĐOAN =====================
+\input{frontmatter/loicamdoan}
 
 % ===================== LỜI CẢM ƠN =====================
 \input{frontmatter/loicamon}
@@ -257,6 +275,8 @@ Thành phố Hồ Chí Minh, tháng ... năm 2026
 \setcounter{figure}{0}
 \renewcommand{\thetable}{PL.\arabic{table}}
 \renewcommand{\thefigure}{PL.\arabic{figure}}
+\setcounter{equation}{0}
+\renewcommand{\theequation}{PL.\arabic{equation}}
 \input{backmatter/phuluc}
 
 \end{document}

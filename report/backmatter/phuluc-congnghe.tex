@@ -1,12 +1,10 @@
-% Phụ lục F — hồ sơ chi tiết các công nghệ và mô hình được đối sánh ở mục Giải pháp công nghệ (Chương 5).
+% Phụ lục: hồ sơ chi tiết các công nghệ và mô hình được đối sánh ở mục Giải pháp công nghệ (Chương 5).
 
-\section*{Phụ lục F. Hồ sơ công nghệ và mô hình được đối sánh}
-\label{apdx:congnghe}
-\addcontentsline{toc}{section}{Phụ lục F. Hồ sơ công nghệ và mô hình được đối sánh}
+\apdxsection{Hồ sơ công nghệ và mô hình được đối sánh}{apdx:congnghe}
 
 Mục~\ref{sec:giaiphapcongnghe} nêu kết luận chọn công nghệ và mô hình cùng lý do chính. Phụ lục này ghi hồ sơ của từng phương án để người đọc đối chiếu: đơn vị phát triển, năm ra đời, giấy phép, kiến trúc hoặc cơ chế chính, ưu và nhược điểm. Thông tin lấy từ tài liệu chính thức, bài báo gốc và thẻ mô hình công bố cùng mã nguồn, không phải số đo của nhóm. Dòng tô nền là phương án được chọn; phiên bản dùng trong đồ án ghi ở Bảng~\ref{tab:congnghe}.
 
-\subsection*{F.1. Nền tảng phần mềm}
+\apdxsub{Nền tảng phần mềm}
 
 Bảng~\ref{tab:hoso-giaodien} đến Bảng~\ref{tab:hoso-dulieu} trình bày các công nghệ theo ba tầng: giao diện và kho mã, máy chủ và truy cập dữ liệu, lưu trữ dữ liệu. Ưu và nhược điểm được viết theo góc nhìn của Farmery, tức một nhóm ba người xây hệ thống nhiều vai trò bằng TypeScript trong một học kỳ.
 
@@ -84,17 +82,17 @@ Drizzle \newline {\footnotesize Drizzle Team, 2022; Apache 2.0} & Trình dựng 
 \bottomrule
 \endfoot
 \cmpchosen \textbf{PostgreSQL} \parencite{postgresql17_docs} \newline {\footnotesize PostgreSQL Global Development Group, 1996 (gốc POSTGRES, Berkeley, 1986); PostgreSQL License} & Hệ quản trị quan hệ đa phiên bản (MVCC): người đọc không chặn người ghi; khóa dòng, ràng buộc, JSONB có chỉ mục GIN; mở rộng bằng extension & Giao dịch chặt cho tồn kho; một hệ gom được dữ liệu quan hệ, JSON và vector & Cần chỉnh cấu hình và dọn bảng (vacuum) khi tải ghi lớn; mở rộng ngang phức tạp hơn cơ sở dữ liệu NoSQL \\
-\cmpchosen \textbf{pgvector} \parencite{pgvector_repo} \newline {\footnotesize A.\ Kane, 2021; PostgreSQL License} \newline \emph{\footnotesize (đã thiết kế, chưa hiện thực)} & Extension thêm kiểu \texttt{vector}, phép đo cosine, tích vô hướng, khoảng cách Euclid và chỉ mục gần đúng HNSW, IVFFlat & Vector nằm cùng bảng sản phẩm, lọc và tìm trong một truy vấn; không cần cơ sở dữ liệu vector riêng & Chậm hơn hệ chuyên dụng khi hàng chục triệu vector; chỉ mục HNSW tốn bộ nhớ \\
+\cmpchosen \textbf{pgvector} \parencite{pgvector_repo} \newline {\footnotesize A.\ Kane, 2021; PostgreSQL License} \newline \emph{\footnotesize (hướng phát triển)} & Extension thêm kiểu \texttt{vector}, phép đo cosine, tích vô hướng, khoảng cách Euclid và chỉ mục gần đúng HNSW, IVFFlat & Vector nằm cùng bảng sản phẩm, lọc và tìm trong một truy vấn; không cần cơ sở dữ liệu vector riêng & Chậm hơn hệ chuyên dụng khi hàng chục triệu vector; chỉ mục HNSW tốn bộ nhớ \\
 MySQL \newline {\footnotesize MySQL AB, 1995, nay Oracle; GPLv2 hoặc thương mại} & Hệ quản trị quan hệ, bộ máy lưu trữ InnoDB có giao dịch và khóa dòng & Phổ biến, nhanh với truy vấn đọc đơn giản & Kiểu JSON, ràng buộc và hệ extension kém hơn PostgreSQL; hỗ trợ vector hạn chế \\
 MongoDB \newline {\footnotesize MongoDB Inc., 2009; SSPL} & Cơ sở dữ liệu tài liệu (document), lược đồ linh hoạt, chia mảnh ngang có sẵn & Lưu nhật ký canh tác dạng tài liệu tự nhiên; mở rộng ngang dễ & Dữ liệu đơn, lô, tồn kho, hợp đồng là quan hệ chặt cần khóa ngoại; giao dịch nhiều tài liệu nặng hơn \\
-MinIO \newline {\footnotesize MinIO Inc., 2015; AGPLv3} \newline \emph{\footnotesize (đã thiết kế, chưa hiện thực)} & Kho đối tượng tương thích API S3, tự cài được & Ảnh và giấy tờ không làm phình cơ sở dữ liệu; đổi sang S3 thật chỉ cần đổi cấu hình & Thêm một thành phần phải vận hành và sao lưu \\
-Redis \newline {\footnotesize S.\ Sanfilippo, 2009; giấy phép đổi năm 2024, từ bản 8 thêm AGPLv3} \newline \emph{\footnotesize (đã thiết kế, chưa hiện thực)} & Kho khóa--giá trị trong bộ nhớ; hàng đợi, pub/sub, cache & Rất nhanh; làm hàng đợi bền và cache dùng chung giữa nhiều bản sao máy chủ & Chưa cần khi chạy một bản sao máy chủ; dữ liệu trong bộ nhớ cần cấu hình lưu bền \\
+MinIO \newline {\footnotesize MinIO Inc., 2015; AGPLv3} \newline \emph{\footnotesize (hướng phát triển)} & Kho đối tượng tương thích API S3, tự cài được & Ảnh và giấy tờ không làm phình cơ sở dữ liệu; đổi sang S3 thật chỉ cần đổi cấu hình & Thêm một thành phần phải vận hành và sao lưu \\
+Redis \newline {\footnotesize S.\ Sanfilippo, 2009; giấy phép đổi năm 2024, từ bản 8 thêm AGPLv3} \newline \emph{\footnotesize (hướng phát triển)} & Kho khóa--giá trị trong bộ nhớ; hàng đợi, pub/sub, cache & Rất nhanh; làm hàng đợi bền và cache dùng chung giữa nhiều bản sao máy chủ & Chưa cần khi chạy một bản sao máy chủ; dữ liệu trong bộ nhớ cần cấu hình lưu bền \\
 \end{longtable}
 \endgroup
 
-\subsection*{F.2. Mô hình nhúng văn bản}
+\apdxsub{Mô hình nhúng văn bản}
 
-Ưu và nhược điểm của các mô hình nhúng với nhu cầu của Farmery ở Bảng~\ref{tab:sosanh-nhung}. Bảng~\ref{tab:hoso-nhung} ghi hồ sơ kỹ thuật theo bài báo gốc và thẻ mô hình công bố; Bảng~\ref{tab:huanluyen-nhung} bổ sung phần quyết định chất lượng truy hồi: mô hình học từ dữ liệu nào, bằng cách nào, và phải dùng ra sao khi truy hồi. Kiến trúc và cách huấn luyện BGE-M3 được trình bày kỹ hơn ở Phụ lục~J.
+Ưu và nhược điểm của các mô hình nhúng với nhu cầu của Farmery ở Bảng~\ref{tab:sosanh-nhung}. Bảng~\ref{tab:hoso-nhung} ghi hồ sơ kỹ thuật theo bài báo gốc và thẻ mô hình công bố; Bảng~\ref{tab:huanluyen-nhung} bổ sung phần quyết định chất lượng truy hồi: mô hình học từ dữ liệu nào, bằng cách nào, và phải dùng ra sao khi truy hồi. Kiến trúc và cách huấn luyện BGE-M3 được trình bày kỹ hơn ở Phụ lục~\ref{apdx:bgem3}.
 
 \begingroup
 \tblsetup\tblzebra
@@ -146,7 +144,7 @@ OpenAI text-embedding-3 & Không công bố & Không công bố; số chiều r�
 \end{longtable}
 \endgroup
 
-\subsection*{F.3. Mô hình dự báo giá}
+\apdxsub{Mô hình dự báo giá}
 
 Bảng~\ref{tab:hoso-dubao} ghi nguồn gốc, thư viện và độ phức tạp của các mô hình dự báo được xét ở Bảng~\ref{tab:sosanhdubao}. Số tham số tính theo cấu hình Farmery dùng; với chuỗi giá theo tháng chỉ vài trăm điểm, số tham số là yếu tố chính quyết định mô hình có khớp quá mức hay không.
 

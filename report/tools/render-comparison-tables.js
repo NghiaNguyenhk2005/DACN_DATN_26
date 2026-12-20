@@ -66,7 +66,7 @@ const pages = [
 
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
   const page = await browser.newPage({ deviceScaleFactor: 2 });
 
   // node tools/render-comparison-tables.js a.html b.html — chỉ chụp các trang được nêu

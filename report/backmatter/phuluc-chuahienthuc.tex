@@ -1,6 +1,4 @@
-\section*{Phụ lục N. Phần chưa hiện thực}
-\label{apdx:chuahienthuc}
-\addcontentsline{toc}{section}{Phụ lục N. Phần chưa hiện thực}
+\apdxsection{Phần chưa hiện thực}{apdx:chuahienthuc}
 
 Bảng~\ref{tab:chi-thiet-ke} liệt kê phần mang ba nhãn \emph{đã thiết kế, chưa hiện thực}, \emph{hướng phát triển} và \emph{đã bỏ} (định nghĩa ở mục~\ref{subsec:nhanphamvi}), kèm chỗ thiết kế và điều kiện để làm.
 
@@ -31,7 +29,7 @@ Giám sát và cảnh báo: luật ngưỡng, xử lý vi phạm phân cấp (FR
 Kho và thu mua: đóng gói một bước, in tem, ghi hao hụt (FR13.4); chi trả theo sản lượng nghiệm thu; danh sách đơn đã bán và báo người mua khi thu hồi (FR13.6) & Hình~\ref{fig:act-thu-mua}, Bảng~\ref{tab:db-inventory}, \ref{tab:db-payment}, \ref{tab:sukien} & Đơn thu mua, nghiệm thu chạy trọn với dữ liệu thật \\
 Đổi trả mở rộng, hàng đợi khiếu nại có hạn tự nâng ưu tiên (FR8.3, FR10.3) & Quy trình 9, Bảng~\ref{tab:uc-c6}; luồng chính là hiện thực tối giản & Có lịch chạy nền kiểm hạn xử lý \\
 Hiển thị dự báo giá cho nhân viên thu mua (FR12.2) & Bảng~\ref{tab:tinhnangAI}, Hình~\ref{fig:ai-luong}. Mô hình chạy offline trên giá công khai & Sai số đạt ngưỡng trên giá nội bộ \\
-Thử khả dụng với nông dân, hợp tác xã (NFR6.1--6.3) & Phụ lục~A; đồ án không tổ chức buổi thử & Có nhóm người dùng thật tại vùng thí điểm \\
+Thử khả dụng với nông dân, hợp tác xã (NFR6.1--6.3) & Phụ lục~\ref{apdx:khaosat}; đồ án không tổ chức buổi thử & Có nhóm người dùng thật tại vùng thí điểm \\
 \multicolumn{3}{l}{\cellcolor{tblaltbg}\textbf{Hướng phát triển: mới được nêu, chưa có thiết kế}} \\
 Đăng nhập Google, Facebook (FR1.1); OTP và thông báo SMS; Web Push; email theo trạng thái đơn, đổi trả, RFQ, hợp đồng (FR11.1); đối chiếu khuôn mặt (FR1.4) & Phụ thuộc dịch vụ bên ngoài hoặc tính phí; hiện dùng OTP qua email và thông báo trong web & Đăng ký OAuth, hợp đồng SMS, khóa ký thông báo đẩy \\
 Kết nối hóa đơn điện tử thật (FR7.2); ký số hợp đồng sỉ & Hiện có bản giả lập hóa đơn và xác nhận giao kết của hai bên bằng mã dùng một lần kèm mã băm & Doanh nghiệp vận hành có chứng thư số \\

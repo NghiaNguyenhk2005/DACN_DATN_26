@@ -266,12 +266,13 @@ def draw(fname, names):
         s.add(w_)
     for px, py, col_ in heads:
         s.add('<path d="M%g,%g l-5,9 h10 z" fill="%s"/>' % (px, py, col_))
+    pk_marks = []
     for b in boxes:
         if b[0] == 'title':
             _, x, ty, title, vn, schema, design, future, stroke = b
             s.text(x, ty, title, 17, 800, INK, 'start', mono=True)
             tx = x + len(title) * 9.4 + 12
-            note = vn + (' · chưa hiện thực' if design else ' · hướng phát triển' if future else '')
+            note = vn + (' · hướng phát triển' if (design or future) else '')
             s.text(tx, ty, note, 15.5, 400, '#55635c', 'start', italic=True)
         elif b[0] == 'cell':
             _, x, cy, w, c, fill, stroke, grey = b
@@ -284,8 +285,7 @@ def draw(fname, names):
                    italic=bool(c['ref']))
             if c['pk']:
                 tw = len(c['name']) * CH * 0.95
-                s.add('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="1.6"/>'
-                      % (x + (w - tw) / 2, cy + 24, x + (w + tw) / 2, cy + 24, tc))
+                pk_marks.append((cy, x, w, x + (w - tw) / 2, x + (w + tw) / 2, tc))
         elif b[0] == 'stub':
             _, x, sy, label, vn = b
             s.rect(x, sy, 40, CELL_H, '#e4e7e5', '#7d8882', 1.4, 0)
@@ -296,12 +296,23 @@ def draw(fname, names):
             s.text(x + 48, sy + 28, vn, 13.5, 400, '#55635c', 'start', italic=True)
         else:
             s.text(b[1], b[2], b[3], 15, 700, '#55635c', 'start')
+    # khóa ghép: các ô khóa chính liền nhau trên cùng hàng dùng chung một nét gạch chân liền
+    pk_marks.sort()
+    groups = []
+    for m in pk_marks:
+        if groups and abs(groups[-1][-1][0] - m[0]) < 1 and abs(groups[-1][-1][1] + groups[-1][-1][2] - m[1]) < 2:
+            groups[-1].append(m)
+        else:
+            groups.append([m])
+    for g in groups:
+        s.add('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="1.6"/>'
+              % (g[0][3], g[0][0] + 24, g[-1][4], g[0][0] + 24, g[0][5]))
     leg = ('<span><svg width="44" height="26"><rect x="1" y="3" width="42" height="20" fill="#eef4fb" stroke="#1a5fa8"/>'
            '<text x="22" y="17" font-size="14" text-anchor="middle" font-weight="800" text-decoration="underline">id</text></svg>Khóa chính (gạch chân)</span>'
            '<span><svg width="70" height="26"><text x="2" y="18" font-size="16" font-style="italic" font-family="Consolas">fk_id</text></svg>Khóa ngoại (in nghiêng)</span>'
            '<span><svg width="50" height="14"><line x1="2" y1="7" x2="48" y2="7" stroke="#44524b" stroke-width="2.4"/></svg>Khóa ngoại trong cùng schema</span>'
            '<span><svg width="50" height="14"><line x1="2" y1="7" x2="48" y2="7" stroke="#44524b" stroke-width="2.4" stroke-dasharray="7 5"/></svg>Tham chiếu sang schema khác</span>'
-           '<span><svg width="44" height="26"><rect x="1" y="3" width="42" height="20" fill="#f8f9f8" stroke="#8a948f" stroke-dasharray="5 3"/></svg>Chưa hiện thực hoặc hướng phát triển</span>')
+           '<span><svg width="44" height="26"><rect x="1" y="3" width="42" height="20" fill="#f8f9f8" stroke="#8a948f" stroke-dasharray="5 3"/></svg>Hướng phát triển</span>')
     html_ = page('', '', s.svg(), leg).replace('width:1420px', 'width:1180px').replace('font-size:22px; color:#33413a', 'font-size:17px; color:#33413a')
     io.open(os.path.join(OUT, fname), 'w', encoding='utf-8').write(html_)
     print('ok %s bảng=%d đích=%d ngoài=%d cao=%d' % (fname, len(names), len(targets), len(stubs), height))

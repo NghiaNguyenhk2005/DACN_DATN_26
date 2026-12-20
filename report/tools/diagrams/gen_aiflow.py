@@ -60,9 +60,9 @@ ROWS = [
         'Giá nhà sản xuất theo tháng của FAOSTAT, bốn mặt hàng',
         'Nối chuỗi tại điểm gãy giá; chia train, validation, test theo thời gian',
         'SARIMA, Prophet, LightGBM so với seasonal naive; chạy lại theo lô',
-        D + 'Giá dự báo kèm khoảng 80% cho nhân viên thu mua (chưa hiện thực); hiện xuất tệp kết quả',
+        D + 'Giá dự báo kèm khoảng 80% cho nhân viên thu mua (hướng phát triển); hiện xuất tệp kết quả',
         'Sai số trên khúc validation sau mỗi lần chạy lại'], [
-        D + 'Giá thu mua thực tế → nối vào chuỗi (chưa hiện thực)',
+        D + 'Giá thu mua thực tế → nối vào chuỗi (hướng phát triển)',
         'Sai số tăng vọt → kiểm tra điểm gãy, cách nối chuỗi',
         'MAPE validation xấu đi → chọn lại bậc, tham số, mô hình']),
 ]
@@ -112,7 +112,7 @@ def ai_flow():
                     anchor='start', pad=4, gap=0)
         y = yl + 26
     s.h = int(y - 8)
-    legend = (sw('#fff', '#1a5fa8', 'Có trong hệ thống') + sw('#f6f7f6', GREY, 'Chưa hiện thực', True)
+    legend = (sw('#fff', '#1a5fa8', 'Có trong hệ thống') + sw('#f6f7f6', GREY, 'Hướng phát triển', True)
               + '<span><i class="ln" style="border-color:%s"></i>Phản hồi quay về bước 1, 2, 3: tín hiệu → điều chỉnh</span>' % FB)
     write('ai-luong-du-lieu.html', s.svg(), legend)
 

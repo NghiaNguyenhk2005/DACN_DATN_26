@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Danh mục use case: nguồn chung cho sơ đồ chi tiết và Phụ lục M (gen_usecase.py đọc file này)."""
 
-DONE, MIN, MOCK = 'đã hiện thực', 'hiện thực tối giản', 'bản giả lập'
+DONE, MIN, MOCK = 'đã hiện thực', 'đã hiện thực', 'bản giả lập'
 
 
 def U(code, name, actor, fr, scope, pre, steps, alt, axis=False):
@@ -28,7 +28,7 @@ GROUPS = [
            'Đánh dấu đã đọc.'], 'Email và thông báo đẩy thuộc hướng phát triển.'),
         U('A6', 'Xem điều khoản dịch vụ', 'Khách vãng lai', '1.6', DONE, 'Không.',
           ['Mở trang điều khoản từ chân trang.', 'Đọc điều khoản và chính sách.'],
-          'Ghi nhận đồng ý và quyền dữ liệu: đã thiết kế, chưa hiện thực.'),
+          'Ghi nhận đồng ý và quyền dữ liệu: hướng phát triển.'),
     ]),
     ('Nguồn cung và truy xuất', [
         U('B1', 'Tìm kiếm và lọc sản phẩm', 'Khách vãng lai', '4.4 4.5 12.3', DONE, 'Không.',
@@ -113,7 +113,7 @@ GROUPS = [
           'Đơn chưa đóng gói không đưa vào chuyến được.', True),
         U('D3', 'Cập nhật giao chặng cuối', 'Nhân viên vận hành', '8.1', MIN, 'Đơn đã bàn giao.',
           ['Chuyển đơn sang đang giao rồi đã giao.', 'Khách nhận thông báo; đơn hoàn tất sinh hóa đơn.'],
-          'Kết nối đơn vị vận chuyển: đã thiết kế, chưa hiện thực.', True),
+          'Kết nối đơn vị vận chuyển: hướng phát triển.', True),
         U('D4', 'Xử lý yêu cầu đổi trả', 'Nhân viên vận hành', '8.3 7.1', MIN, 'Khách đã gửi yêu cầu.',
           ['Xem lý do và ảnh.', 'Chọn hoàn tiền, đổi hàng hoặc từ chối.', 'Nếu hoàn tiền, hệ thống gọi cổng hoàn tiền.'],
           'Từ chối: đơn trở về hoàn tất.', True),
@@ -129,7 +129,7 @@ GROUPS = [
           'Không sửa trực tiếp số tồn.'),
         U('E2', 'Thu hồi lô', 'Nhân viên vận hành', '13.6', MIN, 'Phát hiện lô có vấn đề.',
           ['Chọn lô, ghi lý do thu hồi.', 'Hệ thống khóa tồn và hiện cảnh báo ở trang truy xuất.'],
-          'Báo cho người đã mua: đã thiết kế, chưa hiện thực.'),
+          'Báo cho người đã mua: hướng phát triển.'),
         U('E3', 'Cấu hình nền tảng', 'Quản trị viên', '10.6', DONE, 'Đã đăng nhập.',
           ['Xem cấu hình hiện hành.', 'Đổi phí giao, giờ chốt, trần COD, hoa hồng.'],
           'Nhân viên vận hành chỉ được xem.'),

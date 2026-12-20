@@ -151,7 +151,7 @@ Từ mỗi khóa ngoại có một mũi tên chạy về khóa chính của bả
 
 \subsection*{I.1. Lược đồ quan hệ}
 
-Tám hình dưới đây phủ đủ 65 bảng của lược đồ hiện tại, cùng ba bảng đã thiết kế cho phần xác thực nâng và từ điển tìm kiếm. Bảng vẽ nét đứt trên nền xám là bảng chưa hiện thực. Kiểu dữ liệu, ràng buộc và ý nghĩa của từng cột có ở Phụ lục~D.
+Tám hình dưới đây phủ đủ 65 bảng của lược đồ hiện tại, cùng ba bảng của phần xác thực nâng và từ điển tìm kiếm. Bảng vẽ nét đứt trên nền xám là bảng thuộc hướng phát triển. Kiểu dữ liệu, ràng buộc và ý nghĩa của từng cột có ở Phụ lục~D.
 
 %REL%
 

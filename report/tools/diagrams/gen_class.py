@@ -37,7 +37,7 @@ CLS = {
     'StockMovement': ('inventory', (1, 3), ['movementType', 'quantity', 'source'], ['«chỉ thêm, không sửa»']),
     'OrderItem': ('retail', (2, 3), ['quantity', 'unitPrice: Money', 'batchId', 'holdingId'], []),
     'Review': ('engagement', (3, 3), ['rating: 1..5', 'status'], ['flag()', 'publish()', 'hide()']),
-    'Payment': ('payment', (0, 3), ['method', 'amount: Money', 'status'],
+    'Payment': ('payment', (2, 5), ['method', 'amount: Money', 'status'],
                 ['applyResult(r)', 'refund(amount)']),
     'Order': ('retail', (2, 4), ['orderCode', 'status: OrderStatus', 'deliverySlot', 'total: Money'],
               ['place()', 'advance(to)', 'cancel()', 'complete()']),
@@ -103,7 +103,10 @@ class Diagram:
             return {'top': (x + w * f, y), 'bottom': (x + w * f, y + h), 'left': (x, y + 40),
                     'right': (x + w, y + 40)}[side]
 
-        for a, b, kind, ma, mb in self.rel:
+        def _same(rl):
+            ra, rb = self.rect(rl[0]), self.rect(rl[1])
+            return abs(ra[0] - rb[0]) < 1
+        for a, b, kind, ma, mb in sorted(self.rel, key=lambda rl: not _same(rl)):
             ra, rb = self.rect(a), self.rect(b)
             if ra[1] + ra[3] <= rb[1]:
                 sa, sb = 'bottom', 'top'
@@ -113,9 +116,20 @@ class Diagram:
                 sa, sb = 'right', 'left'
             else:
                 sa, sb = 'left', 'right'
-            ka = used.setdefault((a, sa), [0]); kb = used.setdefault((b, sb), [0])
-            pa, pb = port(ra, sa, ka[0]), port(rb, sb, kb[0])
-            ka[0] += 1; kb[0] += 1
+            ka = used.setdefault((a, sa), set()); kb = used.setdefault((b, sb), set())
+            same_col = sa in ('top', 'bottom') and abs(ra[0] - rb[0]) < 1
+            if same_col and 0 not in ka and 0 not in kb:  # cùng cột: nối thẳng ở giữa
+                ia = ib = 0
+            else:
+                def pick(used_, toward_right):
+                    pref = [2, 1, 0] if toward_right else [1, 2, 0]   # 0.7 / 0.3 / 0.5 của cạnh
+                    return next((k for k in pref + list(range(3, 9)) if k not in used_), 0)
+                if sa in ('top', 'bottom'):
+                    ia = pick(ka, rb[0] > ra[0]); ib = pick(kb, ra[0] > rb[0])
+                else:
+                    ia = min(k for k in range(9) if k not in ka); ib = min(k for k in range(9) if k not in kb)
+            ka.add(ia); kb.add(ib)
+            pa, pb = port(ra, sa, ia), port(rb, sb, ib)
             if sa in ('top', 'bottom'):
                 pts = [pa, pb] if abs(pa[0] - pb[0]) < 1 else [pa, (pa[0], (pa[1] + pb[1]) / 2), (pb[0], (pa[1] + pb[1]) / 2), pb]
             else:
@@ -150,9 +164,10 @@ class Diagram:
                     continue
                 dx, dy = nxt[0] - p[0], nxt[1] - p[1]
                 if abs(dy) > abs(dx):
-                    d = 26 if src and kind == 'comp' else 0
+                    left = src and len(pts) > 2  # đường thẳng đứng: hai nhãn cùng phía phải, không chen sang đường kề
+                    d = 26 if left and kind == 'comp' else 0
                     ty = p[1] + (24 + d if dy > 0 else -8 - d)
-                    s.text(p[0] - 10 if src else p[0] + 10, ty, m, 22, 600, MUTED, 'end' if src else 'start')
+                    s.text(p[0] - 10 if left else p[0] + 10, ty, m, 22, 600, MUTED, 'end' if left else 'start')
                 else:
                     d = 34 if src and kind == 'comp' else 8
                     tx = p[0] + (d if dx > 0 else -d)
@@ -200,7 +215,7 @@ L_INH = ('<span><svg width="46" height="18"><line x1="0" y1="9" x2="30" y2="9" s
 L_DEP = ('<span><svg width="46" height="18"><line x1="0" y1="9" x2="44" y2="9" stroke="%s" stroke-width="3" stroke-dasharray="8 5"/>'
          '<polyline points="32,2 44,9 32,16" fill="none" stroke="%s" stroke-width="2"/></svg>Phụ thuộc, gọi tới</span>' % (ARR, ARR))
 L_DES = ('<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>'
-         'Thiết kế, sẽ hoàn thiện (chưa có trong mã nguồn)</span>' % DES)
+         'Hướng phát triển (chưa có trong source code)</span>' % DES)
 
 # ----- 1. lớp miền trục bán lẻ
 Diagram({c: (m, pos, at, me, MOD[m], False) for c, (m, pos, at, me) in CLS.items()}, REL).draw(
@@ -251,13 +266,13 @@ Diagram({
     'IdentityService': ('identity', (1, 0), [], ['requestOtp(email)', 'login(challengeId, code, totpCode?)', 'register(challengeId, code, tên)',
                                                   'setupTotp(challengeId, code)', 'setupMyTotp, confirmMyTotp, disableMyTotp', 'getMe(userId)'], 'chung', False),
     'TokenService': ('core', (2, 0), [], ['cấp và kiểm phiên đăng nhập'], 'chung', False),
-    'Bước xác thực nâng': ('«thiết kế»', (3, 0), ['ngưỡng 2.000.000 đ, mọi đơn sỉ', 'cách: mã email hoặc TOTP'],
-                           ['yêu cầu(phiên, đơn)', 'xác minh(mã)', 'dùng(phiên, đơn)'], 'chung', True),
+    'Bước xác thực nâng': ('identity', (3, 0), ['ngưỡng 2.000.000 đ, mọi đơn sỉ', 'cách: mã email hoặc TOTP'],
+                           ['yêu cầu(phiên, đơn)', 'xác minh(mã)', 'dùng(phiên, đơn)'], 'chung', False),
     'AccountRepository': ('«abstract»', (0, 1), [], ['findByEmail(email)', 'findById(id)', 'register(...)', 'enableTotp(id, khóa, bước)',
                                                      'consumeTotp(id, bước)', 'disableTotp(id)'], 'chung', False),
     'OtpChallenge': ('«nội bộ» identity', (1, 1), ['email', 'codeHash (HMAC)', 'expiresAt', 'attemptsLeft'], [], 'chung', False),
     'OtpSender': ('«abstract» integrations', (2, 1), [], ['send(email, code)'], 'chung', False),
-    'Kết quả bước nâng': ('«thiết kế»', (3, 1), ['phiên, đơn', 'hết hạn sau thời gian ngắn', 'đã dùng: bool'], [], 'chung', True),
+    'Kết quả bước nâng': ('identity', (3, 1), ['phiên, đơn', 'hết hạn sau thời gian ngắn', 'đã dùng: bool'], [], 'chung', False),
     'PrismaAccountRepository': ('identity', (0, 2), ['bảng users, user_roles'], [], 'chung', False),
     'Account': ('identity', (1, 2), ['emails', 'roles: RoleCode[]', 'supplierId', 'refusedCod', 'totpSecretEnc (mã hóa)'], [], 'chung', False),
     'SmtpOtpSender': ('integrations', (2, 2), ['gửi thư qua SMTP'], [], 'chung', False),

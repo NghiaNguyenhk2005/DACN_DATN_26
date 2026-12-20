@@ -1,7 +1,7 @@
 // MC_DATE đặt ngày của lượt đo ghi trên ảnh.
 // Dựng ảnh kiểu cửa sổ terminal từ đầu ra đã lưu của các lượt đo (đọc thẳng tệp nguồn, không gõ số). Chạy:
 // node terminal.mjs k6 <thư mục k6> | pg <.pg.tsv> <run-levels.sh> | ai <ai-eval-at-k.json> <log jest>
-//   | forecast <SUMMARY.md> <thời điểm> | jest <log> <thời điểm> | ci <log gh> <thời điểm>
+//   | forecast <SUMMARY.md> <thời điểm> | jest <log> <thời điểm> | ci|ci-kt <log gh> <thời điểm>
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { fitWidth, HERE, redact, renderTerminal } from "./lib.mjs";
@@ -117,11 +117,11 @@ if (kind === "k6") {
     highlight: [/^Test Suites:/, /^Tests:/, /^(Statements|Branches|Functions|Lines) +:/],
     note: `Đầu ra thật của lần chạy lại ${when} (exit 0); ngưỡng độ phủ trong cấu hình Jest: ${(({ statements, branches, functions, lines: ln }) => `câu lệnh ${statements}%, nhánh ${branches}%, hàm ${functions}%, dòng ${ln}%`)(JSON.parse(readFileSync(resolve(HERE, "../../../apps/api/package.json"), "utf8")).jest.coverageThreshold.global)}.`,
   });
-} else if (kind === "ci") {
+} else if (kind === "ci" || kind === "ci-kt") {
   const [logPath, when] = src;
   const lines = trimBlank(read(logPath).replace(/[\w-]+\/DACN_DATN_26/g, "<chủ kho>/DACN_DATN_26").split("\n"));
   await renderTerminal({
-    file: "mc-ci.png",
+    file: kind === "ci" ? "mc-ci.png" : "kt-ci.png",
     title: `GitHub Actions qua gh CLI — ${when}`,
     lines,
     width: fitWidth(lines),

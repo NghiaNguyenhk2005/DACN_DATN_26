@@ -1,0 +1,87 @@
+% Phụ lục: trích đoạn DDL của các bảng liên quan trực tiếp tới chống bán vượt tồn và đơn lẻ.
+
+\apdxsection{Trích đoạn DDL của cơ sở dữ liệu}{apdx:ddl}
+
+Phụ lục này trích câu lệnh \texttt{CREATE TABLE} và các ràng buộc đi kèm của bốn bảng trung tâm của trục bán lẻ: dòng giữ chỗ tồn kho, sổ nhập xuất, đơn lẻ và dòng hàng của đơn. Đây là phần câu lệnh sinh ra từ lược đồ Prisma ở lần di chuyển (migration) khởi tạo; toàn bộ 67 bảng được mô tả ở Phụ lục~\ref{apdx:tudien}.
+
+\begingroup
+\lstset{language=SQL,basicstyle=\ttfamily\scriptsize,numbers=none,breaklines=true,frame=tb}
+\begin{lstlisting}
+CREATE TABLE "inventory"."stock_holdings" (
+    "id" BIGSERIAL NOT NULL,
+    "batch_id" BIGINT NOT NULL,
+    "owner_type" "inventory"."owner_type" NOT NULL,
+    "owner_supplier_id" BIGINT,
+    "location_type" "inventory"."location_type" NOT NULL,
+    "warehouse_code" VARCHAR,
+    "sale_unit" VARCHAR NOT NULL,
+    "qty_on_hand" DECIMAL(12,2) NOT NULL DEFAULT 0,
+    "qty_reserved" DECIMAL(12,2) NOT NULL DEFAULT 0,
+    "is_locked" BOOLEAN NOT NULL DEFAULT false,
+    "updated_at" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "stock_holdings_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE "inventory"."stock_movements" (
+    "id" BIGSERIAL NOT NULL,
+    "holding_id" BIGINT NOT NULL,
+    "movement_type" "inventory"."movement_type" NOT NULL,
+    "quantity" DECIMAL(12,2) NOT NULL,
+    "counter_holding_id" BIGINT,
+    "source_type" VARCHAR NOT NULL,
+    "source_id" BIGINT NOT NULL,
+    "performed_by" BIGINT,
+    "reason" TEXT,
+    "created_at" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "stock_movements_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE "retail"."orders" (
+    "id" BIGSERIAL NOT NULL,
+    "order_code" VARCHAR NOT NULL,
+    "buyer_user_id" BIGINT NOT NULL,
+    "address_snapshot" JSONB NOT NULL,
+    "delivery_date" DATE NOT NULL,
+    "delivery_slot" VARCHAR NOT NULL,
+    "payment_option" "retail"."payment_option" NOT NULL,
+    "voucher_id" BIGINT,
+    "subtotal" DECIMAL(14,2) NOT NULL,
+    "discount_amount" DECIMAL(14,2) NOT NULL DEFAULT 0,
+    "tax_amount" DECIMAL(14,2) NOT NULL DEFAULT 0,
+    "shipping_fee" DECIMAL(14,2) NOT NULL,
+    "total_amount" DECIMAL(14,2) NOT NULL,
+    "status" "retail"."order_status" NOT NULL DEFAULT 'placed',
+    "reserve_expires_at" TIMESTAMP(6),
+    "cod_refused_at" TIMESTAMP(6),
+    "reorder_of" BIGINT,
+    "placed_at" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "completed_at" TIMESTAMP(6),
+
+    CONSTRAINT "orders_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE "retail"."order_items" (
+    "id" BIGSERIAL NOT NULL,
+    "order_id" BIGINT NOT NULL,
+    "listing_id" BIGINT NOT NULL,
+    "holding_id" BIGINT NOT NULL,
+    "batch_id" BIGINT NOT NULL,
+    "product_name" VARCHAR NOT NULL,
+    "quantity" DECIMAL(12,2) NOT NULL,
+    "unit_price" DECIMAL(14,2) NOT NULL,
+    "line_total" DECIMAL(14,2) NOT NULL,
+
+    CONSTRAINT "order_items_pkey" PRIMARY KEY ("id")
+);
+
+ALTER TABLE "inventory"."stock_movements" ADD CONSTRAINT "stock_movements_holding_id_fkey" FOREIGN KEY ("holding_id") REFERENCES "inventory"."stock_holdings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "inventory"."stock_movements" ADD CONSTRAINT "stock_movements_counter_holding_id_fkey" FOREIGN KEY ("counter_holding_id") REFERENCES "inventory"."stock_holdings"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+CREATE UNIQUE INDEX "orders_order_code_key" ON "retail"."orders"("order_code");
+ALTER TABLE "retail"."orders" ADD CONSTRAINT "orders_voucher_id_fkey" FOREIGN KEY ("voucher_id") REFERENCES "retail"."vouchers"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "retail"."orders" ADD CONSTRAINT "orders_reorder_of_fkey" FOREIGN KEY ("reorder_of") REFERENCES "retail"."orders"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "retail"."order_items" ADD CONSTRAINT "order_items_order_id_fkey" FOREIGN KEY ("order_id") REFERENCES "retail"."orders"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "retail"."order_items" ADD CONSTRAINT "order_items_listing_id_fkey" FOREIGN KEY ("listing_id") REFERENCES "retail"."listings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+\end{lstlisting}
+\endgroup

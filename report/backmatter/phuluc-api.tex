@@ -1,8 +1,6 @@
-% Phụ lục L — danh mục API (sinh bởi tools/diagrams/gen_api.py, không sửa tay).
+% Phụ lục: danh mục API (sinh bởi tools/diagrams/gen_api.py, không sửa tay).
 
-\section*{Phụ lục L. Danh mục API}
-\label{apdx:api}
-\addcontentsline{toc}{section}{Phụ lục L. Danh mục API}
+\apdxsection{Danh mục API}{apdx:api}
 
 Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng để làm gì, được gọi lúc nào, cần gửi gì lên và nhận lại gì. Quy ước chung và cách xác thực đã trình bày ở mục~\ref{sec:thietkeapi}; ở đây chỉ nhắc ba điểm cần nhớ khi đọc bảng:
 \begin{itemize}
@@ -10,7 +8,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
     \item Các thao tác tạo mới (đặt đơn, đăng sản phẩm, khai báo lô\ldots) nhận thêm khóa chống trùng, nên bấm hai lần hay mạng chập chờn cũng chỉ tạo một bản ghi.
 \end{itemize}
 
-\subsection*{L.1. Đăng nhập và tài khoản}
+\apdxsub{Đăng nhập và tài khoản}
 \noindent\emph{Xử lý tại mô-đun:} identity. \emph{Nơi dùng:} Trang đăng nhập của cửa hàng và của trang quản trị; trang thanh toán.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -48,7 +46,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.2. Sổ địa chỉ}
+\apdxsub{Sổ địa chỉ}
 \noindent\emph{Xử lý tại mô-đun:} identity. \emph{Nơi dùng:} Trang thanh toán.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -78,7 +76,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.3. Danh mục, tìm kiếm và truy xuất}
+\apdxsub{Danh mục, tìm kiếm và truy xuất}
 \noindent\emph{Xử lý tại mô-đun:} catalog, supplier. \emph{Nơi dùng:} Trang chủ, trang danh mục, trang tìm kiếm, trang sản phẩm, trang truy xuất, hồ sơ nhà cung cấp.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -114,7 +112,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.4. Giỏ hàng và đặt đơn}
+\apdxsub{Giỏ hàng và đặt đơn}
 \noindent\emph{Xử lý tại mô-đun:} retail, inventory, payment. \emph{Nơi dùng:} Trang giỏ hàng, trang thanh toán.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -148,7 +146,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.5. Thanh toán và đơn của khách lẻ}
+\apdxsub{Thanh toán và đơn của khách lẻ}
 \noindent\emph{Xử lý tại mô-đun:} retail, payment, fulfillment, engagement. \emph{Nơi dùng:} Trang đơn của tôi, trang chi tiết đơn.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -190,7 +188,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.6. Khu nhà cung cấp: sản phẩm, lô, chứng nhận}
+\apdxsub{Khu nhà cung cấp: sản phẩm, lô, chứng nhận}
 \noindent\emph{Xử lý tại mô-đun:} catalog, supplier. \emph{Nơi dùng:} Khu nhà cung cấp: mục Sản phẩm, Lô hàng, Hồ sơ.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -236,7 +234,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.7. Bán sỉ: báo giá, hợp đồng, giao hàng}
+\apdxsub{Bán sỉ: báo giá, hợp đồng, giao hàng}
 \noindent\emph{Xử lý tại mô-đun:} wholesale, payment, inventory. \emph{Nơi dùng:} Khu khách sỉ; khu nhà cung cấp mục Báo giá.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -288,7 +286,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.8. Thu mua và nhập kho}
+\apdxsub{Thu mua và nhập kho}
 \noindent\emph{Xử lý tại mô-đun:} procurement, inventory. \emph{Nơi dùng:} Khu nhà cung cấp mục Đơn thu mua; phía Farmery chưa có màn hình, gọi trực tiếp.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -322,7 +320,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.9. Kiểm duyệt}
+\apdxsub{Kiểm duyệt}
 \noindent\emph{Xử lý tại mô-đun:} operations. \emph{Nơi dùng:} Trang quản trị, mục Kiểm duyệt.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -352,7 +350,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.10. Vận hành đơn, giao hàng và đổi trả}
+\apdxsub{Vận hành đơn, giao hàng và đổi trả}
 \noindent\emph{Xử lý tại mô-đun:} retail, fulfillment. \emph{Nơi dùng:} Trang quản trị, mục Vận hành.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -388,7 +386,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.11. Kho, thu hồi và quản trị}
+\apdxsub{Kho, thu hồi và quản trị}
 \noindent\emph{Xử lý tại mô-đun:} inventory, identity, operations, catalog. \emph{Nơi dùng:} Trang quản trị, mục Kho và Cấu hình.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -436,7 +434,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.12. Thông báo và tệp}
+\apdxsub{Thông báo và tệp}
 \noindent\emph{Xử lý tại mô-đun:} notification, media. \emph{Nơi dùng:} Chuông thông báo ở cả hai ứng dụng; biểu mẫu có ảnh.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
@@ -472,7 +470,7 @@ Phụ lục này liệt kê từng API theo nhóm nghiệp vụ: API đó dùng 
 \end{longtable}
 \endgroup
 
-\subsection*{L.13. Hệ thống và dịch vụ AI nội bộ}
+\apdxsub{Hệ thống và dịch vụ AI nội bộ}
 \noindent\emph{Xử lý tại mô-đun:} system; dịch vụ AI. \emph{Nơi dùng:} Không có màn hình.
 \begingroup
 \tblsetup\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}

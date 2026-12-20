@@ -4,7 +4,7 @@
 \subsection{Mô hình hóa quy trình nghiệp vụ}
 \label{subsec:mohinhquytrinh}
 
-Các quy trình ở mục~\ref{sec:quytrinhnghiepvu} được mô hình hóa bằng sơ đồ hoạt động UML, mỗi cột (swimlane) là một tác nhân hoặc chính hệ thống, tô màu theo loại (người dùng bên ngoài, nhân sự nội bộ, hệ thống, hệ thống bên ngoài). Điều kiện rẽ nhánh ghi trong ngoặc vuông trên nhánh ra; thanh đậm là rẽ và hợp song song; đồng hồ cát là sự kiện thời gian (giờ chốt đơn, hết thời hạn khiếu nại); hình cờ lõm là tín hiệu nhận từ hệ thống bên ngoài. Hình~\ref{fig:act-thu-mua} và Hình~\ref{fig:act-dat-hang} là hai sơ đồ mở đầu trục bán lẻ: thu mua hàng vào kho và đặt hàng.
+Các quy trình ở mục~\ref{sec:quytrinhnghiepvu} được mô hình hóa bằng sơ đồ hoạt động UML\footnote{Unified Modeling Language: ngôn ngữ mô hình hóa chuẩn cho phần mềm, gồm sơ đồ hoạt động, use case, tuần tự, lớp.}, mỗi cột (swimlane) là một tác nhân hoặc chính hệ thống. Hình~\ref{fig:act-thu-mua} và Hình~\ref{fig:act-dat-hang} là hai sơ đồ mở đầu trục bán lẻ: thu mua hàng vào kho và đặt hàng.
 
 Hình~\ref{fig:act-thu-mua} là bước đứng trước kênh bán lẻ và là điểm khác biệt căn bản so với sàn thuần trung gian: hàng chỉ thành dòng tồn của Farmery sau khi nhà cung cấp xác nhận đơn và nhân viên kho nghiệm thu. Hình~\ref{fig:act-dat-hang} cho thấy tồn kho bị khóa và giữ chỗ trước khi thanh toán nên hai khách không thể cùng mua phần hàng cuối; chỉ khi thanh toán thành công trong 15 phút (hoặc đơn COD đủ điều kiện) phần giữ chỗ mới thành trừ tồn. Đơn trả trước từ 2.000.000 đ còn phải qua bước xác thực nâng trước khi thanh toán (FR7.5, Hình~\ref{fig:seq-buoc-nang}).
 
@@ -29,9 +29,9 @@ Hình~\ref{fig:act-thu-mua} là bước đứng trước kênh bán lẻ và là
 \subsection{Mô hình hóa tương tác}
 \label{sec:sddchitiet}
 
-Tác nhân của hệ thống trùng với các vai trò ở mục~\ref{sec:doituongnguoidung}. Phía người dùng có khách vãng lai, khách lẻ, khách sỉ và nhà cung cấp; phía nội bộ có sáu vai trò nhân sự, mỗi vai trò mang một tập quyền riêng và không bao hàm nhau (NFR3.1). Ba hệ thống bên ngoài là cổng thanh toán, dịch vụ hóa đơn điện tử (cả hai dùng bản giả lập) và đơn vị vận chuyển (đã thiết kế, chưa hiện thực). Dịch vụ AI nằm bên trong hệ thống nên không phải tác nhân. Những việc hệ thống tự làm, chẳng hạn sinh mã QR khi lô được duyệt, chỉ là một bước trong use case chứ không tách thành use case riêng.
+Tác nhân của hệ thống trùng với các vai trò ở mục~\ref{sec:doituongnguoidung}. Phía người dùng có khách vãng lai, khách lẻ, khách sỉ và nhà cung cấp; phía nội bộ có sáu vai trò nhân sự, mỗi vai trò mang một tập quyền riêng và không bao hàm nhau (NFR3.1). Ba hệ thống bên ngoài là cổng thanh toán, dịch vụ hóa đơn điện tử (cả hai dùng bản giả lập) và đơn vị vận chuyển. Dịch vụ AI nằm bên trong hệ thống nên không phải tác nhân. Những việc hệ thống tự làm, chẳng hạn sinh mã QR khi lô được duyệt, chỉ là một bước trong use case chứ không tách thành use case riêng.
 
-Hình~\ref{fig:usecase-overview} cho cái nhìn tổng quan, chia thành năm nhóm ứng với năm khối mô-đun (Bảng~\ref{tab:module-io}). Người dùng bên ngoài đứng bên trái, nhân sự nội bộ bên phải; use case thuộc trục bán lẻ được viền đậm, use case chưa hiện thực vẽ xám nét đứt, còn mũi tên đi ra chỉ hệ thống bên ngoài được gọi.
+Hình~\ref{fig:usecase-overview} cho cái nhìn tổng quan, chia thành năm nhóm ứng với năm khối mô-đun (Bảng~\ref{tab:module-io}). Người dùng bên ngoài đứng bên trái, nhân sự nội bộ bên phải; use case thuộc trục bán lẻ được viền đậm, use case thuộc hướng phát triển vẽ xám nét đứt, còn mũi tên đi ra chỉ hệ thống bên ngoài được gọi.
 
 \begin{figure}[!htbp]
 \centering
@@ -42,7 +42,7 @@ Hình~\ref{fig:usecase-overview} cho cái nhìn tổng quan, chia thành năm nh
 \label{fig:usecase-overview}
 \end{figure}
 
-Tính đủ, hệ thống có 40 use case nằm trong phạm vi hiện thực; Phụ lục~M vẽ sơ đồ riêng cho từng nhóm người dùng và mô tả ngắn từng use case. Ở đây chỉ đặc tả đầy đủ ba use case tiêu biểu: duyệt sản phẩm và lô (Bảng~\ref{tab:uc-b4}), nơi nhân sự quyết định còn hệ thống tự sinh mã QR; đặt hàng và thanh toán (Bảng~\ref{tab:uc-c4}), luồng chính của trục bán lẻ; và yêu cầu đổi trả (Bảng~\ref{tab:uc-c6}), có hai bên cùng thao tác và rẽ nhánh theo quyết định.
+Tính đủ, hệ thống có 40 use case nằm trong phạm vi hiện thực; Phụ lục~\ref{apdx:usecase} vẽ sơ đồ riêng cho từng nhóm người dùng và mô tả ngắn từng use case. Ở đây chỉ đặc tả đầy đủ ba use case tiêu biểu: duyệt sản phẩm và lô (Bảng~\ref{tab:uc-b4}), nơi nhân sự quyết định còn hệ thống tự sinh mã QR; đặt hàng và thanh toán (Bảng~\ref{tab:uc-c4}), luồng chính của trục bán lẻ; và yêu cầu đổi trả (Bảng~\ref{tab:uc-c6}), có hai bên cùng thao tác và rẽ nhánh theo quyết định.
 
 \begingroup
 \tblsetup
@@ -87,7 +87,7 @@ Tính đủ, hệ thống có 40 use case nằm trong phạm vi hiện thực; P
 1. Khách chọn địa chỉ, khung giờ, cách thanh toán; hệ thống hiển thị tiền hàng, thuế, cước (FR5.2, FR8.2).\newline
 2. Khách xác nhận; hệ thống khóa dòng tồn của Farmery và giữ chỗ 15 phút, đơn ``Đã đặt''.\newline
 3. Đơn từ 2.000.000 đ: khách nhập mã xác thực nâng gửi qua email, hoặc mã TOTP nếu đã bật (FR7.5).\newline
-4. Hệ thống gọi cổng thanh toán; cổng xử lý và trả kết quả (bản hiện thực dùng cổng giả lập; kết nối VNPay và IPN \emph{đã thiết kế, chưa hiện thực}).\newline
+4. Hệ thống gọi cổng thanh toán; cổng xử lý và trả kết quả (bản hiện thực dùng cổng giả lập; kết nối VNPay và IPN là hướng phát triển).\newline
 5. Hệ thống chuyển đơn ``Đã thanh toán'', đổi giữ chỗ thành trừ tồn, đưa đơn vào hàng đóng gói, thông báo khách. \\
 \textbf{Ngoại lệ} & COD: chỉ khi đơn dưới ngưỡng và tài khoản chưa từng từ chối nhận hàng, bỏ qua bước 3--4, đơn xác nhận ngay. Mã xác thực nâng sai, hết hạn hoặc thuộc đơn khác: không thu tiền, khách xác thực lại. Không đủ tồn: báo khách bỏ sản phẩm hoặc giảm số lượng. Thanh toán thất bại hoặc quá 15 phút: hủy đơn, nhả giữ chỗ. Xác nhận sau giờ chốt: vào chuyến trung chuyển ngày kế tiếp. \\
 \textbf{Hậu điều kiện} & Đơn ``Đã thanh toán'' (hoặc COD đã xác nhận) và tồn đã trừ; hoặc đơn bị hủy và tồn trở về như trước khi đặt. \\

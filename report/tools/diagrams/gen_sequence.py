@@ -202,14 +202,14 @@ def legend(lanes, frags, dsteps=False):
     if 'ext' in kinds:
         out += '<span><i class="sw" style="background:%s;border-color:%s"></i>Hệ thống ngoài, dịch vụ AI</span>' % EXT
     if 'des' in kinds:
-        out += '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Thành phần đã thiết kế, chưa hiện thực</span>' % DES
+        out += '<span><i class="sw" style="background:%s;border-color:%s;border-style:dashed"></i>Thành phần thuộc hướng phát triển</span>' % DES
     return out + ('<span>%sGọi</span>' % icon(ARR)) + ('<span>%sTrả về</span>' % icon(GREY, True, True)) + \
         ('<span>%sSự kiện qua bus sự kiện</span>' % icon(EVT, True)) + \
-        ('<span>%sBước, khung nền xám nét đứt: đã thiết kế, chưa hiện thực</span>' % icon(DES[1], True) if dsteps else '') + \
+        ('<span>%sBước, khung nền xám nét đứt: hướng phát triển</span>' % icon(DES[1], True) if dsteps else '') + \
         ('<span>Khung %s</span>' % ' · '.join(FRAG[k] for k in ('alt', 'opt', 'loop', 'par') if k in frags) if frags else '')
 
 
-STEP_UP = 'Đơn từ 2.000.000 đ: bước xác thực nâng (thiết kế, sơ đồ riêng)'
+STEP_UP = 'Đơn từ 2.000.000 đ: bước xác thực nâng (sơ đồ riêng)'
 
 # ======================= 1. ĐẶT HÀNG VÀ THANH TOÁN ĐƠN LẺ (bản hiện thực) =======================
 Seq([('kh', 'Khách lẻ', 'ứng dụng mua hàng', 'person'), ('rt', 'Bán lẻ', 'retail', 'mod:gd'),
@@ -250,7 +250,7 @@ Seq([('kh', 'Khách lẻ', 'ứng dụng mua hàng', 'person'), ('rt', 'Bán l�
         ]),
     ]),
 ], 'seq-dat-hang.html',
-    'Cổng lỗi thì đơn vẫn chờ thanh toán đến hết hạn giữ chỗ. Kết nối VNPay và IPN chưa hiện thực (sơ đồ kết nối ngoài).')
+    'Cổng lỗi thì đơn vẫn chờ thanh toán đến hết hạn giữ chỗ. Kết nối VNPay và IPN là hướng phát triển (sơ đồ kết nối ngoài).')
 
 # ======================= 2. BƯỚC XÁC THỰC NÂNG KHI THANH TOÁN (FR7.5, FR1.7) =======================
 Seq([('kh', 'Khách lẻ, khách sỉ', 'ứng dụng mua hàng', 'person'), ('gd', 'Bán lẻ, bán sỉ', 'retail, wholesale', 'mod:gd'),
@@ -308,7 +308,7 @@ Seq([('ks', 'Khách sỉ', 'ứng dụng mua hàng', 'person'), ('ws', 'Bán s�
             ('call', 'nc', 'ws', 'Nhập mã'),
             ('self', 'ws', 'Ghi xác nhận nhà cung cấp; đủ hai bên thì hợp đồng có hiệu lực'),
             ('call', 'ks', 'ws', 'Thanh toán toàn bộ hợp đồng'),
-            ('dself', 'ws', 'Bước xác thực nâng (thiết kế)'),
+            ('dself', 'ws', 'Bước xác thực nâng'),
             ('call', 'ws', 'pm', 'Thu tiền qua cổng giả lập, như đơn lẻ'),
             ('ret', 'pm', 'ws', 'Thành công'),
             ('self', 'ws', 'Lập đơn sỉ giao một đợt, "chờ giao"'),
@@ -318,7 +318,7 @@ Seq([('ks', 'Khách sỉ', 'ứng dụng mua hàng', 'person'), ('ws', 'Bán s�
         ]),
     ]),
 ], 'seq-hop-dong-si.html',
-    'Không có ký quỹ: đơn sỉ trả toàn bộ ngay sau khi ký và giao một đợt. Thương lượng nhiều vòng, nhiều phiên bản hợp đồng, giao nhiều đợt đã bỏ khỏi phạm vi.')
+    'Không có ký quỹ: đơn sỉ trả toàn bộ ngay sau khi ký và giao một đợt. Thương lượng nhiều vòng, nhiều phiên bản hợp đồng, giao nhiều đợt là hướng phát triển.')
 
 # ======================= 4. TÌM KIẾM LAI (bản hiện thực) =======================
 Seq([('kh', 'Khách', 'ứng dụng mua hàng', 'person'), ('cs', 'Sản phẩm, lô', 'catalog', 'mod:cung'),
@@ -403,11 +403,11 @@ Seq([('kh', 'Khách', 'ứng dụng mua hàng', 'person'), ('tk', 'Tìm kiếm',
 ], 'seq-tu-dien.html',
     'Vòng tự bổ sung và cảnh báo của từ điển tìm kiếm. Công tắc tắt: ngừng ghi nhật ký và ngừng tự áp dụng; tìm kiếm chỉ dùng từ điển gốc. Mặc định: cosine từ 0,45, lặp từ 5 lần trong 7 ngày, tối đa 5 khái niệm mỗi ngày.')
 
-# ======================= 6. KẾT NỐI THẬT VNPAY VÀ GHN (chưa hiện thực) =======================
+# ======================= 6. KẾT NỐI THẬT VNPAY VÀ GHN (hướng phát triển) =======================
 Seq([('kh', 'Khách lẻ', 'ứng dụng mua hàng', 'person'), ('pm', 'Thanh toán', 'payment', 'mod:gd'),
-     ('vn', 'VNPay', 'chưa hiện thực', 'des'), ('rt', 'Bán lẻ', 'retail', 'mod:gd'),
+     ('vn', 'VNPay', 'hướng phát triển', 'des'), ('rt', 'Bán lẻ', 'retail', 'mod:gd'),
      ('fu', 'Giao hàng', 'fulfillment', 'mod:sau'), ('vh', 'Nhân viên vận hành', 'ứng dụng nội bộ', 'staff'),
-     ('gh', 'GHN', 'chưa hiện thực', 'des')]).draw([
+     ('gh', 'GHN', 'hướng phát triển', 'des')]).draw([
     ('call', 'pm', 'vn', 'Tạo yêu cầu thanh toán: mã đơn, số tiền, chữ ký'),
     ('ret', 'vn', 'pm', 'Đường dẫn trang thanh toán'),
     ('ret', 'pm', 'kh', 'Chuyển hướng sang VNPay'),
