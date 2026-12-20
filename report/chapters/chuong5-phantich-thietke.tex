@@ -10,3 +10,10 @@ Dựa trên bộ yêu cầu ở Chương~\ref{chap:hethong}, chương này đi t
 \input{chapters/chuong5/api}
 \input{chapters/chuong5/chinhsach}
 \input{chapters/chuong5/ai}
+
+\section{Tóm tắt chương}
+\label{sec:tomtat-chuong5}
+
+Chương này đi từ bộ yêu cầu tới bản thiết kế của Farmery. Phần phân tích mô hình hóa quy trình nghiệp vụ và các tương tác giữa người dùng với hệ thống. Phần giải pháp công nghệ chọn công nghệ cho từng tầng theo năm tiêu chí chung, trong đó PostgreSQL đảm nhận cả giao dịch có khóa dòng cho tồn kho, dữ liệu JSONB và vector, còn các mô-đun AI tách thành một dịch vụ riêng bằng Python.
+
+Phần thiết kế mô tả kiến trúc theo mô hình C4 với bảy thành phần và 13 mô-đun của máy chủ nghiệp vụ, sitemap của hai ứng dụng, lược đồ tuần tự và lược đồ lớp; cơ sở dữ liệu được chia thành các miền dữ liệu kèm lược đồ EERD; API theo kiểu REST kèm quy ước chung, xác thực và phân quyền, chính sách với các bên thứ ba; cuối cùng là mô-đun AI với luồng dữ liệu, cách hoạt động khi dịch vụ AI ngừng và từ điển tìm kiếm tự bổ sung. Các thiết kế này được hiện thực và kiểm thử ở Chương~\ref{chap:hienthuc}, rồi được đo ở Chương~\ref{chap:danhgia}.

@@ -94,6 +94,9 @@ tên label dù giờ là `figure` không phải `table`, đã sửa các chỗ g
 Giống trang bìa chính nhưng in trên giấy trắng"), không phải lỗi. Khi in/đóng
 quyển thật sẽ không thấy trùng vì bìa chính là bìa cứng ngoài cùng.
 **Đánh đổi:** Không đổi.
+SỬA 2026-12-20: user yêu cầu bỏ 1 trong 2 trang bìa trùng nhau trong main.pdf; đã tắt
+`\input{frontmatter/biaphu}` trong main.tex (giữ file biaphu.tex, bật lại bằng cách
+bỏ dấu % nếu giảng viên vẫn yêu cầu bìa phụ khi in nộp).
 
 ### Kết quả kiểm chứng số liệu Ch.1–2 và rà văn phong — 2026-09-15
 **Bối cảnh:** Theo yêu cầu "vừa đủ, tránh dư thừa để bị hỏi", đã kiểm chứng

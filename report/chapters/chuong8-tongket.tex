@@ -1,7 +1,7 @@
 \chapter{Tổng kết}
 \label{chap:ketluan}
 
-Chương này đối sánh kết quả của Farmery với mục tiêu đặt ra ở Chương~\ref{chap:gioithieu} theo ba tầng, từ tổng thể tới chi tiết: mục tiêu tổng quát, bốn vấn đề của chuỗi cung ứng mà đồ án nhắm tới, rồi bảy mục tiêu cụ thể và bốn nhóm đánh giá. Sau đó chương nêu kế hoạch hoàn thiện kèm tiêu chí kiểm chứng để hội đồng theo dõi, và hướng phát triển dài hạn.
+Chương này đối sánh kết quả của Farmery với mục tiêu đặt ra ở Chương~\ref{chap:gioithieu} theo ba tầng, từ tổng thể tới chi tiết: mục tiêu tổng quát, bốn vấn đề của chuỗi cung ứng mà đồ án nhắm tới, rồi bảy mục tiêu cụ thể và bốn nhóm đánh giá. Sau đó chương nêu kế hoạch hoàn thiện kèm tiêu chí kiểm chứng để hội đồng theo dõi, hướng phát triển dài hạn, và phân công nhiệm vụ trong nhóm.
 
 \section{Đối sánh kết quả với mục tiêu}
 \label{sec:ketquadatduoc}
@@ -145,3 +145,31 @@ Giai đoạn hai gồm các việc sau, mỗi việc kèm điều kiện bắt �
 \subsection{Mở rộng về kiến trúc}
 
 Modular monolith (mục~\ref{sec:kientruc}) có thể tách dần nhờ ba ràng buộc RB1--RB3, theo thứ tự: (1) trang truy xuất công khai, vì chỉ đọc và dễ bị tải đột biến; (2) thông báo, đã chạy qua event bus, khi tách thì thay bằng hàng đợi như Redis; (3) tìm kiếm, trước hết chuyển chỉ mục vector trong bộ nhớ sang pgvector theo thiết kế đã có, rồi sang search engine chuyên dụng khi thời gian truy vấn vượt ngưỡng đã đặt. Tồn kho và đơn hàng nên chung một cơ sở dữ liệu, vì chống bán vượt dựa vào khóa dòng trong cùng giao dịch.
+
+\section{Phân công nhiệm vụ}
+\label{sec:phancong}
+
+Nhóm gồm ba thành viên, chia việc theo phần hệ thống: một người phụ trách phân tích, kiến trúc, giao diện, mô-đun AI tìm kiếm và kiểm thử tổng thể; một người phụ trách phía máy chủ của luồng nguồn cung và bán sỉ cùng mô-đun dự báo giá; một người phụ trách phía máy chủ của luồng giao dịch bán lẻ. Bảng~\ref{tab:phancong} ghi công việc chính của từng thành viên. Các phần dùng chung như lược đồ cơ sở dữ liệu, hợp đồng API và báo cáo được cả nhóm rà soát trước khi hợp nhất.
+
+\begingroup
+\tblsetup\tblzebra\footnotesize\setstretch{1}
+\begin{longtable}{L{3.00cm} L{3.10cm} L{8.40cm}}
+\caption{Phân công nhiệm vụ trong nhóm}
+\label{tab:phancong} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Thành viên} & \textbf{Vai trò} & \textbf{Công việc chính} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Thành viên} & \textbf{Vai trò} & \textbf{Công việc chính} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Nguyễn Đức Nghĩa (2312266) & Trưởng nhóm; phân tích, kiến trúc, giao diện, AI tìm kiếm & \textbullet~Phân tích yêu cầu, thiết kế kiến trúc và cơ sở dữ liệu, hợp đồng API. \newline \textbullet~Giao diện ứng dụng mua hàng và ứng dụng nội bộ, đóng gói PWA. \newline \textbullet~Lớp truy cập dữ liệu trên PostgreSQL, event bus giữa các mô-đun. \newline \textbullet~Dịch vụ AI cho tìm kiếm ngữ nghĩa, sản phẩm tương tự và từ điển tự bổ sung. \newline \textbullet~Bộ test case, kiểm thử đầu--cuối, kiểm thử tải và đo giao diện. \newline \textbullet~Điều phối viết báo cáo. \\
+Phạm Bùi Trí Dũng (2310569) & Máy chủ luồng nguồn cung và bán sỉ; dự báo giá & \textbullet~Danh mục, nhà cung cấp, lô hàng, nhật ký canh tác, truy xuất nguồn gốc, tệp minh chứng. \newline \textbullet~Thu mua và luồng bán sỉ từ báo giá tới giao một đợt. \newline \textbullet~Khu nhà cung cấp trên ứng dụng mua hàng. \newline \textbullet~Dự báo giá: thu thập dữ liệu, huấn luyện và đánh giá mô hình. \\
+Trần Tiến Khải (2311566) & Máy chủ luồng giao dịch bán lẻ & \textbullet~Tài khoản, giỏ hàng, đặt đơn và giữ chỗ tồn kho, máy trạng thái đơn bán lẻ, thanh toán. \newline \textbullet~Màn hình kho và cấu hình trên ứng dụng nội bộ. \newline \textbullet~Kiểm thử luồng bán lẻ, lớp truy cập dữ liệu của bán lẻ trên PostgreSQL. \\
+\end{longtable}
+\endgroup

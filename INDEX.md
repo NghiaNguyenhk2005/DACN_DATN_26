@@ -83,7 +83,7 @@ Mọi đường dẫn từ đây trở xuống (`chapters/`, `backmatter/`, `too
 | `chuong5-phantich-thietke.tex` + `chuong5/*.tex` | 5.1 Phân tích (`phantich`) · 5.2 Giải pháp công nghệ (`giaiphap`) · 5.3 Thiết kế hệ thống: kiến trúc và container, mô-đun, giao diện, lược đồ tuần tự, lược đồ lớp (`kientruc`; tuần tự khác ở `phuluc-tuantu.tex`) · 5.4 CSDL: lý do 13 schema/67 bảng, miền dữ liệu, 3 EERD trong thân (tài khoản, tồn kho, bán lẻ), ràng buộc toàn vẹn (`csdl`) · 5.5 API và tích hợp (`api`, kèm `chinhsach` là 1 `\subsection`) · 5.6 AI (`ai`). Chỉ chia tới `\subsection` | Xong |
 | `chuong6-hienthuc-kiemthu.tex` | 6.1 Môi trường và cấu trúc mã nguồn (`fig:caythumuc`) · 6.2 Hiện thực các mô-đun chính · 6.3 Giải thuật · 6.4 Giao diện đã hiện thực (ảnh ở `image/giaodien/`) · 6.5 Kiểm thử (kết quả CI `fig:kt-ci`) | Xong |
 | `chuong7-danhgia.tex` | 7.1 Phương pháp · 7.2 Chức năng (`tab:datFR` theo nhóm, 2 mức có chữ, FR9 ghi chú cuối bảng) · 7.3 Back-end · 7.4 Front-end (2 bảng Lighthouse M/D có ngưỡng, chú giải thuật ngữ) · 7.5 Mô-đun AI (bảng hiệu năng suy luận và đối chứng E5 ở `phuluc-bgem3.tex`; đường cong @k và sai số theo tầm dự báo ở `phuluc-minhchung.tex`) · 7.6 Tổng hợp (`tab:datNFR`). Không ghi ngày đo, ngày chạy | Xong |
-| `chuong8-tongket.tex` | 8.1 Đối sánh kết quả với mục tiêu (tổng quát, V1–V4 `tab:doichieuvande`, MT1–MT7 `tab:doichieumuctieu`, bốn nhóm đánh giá) · 8.2 Kế hoạch hoàn thiện (`tab:kehoach-gd1`, giai đoạn hai) · 8.3 Hướng phát triển | Xong |
+| `chuong8-tongket.tex` | 8.1 Đối sánh kết quả với mục tiêu (tổng quát, V1–V4 `tab:doichieuvande`, MT1–MT7 `tab:doichieumuctieu`, bốn nhóm đánh giá) · 8.2 Kế hoạch hoàn thiện (`tab:kehoach-gd1`, giai đoạn hai) · 8.3 Hướng phát triển · 8.4 Phân công nhiệm vụ (`tab:phancong`, chuyển từ phụ lục) | Xong |
 
 ## `report/backmatter/` — Phụ lục
 
@@ -108,7 +108,6 @@ Chữ cái phụ lục đánh tự động bằng macro `\apdxsection{tiêu đ�
 | `phuluc-testcase.tex` | Bộ test case |
 | `phuluc-minhchung.tex` | Ảnh minh chứng số đo (dựng bằng `tools/minhchung/`) |
 | `phuluc-khaosat.tex` | Bộ công cụ đánh giá khả dụng |
-| `phuluc-phancong.tex` | Phân công nhiệm vụ (`tab:phancong`) |
 | `phuluc-chuahienthuc.tex`, `kehoach.tex` | Không còn `\input`; giữ làm tài liệu riêng |
 | `tailieuthamkhao.tex` | `\printbibliography` cỡ chữ nhỏ, giãn dòng đơn; chỉ in nguồn được trích dẫn |
 

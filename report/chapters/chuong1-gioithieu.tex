@@ -89,7 +89,7 @@ Mức độ đạt của các mục tiêu trên được kiểm chứng bằng s
     \item \textbf{Không gian:} thị trường nội địa với địa bàn thí điểm cụ thể. Nguồn cung đến từ vùng trồng rau và hoa quả ôn đới tại Lâm Đồng; kênh bán lẻ giao trong TP.HCM, cách vùng trồng khoảng ba trăm ki-lô-mét theo tuyến xe lạnh hằng ngày. Vì nền tảng sở hữu hàng bán lẻ, hao hụt phát sinh trên đường do nền tảng chịu. Luồng bán sỉ không bị ràng buộc này nên phục vụ được khách doanh nghiệp toàn quốc. Thương mại xuyên biên giới nằm ngoài phạm vi đồ án.
     \item \textbf{Thời gian và dữ liệu:} số liệu thực trạng, văn bản chính sách chủ yếu thuộc giai đoạn 2017--2026; đồ án thực hiện trong một học kỳ, nộp báo cáo trước ngày 21/12/2026 và bảo vệ ngày 06/01/2027. Dữ liệu kiểm thử là dữ liệu mô phỏng, không phải giao dịch thật, nên cần lưu ý khi đọc kết quả đánh giá, nhất là của các mô-đun AI.
     \item \textbf{Nội dung:} ba nhóm người dùng bên ngoài (nhà cung cấp, khách sỉ, khách lẻ) và nhân sự nội bộ chia sáu vai trò; toàn bộ vòng đời một lô nông sản, từ xác thực nhà cung cấp, đăng và kiểm duyệt sản phẩm, hai luồng bán hàng, tồn kho và vận chuyển, đánh giá uy tín, tới quản trị.
-    \item \textbf{Mức hiện thực:} đồ án thiết kế đủ hai luồng nhưng tập trung hiện thực trục bán lẻ đầu--cuối. Báo cáo chỉ dùng hai nhãn: phần \emph{hiện thực} chạy được trong bản nộp (phần không ghi nhãn thuộc nhóm này), còn phần \emph{hướng phát triển} chưa có trong bản nộp và được đưa vào kế hoạch giai đoạn sau\footnote{Một số phần hiện thực chỉ chạy luồng chính, hoặc nối với bản giả lập của dịch vụ bên ngoài (cổng thanh toán, hóa đơn điện tử); khi cần, báo cáo nói rõ điều này ngay tại chỗ mô tả.}.
+    \item \textbf{Mức hiện thực:} đồ án thiết kế đủ hai luồng nhưng tập trung hiện thực trục bán lẻ đầu--cuối.
     \begin{itemize}
         \item \emph{Trục bán lẻ (trọng tâm):} hybrid search và lọc, giỏ hàng, đặt hàng giữ chỗ tồn, thanh toán có bước xác thực nâng, truy xuất QR, giao hàng ba chặng do nhân viên chuyển bước, đổi trả và hoàn tiền, đánh giá và thông báo trong web.
         \item \emph{Nguồn hàng:} đăng ký nhà cung cấp, chứng nhận, đăng sản phẩm và lô, quản lý dòng tồn, đơn thu mua, nghiệm thu và thu hồi lô.
@@ -119,17 +119,15 @@ Với \textbf{khách sỉ} như nhà hàng, siêu thị, nhà phân phối, nề
 
 Với \textbf{đội vận hành}, hệ thống cung cấp công cụ thu mua theo lô, quản lý tồn kho có sổ nhập xuất, kiểm duyệt và theo dõi đơn hàng; cơ chế chống bán vượt cho phép một lô hàng được giao dịch song song ở hai luồng mà không phát sinh đơn không có hàng giao. Ở góc độ rộng hơn, đồ án đi đúng định hướng chuyển đổi số nông nghiệp và đẩy mạnh truy xuất nguồn gốc, tiêu thụ nông sản qua thương mại điện tử của Nhà nước, nên kết quả có thể làm nền cho một mô hình thí điểm tại một vùng trồng cụ thể.
 
-\subsection{Ý nghĩa khoa học và kỹ thuật}
+\subsection{Ý nghĩa khoa học}
 
 Về khoa học, đồ án vận dụng có chọn lọc các lý thuyết về thương mại điện tử nhiều vai trò, lựa chọn giữa mô hình sàn và mô hình tự bán lại, chuỗi cung ứng thực phẩm ngắn, truy xuất nguồn gốc theo chuẩn GS1 và bất cân xứng thông tin vào bài toán nông sản Việt Nam. Đóng góp riêng là phân tích vì sao các nền tảng đã khảo sát chưa kết hợp bán sỉ qua sàn với bán lẻ tự thu mua trên cùng một hệ thống, từ đó xác định điều kiện để mô hình kết hợp khả thi và khoảng trống mà đồ án lấp đầy.
-
-Về kỹ thuật, đồ án đóng góp một số lời giải có thể kiểm chứng bằng số đo. Thứ nhất, hai luồng thương mại dùng chung một cơ sở dữ liệu tồn kho theo dòng tồn, với giữ chỗ và trừ tồn trong cùng một giao dịch có khóa, và được kiểm bằng kịch bản nhiều người mua đồng thời tranh một lô. Thứ hai, truy xuất nguồn gốc bất biến sau khi công khai được hiện thực trên cơ sở dữ liệu tập trung, không cần blockchain, bằng cách chỉ cho đính chính qua bản ghi mới. Thứ ba, hybrid search cho tiếng Việt kết hợp từ khóa không dấu, ngữ nghĩa và một từ điển khái niệm tự bổ sung từ truy vấn thật nhưng có ràng buộc để không tự học sai. Thứ tư, dự báo giá nông sản với dữ liệu công khai ngắn được đánh giá nghiêm ngặt bằng cách chia dữ liệu theo thời gian và luôn so với mô hình ngây thơ theo mùa.
 
 Cuối cùng, cách tổ chức đồ án cũng là một kết quả có thể dùng lại: mỗi mục tiêu truy được về yêu cầu, mỗi yêu cầu truy được về ca kiểm thử hoặc số đo, và phần chưa làm được ghi rõ là hướng phát triển thay vì để mập mờ. Cách làm này giúp hội đồng và người đọc đánh giá đúng phần đã chạy được, đồng thời là bản đồ cho giai đoạn phát triển tiếp theo.
 
 \section{Cấu trúc báo cáo}
 
-Báo cáo đi theo trình tự từ bài toán tới giải pháp rồi tới kết quả, gồm tám chương; cuối báo cáo là tài liệu tham khảo và phụ lục (kiến thức nền tảng, đặc tả chi tiết, minh chứng số đo, checklist yêu cầu, phân công nhiệm vụ).
+Báo cáo đi theo trình tự từ bài toán tới giải pháp rồi tới kết quả, gồm tám chương; cuối báo cáo là tài liệu tham khảo và phụ lục (kiến thức nền tảng, đặc tả chi tiết, minh chứng số đo, checklist yêu cầu).
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
     \item \textbf{Chương~\ref{chap:gioithieu}} giới thiệu bối cảnh, vấn đề, mục tiêu, phạm vi và ý nghĩa của đề tài.
     \item \textbf{Chương~\ref{chap:coso}} trình bày đặc thù của nông sản và khung pháp lý liên quan.
@@ -138,5 +136,5 @@ Báo cáo đi theo trình tự từ bài toán tới giải pháp rồi tới k�
     \item \textbf{Chương~\ref{chap:phantich}} phân tích nghiệp vụ, lựa chọn công nghệ và thiết kế hệ thống.
     \item \textbf{Chương~\ref{chap:hienthuc}} trình bày phần hiện thực và cách kiểm thử.
     \item \textbf{Chương~\ref{chap:danhgia}} đánh giá hệ thống bằng số đo so với ngưỡng đặt trước.
-    \item \textbf{Chương~\ref{chap:ketluan}} đối sánh với mục tiêu, nêu kế hoạch hoàn thiện và hướng phát triển.
+    \item \textbf{Chương~\ref{chap:ketluan}} đối sánh với mục tiêu, nêu kế hoạch hoàn thiện, hướng phát triển và phân công nhiệm vụ.
 \end{itemize}

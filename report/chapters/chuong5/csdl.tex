@@ -138,3 +138,5 @@ Hai loại ràng buộc giữ dữ liệu đúng ở mức cơ sở dữ liệu,
 
 \label{subsec:csdl-bang}\label{subsec:csdl-moi}
 Trục bán lẻ gồm 19 bảng, cột và ràng buộc của từng bảng ở Bảng~\ref{tab:csdl-truc} (Phụ lục~\ref{apdx:tudien}); chỉ mục chọn theo truy vấn thực tế, danh sách ở Phụ lục~\ref{apdx:chimuc}. Hai bảng của từ điển tìm kiếm tự bổ sung đáng chú ý về quyền riêng tư: \texttt{search\_query\_logs} chỉ ghi câu tìm đã chuẩn hóa và số kết quả, cố ý không có tài khoản, phiên hay địa chỉ IP; \texttt{search\_concepts} không xóa cặp đã áp dụng mà chuyển sang ``đã gỡ'' kèm người gỡ và lý do. Kết quả bước xác thực nâng lưu ở \texttt{step\_up\_tokens}, gắn người mua, phiên, đơn và số tiền, đánh dấu đã dùng bằng một câu cập nhật nguyên tử để hai yêu cầu thanh toán đồng thời chỉ một yêu cầu thành công (Bảng~\ref{tab:csdl-moi}).
+
+Câu lệnh \texttt{CREATE TABLE} của bốn bảng trung tâm (giữ chỗ tồn kho, sổ nhập xuất, đơn lẻ, dòng hàng của đơn) được trích ở Phụ lục~\ref{apdx:ddl}.

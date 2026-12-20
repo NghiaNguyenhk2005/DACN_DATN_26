@@ -4,7 +4,7 @@
 
 Kiến trúc là hệ quả của các lựa chọn công nghệ trên, trình bày theo mô hình C4~\cite{brown_c4model}: mức 1 là ngữ cảnh (Hình~\ref{fig:c4-ngucanh}, mục~\ref{sec:luongvanhanh}); mức 2 là bảy container (Hình~\ref{fig:c4-container}, Bảng~\ref{tab:container-io}); mức 3 là 13 mô-đun của máy chủ nghiệp vụ (Hình~\ref{fig:c4-module}).
 
-\subsection{Kiến trúc và các container}
+\subsection{Kiến trúc hệ thống}
 \label{subsec:container}
 
 \begin{figure}[!htbp]
@@ -98,7 +98,7 @@ Vận hành & \texttt{operations} (FR10) & Quyết định duyệt, khóa, thu h
 
 \noindent\textbf{Quyết định kiến trúc đáng chú ý.} (i) \emph{Giữ chỗ trước, trừ tồn sau:} khi đặt đơn ở bất kỳ luồng nào, hệ thống khóa dòng tồn trong một giao dịch, kiểm tra số lượng còn rồi mới giữ chỗ 15 phút; chỉ khi có \texttt{PaymentSucceeded} hoặc COD đủ điều kiện mới chuyển thành trừ tồn --- đó là lý do tồn kho và đơn hàng phải chung một cơ sở dữ liệu. (ii) \emph{Sự kiện đi qua một event bus} (bản hiện thực chạy trong tiến trình, Redis là hướng phát triển) cho thông báo, cập nhật dòng thời gian, vòng phản hồi AI, nên mô-đun nhận chậm không làm chậm người dùng và việc chuyển sang Redis hay message broker chuyên dụng về sau không phải sửa mã phát sự kiện. (iii) \emph{Kết quả từ bên ngoài được xử lý một lần} (theo thiết kế đi vào qua webhook, là hướng phát triển): cổng thanh toán gửi lại cùng kết quả thì trạng thái đơn không đổi thêm. (iv) \emph{Trang truy xuất công khai} chỉ đọc, cache tích cực và tách khỏi vùng cần xác thực vì có thể bị quét dồn dập; đây là thành phần nên tách ra trước nếu hệ thống cần chia nhỏ.
 
-\subsection{Thiết kế giao diện}
+\subsection{Thiết kế sitemap và dashboard giám sát}
 \label{sec:sitemap}\label{subsec:sitemap}
 
 Sitemap cho biết các trang được sắp xếp theo cấp bậc ra sao~\cite{nngroup_sitemap}, là bước chuyển từ use case (người dùng làm được gì) sang giao diện (làm việc đó ở đâu). Hình~\ref{fig:sitemap} trình bày hai cấp đầu của hai ứng dụng:

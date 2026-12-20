@@ -92,7 +92,7 @@ Năm nhóm đạt trọn và sáu nhóm đạt một phần; không có ca kiể
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả load test ở bốn mức virtual users (median của 3 lượt, latency tính bằng ms)}
+\caption{Kết quả load test ở bốn mức virtual users (median của 3 lượt, latency tính bằng ms; số liệu chữ xanh dương đậm là kết quả chính)}
 \label{tab:ketquaTai}
 \tblsetup\tblzebra\footnotesize
 \begin{tabular}{L{5.40cm} L{1.60cm} L{1.60cm} L{1.60cm} L{1.60cm} L{1.60cm}}
@@ -100,14 +100,14 @@ Năm nhóm đạt trọn và sáu nhóm đạt một phần; không có ca kiể
 \rowcolor{tblheadbg}
 \textbf{Metric} & \textbf{25 VUs} & \textbf{50 VUs} & \textbf{100 VUs} & \textbf{200 VUs} & \textbf{Ngưỡng} \\
 \midrule
-Throughput (req/s) & 33,2 & 60,6 & 114,4 & 221,7 & --- \\
+\textbf{Throughput (req/s)} & 33,2 & 60,6 & 114,4 & \hl{221,7} & --- \\
 Tổng request mỗi lượt & 3\,062 & 5\,604 & 10\,616 & 20\,573 & --- \\
-Error rate & 0\% & 0\% & 0\% & 0\% & $<1\%$ \\
+\textbf{Error rate} & \hl{0\%} & \hl{0\%} & \hl{0\%} & \hl{0\%} & $<1\%$ \\
 \midrule
 Latency luồng duyệt: average & 4,9 & 4,8 & 7,9 & 12,9 & --- \\
 \quad p50 (median) & 3,3 & 3,6 & 4,8 & 6,2 & $<3000$ \\
 \quad p90 & 8,1 & 9,3 & 17,3 & 32,5 & --- \\
-\quad p95 & 10,1 & 11,4 & 26,1 & 49,7 & $<2000$ \\
+\quad \textbf{p95} & \hl{10,1} & \hl{11,4} & \hl{26,1} & \hl{49,7} & $<2000$ \\
 \quad p99 & 17,4 & 16,7 & 51,3 & 86,0 & --- \\
 \quad max & 199 & 172 & 498 & 262 & --- \\
 \midrule
@@ -117,7 +117,7 @@ p95 theo endpoint: search & 12,9 & 14,6 & 35,6 & 78,1 & --- \\
 \quad traceability & 4,5 & 7,6 & 18,5 & 27,3 & --- \\
 \midrule
 Latency tạo đơn: p50 & 23,8 & 21,2 & 54,2 & 37,1 & --- \\
-\quad p95 & 241 & 194 & 218 & 189 & $<2000$ \\
+\quad \textbf{p95} & \hl{241} & \hl{194} & \hl{218} & \hl{189} & $<2000$ \\
 \quad p99 & 450 & 306 & 398 & 257 & --- \\
 \midrule
 CPU tiến trình API, average / max (\% một nhân) & 13 / 26 & 20 / 33 & 33 / 55 & 55 / 89 & --- \\
@@ -187,7 +187,7 @@ Số liệu \texttt{pg\_stat\_statements} cho thấy câu khóa dòng tồn \tex
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả tranh chấp tồn kho trên PostgreSQL: 50 người mua đồng thời, tồn ban đầu 8 đơn vị}
+\caption{Kết quả tranh chấp tồn kho trên PostgreSQL: 50 người mua đồng thời, tồn ban đầu 8 đơn vị (số liệu chữ xanh dương đậm là kết quả chính)}
 \label{tab:ketquaOversell}
 \tblsetup\tblzebra
 \begin{tabular}{L{6.60cm} L{2.30cm} L{2.30cm} L{2.30cm}}
@@ -202,8 +202,8 @@ Error rate (409 do hết tồn không tính) & 0\% & 0\% & 0\% \\
 Đơn được nhận & 181 & 189 & 192 \\
 Đơn bị từ chối vì hết tồn (409) & 2\,319 & 2\,311 & 2\,308 \\
 Mã trạng thái ngoài dự kiến & 0 & 0 & 0 \\
-Số vòng bán vượt tồn (oversell rate) & 0 (0\%) & 0 (0\%) & 0 (0\%) \\
-Tồn giữ chỗ khớp tổng đơn được nhận & mọi vòng & mọi vòng & mọi vòng \\
+\textbf{Số vòng bán vượt tồn (oversell rate)} & \hl{0 (0\%)} & \hl{0 (0\%)} & \hl{0 (0\%)} \\
+\textbf{Tồn giữ chỗ khớp tổng đơn được nhận} & \hl{mọi vòng} & \hl{mọi vòng} & \hl{mọi vòng} \\
 Số lần gọi câu khóa \texttt{FOR UPDATE} & 2\,500 & 2\,500 & 2\,500 \\
 Thời gian trung bình câu khóa (ms) & 12,3 & 14,2 & 12,9 \\
 Latency mọi request: p50 / p95 / max (ms) & 2,5 / 166 / 388 & 2,5 / 166 / 532 & 2,6 / 178 / 381 \\

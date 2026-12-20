@@ -59,6 +59,56 @@ farmery/
 \caption{Cây thư mục source code của Farmery (rút gọn tới cấp thư mục chính)}
 \label{fig:caythumuc}
 \end{figure}
+
+Hình~\ref{fig:cayfe} và Hình~\ref{fig:cayhe} đi sâu hơn vào phần giao diện và phần máy chủ. Ở giao diện, ứng dụng mua hàng tổ chức trang theo thư mục của Next.js, ứng dụng nội bộ tổ chức theo màn hình của từng vai trò kèm các lớp cung cấp (provider) của Refine. Ở máy chủ, mỗi mô-đun nghiệp vụ có cùng một khuôn: bộ điều khiển nhận yêu cầu, dịch vụ chứa nghiệp vụ, và kho dữ liệu (repository) có hai bản là bộ nhớ và Prisma.
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}{\textwidth}
+\begin{lstlisting}[numbers=none,basicstyle=\ttfamily\footnotesize,escapeinside={(*}{*)}]
+apps/shop/src/                (*\rmfamily Ứng dụng mua hàng*)
+|-- app/
+|   |-- (cua-hang)/           (*\rmfamily các trang theo khu: san-pham, gio-hang, thanh-toan,*)
+|   |                         (*\rmfamily don-hang, tim-kiem, khach-si, nha-cung-cap, ...*)
+|   `-- truy-xuat/            (*\rmfamily trang truy xuất nguồn gốc công khai*)
+|-- components/               (*\rmfamily thành phần giao diện dùng chung (farmery/, ui/)*)
+`-- lib/                      (*\rmfamily lời gọi API, phiên đăng nhập, định dạng, bộ lọc*)
+
+apps/admin/src/               (*\rmfamily Ứng dụng nội bộ*)
+|-- pages/                    (*\rmfamily dashboard, inventory, orders, review-tasks,*)
+|                             (*\rmfamily search-dictionary, settings, login*)
+|-- providers/                (*\rmfamily auth, access-control, data, i18n (Refine)*)
+|-- components/               (*\rmfamily thành phần dùng chung, vd chuông thông báo*)
+`-- lib/                      (*\rmfamily lời gọi API, nhãn, vai trò, xử lý lỗi*)
+\end{lstlisting}
+\end{minipage}
+\caption{Cấu trúc thư mục phần giao diện (front-end)}
+\label{fig:cayfe}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}{\textwidth}
+\begin{lstlisting}[numbers=none,basicstyle=\ttfamily\footnotesize,escapeinside={(*}{*)}]
+apps/api/src/
+|-- core/                          (*\rmfamily xác thực, kiểm hợp đồng, lỗi chung, event bus*)
+`-- modules/
+    |-- retail/                    (*\rmfamily ví dụ một mô-đun*)
+    |   |-- retail.controller.ts   (*\rmfamily nhận yêu cầu HTTP*)
+    |   |-- retail.service.ts      (*\rmfamily nghiệp vụ đơn lẻ*)
+    |   |-- order-state-machine.ts (*\rmfamily máy trạng thái của đơn*)
+    |   |-- order.repository.ts    (*\rmfamily giao diện kho dữ liệu*)
+    |   |-- in-memory-order.repository.ts
+    |   |-- prisma-order.repository.ts
+    |   `-- retail.module.ts       (*\rmfamily khai báo mô-đun*)
+    `-- inventory/                 (*\rmfamily cùng khuôn: controller, service, repository,*)
+        |-- stock-math.ts          (*\rmfamily tính tồn, giữ chỗ và trừ tồn*)
+        `-- prisma-inventory.repository.ts
+\end{lstlisting}
+\end{minipage}
+\caption{Cấu trúc thư mục phần máy chủ (back-end): khuôn của một mô-đun}
+\label{fig:cayhe}
+\end{figure}
 \FloatBarrier
 
 \subsection{Đóng gói và chạy hệ thống}
