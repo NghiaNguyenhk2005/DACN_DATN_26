@@ -1951,6 +1951,40 @@ paths:
               schema: { $ref: '#/components/schemas/PlatformSettings' }
         '400': { $ref: '#/components/responses/BadRequest' }
 
+  /admin/monitoring:
+    get:
+      tags: [Operations]
+      operationId: getMonitoringBoard
+      summary: Bảng giám sát cảnh báo, chỉ gồm các ô thuộc vai trò người xem (FR10.5)
+      description: |
+        Mỗi ô đếm mục ở mức vàng (`warning`, sắp chạm ngưỡng) và đỏ (`critical`, đã vượt); `items` tối đa 50 mục, đỏ trước.
+        Ngưỡng lấy từ `PlatformSettings`.
+      x-roles: [staff_sourcing, staff_warehouse, staff_operations, platform_owner]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MonitoringBoard' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/monitoring/alerts/{alertId}/acknowledge:
+    post:
+      tags: [Operations]
+      operationId: acknowledgeOrderAlert
+      summary: Xác nhận đã xem một cảnh báo tỷ lệ khiếu nại hoặc hủy đơn (FR10.2)
+      description: Sau khi xác nhận, luật đó không báo lại trong 24 giờ kể từ lúc lập cảnh báo.
+      x-roles: [staff_operations, platform_owner]
+      parameters:
+        - in: path
+          name: alertId
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Đã xác nhận }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /admin/users:
     get:
       tags: [Operations]
@@ -3395,7 +3429,8 @@ components:
         operations.platform_settings, đủ mọi khóa. `default` là giá trị nạp sẵn ở prototype.
         Cập nhật dùng `PlatformSettingsUpdate` (không có `default`, vì bộ kiểm sẽ tự điền `default` vào body).
       additionalProperties: false
-      required: [codMaxAmount, cutoffTime, deliverySlots, shippingFee, freeShippingThreshold, reservationMinutes, retailVatPercent, wholesaleCommissionRate]
+      required: [codMaxAmount, cutoffTime, deliverySlots, shippingFee, freeShippingThreshold, reservationMinutes, retailVatPercent, wholesaleCommissionRate,
+                 expiryWarnDays, tripDepartureTime, tripLateMinutes, deliveryWarnMinutes, complaintDecisionDays, complaintWarnHours, complaintRatePercent, cancelRatePercent, alertMinOrders]
       properties:
         codMaxAmount: { type: integer, minimum: 0, maximum: 1000000000, default: 1000000, description: VND }
         cutoffTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', default: '16:00' }
@@ -3407,6 +3442,15 @@ components:
           default: ['08:00-11:00', '14:00-17:00', '18:00-21:00']
         shippingFee: { type: integer, minimum: 0, maximum: 10000000, default: 25000, description: 'VND, đã gồm thuế' }
         freeShippingThreshold: { type: integer, minimum: 0, maximum: 1000000000, default: 300000, description: Tiền hàng từ mức này thì miễn phí giao }
+        expiryWarnDays: { type: integer, minimum: 0, maximum: 30, default: 2, description: 'Lô còn từ số ngày này trở xuống thì cảnh báo cận hạn' }
+        tripDepartureTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', default: '18:00', description: 'Giờ xuất bến chuyến trung chuyển; không sớm hơn giờ chốt đơn' }
+        tripLateMinutes: { type: integer, minimum: 0, maximum: 720, default: 60, description: 'Quá giờ xuất bến số phút này mà chưa rời kho là mức đỏ' }
+        deliveryWarnMinutes: { type: integer, minimum: 0, maximum: 240, default: 30, description: 'Báo trước khi hết khung giờ giao' }
+        complaintDecisionDays: { type: integer, minimum: 1, maximum: 30, default: 3, description: 'Hạn quyết định yêu cầu đổi trả, tính theo ngày làm việc' }
+        complaintWarnHours: { type: integer, minimum: 0, maximum: 72, default: 4, description: 'Báo trước hạn quyết định yêu cầu đổi trả' }
+        complaintRatePercent: { type: number, minimum: 1, maximum: 100, default: 10, description: 'Ngưỡng tỷ lệ khiếu nại trên đơn giao trong 7 ngày' }
+        cancelRatePercent: { type: number, minimum: 1, maximum: 100, default: 30, description: 'Ngưỡng tỷ lệ hủy trên đơn đặt trong 24 giờ' }
+        alertMinOrders: { type: integer, minimum: 1, maximum: 1000, default: 5, description: 'Số đơn tối thiểu để xét hai ngưỡng tỷ lệ' }
         wholesaleCommissionRate: { type: number, minimum: 0, maximum: 1, default: 0, description: Tỷ lệ hoa hồng sỉ với tối đa 4 chữ số thập phân }
         reservationMinutes: { type: integer, minimum: 1, maximum: 120, default: 15 }
         retailVatPercent:
@@ -3441,6 +3485,30 @@ components:
         createdAt: { type: string, format: date-time }
         decidedAt: { type: [string, 'null'], format: date-time }
 
+    MonitoringItem:
+      type: object
+      required: [kind, refId, level, title, detail, dueAt]
+      properties:
+        kind: { type: string, enum: [holding, order, order_alert, search_alert] }
+        refId: { type: string, description: 'Mã dòng tồn, đơn hoặc cảnh báo tùy theo `kind`' }
+        level: { type: string, enum: [warning, critical] }
+        title: { type: string }
+        detail: { type: string }
+        dueAt: { type: string, format: date-time, description: 'Mốc hạn của mục; với cảnh báo là lúc lập' }
+    MonitoringTile:
+      type: object
+      required: [key, warning, critical, items]
+      properties:
+        key: { type: string, enum: [expiring_lots, trips, late_orders, complaints, alerts] }
+        warning: { type: integer }
+        critical: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/MonitoringItem' } }
+    MonitoringBoard:
+      type: object
+      required: [generatedAt, tiles]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        tiles: { type: array, items: { $ref: '#/components/schemas/MonitoringTile' } }
     SearchAlert:
       type: object
       required: [id, rule, observedValue, thresholdValue, createdAt]
@@ -3495,6 +3563,15 @@ components:
           items: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$' }
         shippingFee: { type: integer, minimum: 0, maximum: 10000000, description: 'VND, đã gồm thuế' }
         freeShippingThreshold: { type: integer, minimum: 0, maximum: 1000000000, description: Tiền hàng từ mức này thì miễn phí giao }
+        expiryWarnDays: { type: integer, minimum: 0, maximum: 30, description: 'Lô còn từ số ngày này trở xuống thì cảnh báo cận hạn' }
+        tripDepartureTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: 'Giờ xuất bến chuyến trung chuyển; không sớm hơn giờ chốt đơn' }
+        tripLateMinutes: { type: integer, minimum: 0, maximum: 720, description: 'Quá giờ xuất bến số phút này mà chưa rời kho là mức đỏ' }
+        deliveryWarnMinutes: { type: integer, minimum: 0, maximum: 240, description: 'Báo trước khi hết khung giờ giao' }
+        complaintDecisionDays: { type: integer, minimum: 1, maximum: 30, description: 'Hạn quyết định yêu cầu đổi trả, tính theo ngày làm việc' }
+        complaintWarnHours: { type: integer, minimum: 0, maximum: 72, description: 'Báo trước hạn quyết định yêu cầu đổi trả' }
+        complaintRatePercent: { type: number, minimum: 1, maximum: 100, description: 'Ngưỡng tỷ lệ khiếu nại trên đơn giao trong 7 ngày' }
+        cancelRatePercent: { type: number, minimum: 1, maximum: 100, description: 'Ngưỡng tỷ lệ hủy trên đơn đặt trong 24 giờ' }
+        alertMinOrders: { type: integer, minimum: 1, maximum: 1000, description: 'Số đơn tối thiểu để xét hai ngưỡng tỷ lệ' }
         wholesaleCommissionRate: { type: number, minimum: 0, maximum: 1, description: Tỷ lệ hoa hồng sỉ với tối đa 4 chữ số thập phân }
         reservationMinutes: { type: integer, minimum: 1, maximum: 120 }
         retailVatPercent:

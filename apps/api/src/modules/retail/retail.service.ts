@@ -6,7 +6,7 @@ import { KeyedMutex } from "../../core/mutex";
 import { APP_CONFIG, type AppConfig } from "../../core/app-config";
 import { PRISMA_CLIENT, inPrismaTransaction, type PrismaClient } from "../../core/prisma";
 import { ProblemException } from "../../core/problem";
-import { addDays, vnClock } from "../../core/vn-time";
+import { addDays, addWorkingDays, vnClock } from "../../core/vn-time";
 import { fold } from "../catalog/search/text-match";
 import { CatalogService } from "../catalog/catalog.service";
 import { IdentityService } from "../identity/identity.service";
@@ -43,6 +43,8 @@ export interface PlaceOrderInput {
 }
 
 const SWEEP_INTERVAL_MS = 10_000;
+/** Khung giao xa nhất 3 ngày sau khi đặt, nên 14 ngày đủ phủ mọi đơn giao trong 7 ngày qua. */
+const MONITORING_DAYS = 14;
 const SLOT_DAYS = 3;
 const RETAIL_OTP_THRESHOLD = 2_000_000;
 const MAX_CART_LINES = 50;
@@ -577,7 +579,11 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
       if (reason.length < 3 || photo.protocol !== "https:" || photo.username || photo.password) {
         throw problem(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Cần lý do và đường dẫn ảnh HTTPS hợp lệ");
       }
-      const returnCase = await this.fulfillment.fileReturn(orderId, userId, order.totalAmount, { reason, photoUrl: photo.href }, this.clock.now());
+      const now = this.clock.now();
+      const { complaintDecisionDays } = await this.settings.get();
+      const returnCase = await this.fulfillment.fileReturn(
+        orderId, userId, order.totalAmount, { reason, photoUrl: photo.href }, now, addWorkingDays(now, complaintDecisionDays),
+      );
       this.transition(order, "disputed", "system", "Khách gửi yêu cầu đổi trả");
       await this.orders.update(order);
       return { ...this.toDetail(order), returnCase };
@@ -637,6 +643,17 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
       ...(returnCase ? { returnCase } : {}),
       ...(invoice ? { invoice: { lookupCode: invoice.lookupCode, total: invoice.total } } : {}),
     };
+  }
+
+  /** Dữ liệu cho bảng giám sát: đơn chưa giao xong hoặc đang khiếu nại, đơn mới đặt gần đây và yêu cầu đổi trả còn chờ. */
+  async monitoringData(): Promise<{ orders: OrderRecord[]; returns: { orderId: string; reason: string; dueAt: string }[] }> {
+    await this.sweepExpired();
+    const since = new Date(this.clock.now().getTime() - MONITORING_DAYS * 86_400_000).toISOString();
+    const [orders, returns] = await Promise.all([
+      this.orders.findInStatusesOrSince(["paid", "packing", "on_trip", "handed_to_3pl", "delivering", "disputed"], since),
+      this.fulfillment.openReturns(),
+    ]);
+    return { orders, returns };
   }
 
   // ---------------------------------------------------------------- hết hạn giữ chỗ

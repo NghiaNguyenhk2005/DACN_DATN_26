@@ -1688,3 +1688,15 @@ Tags: #status/active #type/decision #area/api #area/ci
 **Bối cảnh:** test chạy bằng bộ nhớ đều đạt nhưng bản PostgreSQL trả lỗi hoặc mất dữ liệu ở khu nhà cung cấp, vì chưa có ca nào chạy khu này trên PostgreSQL.
 **Đánh đổi:** mỗi lượt CI thêm một job khoảng 10 phút; ảnh mẫu trong dữ liệu demo vẫn là đường dẫn ngoài, máy không có mạng thì không hiện ảnh.
 
+### Đánh giá, mua lại, khóa tài khoản, PWA và bảng giám sát: cách làm ở bản hiện thực — 2026-12-25
+Tags: #status/active #type/decision #area/api #area/shop #area/admin
+**Quyết định:**
+- Đánh giá (FR5.5): chỉ đơn hoàn tất, mỗi sản phẩm trong đơn một lần; tên người đánh giá được che bớt; chưa nhận ảnh vì API media mới trả thông tin tệp, chưa phục vụ ảnh.
+- Khóa tài khoản (FR10.1): token mang số lần tài khoản đã bị khóa lúc cấp, lệch với hiện tại thì bị từ chối. Nhờ vậy khóa là thu hồi mọi phiên cũ và mở khóa không làm phiên cũ sống lại. Khóa không tự dừng đơn đang xử lý hay tin bán.
+- PWA (NFR7.3): service worker chỉ giữ trang báo mất mạng, không lưu trang đã xem, để khách không thấy giá, tồn hoặc trạng thái thu hồi đã cũ.
+- Bảng giám sát (FR10.5): năm ô, chín ngưỡng nằm trong cấu hình nền tảng. Đơn phải lên chuyến tối hôm trước ngày giao, không sớm hơn chuyến đầu tiên sau giờ chốt; giờ xuất bến mặc định 18:00 và không được sớm hơn giờ chốt.
+- Luật tỷ lệ (FR10.2): khiếu nại trên đơn giao trong 7 ngày (10%), hủy trên đơn đặt trong 24 giờ (30%), cần ít nhất 5 đơn; xác nhận xong thì luật đó im 24 giờ tính từ lúc lập cảnh báo.
+- Hạn quyết định đổi trả đổi từ 48 giờ sang 3 ngày làm việc cho khớp cam kết ở quy trình 9; chưa trừ ngày lễ.
+**Bối cảnh:** rà mã với danh sách yêu cầu sau khi nộp báo cáo thấy các mục này ghi là hiện thực hoặc nằm trong kế hoạch giai đoạn một nhưng mã chưa có.
+**Đánh đổi:** quy trình hiện không có trạng thái "giao thất bại" và bước "tiếp nhận khiếu nại", nên ô đơn trễ chỉ xét khung giờ và ô khiếu nại chỉ xét hạn quyết định. Mỗi yêu cầu có token thêm một truy vấn đọc trạng thái khóa.
+

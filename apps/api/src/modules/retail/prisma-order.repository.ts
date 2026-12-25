@@ -3,7 +3,7 @@ import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.regist
 import { PRISMA_CLIENT, currentPrisma, inPrismaTransaction, type PrismaClient } from "../../core/prisma";
 import type { Prisma } from "../../generated/prisma/client";
 import { OrderRepository, type OrderFilter } from "./order.repository";
-import type { CancelReason, OrderRecord, OrderStatusEvent } from "./order.types";
+import type { CancelReason, OrderRecord, OrderStatus, OrderStatusEvent } from "./order.types";
 
 const relations = { orderItems: { orderBy: { id: "asc" } }, orderStatusEvents: { orderBy: { id: "asc" } } } satisfies Prisma.OrderInclude;
 type Row = Prisma.OrderGetPayload<{ include: typeof relations }>;
@@ -110,6 +110,13 @@ export class PrismaOrderRepository extends OrderRepository implements Resettable
     const rows = await currentPrisma(this.prisma).order.findMany({ where: {
       buyerUserId: filter.userId ? BigInt(filter.userId) : undefined, status: filter.status,
     }, include: relations, orderBy: { id: "desc" } });
+    return rows.map(record);
+  }
+
+  async findInStatusesOrSince(statuses: readonly OrderStatus[], since: string): Promise<OrderRecord[]> {
+    const rows = await currentPrisma(this.prisma).order.findMany({
+      where: { OR: [{ status: { in: [...statuses] } }, { placedAt: { gte: new Date(since) } }] }, include: relations,
+    });
     return rows.map(record);
   }
 

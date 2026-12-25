@@ -58,6 +58,6 @@ import { EmbeddingProvider } from "../../integrations/embedding-provider";
         embedder ? new VectorSemanticSearch(index, embedder, concept) : concept,
     },
   ],
-  exports: [CatalogService, ProductRepository, BatchRepository],
+  exports: [CatalogService, ProductRepository, BatchRepository, SearchDictionaryService],
 })
 export class CatalogModule {}

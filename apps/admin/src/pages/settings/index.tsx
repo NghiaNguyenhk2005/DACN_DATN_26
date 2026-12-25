@@ -18,12 +18,53 @@ const LABELS: Record<keyof PlatformSettings, string> = {
   reservationMinutes: "Thời gian giữ chỗ",
   retailVatPercent: "Thuế GTGT bán lẻ",
   wholesaleCommissionRate: "Tỷ lệ hoa hồng sỉ",
+  expiryWarnDays: "Báo lô cận hạn trước",
+  tripDepartureTime: "Giờ xuất bến",
+  tripLateMinutes: "Trễ chuyến sau giờ xuất bến",
+  deliveryWarnMinutes: "Báo trước khi hết khung giờ giao",
+  complaintDecisionDays: "Hạn quyết định khiếu nại",
+  complaintWarnHours: "Báo trước hạn quyết định",
+  complaintRatePercent: "Ngưỡng tỷ lệ khiếu nại",
+  cancelRatePercent: "Ngưỡng tỷ lệ hủy đơn",
+  alertMinOrders: "Số đơn tối thiểu để xét tỷ lệ",
 };
 
 const GROUPS: { title: string; keys: (keyof PlatformSettings)[] }[] = [
   { title: "Giao hàng", keys: ["shippingFee", "freeShippingThreshold", "cutoffTime", "deliverySlots"] },
   { title: "Đặt đơn và thanh toán", keys: ["codMaxAmount", "reservationMinutes"] },
   { title: "Thuế và hoa hồng", keys: ["retailVatPercent", "wholesaleCommissionRate"] },
+  {
+    title: "Ngưỡng giám sát",
+    keys: [
+      "expiryWarnDays", "tripDepartureTime", "tripLateMinutes", "deliveryWarnMinutes", "complaintDecisionDays",
+      "complaintWarnHours", "complaintRatePercent", "cancelRatePercent", "alertMinOrders",
+    ],
+  },
+];
+
+const UNITS: Partial<Record<keyof PlatformSettings, string>> = {
+  reservationMinutes: "phút",
+  retailVatPercent: "%",
+  expiryWarnDays: "ngày",
+  tripLateMinutes: "phút",
+  deliveryWarnMinutes: "phút",
+  complaintDecisionDays: "ngày làm việc",
+  complaintWarnHours: "giờ",
+  complaintRatePercent: "%",
+  cancelRatePercent: "%",
+  alertMinOrders: "đơn",
+};
+
+/** Các ngưỡng dạng số của bảng giám sát, giới hạn theo hợp đồng. */
+const MONITORING_FIELDS: { key: keyof PlatformSettings; min: number; max: number }[] = [
+  { key: "expiryWarnDays", min: 0, max: 30 },
+  { key: "tripLateMinutes", min: 0, max: 720 },
+  { key: "deliveryWarnMinutes", min: 0, max: 240 },
+  { key: "complaintDecisionDays", min: 1, max: 30 },
+  { key: "complaintWarnHours", min: 0, max: 72 },
+  { key: "complaintRatePercent", min: 1, max: 100 },
+  { key: "cancelRatePercent", min: 1, max: 100 },
+  { key: "alertMinOrders", min: 1, max: 1000 },
 ];
 
 const TIME = "([01][0-9]|2[0-3]):[0-5][0-9]";
@@ -41,8 +82,8 @@ function validateSlots(_: unknown, slots: string[] | undefined) {
 function showValue(key: keyof PlatformSettings, value: PlatformSettings[typeof key]) {
   if (Array.isArray(value)) return value.join(", ");
   if (key === "wholesaleCommissionRate") return `${(Number(value) * 100).toLocaleString("vi-VN")}%`;
-  if (key === "retailVatPercent") return `${value}%`;
-  if (key === "reservationMinutes") return `${value} phút`;
+  const unit = UNITS[key];
+  if (unit) return unit === "%" ? `${value}%` : `${value} ${unit}`;
   if (typeof value === "number") return `${value.toLocaleString("vi-VN")} ₫`;
   return value;
 }
@@ -151,6 +192,33 @@ export function SettingsPage() {
                     <InputNumber min={0} max={1} step={0.0001} style={{ width: 160 }} />
                   </Form.Item>
                 </Col>
+              </Row>
+              <Typography.Title level={5}>Ngưỡng giám sát</Typography.Title>
+              <Row gutter={32}>
+                <Col xs={24} sm={12} lg={8}>
+                  <Form.Item
+                    name="tripDepartureTime"
+                    label={LABELS.tripDepartureTime}
+                    dependencies={["cutoffTime"]}
+                    rules={[
+                      { required: true, pattern: new RegExp(`^${TIME}$`), message: "Định dạng HH:mm, ví dụ 18:00" },
+                      ({ getFieldValue }) => ({
+                        validator: (_, v?: string) => !v || v >= getFieldValue("cutoffTime")
+                          ? Promise.resolve()
+                          : Promise.reject(new Error("Không được sớm hơn giờ chốt đơn.")),
+                      }),
+                    ]}
+                  >
+                    <Input placeholder="18:00" style={{ width: 120 }} />
+                  </Form.Item>
+                </Col>
+                {MONITORING_FIELDS.map(({ key, min, max }) => (
+                  <Col key={key} xs={24} sm={12} lg={8}>
+                    <Form.Item name={key} label={LABELS[key]} rules={[{ required: true }]}>
+                      <InputNumber min={min} max={max} precision={UNITS[key] === "%" ? undefined : 0} addonAfter={UNITS[key]} style={{ width: 200 }} />
+                    </Form.Item>
+                  </Col>
+                ))}
               </Row>
               <Button type="primary" htmlType="submit" loading={save.isPending}>
                 Lưu cấu hình

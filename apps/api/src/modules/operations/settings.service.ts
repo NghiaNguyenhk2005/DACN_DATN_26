@@ -34,6 +34,10 @@ export class SettingsService {
         if (!from || !to || from >= to) throw bad(`Khung giờ ${slot} phải có giờ bắt đầu trước giờ kết thúc`);
       }
     }
+    if (changes.cutoffTime || changes.tripDepartureTime) {
+      const { cutoffTime, tripDepartureTime } = { ...await this.repo.get(), ...changes };
+      if (tripDepartureTime < cutoffTime) throw bad("Giờ xuất bến không được sớm hơn giờ chốt đơn");
+    }
     return this.repo.merge(changes);
   }
 }

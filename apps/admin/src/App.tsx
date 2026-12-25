@@ -1,4 +1,4 @@
-import { AuditOutlined, DashboardOutlined, InboxOutlined, SearchOutlined, SettingOutlined, ShoppingCartOutlined, TeamOutlined } from "@ant-design/icons";
+import { AlertOutlined, AuditOutlined, DashboardOutlined, InboxOutlined, SearchOutlined, SettingOutlined, ShoppingCartOutlined, TeamOutlined } from "@ant-design/icons";
 import { ErrorComponent, ThemedLayout, ThemedTitle, useNotificationProvider } from "@refinedev/antd";
 import { Authenticated, CanAccess, Refine } from "@refinedev/core";
 import routerProvider, {
@@ -16,6 +16,7 @@ import { AccountList } from "./pages/accounts/list";
 import { DashboardPage } from "./pages/dashboard";
 import { InventoryList } from "./pages/inventory/list";
 import { LoginPage } from "./pages/login";
+import { MonitoringPage } from "./pages/monitoring";
 import { OrderList } from "./pages/orders/list";
 import { OrderShow } from "./pages/orders/show";
 import { ReviewTaskList } from "./pages/review-tasks/list";
@@ -53,6 +54,15 @@ export function App() {
                 name: "dashboard",
                 list: "/",
                 meta: { label: "Tổng quan", icon: <DashboardOutlined /> },
+              },
+              {
+                name: "monitoring",
+                list: "/giam-sat",
+                meta: {
+                  label: "Bảng giám sát",
+                  icon: <AlertOutlined />,
+                  roles: ["staff_sourcing", "staff_warehouse", "staff_operations", "platform_owner"],
+                },
               },
               {
                 name: "review-tasks",
@@ -114,6 +124,7 @@ export function App() {
                 }
               >
                 <Route index element={<DashboardPage />} />
+                <Route path="/giam-sat" element={<MonitoringPage />} />
                 <Route path="/kiem-duyet">
                   <Route index element={<ReviewTaskList />} />
                   <Route path=":id" element={<ReviewTaskShow />} />
