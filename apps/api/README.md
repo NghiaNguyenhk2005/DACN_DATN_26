@@ -13,7 +13,7 @@ pnpm --filter @farmery/api test   # test e2e trong test/
 
 ## Lưu trữ: bộ nhớ hoặc PostgreSQL
 
-Mặc định `STORAGE=memory` (không cần cơ sở dữ liệu). Chạy trên PostgreSQL (đã có repository Prisma cho `catalog`, `identity`, `inventory`, `media`, `notification`, `payment`, `procurement`, `retail`, `supplier`; `wholesale` và `operations` vẫn trong bộ nhớ):
+Mặc định `STORAGE=memory` (không cần cơ sở dữ liệu). Chạy trên PostgreSQL (đã có repository Prisma cho `catalog`, `engagement`, `identity`, `inventory`, `media`, `notification`, `payment`, `procurement`, `retail`, `supplier` và cảnh báo của bảng giám sát; `wholesale` và phần còn lại của `operations` vẫn trong bộ nhớ):
 
 ```bash
 pnpm generate     # sinh client Prisma vào src/generated (không commit; CI chạy sẵn)
@@ -114,6 +114,9 @@ TP.HCM), `khachtuchoi@example.com` (từng từ chối COD), `khachsi@example.co
 - Khung giờ giao: ba ngày liền từ hôm nay (giờ Việt Nam) × `deliverySlots`; hôm nay hết nhận từ `cutoffTime`.
 - Chuyển bước đơn: `staff_operations` đi mọi bước, `staff_warehouse` chỉ `paid → packing → on_trip → handed_to_3pl`
   (bước khác 403 `FORBIDDEN_ROLE`). Máy trạng thái ở `retail/order-state-machine.ts`; `disputed`/`returned` do luồng đổi trả (FR8.3) đẩy vào.
+- Đánh giá (`engagement`): chỉ đơn hoàn tất, mỗi sản phẩm trong đơn một lần. Khóa tài khoản: token mang số lần đã bị khóa (`lck`), lệch thì 401; `core/session-gate.ts`.
+- Bảng giám sát (`operations/monitoring/`): luật là hàm thuần ở `monitoring-rules.ts`, ngưỡng đọc từ cấu hình nền tảng.
+- Nhiều yêu cầu cùng đọc một danh sách lớn thì dùng `core/shared-read.ts` để gộp lượt đọc; kết quả dùng chung, không sửa tại chỗ.
 - Thời gian lấy từ `Clock` (`core/clock.ts`); test thay bằng đồng hồ chỉnh tay (`test/support.ts`).
 
 **Còn thiếu có chủ ý:** hoàn tiền thật khi hủy đơn đã trả (chỉ đánh dấu `refunded`), chặn bán theo hạn dùng.
@@ -146,4 +149,4 @@ TP.HCM), `khachtuchoi@example.com` (từng từ chối COD), `khachsi@example.co
   tranh chấp tồn, giữ chỗ hết hạn theo giờ thật ~70 giây). `BLACKBOX_SKIP_SLOW=1` bỏ phần chờ.
 
 **Placeholder còn lại:** cổng thanh toán giả lập (luôn thành công), trạng thái nằm trong bộ nhớ (mất khi khởi động lại, đúng quyết định prototype),
-Idempotency/giới hạn tần suất theo tiến trình (nhiều bản server cần Redis), token chưa có đăng xuất/thu hồi.
+Idempotency/giới hạn tần suất theo tiến trình (nhiều bản server cần Redis), token chưa có đăng xuất (khóa tài khoản thì thu hồi mọi phiên).

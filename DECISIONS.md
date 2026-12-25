@@ -1707,6 +1707,7 @@ Tags: #status/active #type/decision #area/shop
 - Ảnh chính đầu trang dùng `loading="eager"` và `fetchPriority="high"` (thuộc tính `priority` ở Next 16 chỉ tải trước, không nâng mức ưu tiên).
 **Bối cảnh:** LCP trên điện thoại 2,6–3,0 s, vượt ngưỡng 2,5 s của NFR1.1. React giữ khung chờ khoảng 300 ms trước khi thay bằng nội dung thật, nên nội dung đã về vẫn hiện muộn. Lighthouse cấu hình điện thoại, trung vị 3 lượt, cùng máy: trang chủ 2,90 → 1,91 s, tìm kiếm 2,95 → 1,76 s, chi tiết 3,02 → 1,90 s, truy xuất 2,59 → 1,97 s; CLS bằng 0.
 **Đánh đổi:** khi máy chủ phản hồi chậm, khách thấy trang cũ kèm vạch chạy thay vì khung xám của trang mới.
+SỬA 2026-12-25: vạch bật tắt thẳng trên DOM, không dùng trạng thái React. Bản đầu nằm trong `Suspense` (vì đọc `useSearchParams`), khách bấm lúc trang đang hydrate thì vạch không hiện (tái hiện 9/10 lần; sau sửa 0/10).
 
 ### Gộp lượt đọc danh mục, tồn và lô bán trước khi chạy trên PostgreSQL — 2026-12-25
 Tags: #status/active #type/decision #area/api #area/perf
@@ -1716,3 +1717,11 @@ Tags: #status/active #type/decision #area/api #area/perf
 **Bối cảnh:** ở 200 người dùng đồng thời, mỗi lượt tìm, liệt kê, xem chi tiết đều đọc và dựng lại cả danh mục; tiến trình Node dùng hết một nhân CPU trong khi PostgreSQL gần như rảnh. k6, 3 lượt liên tiếp, cùng máy: p95 1,77 / 1,83 / 1,90 s → 0,58 / 0,54 / 0,46 s; thông lượng khoảng 105 → 173 yêu cầu/giây; 0 lỗi. Đo với 39 sản phẩm mẫu, không bật dịch vụ AI.
 **Đánh đổi:** kết quả dùng chung nên bên nhận không được sửa tại chỗ. Mỗi lượt vẫn đọc cả danh mục, khi có hàng nghìn sản phẩm thì phải chuyển lọc và phân trang xuống PostgreSQL.
 
+### Đo lại sản phẩm tương tự trên 53 sản phẩm; báo cáo sau khi nộp viết riêng — 2026-12-25
+Tags: #status/active #type/decision #area/ai #area/docs
+**Quyết định:**
+- 14 sản phẩm thêm chỉ nằm trong bộ đo, không vào dữ liệu mẫu, để số đo 39 sản phẩm của báo cáo đã nộp vẫn chạy lại được và dữ liệu trình diễn không đổi.
+- Nhãn 14 sản phẩm này là bản nháp do Claude gán trước khi đo; chưa có người duyệt thì chỉ báo là số tạm tính.
+- `report/` giữ nguyên bản đã nộp; nội dung sau ngày nộp ghi ở `bao-cao-bo-sung/`.
+**Bối cảnh:** BGE-M3 thật, Precision@5 (chia cho 5): chung 0,657; 39 sản phẩm cũ 0,687; 14 sản phẩm mới 0,571; chỉ cùng danh mục 0,596. Trần theo nhãn 0,85 → 0,95 nên không so trực tiếp với 0,56 của báo cáo.
+**Đánh đổi:** tập đo có sản phẩm khách không thấy trên trang.

@@ -22,6 +22,8 @@ Tạo cơ sở dữ liệu riêng cho kiểm thử, đặt `STORAGE=prisma` và 
 
 Chạy `browse.js` với `-e VUS=25`, `50`, `100` và `200`, mỗi mức một lần chạy độc lập. `-e HOLD=60` giữ mức đỉnh 60 giây. Để đếm phản hồi 5xx, xuất `--out json=...` rồi đếm các điểm `http_reqs` có thẻ trạng thái từ 500 đến 599. Bật và đặt lại `pg_stat_statements` trước mỗi lượt để đối chiếu 5 truy vấn đứng đầu theo tổng thời gian.
 
+Các hàm ở `tools/lib.sh` nhận `STORAGE` (mặc định `memory`) và `PG_CONTAINER` (mặc định `farmery-db`, để đọc CPU và `pg_stat_statements`). Đo trọn bản PostgreSQL thì đặt `STORAGE=prisma`, `DATABASE_URL` và `PG_CONTAINER` trỏ vào container riêng cho kiểm thử; đừng dùng container để dữ liệu trên tmpfs vì ghi sẽ nhanh hơn thực tế.
+
 ## Chạy với tồn kho trên PostgreSQL (chế độ hỗn hợp cũ)
 
 Chỉ mô-đun tồn kho dùng PostgreSQL, catalog, giỏ và đơn vẫn ở bộ nhớ (chống bán vượt bằng `SELECT ... FOR UPDATE`):
