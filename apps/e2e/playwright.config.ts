@@ -45,8 +45,8 @@ export default defineConfig({
   webServer: [
     {
       command: "pnpm --filter @farmery/api build && pnpm --filter @farmery/api start",
-      // Mỗi lần đăng nhập tốn 2 lượt /auth; nới trần 30 lượt/phút để chạy cả bộ hai lần liền. Server tự bật ở máy thì theo .env.
-      env: { RATE_LIMIT_AUTH_MAX: "300", OTP_RESEND_COOLDOWN_SECONDS: "5" },
+      // Cả bộ gọi API từ một IP: nới trần 30 lượt /auth và 600 lượt chung mỗi phút. Server tự bật ở máy thì theo .env.
+      env: { RATE_LIMIT_MAX: "6000", RATE_LIMIT_AUTH_MAX: "300", OTP_RESEND_COOLDOWN_SECONDS: "5" },
       url: `${API_URL}/health`,
       reuseExistingServer: !CI,
       timeout: 120_000,
