@@ -1688,3 +1688,40 @@ Tags: #status/active #type/decision #area/api #area/ci
 **Bối cảnh:** test chạy bằng bộ nhớ đều đạt nhưng bản PostgreSQL trả lỗi hoặc mất dữ liệu ở khu nhà cung cấp, vì chưa có ca nào chạy khu này trên PostgreSQL.
 **Đánh đổi:** mỗi lượt CI thêm một job khoảng 10 phút; ảnh mẫu trong dữ liệu demo vẫn là đường dẫn ngoài, máy không có mạng thì không hiện ảnh.
 
+### Đánh giá, mua lại, khóa tài khoản, PWA và bảng giám sát: cách làm ở bản hiện thực — 2026-12-25
+Tags: #status/active #type/decision #area/api #area/shop #area/admin
+**Quyết định:**
+- Đánh giá (FR5.5): chỉ đơn hoàn tất, mỗi sản phẩm trong đơn một lần; tên người đánh giá được che bớt; chưa nhận ảnh vì API media mới trả thông tin tệp, chưa phục vụ ảnh.
+- Khóa tài khoản (FR10.1): token mang số lần tài khoản đã bị khóa lúc cấp, lệch với hiện tại thì bị từ chối. Nhờ vậy khóa là thu hồi mọi phiên cũ và mở khóa không làm phiên cũ sống lại. Khóa không tự dừng đơn đang xử lý hay tin bán.
+- PWA (NFR7.3): service worker chỉ giữ trang báo mất mạng, không lưu trang đã xem, để khách không thấy giá, tồn hoặc trạng thái thu hồi đã cũ.
+- Bảng giám sát (FR10.5): năm ô, chín ngưỡng nằm trong cấu hình nền tảng. Đơn phải lên chuyến tối hôm trước ngày giao, không sớm hơn chuyến đầu tiên sau giờ chốt; giờ xuất bến mặc định 18:00 và không được sớm hơn giờ chốt.
+- Luật tỷ lệ (FR10.2): khiếu nại trên đơn giao trong 7 ngày (10%), hủy trên đơn đặt trong 24 giờ (30%), cần ít nhất 5 đơn; xác nhận xong thì luật đó im 24 giờ tính từ lúc lập cảnh báo.
+- Hạn quyết định đổi trả đổi từ 48 giờ sang 3 ngày làm việc cho khớp cam kết ở quy trình 9; chưa trừ ngày lễ.
+**Bối cảnh:** rà mã với danh sách yêu cầu sau khi nộp báo cáo thấy các mục này ghi là hiện thực hoặc nằm trong kế hoạch giai đoạn một nhưng mã chưa có.
+**Đánh đổi:** quy trình hiện không có trạng thái "giao thất bại" và bước "tiếp nhận khiếu nại", nên ô đơn trễ chỉ xét khung giờ và ô khiếu nại chỉ xét hạn quyết định. Mỗi yêu cầu có token thêm một truy vấn đọc trạng thái khóa.
+
+### Bỏ khung chờ ở trang chủ, tìm kiếm, danh mục, chi tiết sản phẩm; ảnh đầu trang tải ưu tiên cao — 2026-12-25
+Tags: #status/active #type/decision #area/shop
+**Quyết định:**
+- Bốn nhóm trang trên không dùng `loading.tsx`; khi chuyển trang chậm hơn 150 ms thì hiện vạch chạy ở mép trên. Các khu cần đăng nhập vẫn giữ khung chờ.
+- Ảnh chính đầu trang dùng `loading="eager"` và `fetchPriority="high"` (thuộc tính `priority` ở Next 16 chỉ tải trước, không nâng mức ưu tiên).
+**Bối cảnh:** LCP trên điện thoại 2,6–3,0 s, vượt ngưỡng 2,5 s của NFR1.1. React giữ khung chờ khoảng 300 ms trước khi thay bằng nội dung thật, nên nội dung đã về vẫn hiện muộn. Lighthouse cấu hình điện thoại, trung vị 3 lượt, cùng máy: trang chủ 2,90 → 1,91 s, tìm kiếm 2,95 → 1,76 s, chi tiết 3,02 → 1,90 s, truy xuất 2,59 → 1,97 s; CLS bằng 0.
+**Đánh đổi:** khi máy chủ phản hồi chậm, khách thấy trang cũ kèm vạch chạy thay vì khung xám của trang mới.
+SỬA 2026-12-25: vạch bật tắt thẳng trên DOM, không dùng trạng thái React. Bản đầu nằm trong `Suspense` (vì đọc `useSearchParams`), khách bấm lúc trang đang hydrate thì vạch không hiện (tái hiện 9/10 lần; sau sửa 0/10).
+
+### Gộp lượt đọc danh mục, tồn và lô bán trước khi chạy trên PostgreSQL — 2026-12-25
+Tags: #status/active #type/decision #area/api #area/perf
+**Quyết định:**
+- Các yêu cầu tới cùng lúc dùng chung một lượt đọc danh sách sản phẩm công khai, lượng còn bán được và lô bán trước. Yêu cầu chỉ ghép vào lượt chưa bắt đầu, nên dữ liệu luôn được đọc sau thời điểm yêu cầu tới; không dùng cache có hạn. Trong giao dịch thì đọc riêng.
+- Công cụ đo tải nhận `STORAGE` và `PG_CONTAINER` để đo trọn bản PostgreSQL trên cơ sở dữ liệu riêng.
+**Bối cảnh:** ở 200 người dùng đồng thời, mỗi lượt tìm, liệt kê, xem chi tiết đều đọc và dựng lại cả danh mục; tiến trình Node dùng hết một nhân CPU trong khi PostgreSQL gần như rảnh. k6, 3 lượt liên tiếp, cùng máy: p95 1,77 / 1,83 / 1,90 s → 0,58 / 0,54 / 0,46 s; thông lượng khoảng 105 → 173 yêu cầu/giây; 0 lỗi. Đo với 39 sản phẩm mẫu, không bật dịch vụ AI.
+**Đánh đổi:** kết quả dùng chung nên bên nhận không được sửa tại chỗ. Mỗi lượt vẫn đọc cả danh mục, khi có hàng nghìn sản phẩm thì phải chuyển lọc và phân trang xuống PostgreSQL.
+
+### Đo lại sản phẩm tương tự trên 53 sản phẩm; báo cáo sau khi nộp viết riêng — 2026-12-25
+Tags: #status/active #type/decision #area/ai #area/docs
+**Quyết định:**
+- 14 sản phẩm thêm chỉ nằm trong bộ đo, không vào dữ liệu mẫu, để số đo 39 sản phẩm của báo cáo đã nộp vẫn chạy lại được và dữ liệu trình diễn không đổi.
+- Nhãn 14 sản phẩm này là bản nháp do Claude gán trước khi đo; chưa có người duyệt thì chỉ báo là số tạm tính.
+- `report/` giữ nguyên bản đã nộp; nội dung sau ngày nộp ghi ở `bao-cao-bo-sung/`.
+**Bối cảnh:** BGE-M3 thật, Precision@5 (chia cho 5): chung 0,657; 39 sản phẩm cũ 0,687; 14 sản phẩm mới 0,571; chỉ cùng danh mục 0,596. Trần theo nhãn 0,85 → 0,95 nên không so trực tiếp với 0,56 của báo cáo.
+**Đánh đổi:** tập đo có sản phẩm khách không thấy trên trang.

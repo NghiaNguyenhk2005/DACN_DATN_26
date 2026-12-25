@@ -74,6 +74,9 @@ export async function getOrder(orderId: string): Promise<{ order: Schema<"OrderD
   throw new ApiUnavailableError(response.status);
 }
 
+export const getOrderReviews = (orderId: string): Promise<Schema<"OrderReview">[]> =>
+  read((api) => api.GET("/orders/{orderId}/reviews", { params: { path: { orderId } } }));
+
 /**
  * Thao tác ghi cho Server Action: lỗi trả về thành câu báo tiếng Việt thay vì ném.
  * Chưa đăng nhập hoặc token hết hạn trả `code: "UNAUTHENTICATED"` để action chuyển tới /dang-nhap.
@@ -89,7 +92,7 @@ export async function mutate<T>(
     const { data, error, response } = await call(api);
     if (data !== undefined) return { ok: true, data };
     const problem = error as Partial<Schema<"Problem">> | undefined;
-    if (response.status === 401 && (!problem?.code || problem.code === "UNAUTHENTICATED")) {
+    if (response.status === 401 && (!problem?.code || problem.code === "UNAUTHENTICATED" || problem.code === "ACCOUNT_LOCKED")) {
       return { ok: false, code: "UNAUTHENTICATED", message: "Phiên đăng nhập đã hết hạn." };
     }
     return { ok: false, code: problem?.code, message: problemMessage(problem, response.status, fallback) };

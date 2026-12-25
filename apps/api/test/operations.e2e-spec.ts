@@ -156,6 +156,15 @@ describe("Vận hành đơn, dòng tồn, cấu hình, /dev/reset", () => {
         reservationMinutes: 15,
         retailVatPercent: 5,
         wholesaleCommissionRate: 0,
+        expiryWarnDays: 2,
+        tripDepartureTime: "18:00",
+        tripLateMinutes: 60,
+        deliveryWarnMinutes: 30,
+        complaintDecisionDays: 3,
+        complaintWarnHours: 4,
+        complaintRatePercent: 10,
+        cancelRatePercent: 30,
+        alertMinOrders: 5,
       });
       const put = (body: object, token = owner) => request(t.http()).put("/api/admin/settings").auth(token, { type: "bearer" }).send(body);
       expect((await put({ shippingFee: 30000 }).expect(200)).body).toMatchObject({ shippingFee: 30000, codMaxAmount: 1000000 });
@@ -179,7 +188,7 @@ describe("Vận hành đơn, dòng tồn, cấu hình, /dev/reset", () => {
     it("giá trị sai bị từ chối 400: khóa lạ, rỗng, giờ chốt 29:00, khung giờ ngược/trùng, giữ chỗ 0 phút", async () => {
       const put = (body: object) => request(t.http()).put("/api/admin/settings").auth(owner, { type: "bearer" }).send(body);
       for (const bad of [
-        { khongCo: 1 }, {}, { cutoffTime: "29:00" }, { shippingFee: -1 }, { reservationMinutes: 0 },
+        { khongCo: 1 }, {}, { cutoffTime: "29:00" }, { cutoffTime: "19:00" }, { tripDepartureTime: "15:00" }, { shippingFee: -1 }, { reservationMinutes: 0 },
         { wholesaleCommissionRate: -0.01 }, { wholesaleCommissionRate: 1.0001 }, { wholesaleCommissionRate: 0.12345 },
         { deliverySlots: [] }, { deliverySlots: ["11:00-08:00"] }, { deliverySlots: ["08:00-11:00", "08:00-11:00"] },
       ]) {

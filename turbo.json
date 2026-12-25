@@ -63,7 +63,8 @@
         "^build"
       ],
       "passThroughEnv": [
-        "RATE_LIMIT_*"
+        "RATE_LIMIT_*",
+        "OTP_*"
       ],
       "cache": false,
       "persistent": true

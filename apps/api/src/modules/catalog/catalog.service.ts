@@ -21,6 +21,7 @@ import { OperationsService } from "../operations/operations.service";
 import { APP_CONFIG, type AppConfig } from "../../core/app-config";
 import { InventoryService } from "../inventory/inventory.service";
 import { EventBus } from "../../core/events/event-bus";
+import { SharedRead } from "../../core/shared-read";
 import type { AuthUser } from "../../core/token.service";
 import { SemanticSearch } from "./search/semantic-search";
 import { ProductEmbeddingIndex } from "./search/product-embedding-index";
@@ -63,6 +64,8 @@ const SIMILAR_LIMIT = 5;
 
 @Injectable()
 export class CatalogService {
+  private readonly freshness = new SharedRead(() => this.loadFreshness());
+
   constructor(
     private readonly categories: CategoryRepository,
     private readonly products: ProductRepository,
@@ -123,7 +126,11 @@ export class CatalogService {
   }
 
   /** Lô bán trước của từng sản phẩm: lô đã duyệt, chưa thu hồi, hạn sử dụng sớm nhất. */
-  private async freshnessByProduct(): Promise<Map<string, Freshness>> {
+  private freshnessByProduct(): Promise<Map<string, Freshness>> {
+    return this.freshness.get();
+  }
+
+  private async loadFreshness(): Promise<Map<string, Freshness>> {
     const approved = await this.batches.findBatches({ status: "approved" });
     const map = new Map<string, Freshness>();
     for (const b of approved) {

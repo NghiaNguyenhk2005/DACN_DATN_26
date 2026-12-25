@@ -30,7 +30,7 @@ export default async function HomePage() {
       <div className="grid gap-3.5 pt-4 md:pt-6 lg:grid-cols-[1fr_336px] lg:gap-5">
         <section className="relative h-60 overflow-hidden rounded-panel bg-dark lg:h-80">
           {heroImage && (
-            <SafeImage src={heroImage} alt="" fill priority sizes="(min-width:1024px) 70vw, 100vw" className="object-cover" />
+            <SafeImage src={heroImage} alt="" fill lead sizes="(min-width:1024px) 70vw, 100vw" className="object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-[rgba(15,32,20,.88)] via-[rgba(15,32,20,.35)] to-[rgba(15,32,20,.1)] lg:bg-gradient-to-r lg:from-[rgba(15,32,20,.86)] lg:via-[rgba(15,32,20,.5)] lg:to-[rgba(15,32,20,.1)]" />
           <div className="absolute inset-x-0 bottom-0 max-w-[560px] p-5 lg:inset-y-0 lg:flex lg:flex-col lg:justify-center lg:p-11">

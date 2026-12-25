@@ -128,6 +128,7 @@ theo mã ở [`MVP.md`](MVP.md). Đổi phạm vi thì sửa cả ba và ghi và
 | Giới hạn kỹ thuật, hướng phát triển | Báo cáo Chương 1 (phạm vi, giới hạn) và Chương 8 |
 | Tính năng AI, ngưỡng đạt, số đo | Báo cáo Phụ lục E, J, K; [`apps/ai/README.md`](apps/ai/README.md) |
 | Báo cáo đồ án (LaTeX; build trong `report/`: `pdflatex` → `biber` → `pdflatex` ×2); lịch ở `report/backmatter/kehoach.tex`, phân công theo tuần ở sheet của nhóm | `report/` |
+| Phần làm thêm và số đo mới sau khi nộp báo cáo | [`bao-cao-bo-sung/`](bao-cao-bo-sung/BAO-CAO-BO-SUNG.md) |
 | Thiết kế giao diện: người dùng, kiến trúc thông tin, luồng, hệ thống thiết kế, đặc tả màn hình | [`design/`](design/) |
 | Quyết định đã chốt (chỉ nối thêm) | [`DECISIONS.md`](DECISIONS.md) |
 | Việc đang mở | [`NOTES.md`](NOTES.md) |

@@ -3,7 +3,7 @@ import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.regist
 import { PRISMA_CLIENT, currentPrisma, inPrismaTransaction, type PrismaClient } from "../../core/prisma";
 import type { Prisma } from "../../generated/prisma/client";
 import { OrderRepository, type OrderFilter } from "./order.repository";
-import type { CancelReason, OrderRecord, OrderStatusEvent } from "./order.types";
+import type { CancelReason, OrderRecord, OrderStatus, OrderStatusEvent } from "./order.types";
 
 const relations = { orderItems: { orderBy: { id: "asc" } }, orderStatusEvents: { orderBy: { id: "asc" } } } satisfies Prisma.OrderInclude;
 type Row = Prisma.OrderGetPayload<{ include: typeof relations }>;
@@ -19,6 +19,7 @@ function record(row: Row): OrderRecord {
     reserveExpiresAt: row.reserveExpiresAt?.toISOString() ?? null, cancelReason: row.cancelReason as CancelReason | null,
     lineCount: row.lineCount ?? new Set(row.orderItems.map((item) => item.listingId)).size,
     items: row.orderItems.map((item) => ({
+      id: String(item.id),
       listingId: String(item.listingId), batchId: String(item.batchId), holdingId: String(item.holdingId),
       productName: item.productName, ...(item.saleUnit ? { saleUnit: item.saleUnit } : {}),
       quantity: Number(item.quantity), unitPrice: Number(item.unitPrice), lineTotal: Number(item.lineTotal),
@@ -79,7 +80,9 @@ export class PrismaOrderRepository extends OrderRepository implements Resettable
       placedAt: new Date(order.placedAt), reserveExpiresAt: order.reserveExpiresAt ? new Date(order.reserveExpiresAt) : null,
       lineCount: order.lineCount, cancelReason: order.cancelReason,
       orderItems: { createMany: { data: order.items.map((item) => ({
-        ...item, listingId: BigInt(item.listingId), batchId: BigInt(item.batchId), holdingId: BigInt(item.holdingId),
+        listingId: BigInt(item.listingId), batchId: BigInt(item.batchId), holdingId: BigInt(item.holdingId),
+        productName: item.productName, saleUnit: item.saleUnit, quantity: item.quantity, unitPrice: item.unitPrice,
+        lineTotal: item.lineTotal, batchCode: item.batchCode, traceCode: item.traceCode,
       })) } },
       orderStatusEvents: { create: order.timeline.map(eventData) },
     } });
@@ -107,6 +110,13 @@ export class PrismaOrderRepository extends OrderRepository implements Resettable
     const rows = await currentPrisma(this.prisma).order.findMany({ where: {
       buyerUserId: filter.userId ? BigInt(filter.userId) : undefined, status: filter.status,
     }, include: relations, orderBy: { id: "desc" } });
+    return rows.map(record);
+  }
+
+  async findInStatusesOrSince(statuses: readonly OrderStatus[], since: string): Promise<OrderRecord[]> {
+    const rows = await currentPrisma(this.prisma).order.findMany({
+      where: { OR: [{ status: { in: [...statuses] } }, { placedAt: { gte: new Date(since) } }] }, include: relations,
+    });
     return rows.map(record);
   }
 

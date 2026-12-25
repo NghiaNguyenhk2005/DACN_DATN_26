@@ -64,6 +64,9 @@ export const searchProducts = (query: ProductQuery): Promise<ProductPage> =>
 export const getProduct = (productId: string): Promise<Schema<"ProductDetail"> | null> =>
   optional(() => api.GET("/products/{productId}", { params: { path: { productId } } }));
 
+export const getProductReviews = (productId: string, cursor?: string): Promise<Schema<"ProductReviews"> | null> =>
+  optional(() => api.GET("/products/{productId}/reviews", { params: { path: { productId }, query: { cursor, limit: 5 } } }));
+
 export const getTrace = (traceCode: string): Promise<Schema<"TraceView"> | null> =>
   optional(() => api.GET("/public/trace/{traceCode}", { params: { path: { traceCode } } }));
 

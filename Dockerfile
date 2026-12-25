@@ -59,6 +59,7 @@ ENV NODE_ENV=production \
 WORKDIR /app
 COPY --from=build-shop --chown=node:node /app/apps/shop/.next/standalone ./
 COPY --from=build-shop --chown=node:node /app/apps/shop/.next/static ./apps/shop/.next/static
+COPY --from=build-shop --chown=node:node /app/apps/shop/public ./apps/shop/public
 USER node
 EXPOSE 3000
 CMD ["node", "apps/shop/server.js"]

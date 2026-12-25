@@ -69,4 +69,5 @@ export const PUBLISHED_EVENTS: readonly EventName[] = [
   "OrderCancelled",
   "PaymentSucceeded",
   "Refunded",
+  "ReviewPosted",
 ];

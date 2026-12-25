@@ -13,6 +13,8 @@ một bước, giữ chỗ do người bán cấu hình; quy tắc số lượng
 (pgvector, HNSW); chuyển wholesale và operations sang Prisma. Làm bản mỏng: đơn thu mua (FR13.1), nghiệm thu và nhập tồn,
 thu hồi lô, giao ba chặng, đổi trả hoàn tiền, đánh giá, mua lại, thông báo web.
 Cập nhật 2026-12-12: FR12.4 từ điển tìm kiếm tự bổ sung ghi là hiện thực; dòng tìm kiếm ở mục 6 theo đúng mã (vector trong bộ nhớ, pgvector vẫn *(chỉ thiết kế)*).
+Cập nhật 2026-12-25 (sau khi nộp báo cáo): FR5.5, FR5.6, FR10.1 khóa tài khoản, FR10.2 và FR10.5 bảng giám sát, NFR7.3 PWA đã hiện thực. Báo cáo đã nộp giữ nguyên,
+phần làm thêm ghi ở `bao-cao-bo-sung/BAO-CAO-BO-SUNG.md`.
 Tài liệu này xác định phần nào của bộ yêu cầu trong báo cáo (mục 4.3, FR1–FR13 và NFR1–NFR9)
 được hiện thực ở phiên bản nộp cuối kỳ, phần nào để sau. Mã yêu cầu dùng đúng mã trong báo cáo.
 

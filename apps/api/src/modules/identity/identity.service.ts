@@ -6,6 +6,7 @@ import { Clock } from "../../core/clock";
 import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.registry";
 import { KeyedMutex } from "../../core/mutex";
 import { ProblemException, RateLimitedException } from "../../core/problem";
+import { SessionGate } from "../../core/session-gate";
 import { TokenService } from "../../core/token.service";
 import { OtpSender } from "../../integrations/otp-sender";
 import { AccountRepository, type Account } from "./account.repository";
@@ -76,8 +77,10 @@ export class IdentityService implements Resettable {
     private readonly clock: Clock,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     registry: DemoResetRegistry,
+    gate: SessionGate,
   ) {
     registry.register(this);
+    gate.use((userId) => this.accounts.lockState(userId));
   }
 
   reset(): void {
@@ -175,6 +178,12 @@ export class IdentityService implements Resettable {
       const account = await this.accounts.findByEmail(challenge.email);
       if (!account) {
         throw new ProblemException(HttpStatus.CONFLICT, "REGISTRATION_REQUIRED", "Email đã xác minh. Nhập họ tên để tạo tài khoản.");
+      }
+      if (account.locked) {
+        this.challenges.delete(challengeId);
+        const lock = await this.accounts.findLock(account.id);
+        const reason = lock ? ` Lý do: ${lock.reason}` : "";
+        throw new ProblemException(HttpStatus.FORBIDDEN, "ACCOUNT_LOCKED", `Tài khoản đang bị tạm khóa.${reason}`);
       }
 
       if (this.isStaff(account)) {
@@ -325,7 +334,8 @@ export class IdentityService implements Resettable {
     this.challenges.delete(challengeId);
     this.activity.delete(challenge.email);
     this.loginEmails.set(account.id, challenge.email);
-    const accessToken = await this.tokens.sign({ id: account.id, roles: account.roles });
+    const { lockCount } = await this.accounts.lockState(account.id);
+    const accessToken = await this.tokens.sign({ id: account.id, roles: account.roles, lockCount });
     return { accessToken, user: this.toMe(account) };
   }
 

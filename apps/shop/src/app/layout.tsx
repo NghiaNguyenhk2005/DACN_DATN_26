@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Lora } from "next/font/google";
 import { NavigationTracker } from "@/components/farmery/back-button";
+import { NavigationProgress } from "@/components/farmery/navigation-progress";
+import { ServiceWorker } from "@/components/farmery/service-worker";
 import "./globals.css";
 
 const beVietnam = Be_Vietnam_Pro({
@@ -22,11 +24,15 @@ export const metadata: Metadata = {
   description: "Đặt thẳng từ nhà vườn và hợp tác xã. Biết rõ ai trồng, trồng ở đâu, thu hoạch ngày nào.",
 };
 
+export const viewport: Viewport = { themeColor: "#1f5132" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${beVietnam.variable} ${lora.variable} h-full`}>
       <body className="flex min-h-full flex-col">
         <NavigationTracker />
+        <NavigationProgress />
+        <ServiceWorker />
         {children}
       </body>
     </html>

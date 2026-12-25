@@ -25,10 +25,14 @@ function returnDto(row: ReturnRow): ReturnCase {
   };
 }
 
+function publicCase({ id, reason, photoUrl, decision }: ReturnCase): ReturnCase {
+  return { id, reason, photoUrl, decision };
+}
+
 @Injectable()
 export class FulfillmentRepository implements Resettable {
   private trips = new Map<string, Trip>();
-  private returns = new Map<string, ReturnCase>();
+  private returns = new Map<string, ReturnCase & { dueAt: string }>();
   private sequence = 0;
 
   constructor(
@@ -108,22 +112,35 @@ export class FulfillmentRepository implements Resettable {
 
   async findReturn(orderId: string): Promise<ReturnCase | null> {
     const db = this.db;
-    if (!db) return this.returns.get(orderId) ?? null;
+    if (!db) {
+      const found = this.returns.get(orderId);
+      return found ? publicCase(found) : null;
+    }
     const row = await db.returnRequest.findFirst({ where: { orderId: BigInt(orderId) }, orderBy: { id: "desc" } });
     return row ? returnDto(row) : null;
   }
 
-  async fileReturn(orderId: string, buyerId: string, amount: number, input: Schema<"RetailReturnInput">, now: Date): Promise<ReturnCase> {
+  /** Yêu cầu đổi trả chưa có quyết định, kèm hạn quyết định. */
+  async openReturns(): Promise<{ orderId: string; reason: string; dueAt: string }[]> {
+    const db = this.db;
+    if (!db) {
+      return Array.from(this.returns, ([orderId, r]) => ({ orderId, reason: r.reason, dueAt: r.dueAt, decision: r.decision }))
+        .filter((r) => !r.decision).map(({ orderId, reason, dueAt }) => ({ orderId, reason, dueAt }));
+    }
+    const rows = await db.returnRequest.findMany({ where: { decision: null }, orderBy: { dueAt: "asc" } });
+    return rows.map((r) => ({ orderId: String(r.orderId), reason: r.description ?? "", dueAt: r.dueAt.toISOString() }));
+  }
+
+  async fileReturn(orderId: string, buyerId: string, amount: number, input: Schema<"RetailReturnInput">, now: Date, dueAt: Date): Promise<ReturnCase> {
     const db = this.db;
     if (!db) {
       const entry = { id: String(++this.sequence), ...input, decision: null };
-      this.returns.set(orderId, entry);
+      this.returns.set(orderId, { ...entry, dueAt: dueAt.toISOString() });
       return entry;
     }
     return returnDto(await db.returnRequest.create({ data: {
       orderId: BigInt(orderId), buyerUserId: BigInt(buyerId), claimedAmount: amount, requestType: "quality",
-      description: input.reason, photoUrl: input.photoUrl, claimDeadline: now, evidenceIds: [], createdAt: now,
-      dueAt: new Date(now.getTime() + 48 * 60 * 60 * 1000),
+      description: input.reason, photoUrl: input.photoUrl, claimDeadline: now, evidenceIds: [], createdAt: now, dueAt,
     } }));
   }
 
@@ -131,7 +148,7 @@ export class FulfillmentRepository implements Resettable {
     const db = this.db;
     if (!db) {
       const updated = { ...entry, decision };
-      this.returns.set(orderId, updated);
+      this.returns.set(orderId, { ...updated, dueAt: this.returns.get(orderId)?.dueAt ?? now.toISOString() });
       return updated;
     }
     return returnDto(await db.returnRequest.update({

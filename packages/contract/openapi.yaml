@@ -126,6 +126,24 @@ paths:
               schema: { $ref: '#/components/schemas/ProductDetail' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /products/{productId}/reviews:
+    get:
+      tags: [Public]
+      operationId: listProductReviews
+      summary: Điểm trung bình và đánh giá của sản phẩm, mới nhất trước (FR5.5)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductReviews' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /public/trace/{traceCode}:
     get:
       tags: [Public]
@@ -248,6 +266,11 @@ paths:
                   accessToken: { type: string, description: 'JWT; claim `roles` là mảng RoleCode' }
                   user: { $ref: '#/components/schemas/Me' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Tài khoản đang bị tạm khóa (ACCOUNT_LOCKED), kèm lý do
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
         '409':
           description: Email đã xác minh và cần đăng ký (REGISTRATION_REQUIRED)
           content:
@@ -777,6 +800,68 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Cart' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /orders/{orderId}/rebuy:
+    post:
+      tags: [Buyer]
+      operationId: rebuyOrder
+      summary: Mua lại, đưa các món còn bán của đơn cũ vào giỏ hiện tại (FR5.6)
+      description: |
+        Món đã ngừng bán hoặc hết hàng thì bỏ qua và liệt kê ở `skipped`; món còn ít hơn số đã mua thì lấy phần còn lại
+        và liệt kê ở `reduced`. Món đang có sẵn trong giỏ giữ số lượng lớn hơn, nên gọi lại không cộng lặp.
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Giỏ sau khi thêm và các món không lấy đủ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RebuyResult' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /orders/{orderId}/reviews:
+    get:
+      tags: [Buyer]
+      operationId: listMyOrderReviews
+      summary: Đánh giá tôi đã gửi cho đơn này (FR5.5)
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/OrderReview' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Buyer]
+      operationId: createReview
+      summary: Đánh giá một sản phẩm của đơn đã hoàn tất (FR5.5)
+      description: |
+        Đơn chưa `completed` trả 422 `ORDER_NOT_COMPLETED`. Mỗi sản phẩm của đơn đánh giá một lần, kể cả khi sản phẩm
+        được giao từ nhiều lô; gửi lần hai trả 409 `REVIEW_EXISTS`.
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewInput' }
+      responses:
+        '201':
+          description: Đánh giá vừa gửi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderReview' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Unprocessable' }
@@ -1866,6 +1951,125 @@ paths:
               schema: { $ref: '#/components/schemas/PlatformSettings' }
         '400': { $ref: '#/components/responses/BadRequest' }
 
+  /admin/monitoring:
+    get:
+      tags: [Operations]
+      operationId: getMonitoringBoard
+      summary: Bảng giám sát cảnh báo, chỉ gồm các ô thuộc vai trò người xem (FR10.5)
+      description: |
+        Mỗi ô đếm mục ở mức vàng (`warning`, sắp chạm ngưỡng) và đỏ (`critical`, đã vượt); `items` tối đa 50 mục, đỏ trước.
+        Ngưỡng lấy từ `PlatformSettings`.
+      x-roles: [staff_sourcing, staff_warehouse, staff_operations, platform_owner]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MonitoringBoard' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/monitoring/alerts/{alertId}/acknowledge:
+    post:
+      tags: [Operations]
+      operationId: acknowledgeOrderAlert
+      summary: Xác nhận đã xem một cảnh báo tỷ lệ khiếu nại hoặc hủy đơn (FR10.2)
+      description: Sau khi xác nhận, luật đó không báo lại trong 24 giờ kể từ lúc lập cảnh báo.
+      x-roles: [staff_operations, platform_owner]
+      parameters:
+        - in: path
+          name: alertId
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Đã xác nhận }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/users:
+    get:
+      tags: [Operations]
+      operationId: listAccounts
+      summary: Danh sách tài khoản, tìm theo tên hoặc email (FR10.1)
+      x-roles: [platform_owner]
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: status
+          required: false
+          schema: { $ref: '#/components/schemas/AccountStatus' }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageBase'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/AccountAdmin' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/users/{userId}/lock:
+    post:
+      tags: [Operations]
+      operationId: lockAccount
+      summary: Tạm khóa tài khoản vi phạm (FR10.1)
+      description: |
+        Tài khoản bị khóa không đăng nhập được, phiên đang mở bị từ chối ngay (401 `ACCOUNT_LOCKED`). Không tự khóa chính mình
+        (422 `CANNOT_LOCK_SELF`); đã khóa rồi trả 409 `ACCOUNT_ALREADY_LOCKED`.
+      x-roles: [platform_owner]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountLockInput' }
+      responses:
+        '200':
+          description: Tài khoản sau khi khóa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountAdmin' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /admin/users/{userId}/unlock:
+    post:
+      tags: [Operations]
+      operationId: unlockAccount
+      summary: Mở khóa tài khoản (FR10.1)
+      x-roles: [platform_owner]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountLockInput' }
+      responses:
+        '200':
+          description: Tài khoản hoạt động lại
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountAdmin' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
   /admin/search-concepts:
     get:
       tags: [Operations]
@@ -2167,6 +2371,11 @@ components:
       in: path
       required: true
       schema: { $ref: '#/components/schemas/Id' }
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
     TaskId:
       name: taskId
       in: path
@@ -2228,6 +2437,7 @@ components:
             Mã lỗi máy đọc được. Dùng ở prototype: CART_QTY_EXCEEDS_STOCK, CART_EMPTY, ADDRESS_NOT_FOUND,
             STOCK_CONFLICT, COD_NOT_ALLOWED, SLOT_UNAVAILABLE, RESERVATION_EXPIRED, ORDER_NOT_PAYABLE,
             PAYMENT_FAILED, ADDRESS_LIMIT_REACHED, CART_LIMIT_REACHED, ORDER_NOT_CANCELLABLE, ORDER_TRANSITION_INVALID, TASK_ALREADY_DECIDED,
+            ORDER_NOT_COMPLETED, REVIEW_EXISTS, ACCOUNT_LOCKED, ACCOUNT_ALREADY_LOCKED, ACCOUNT_NOT_LOCKED, CANNOT_LOCK_SELF,
             BATCH_DATE_INVALID, LOG_SUPERSEDES_INVALID, OTP_INVALID, OTP_EXPIRED, IDEMPOTENCY_KEY_REUSED,
             ORDER_STATUS_CHANGED (đơn đã được người khác chuyển bước trước `expectedStatus`).
             Mọi thao tác còn có thể trả 413 PAYLOAD_TOO_LARGE, 415 UNSUPPORTED_MEDIA_TYPE, 429 RATE_LIMITED (kèm Retry-After)
@@ -2790,6 +3000,36 @@ components:
             recalledAt: { type: [string, 'null'], format: date-time }
 
     # ------------------------------------------------------------ tài khoản
+    AccountStatus:
+      type: string
+      enum: [active, locked]
+    AccountLockInput:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 300 }
+    AccountAdmin:
+      type: object
+      required: [id, displayName, email, roles, status, lock]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        displayName: { type: string }
+        email: { type: [string, 'null'] }
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/RoleCode' }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+        lock:
+          description: Lần khóa đang có hiệu lực; null khi tài khoản hoạt động
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [reason, lockedAt, lockedBy]
+              properties:
+                reason: { type: string }
+                lockedAt: { type: string, format: date-time }
+                lockedBy: { type: string, description: Tên người khóa }
     Me:
       type: object
       required: [id, displayName, roles]
@@ -2903,6 +3143,10 @@ components:
       type: object
       required: [productName, quantity, unitPrice, lineTotal, batchCode, traceCode]
       properties:
+        id:
+          $ref: '#/components/schemas/Id'
+          description: Mã dòng đơn, dùng khi gửi đánh giá; có khi đọc chi tiết đơn
+        listingId: { $ref: '#/components/schemas/Id' }
         productName: { type: string }
         saleUnit: { type: string }
         quantity: { type: number }
@@ -2910,6 +3154,66 @@ components:
         lineTotal: { type: integer }
         batchCode: { type: string }
         traceCode: { type: string, description: Mở trang truy xuất của đúng lô đã giao }
+    ReviewInput:
+      type: object
+      additionalProperties: false
+      required: [orderItemId, rating]
+      properties:
+        orderItemId: { $ref: '#/components/schemas/Id' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        content: { type: string, maxLength: 1000 }
+    OrderReview:
+      type: object
+      required: [id, orderItemId, listingId, rating, content, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        orderItemId: { $ref: '#/components/schemas/Id' }
+        listingId: { $ref: '#/components/schemas/Id' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        content: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+    ProductReview:
+      type: object
+      required: [id, rating, content, buyerName, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        content: { type: [string, 'null'] }
+        buyerName: { type: string, description: 'Tên đã che bớt, vd T*** Anh' }
+        createdAt: { type: string, format: date-time }
+    ProductReviews:
+      allOf:
+        - $ref: '#/components/schemas/PageBase'
+        - type: object
+          required: [averageRating, reviewCount, items]
+          properties:
+            averageRating: { type: [number, 'null'], description: Làm tròn một chữ số thập phân; null khi chưa có đánh giá }
+            reviewCount: { type: integer, minimum: 0 }
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ProductReview' }
+    RebuyResult:
+      type: object
+      required: [cart, skipped, reduced]
+      properties:
+        cart: { $ref: '#/components/schemas/Cart' }
+        skipped:
+          type: array
+          items:
+            type: object
+            required: [productName, reason]
+            properties:
+              productName: { type: string }
+              reason: { type: string, enum: [not_on_sale, out_of_stock, cart_full] }
+        reduced:
+          type: array
+          items:
+            type: object
+            required: [productName, wanted, added]
+            properties:
+              productName: { type: string }
+              wanted: { type: number }
+              added: { type: number }
     OrderStatusEvent:
       type: object
       required: [toStatus, source, occurredAt]
@@ -3125,7 +3429,8 @@ components:
         operations.platform_settings, đủ mọi khóa. `default` là giá trị nạp sẵn ở prototype.
         Cập nhật dùng `PlatformSettingsUpdate` (không có `default`, vì bộ kiểm sẽ tự điền `default` vào body).
       additionalProperties: false
-      required: [codMaxAmount, cutoffTime, deliverySlots, shippingFee, freeShippingThreshold, reservationMinutes, retailVatPercent, wholesaleCommissionRate]
+      required: [codMaxAmount, cutoffTime, deliverySlots, shippingFee, freeShippingThreshold, reservationMinutes, retailVatPercent, wholesaleCommissionRate,
+                 expiryWarnDays, tripDepartureTime, tripLateMinutes, deliveryWarnMinutes, complaintDecisionDays, complaintWarnHours, complaintRatePercent, cancelRatePercent, alertMinOrders]
       properties:
         codMaxAmount: { type: integer, minimum: 0, maximum: 1000000000, default: 1000000, description: VND }
         cutoffTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', default: '16:00' }
@@ -3137,6 +3442,15 @@ components:
           default: ['08:00-11:00', '14:00-17:00', '18:00-21:00']
         shippingFee: { type: integer, minimum: 0, maximum: 10000000, default: 25000, description: 'VND, đã gồm thuế' }
         freeShippingThreshold: { type: integer, minimum: 0, maximum: 1000000000, default: 300000, description: Tiền hàng từ mức này thì miễn phí giao }
+        expiryWarnDays: { type: integer, minimum: 0, maximum: 30, default: 2, description: 'Lô còn từ số ngày này trở xuống thì cảnh báo cận hạn' }
+        tripDepartureTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', default: '18:00', description: 'Giờ xuất bến chuyến trung chuyển; không sớm hơn giờ chốt đơn' }
+        tripLateMinutes: { type: integer, minimum: 0, maximum: 720, default: 60, description: 'Quá giờ xuất bến số phút này mà chưa rời kho là mức đỏ' }
+        deliveryWarnMinutes: { type: integer, minimum: 0, maximum: 240, default: 30, description: 'Báo trước khi hết khung giờ giao' }
+        complaintDecisionDays: { type: integer, minimum: 1, maximum: 30, default: 3, description: 'Hạn quyết định yêu cầu đổi trả, tính theo ngày làm việc' }
+        complaintWarnHours: { type: integer, minimum: 0, maximum: 72, default: 4, description: 'Báo trước hạn quyết định yêu cầu đổi trả' }
+        complaintRatePercent: { type: number, minimum: 1, maximum: 100, default: 10, description: 'Ngưỡng tỷ lệ khiếu nại trên đơn giao trong 7 ngày' }
+        cancelRatePercent: { type: number, minimum: 1, maximum: 100, default: 30, description: 'Ngưỡng tỷ lệ hủy trên đơn đặt trong 24 giờ' }
+        alertMinOrders: { type: integer, minimum: 1, maximum: 1000, default: 5, description: 'Số đơn tối thiểu để xét hai ngưỡng tỷ lệ' }
         wholesaleCommissionRate: { type: number, minimum: 0, maximum: 1, default: 0, description: Tỷ lệ hoa hồng sỉ với tối đa 4 chữ số thập phân }
         reservationMinutes: { type: integer, minimum: 1, maximum: 120, default: 15 }
         retailVatPercent:
@@ -3171,6 +3485,30 @@ components:
         createdAt: { type: string, format: date-time }
         decidedAt: { type: [string, 'null'], format: date-time }
 
+    MonitoringItem:
+      type: object
+      required: [kind, refId, level, title, detail, dueAt]
+      properties:
+        kind: { type: string, enum: [holding, order, order_alert, search_alert] }
+        refId: { type: string, description: 'Mã dòng tồn, đơn hoặc cảnh báo tùy theo `kind`' }
+        level: { type: string, enum: [warning, critical] }
+        title: { type: string }
+        detail: { type: string }
+        dueAt: { type: string, format: date-time, description: 'Mốc hạn của mục; với cảnh báo là lúc lập' }
+    MonitoringTile:
+      type: object
+      required: [key, warning, critical, items]
+      properties:
+        key: { type: string, enum: [expiring_lots, trips, late_orders, complaints, alerts] }
+        warning: { type: integer }
+        critical: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/MonitoringItem' } }
+    MonitoringBoard:
+      type: object
+      required: [generatedAt, tiles]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        tiles: { type: array, items: { $ref: '#/components/schemas/MonitoringTile' } }
     SearchAlert:
       type: object
       required: [id, rule, observedValue, thresholdValue, createdAt]
@@ -3225,6 +3563,15 @@ components:
           items: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$' }
         shippingFee: { type: integer, minimum: 0, maximum: 10000000, description: 'VND, đã gồm thuế' }
         freeShippingThreshold: { type: integer, minimum: 0, maximum: 1000000000, description: Tiền hàng từ mức này thì miễn phí giao }
+        expiryWarnDays: { type: integer, minimum: 0, maximum: 30, description: 'Lô còn từ số ngày này trở xuống thì cảnh báo cận hạn' }
+        tripDepartureTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: 'Giờ xuất bến chuyến trung chuyển; không sớm hơn giờ chốt đơn' }
+        tripLateMinutes: { type: integer, minimum: 0, maximum: 720, description: 'Quá giờ xuất bến số phút này mà chưa rời kho là mức đỏ' }
+        deliveryWarnMinutes: { type: integer, minimum: 0, maximum: 240, description: 'Báo trước khi hết khung giờ giao' }
+        complaintDecisionDays: { type: integer, minimum: 1, maximum: 30, description: 'Hạn quyết định yêu cầu đổi trả, tính theo ngày làm việc' }
+        complaintWarnHours: { type: integer, minimum: 0, maximum: 72, description: 'Báo trước hạn quyết định yêu cầu đổi trả' }
+        complaintRatePercent: { type: number, minimum: 1, maximum: 100, description: 'Ngưỡng tỷ lệ khiếu nại trên đơn giao trong 7 ngày' }
+        cancelRatePercent: { type: number, minimum: 1, maximum: 100, description: 'Ngưỡng tỷ lệ hủy trên đơn đặt trong 24 giờ' }
+        alertMinOrders: { type: integer, minimum: 1, maximum: 1000, description: 'Số đơn tối thiểu để xét hai ngưỡng tỷ lệ' }
         wholesaleCommissionRate: { type: number, minimum: 0, maximum: 1, description: Tỷ lệ hoa hồng sỉ với tối đa 4 chữ số thập phân }
         reservationMinutes: { type: integer, minimum: 1, maximum: 120 }
         retailVatPercent:
