@@ -24,9 +24,9 @@ if ($allUp) {
 else {
   Write-Host ">> Bật server (log: scripts/.demo-dev.log)"
   $log = Join-Path $PSScriptRoot ".demo-dev.log"
-  # Như webServer của playwright.config.ts: cả bộ e2e cần hơn 30 lượt /api/auth mỗi phút và giãn cách gửi lại mã 5 giây.
+  # Như webServer của playwright.config.ts: cả bộ e2e cần hơn 30 lượt /api/auth, 600 lượt chung mỗi phút và giãn cách gửi lại mã 5 giây.
   $authMax = if ($env:RATE_LIMIT_AUTH_MAX) { $env:RATE_LIMIT_AUTH_MAX } else { "300" }
-  $dev = if ($Serve) { "pnpm dev" } else { "set `"RATE_LIMIT_AUTH_MAX=$authMax`" && set `"OTP_RESEND_COOLDOWN_SECONDS=5`" && pnpm dev" }
+  $dev = if ($Serve) { "pnpm dev" } else { "set `"RATE_LIMIT_AUTH_MAX=$authMax`" && set `"RATE_LIMIT_MAX=6000`" && set `"OTP_RESEND_COOLDOWN_SECONDS=5`" && pnpm dev" }
   $proc = Start-Process cmd -ArgumentList "/c", "$dev > `"$log`" 2>&1" -WorkingDirectory $root -WindowStyle Hidden -PassThru
 }
 $code = 0
