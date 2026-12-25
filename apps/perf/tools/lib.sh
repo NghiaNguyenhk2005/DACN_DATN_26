@@ -3,7 +3,7 @@ DB_URL="${DATABASE_URL:-postgresql://farmery:farmery@localhost:5433/farmery}"
 API_PORT="${API_PORT:-4000}"
 # STORAGE=prisma: cả giỏ, đơn, danh mục đều trên PostgreSQL; memory: chỉ tồn kho (cách đo cũ).
 API_STORAGE="${STORAGE:-memory}"
-PG_CONTAINER="${PG_CONTAINER:-farmery-db}"
+PG_CONTAINER="${PG_CONTAINER:-$(docker compose --project-directory "$ROOT" ps -q db)}"
 export BASE_URL="http://localhost:$API_PORT"
 HEALTH="$BASE_URL/api/health"
 

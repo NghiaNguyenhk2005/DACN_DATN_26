@@ -18,5 +18,7 @@ slide-pack
 review
 design
 scripts
-*-PLAN.md
-*-PLAN.html
+bao-cao-bo-sung
+/*.md
+/*.html
+docker-compose*.yml

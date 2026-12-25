@@ -4,7 +4,39 @@ Sàn thương mại điện tử nông sản có truy xuất nguồn gốc, ch�
 cho doanh nghiệp) và **bán lẻ** (Farmery thu mua rồi bán lại cho người tiêu dùng). Vùng thí điểm: nguồn hàng ở Lâm
 Đồng, giao lẻ trong TP.HCM. Repo chứa cả báo cáo đồ án lẫn mã nguồn.
 
-## Cài và chạy mã nguồn
+## Chạy nhanh bằng Docker
+
+Chỉ cần Docker Desktop (hoặc Docker Engine kèm Compose từ 2.24), không cần cài Node:
+
+```bash
+git clone https://github.com/NghiaNguyenhk2005/DACN_DATN_26.git
+cd DACN_DATN_26
+docker compose up -d --build
+```
+
+Lần đầu cần mạng và mất khoảng 10 phút để tải và build; những lần sau nhanh hơn nhiều. Lệnh tự bật PostgreSQL, áp
+migration, nạp dữ liệu mẫu rồi mở ba địa chỉ ở bảng "App" bên dưới. Đăng nhập bằng [tài khoản demo](#tài-khoản-demo).
+
+| Việc | Lệnh Docker | Lệnh pnpm (chờ tới khi sẵn sàng) |
+|---|---|---|
+| Bật web + PostgreSQL | `docker compose up -d --build` | `pnpm docker:up` |
+| Bật web, dữ liệu trong bộ nhớ | `docker compose -f docker-compose.yml -f docker-compose.memory.yml up -d --build api shop admin` | `pnpm docker:up:memory` |
+| Bật web + PostgreSQL + dịch vụ AI | `docker compose -f docker-compose.yml -f docker-compose.ai.yml up -d --build` | `pnpm docker:up:ai` |
+| Xem trạng thái, log | `docker compose ps -a`, `docker compose logs -f api` | |
+| Tắt, giữ dữ liệu | `docker compose down` | `pnpm docker:down` |
+| Tắt và xóa sạch dữ liệu | `docker compose down -v` | |
+
+- Bản Docker chạy `DEMO_MODE` (OTP hiện trên màn hình, có `/api/dev/reset`) với khóa JWT mặc định công khai: chỉ để demo,
+  không mở ra Internet.
+- Dữ liệu PostgreSQL giữ lại giữa các lần tắt bật. Riêng bán sỉ và một phần vận hành vẫn nằm trong bộ nhớ, khởi động lại
+  API là về dữ liệu mẫu.
+- Trùng cổng: tạo file `.env` ở gốc repo, đặt `SHOP_PORT`, `ADMIN_PORT`, `API_PORT` hoặc `PG_PORT` (mặc định 3000, 5173,
+  4000, 5433) rồi chạy lại lệnh bật. Cùng cổng với `pnpm dev`, nên tắt bên này trước khi bật bên kia.
+- Dịch vụ AI mặc định dùng `AI_EMBEDDER=fake` (vector băm, nhẹ). Đặt `AI_EMBEDDER=real` để nạp BGE-M3: lần đầu tải khoảng
+  2,2 GB vào volume `farmery-ai-models`, cần Docker được cấp ≥ ~3 GB RAM trống.
+- Code sửa xong phải build lại; dev hằng ngày dùng `pnpm dev`.
+
+## Cài và chạy mã nguồn để phát triển
 
 Cần Node 22 (`.nvmrc`). pnpm 9.15.9 được ghim trong `package.json`, cài qua corepack:
 
@@ -55,26 +87,6 @@ Test e2e trên trình duyệt (Playwright, `apps/e2e`): lần đầu cài trình
 
 Chạy API trên PostgreSQL, viết endpoint mới: xem [`apps/api/README.md`](apps/api/README.md). Chạy dịch vụ AI riêng:
 xem [`apps/ai/README.md`](apps/ai/README.md).
-
-### Chạy bằng Docker
-
-Để xem hoặc demo bản build mà không cần cài Node, chỉ cần Docker Desktop. Code sửa xong phải build lại; dev hằng ngày
-vẫn dùng `pnpm dev`. Cùng cổng với `pnpm dev` (3000, 5173, 4000), nên tắt bên này trước khi bật bên kia.
-
-| Việc | Lệnh pnpm | Lệnh Docker tương đương (máy không có pnpm) |
-|---|---|---|
-| Bật web, dữ liệu trong bộ nhớ | `pnpm docker:up` | `docker compose up --build -d api shop admin` |
-| Bật web + PostgreSQL (tự migrate, seed) | `pnpm docker:up:pg` | `docker compose -f docker-compose.yml -f docker-compose.pg.yml up --build -d api shop admin` |
-| Bật web + dịch vụ AI | `pnpm docker:up:ai` | `docker compose -f docker-compose.yml -f docker-compose.ai.yml up --build -d api shop admin` |
-| Xem log | | `docker compose logs -f api` |
-| Tắt | `pnpm docker:down` | `docker compose -f docker-compose.yml -f docker-compose.pg.yml -f docker-compose.ai.yml down` |
-
-- Bản Docker chạy `DEMO_MODE` (OTP trả `devCode`, có `/api/dev/reset`) với khóa JWT mặc định công khai: chỉ để demo.
-- Kết hợp được: thêm cả `-f docker-compose.pg.yml -f docker-compose.ai.yml`.
-- Dịch vụ AI mặc định dùng `AI_EMBEDDER=fake` (vector băm, nhẹ). Đặt `AI_EMBEDDER=real` trước lệnh để nạp BGE-M3: lần
-  đầu tải khoảng 2,2 GB vào volume `farmery-ai-models`, cần Docker được cấp ≥ ~3 GB RAM trống.
-- Đổi địa chỉ API mà trình duyệt gọi: sửa build arg `NEXT_PUBLIC_API_URL` (shop) và `VITE_API_URL` (admin) trong
-  `docker-compose.yml` rồi build lại. Hai biến này được gắn cứng vào bản build.
 
 ## Kiến trúc tổng quan
 
