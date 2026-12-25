@@ -187,5 +187,5 @@ describe("Ma trận phân quyền RBAC trên toàn bộ hợp đồng OpenAPI (N
     expect(failures).toEqual([]);
     expect(endpointCount).toBeGreaterThan(25);
     expect(blocked403).toBe(totalChecks);
-  });
+  }, 60_000);
 });

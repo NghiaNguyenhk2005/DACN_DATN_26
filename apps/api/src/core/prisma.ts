@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Inject, Injectable, type OnApplicationShutdown, type Provider } from "@nestjs/common";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, type Prisma } from "../generated/prisma/client";
+import { Prisma, PrismaClient } from "../generated/prisma/client";
 import { APP_CONFIG, type AppConfig } from "./app-config";
 
 export const PRISMA_CLIENT = Symbol("PRISMA_CLIENT");
@@ -26,6 +26,29 @@ export function inPrismaTransaction<T>(
   const active = activeTransaction(client);
   if (active) return work(active);
   return client.$transaction((tx) => transactions.run({ client, tx }, () => work(tx)), options);
+}
+
+/** Id chuỗi của hợp đồng sang bigint; null khi không phải số nên không thể có bản ghi. */
+export function toDbId(id: string): bigint | null {
+  return /^[0-9]{1,18}$/.test(id) ? BigInt(id) : null;
+}
+
+/** Cập nhật bản ghi không tồn tại (P2025) thì trả null; lỗi khác ném tiếp để không bị hiểu nhầm là 404. */
+export async function nullIfMissing<T>(work: Promise<T>): Promise<T | null> {
+  try {
+    return await work;
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") return null;
+    throw error;
+  }
+}
+
+/** Đẩy sequence lên ít nhất bằng id lớn nhất, vì dữ liệu mẫu ghi id tường minh. Không bao giờ lùi. */
+export async function syncSequence(client: Prisma.TransactionClient, table: string): Promise<void> {
+  const seq = `pg_get_serial_sequence('${table}', 'id')::regclass`;
+  await client.$executeRawUnsafe(
+    `SELECT setval(${seq}, GREATEST((SELECT MAX(id) FROM ${table}), pg_sequence_last_value(${seq}), 1))`,
+  );
 }
 
 // Client Prisma dùng chung; chỉ tạo khi có kho nào dùng Prisma (null ở chế độ bộ nhớ), kết nối mở ở truy vấn đầu tiên.

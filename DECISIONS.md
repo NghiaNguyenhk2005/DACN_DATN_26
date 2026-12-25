@@ -1678,3 +1678,13 @@ Tags: #status/active #type/decision #area/report
 **Bối cảnh:** góp ý ngày 19/12/2026 (đợt 3).
 **Đánh đổi:** thân bài cộng tài liệu tham khảo còn dư 1 trang; mọi bổ sung sau phải bù bằng cách chuyển nội dung xuống phụ lục. `gen_erd`, `gen_usecase`, `gen_quanhe`, `gen_api` vẫn sinh tiêu đề phụ lục kiểu cũ, chạy lại phải khôi phục các file `.tex` phụ lục tương ứng.
 
+### Khu nhà cung cấp chạy trọn trên PostgreSQL, CI kiểm Playwright ở cả hai kiểu lưu trữ — 2026-12-25
+Tags: #status/active #type/decision #area/api #area/ci
+**Quyết định:**
+- Migration `20261225100000_seller_persistence` chỉ thêm cột và nới NOT NULL: lý do từ chối (sản phẩm, lô, chứng nhận, đơn thu mua), loại chứng nhận và cờ vào mùa của sản phẩm, ngày tạo của lô và chứng nhận, kho nhận và ghi chú của đơn thu mua, đơn vị bán của bậc giá sỉ; chứng nhận được phép chưa gắn tệp minh chứng.
+- Mã lô duy nhất trên toàn sàn, không chỉ trong một nhà cung cấp, vì mã này in trên tem truy xuất.
+- Job CI `e2e-pg` chạy trọn bộ Playwright với `STORAGE=prisma` và coi là điều kiện để gộp; job `e2e` (bộ nhớ) giữ nguyên.
+- `wholesale` và `operations` vẫn ở bộ nhớ theo chốt 28/11; phần này không đổi.
+**Bối cảnh:** test chạy bằng bộ nhớ đều đạt nhưng bản PostgreSQL trả lỗi hoặc mất dữ liệu ở khu nhà cung cấp, vì chưa có ca nào chạy khu này trên PostgreSQL.
+**Đánh đổi:** mỗi lượt CI thêm một job khoảng 10 phút; ảnh mẫu trong dữ liệu demo vẫn là đường dẫn ngoài, máy không có mạng thì không hiện ảnh.
+

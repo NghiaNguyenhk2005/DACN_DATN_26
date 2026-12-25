@@ -1,6 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Inject, Injectable } from "@nestjs/common";
-import { PRISMA_CLIENT, currentPrisma, type PrismaClient } from "../../core/prisma";
+import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.registry";
+import { PRISMA_CLIENT, currentPrisma, inPrismaTransaction, nullIfMissing, toDbId, type PrismaClient } from "../../core/prisma";
+import type { Prisma } from "../../generated/prisma/client";
+import { mediaIdFromUrl } from "../media/prisma-media-urls";
+import { resetDemoCatalog } from "./prisma-demo-catalog";
+import { productInclude, toProductCard, toProductRecords } from "./prisma-product-records";
 import {
   ProductRepository,
   type ProductCard,
@@ -11,85 +15,35 @@ import {
 } from "./product.repository";
 import { fold } from "./search/text-match";
 
-import type { Listing } from "../../generated/prisma/client";
-
-function useListing(product: ProductRecord, listing: Listing | null): ProductRecord {
-  if (!listing) return { ...product, listing: null };
-  return { ...product, listing: {
-    id: String(listing.id), saleUnit: listing.saleUnit, unitPrice: Number(listing.unitPrice), available: 0,
-  } };
-}
-
-const isPublic = (p: ProductRecord) => (p.status ?? "approved") === "approved";
-
-function toRecord(row: any): ProductRecord {
-  const id = row.id.toString();
-  const categoryId = row.categoryId ? row.categoryId.toString() : "";
-  const categoryName = row.category?.name ?? "Nông sản";
-  const unitPrice = row.referenceRetailPrice ? Number(row.referenceRetailPrice) : 35000;
-  const imageIds = (row.imageIds || []).map((imgId: any) => imgId.toString());
-  const imageUrls = imageIds.map((imgId: string) => `http://localhost:4000/api/media/${imgId}`);
-  const imageUrl = imageUrls[0] || "https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=600";
-
-  return {
-    id,
-    name: row.name,
-    description: row.description ?? "",
-    unit: row.unit,
-    categoryId,
-    categoryName,
-    imageUrls,
-    imageUrl,
-    supplier: {
-      id: row.supplierId.toString(),
-      displayName: "Nhà vườn Farmery",
-      growingRegion: "Đà Lạt",
-    },
-    certifications: ["VietGAP"],
-    inSeason: true,
-    status: row.status,
-    referenceRetailPrice: unitPrice,
-    listing: null,
-    batchesOnSale: [],
-    similar: [],
-  };
-}
-
-function toCard(p: ProductRecord): ProductCard {
-  return {
-    id: p.id,
-    name: p.name,
-    imageUrl: p.imageUrl,
-    categoryName: p.categoryName,
-    supplier: p.supplier,
-    certifications: p.certifications,
-    inSeason: p.inSeason,
-    listing: p.listing,
-  };
-}
-
 @Injectable()
-export class PrismaProductRepository extends ProductRepository {
-  constructor(@Inject(PRISMA_CLIENT) private readonly prisma: PrismaClient) {
+export class PrismaProductRepository extends ProductRepository implements Resettable {
+  constructor(@Inject(PRISMA_CLIENT) private readonly prisma: PrismaClient, registry: DemoResetRegistry) {
     super();
+    registry.register(this);
   }
 
-  async listPublicRecords(): Promise<ProductRecord[]> {
-    const rows = await this.prisma.product.findMany({
-      where: { status: "approved" },
-      include: { category: true },
-      orderBy: { id: "asc" },
+  /** Khôi phục cả lô và nhật ký: các bảng của mô-đun catalog khóa ngoại lẫn nhau nên đặt lại chung một giao dịch. */
+  reset(): Promise<void> {
+    return inPrismaTransaction(this.prisma, resetDemoCatalog);
+  }
+
+  private async load(where: Prisma.ProductWhereInput, options: { take?: number; newestFirst?: boolean } = {}): Promise<ProductRecord[]> {
+    const client = currentPrisma(this.prisma);
+    const rows = await client.product.findMany({
+      where,
+      include: productInclude,
+      orderBy: { id: options.newestFirst ? "desc" : "asc" },
+      take: options.take,
     });
-    return this.withListings(rows.map(toRecord));
+    return toProductRecords(client, rows);
+  }
+
+  listPublicRecords(): Promise<ProductRecord[]> {
+    return this.load({ status: "approved" });
   }
 
   async search(filter: ProductFilter): Promise<ProductSearchResult> {
-    const rows = await this.prisma.product.findMany({
-      where: { status: "approved" },
-      include: { category: true },
-      orderBy: { id: "asc" },
-    });
-    const records = await this.withListings(rows.map(toRecord));
+    const records = await this.listPublicRecords();
     const byId = new Map(records.map((p) => [p.id, p]));
     const candidates = filter.rankedIds
       ? filter.rankedIds.map((id) => byId.get(id)).filter((p): p is ProductRecord => p !== undefined)
@@ -97,7 +51,6 @@ export class PrismaProductRepository extends ProductRepository {
 
     const matched: ProductRecord[] = [];
     for (const p of candidates) {
-      if (!isPublic(p)) continue;
       if (filter.categoryId && p.categoryId !== filter.categoryId) continue;
       if (filter.region && filter.region.trim()) {
         const normRegion = fold(filter.region.trim());
@@ -127,147 +80,93 @@ export class PrismaProductRepository extends ProductRepository {
     const nextCursor = hasNext ? String(offset + limit) : null;
 
     return {
-      items: paged.map(toCard),
+      items: paged.map(toProductCard),
       nextCursor,
     };
   }
 
   async findById(id: string): Promise<ProductDetail | null> {
-    try {
-      const row = await currentPrisma(this.prisma).product.findUnique({
-        where: { id: BigInt(id) },
-        include: { category: true },
-      });
-      if (!row || row.status !== "approved") return null;
-      return (await this.withListings([toRecord(row)]))[0] ?? null;
-    } catch {
-      return null;
-    }
+    const key = toDbId(id);
+    return key === null ? null : ((await this.load({ id: key, status: "approved" }))[0] ?? null);
   }
 
   async findByListingId(listingId: string): Promise<ProductDetail | null> {
-    if (!/^\d{1,18}$/.test(listingId)) return null;
-    const prisma = currentPrisma(this.prisma);
-    const listing = await prisma.listing.findFirst({ where: { id: BigInt(listingId), status: "active" } });
+    const key = toDbId(listingId);
+    if (key === null) return null;
+    const client = currentPrisma(this.prisma);
+    const listing = await client.listing.findFirst({ where: { id: key, status: "active" } });
     if (!listing) return null;
-    const row = await prisma.product.findFirst({ where: { id: listing.productId, status: "approved" }, include: { category: true } });
-    return row ? useListing(toRecord(row), listing) : null;
-  }
-
-  private async withListings(products: ProductRecord[]): Promise<ProductRecord[]> {
-    const listings = await currentPrisma(this.prisma).listing.findMany({
-      where: { productId: { in: products.map((p) => BigInt(p.id)) }, status: "active" },
-      orderBy: { id: "asc" },
-    });
-    const byProduct = new Map(listings.map((listing) => [String(listing.productId), listing]));
-    return products.map((p) => useListing(p, byProduct.get(p.id) ?? null));
+    const row = await client.product.findFirst({ where: { id: listing.productId, status: "approved" }, include: productInclude });
+    return row ? ((await toProductRecords(client, [row], listing))[0] ?? null) : null;
   }
 
   async findBySupplierId(supplierId: string): Promise<ProductCard[]> {
-    try {
-      const rows = await this.prisma.product.findMany({
-        where: { supplierId: BigInt(supplierId), status: "approved" },
-        include: { category: true },
-      });
-      return (await this.withListings(rows.map(toRecord))).map(toCard);
-    } catch {
-      return [];
-    }
+    const key = toDbId(supplierId);
+    return key === null ? [] : (await this.load({ supplierId: key, status: "approved" })).map(toProductCard);
   }
 
   async findSimilar(categoryId: string, excludeId: string, limit = 4): Promise<ProductCard[]> {
-    try {
-      const rows = await this.prisma.product.findMany({
-        where: {
-          categoryId: BigInt(categoryId),
-          status: "approved",
-          NOT: { id: BigInt(excludeId) },
-        },
-        include: { category: true },
-        take: limit,
-      });
-      return (await this.withListings(rows.map(toRecord))).map(toCard);
-    } catch {
-      return [];
-    }
+    const category = toDbId(categoryId);
+    const exclude = toDbId(excludeId);
+    if (category === null || exclude === null) return [];
+    return (await this.load({ categoryId: category, status: "approved", NOT: { id: exclude } }, { take: limit })).map(toProductCard);
   }
 
   async countByCategory(): Promise<Record<string, number>> {
-    const rows = await this.prisma.product.findMany({
-      where: { status: "approved" },
-      select: { categoryId: true },
-    });
-    const counts: Record<string, number> = {};
-    for (const r of rows) {
-      if (r.categoryId) {
-        const catId = r.categoryId.toString();
-        counts[catId] = (counts[catId] ?? 0) + 1;
-      }
-    }
-    return counts;
+    const groups = await this.prisma.product.groupBy({ by: ["categoryId"], where: { status: "approved" }, _count: true });
+    return Object.fromEntries(groups.map((g) => [g.categoryId.toString(), g._count]));
   }
 
   async findRecord(id: string): Promise<ProductRecord | null> {
-    try {
-      const row = await this.prisma.product.findUnique({
-        where: { id: BigInt(id) },
-        include: { category: true },
-      });
-      if (!row) return null;
-      return (await this.withListings([toRecord(row)]))[0] ?? null;
-    } catch {
-      return null;
-    }
+    const key = toDbId(id);
+    return key === null ? null : ((await this.load({ id: key }))[0] ?? null);
   }
 
   async findRecordsBySupplier(supplierId: string): Promise<ProductRecord[]> {
-    try {
-      const rows = await this.prisma.product.findMany({
-        where: { supplierId: BigInt(supplierId) },
-        include: { category: true },
-        orderBy: { id: "desc" },
-      });
-      return this.withListings(rows.map(toRecord));
-    } catch {
-      return [];
-    }
+    const key = toDbId(supplierId);
+    return key === null ? [] : this.load({ supplierId: key }, { newestFirst: true });
   }
 
   async create(record: Omit<ProductRecord, "id">): Promise<ProductRecord> {
-    const created = await this.prisma.product.create({
+    const row = await this.prisma.product.create({
       data: {
         supplierId: BigInt(record.supplier.id),
-        categoryId: BigInt(record.categoryId || "1"),
+        categoryId: BigInt(record.categoryId ?? ""),
         name: record.name,
         description: record.description,
         unit: record.unit,
-        imageIds: [],
-        referenceRetailPrice: record.referenceRetailPrice ?? 0,
-        status: (record.status ?? "draft") as any,
+        imageIds: record.imageUrls.flatMap((url) => mediaIdFromUrl(url) ?? []),
+        referenceRetailPrice: record.referenceRetailPrice ?? null,
+        seasonality: record.seasonality ?? null,
+        certificationTypes: record.certifications,
+        inSeason: record.inSeason,
+        status: record.status ?? "draft",
+        rejectReason: record.rejectReason ?? null,
       },
-      include: { category: true },
+      include: productInclude,
     });
-    return toRecord(created);
+    return (await toProductRecords(this.prisma, [row]))[0]!;
   }
 
   async update(id: string, patch: Partial<ProductRecord>): Promise<ProductRecord | null> {
-    try {
-      const data: any = {};
-      if (patch.name !== undefined) data.name = patch.name;
-      if (patch.description !== undefined) data.description = patch.description;
-      if (patch.unit !== undefined) data.unit = patch.unit;
-      if (patch.categoryId !== undefined) data.categoryId = BigInt(patch.categoryId);
-      if (patch.status !== undefined) data.status = patch.status;
-      if (patch.referenceRetailPrice !== undefined) data.referenceRetailPrice = patch.referenceRetailPrice;
-
-      const updated = await this.prisma.product.update({
-        where: { id: BigInt(id) },
-        data,
-        include: { category: true },
-      });
-      return (await this.withListings([toRecord(updated)]))[0] ?? null;
-    } catch {
-      return null;
-    }
+    const key = toDbId(id);
+    if (key === null) return null;
+    const row = await nullIfMissing(
+      this.prisma.product.update({
+        where: { id: key },
+        data: {
+          name: patch.name,
+          description: patch.description,
+          unit: patch.unit,
+          categoryId: patch.categoryId === undefined ? undefined : BigInt(patch.categoryId),
+          status: patch.status,
+          rejectReason: patch.rejectReason,
+          referenceRetailPrice: patch.referenceRetailPrice,
+          seasonality: patch.seasonality,
+        },
+        include: productInclude,
+      }),
+    );
+    return row ? ((await toProductRecords(this.prisma, [row]))[0] ?? null) : null;
   }
 }
