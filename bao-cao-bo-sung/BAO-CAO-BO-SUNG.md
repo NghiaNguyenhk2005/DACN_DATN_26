@@ -4,11 +4,11 @@ Giai đoạn 21/12/2026 đến 25/12/2026. Tài liệu này đọc kèm báo cá
 
 ## 1. Tóm tắt
 
-Báo cáo đã nộp đặt ra sáu hạng mục phải hoàn thành trước buổi bảo vệ (mục 8.2, kế hoạch giai đoạn một). Tới ngày 25/12/2026, năm hạng mục đã đạt tiêu chí khi kiểm trên máy phát triển, trong đó hạng mục đầu còn chờ lần chạy tích hợp liên tục. Hạng mục còn lại, sản phẩm tương tự, đã có số đo tạm tính nhưng chưa dùng làm kết quả chính thức vì nhãn của các sản phẩm mới chưa được duyệt.
+Báo cáo đã nộp đặt ra sáu hạng mục phải hoàn thành trước buổi bảo vệ (mục 8.2, kế hoạch giai đoạn một). Tới ngày 25/12/2026, năm hạng mục đã đạt tiêu chí. Hạng mục còn lại, sản phẩm tương tự, đã có số đo tạm tính nhưng chưa dùng làm kết quả chính thức vì nhãn của các sản phẩm mới chưa được duyệt.
 
 | Hạng mục trong kế hoạch | Tiêu chí hoàn thành | Kết quả | Trạng thái |
 |---|---|---|---|
-| Ca kiểm thử cho nghiệm thu và nhập tồn theo lô | Có ca kiểm thử API và ca trên trình duyệt, cả hai đạt trong lần chạy tích hợp liên tục | Đã có cả hai loại ca, đạt khi chạy trên máy phát triển | Chờ lần chạy tích hợp liên tục đầu tiên |
+| Ca kiểm thử cho nghiệm thu và nhập tồn theo lô | Có ca kiểm thử API và ca trên trình duyệt, cả hai đạt trong lần chạy tích hợp liên tục | Đã có cả hai loại ca, đều đạt trong lần chạy tích hợp liên tục ngày 25/12/2026 | Đạt |
 | Mở rộng dữ liệu và đo lại sản phẩm tương tự | Ít nhất 50 sản phẩm gán nhãn, Precision@5 từ 0,6 | Precision@5 bằng 0,66 trên 53 sản phẩm, với nhãn nháp ở 14 sản phẩm mới | Tạm tính, chờ duyệt nhãn |
 | Bảng giám sát theo luật ngưỡng | Luật kích hoạt đúng ở tình huống dựng sẵn, không kích hoạt ở tình huống đối chứng | Năm ô cảnh báo và hai luật tỷ lệ chạy trên ứng dụng nội bộ; có kiểm thử cho cả hai loại tình huống | Đạt, còn hai phần chưa có (mục 2.2) |
 | Giảm LCP trên điện thoại | Median ba lượt của bốn trang không quá 2,5 giây | 1,76–1,97 giây | Đạt |
@@ -99,7 +99,7 @@ Khi đọc bảng này cần lưu ý hai điểm:
 | Kiểm thử trên trình duyệt, dữ liệu trong bộ nhớ | 81/81 đạt |
 | Kiểm thử trên trình duyệt, PostgreSQL | 81/81 đạt |
 
-Các lượt này chạy trên máy phát triển. Ở lần chạy đầu, một ca trên trình duyệt trượt và chỉ ra lỗi thật: khách bấm liên kết khi trang chưa tải xong thì không thấy vạch báo chuyển trang. Lỗi đã được sửa trước lượt chạy ghi ở bảng trên. Mã nguồn chưa được đưa lên kho chung nên chưa có kết quả của quy trình tích hợp liên tục.
+Số ca trong bảng là kết quả chạy trên máy phát triển. Ở lần chạy đầu, một ca trên trình duyệt trượt và chỉ ra lỗi thật: khách bấm liên kết khi trang chưa tải xong thì không thấy vạch báo chuyển trang. Lỗi đã được sửa trước lượt chạy ghi ở bảng trên. Quy trình tích hợp liên tục chạy lại cùng các bộ kiểm thử này trên phiên bản chính thức trong ngày 25/12/2026 và đạt toàn bộ. Trước đó có một lượt trượt hai ca trên trình duyệt vì bộ kiểm thử gửi quá giới hạn 600 yêu cầu mỗi phút của máy chủ; nhóm đã nới giới hạn này riêng cho môi trường kiểm thử.
 
 ## 4. Điểm cần lưu ý khi đối chiếu với báo cáo đã nộp
 
