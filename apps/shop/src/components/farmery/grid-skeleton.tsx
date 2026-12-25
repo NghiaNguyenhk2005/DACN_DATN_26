@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function Loading() {
+export function GridSkeleton() {
   return (
     <div className="pb-6 pt-3.5 md:pt-5" aria-busy="true" aria-label="Đang tải">
       <Skeleton className="mb-3 h-4 w-40" />

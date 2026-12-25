@@ -17,6 +17,9 @@ interface Props {
   empty?: React.ComponentProps<typeof EmptyState>;
 }
 
+/** Hàng thẻ đầu trên điện thoại nằm trong màn hình đầu của trang tìm kiếm và danh mục. */
+const LEAD_CARDS = 2;
+
 /** Lưới sản phẩm 2 cột (mobile, gap 12) → 4–5 cột (xl, gap 16) và nút "Xem thêm" theo cursor. */
 export function ProductResults({ initial, query, withSidebar, empty }: Props) {
   const [items, setItems] = useState(initial.items);
@@ -48,8 +51,8 @@ export function ProductResults({ initial, query, withSidebar, empty }: Props) {
           withSidebar ? "xl:grid-cols-4" : "lg:grid-cols-4 xl:grid-cols-5",
         )}
       >
-        {items.map((p) => (
-          <ProductCard key={p.id} product={p} />
+        {items.map((p, i) => (
+          <ProductCard key={p.id} product={p} lead={withSidebar && i < LEAD_CARDS} />
         ))}
       </div>
       {cursor && (

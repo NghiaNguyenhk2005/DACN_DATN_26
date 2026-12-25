@@ -43,7 +43,7 @@ export default async function TracePage({ params }: PageProps<"/truy-xuat/[ma]">
               src={trace.product.imageUrl}
               alt={trace.product.name}
               fill
-              priority
+              lead
               sizes="(min-width:768px) 160px, 100vw"
               className="object-cover"
             />

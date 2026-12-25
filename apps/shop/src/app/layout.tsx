@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Lora } from "next/font/google";
 import { NavigationTracker } from "@/components/farmery/back-button";
+import { NavigationProgress } from "@/components/farmery/navigation-progress";
 import { ServiceWorker } from "@/components/farmery/service-worker";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="vi" className={`${beVietnam.variable} ${lora.variable} h-full`}>
       <body className="flex min-h-full flex-col">
         <NavigationTracker />
+        <NavigationProgress />
         <ServiceWorker />
         {children}
       </body>

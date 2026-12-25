@@ -1700,3 +1700,11 @@ Tags: #status/active #type/decision #area/api #area/shop #area/admin
 **Bối cảnh:** rà mã với danh sách yêu cầu sau khi nộp báo cáo thấy các mục này ghi là hiện thực hoặc nằm trong kế hoạch giai đoạn một nhưng mã chưa có.
 **Đánh đổi:** quy trình hiện không có trạng thái "giao thất bại" và bước "tiếp nhận khiếu nại", nên ô đơn trễ chỉ xét khung giờ và ô khiếu nại chỉ xét hạn quyết định. Mỗi yêu cầu có token thêm một truy vấn đọc trạng thái khóa.
 
+### Bỏ khung chờ ở trang chủ, tìm kiếm, danh mục, chi tiết sản phẩm; ảnh đầu trang tải ưu tiên cao — 2026-12-25
+Tags: #status/active #type/decision #area/shop
+**Quyết định:**
+- Bốn nhóm trang trên không dùng `loading.tsx`; khi chuyển trang chậm hơn 150 ms thì hiện vạch chạy ở mép trên. Các khu cần đăng nhập vẫn giữ khung chờ.
+- Ảnh chính đầu trang dùng `loading="eager"` và `fetchPriority="high"` (thuộc tính `priority` ở Next 16 chỉ tải trước, không nâng mức ưu tiên).
+**Bối cảnh:** LCP trên điện thoại 2,6–3,0 s, vượt ngưỡng 2,5 s của NFR1.1. React giữ khung chờ khoảng 300 ms trước khi thay bằng nội dung thật, nên nội dung đã về vẫn hiện muộn. Lighthouse cấu hình điện thoại, trung vị 3 lượt, cùng máy: trang chủ 2,90 → 1,91 s, tìm kiếm 2,95 → 1,76 s, chi tiết 3,02 → 1,90 s, truy xuất 2,59 → 1,97 s; CLS bằng 0.
+**Đánh đổi:** khi máy chủ phản hồi chậm, khách thấy trang cũ kèm vạch chạy thay vì khung xám của trang mới.
+

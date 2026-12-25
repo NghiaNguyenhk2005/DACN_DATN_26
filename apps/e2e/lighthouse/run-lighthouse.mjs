@@ -49,7 +49,7 @@ const PAGES = [
   { id: "admin-orders", app: "admin", name: "Đơn vận hành", url: `${ADMIN}/van-hanh`, auth: "admin" },
 ].filter((p) => !ONLY || ONLY.has(p.id));
 
-const DEVICES = ["mobile", "desktop"];
+const DEVICES = (process.env.DEVICES ?? "mobile,desktop").split(",");
 
 async function prepare(browser, page) {
   const p = await browser.newPage();

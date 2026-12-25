@@ -16,7 +16,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
           src={list[active]}
           alt={alt}
           fill
-          priority
+          lead
           sizes="(min-width:1024px) 520px, 100vw"
           className="object-cover"
         />
