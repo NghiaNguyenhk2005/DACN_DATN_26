@@ -1725,3 +1725,16 @@ Tags: #status/active #type/decision #area/ai #area/docs
 - `report/` giữ nguyên bản đã nộp; nội dung sau ngày nộp ghi ở `bao-cao-bo-sung/`.
 **Bối cảnh:** BGE-M3 thật, Precision@5 (chia cho 5): chung 0,657; 39 sản phẩm cũ 0,687; 14 sản phẩm mới 0,571; chỉ cùng danh mục 0,596. Trần theo nhãn 0,85 → 0,95 nên không so trực tiếp với 0,56 của báo cáo.
 **Đánh đổi:** tập đo có sản phẩm khách không thấy trên trang.
+SỬA 2026-12-25: thành viên nhóm đã xem và duyệt nhãn của 14 sản phẩm, không đổi nhãn nào; 0,657 là số chính thức của tập 53 sản phẩm. Khi duyệt có thấy tập nhãn thiếu cặp tỏi tây với cải thảo và súp lơ trắng (thêm vào ước khoảng 0,665); giữ nguyên để không sửa nhãn sau khi đã thấy kết quả.
+
+### Bản Docker mặc định chạy PostgreSQL, bật bằng một lệnh `docker compose up -d --build` — 2026-12-25
+Tags: #status/active #type/decision #area/deploy
+**Quyết định:**
+- `docker-compose.yml` gồm đủ `db`, `migrate`, `api`, `shop`, `admin`; bỏ `docker-compose.pg.yml` và lệnh `pnpm docker:up:pg`. Bản giữ dữ liệu trong bộ nhớ chuyển thành file ghép thêm `docker-compose.memory.yml`; dịch vụ AI vẫn là file ghép thêm vì image khoảng 2 GB.
+- `pnpm dev` không đổi, vẫn mặc định `STORAGE=memory`.
+- Bước migrate + seed dùng chung image với API, bỏ image migrate riêng gần 3 GB: `prisma` chuyển sang `dependencies` của `apps/api`; seed chuyển vào `src/system/prisma-seed.ts` để biên dịch cùng API, chạy bằng `node`, không cần `tsx` hay tsconfig trong image. Chỉ `api` khai build, `migrate` dùng lại image (hai dịch vụ cùng build một tên image bị lỗi "already exists").
+- Bỏ tên container cố định `farmery-db` để hai bản clone trên một máy không đụng nhau; cổng PostgreSQL chỉ mở cho chính máy đó; đổi cổng bằng biến trong `.env` ở gốc.
+- Seed không đặt lại trạng thái tài khoản mẫu, vì nay chạy mỗi lần bật và sẽ tự mở khóa tài khoản đang bị khóa. Muốn về dữ liệu gốc thì gọi `POST /api/dev/reset`.
+- CI có job `docker` build và bật đúng lệnh trong README rồi gọi thử.
+**Bối cảnh:** mục tiêu là clone về, build container là chạy được ngay. Trước đó lệnh bật mặc định có khởi động PostgreSQL nhưng API vẫn lưu trong bộ nhớ, muốn dùng PostgreSQL phải ghép thêm file.
+**Đánh đổi:** bản này vẫn chỉ để demo (OTP hiện trên màn hình, khóa JWT công khai); đưa lên server cần cấu hình riêng. Bán sỉ và một phần vận hành vẫn ở bộ nhớ nên mất khi khởi động lại API. Mỗi lượt CI thêm một job build image.

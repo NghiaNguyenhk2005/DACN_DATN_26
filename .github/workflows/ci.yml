@@ -150,6 +150,31 @@ jobs:
             apps/e2e/test-results
           retention-days: 7
 
+  # Bản đóng gói: build image, bật đúng lệnh trong README rồi gọi thử, để luồng "clone về là chạy" không hỏng ngầm.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: docker compose up -d --build
+      - name: Chờ các dịch vụ sẵn sàng
+        run: docker compose up -d --wait --wait-timeout 120 --no-recreate api shop admin
+      - name: Gọi thử shop, admin và đăng nhập nhà cung cấp
+        run: |
+          set -euo pipefail
+          api=http://localhost:4000/api
+          curl -fsS -o /dev/null http://localhost:3000/
+          curl -fsS -o /dev/null http://localhost:5173/orders
+          curl -fsS "$api/products" | jq -e '.items | length > 0'
+          json='content-type: application/json'
+          otp=$(curl -fsS -H "$json" -d '{"email":"seller@farmery.vn"}' "$api/auth/otp")
+          body=$(jq -c '{email: "seller@farmery.vn", challengeId, code: .devCode}' <<< "$otp")
+          token=$(curl -fsS -H "$json" -d "$body" "$api/auth/login" | jq -er .accessToken)
+          curl -fsS -H "authorization: Bearer $token" "$api/seller/purchase-orders" | jq -e '(.items? // .) | length > 0'
+      - name: Log khi hỏng
+        if: failure()
+        run: docker compose ps -a && docker compose logs --tail 200
+
   # Dịch vụ AI (Python): lint và test bằng bộ nhúng giả, không tải mô hình BGE-M3 (2 GB) trên CI.
   ai:
     runs-on: ubuntu-latest

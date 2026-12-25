@@ -1,42 +1,59 @@
-# PostgreSQL cục bộ cho STORAGE=prisma: pnpm db:up. Dữ liệu nằm ở volume farmery-pgdata (xóa: docker compose down -v).
-# pg_stat_statements nạp sẵn để Chương 7 đo truy vấn; migration tạo các extension vector, unaccent, pg_trgm.
-# Chạy cả web bằng Docker (api, shop, admin): pnpm docker:up; thêm PostgreSQL: docker-compose.pg.yml; dịch vụ AI:
-# docker-compose.ai.yml. Hướng dẫn ở README, mục "Chạy bằng Docker".
+# Chạy cả hệ thống bằng một lệnh: docker compose up -d --build (PostgreSQL + migrate + api + shop + admin).
+# Chỉ PostgreSQL cho pnpm dev: pnpm db:up. Ghép thêm: docker-compose.memory.yml (không dùng PostgreSQL), docker-compose.ai.yml.
+# Đổi cổng: đặt SHOP_PORT, ADMIN_PORT, API_PORT, PG_PORT trong file .env ở gốc repo. Hướng dẫn ở README, mục "Chạy bằng Docker".
 services:
+  # Dữ liệu nằm ở volume farmery-pgdata (xóa: docker compose down -v). pg_stat_statements nạp sẵn để đo truy vấn.
   db:
     image: pgvector/pgvector:pg17
-    container_name: farmery-db
     command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
     environment:
       POSTGRES_USER: farmery
       POSTGRES_PASSWORD: farmery
       POSTGRES_DB: farmery
     ports:
-      - "${PG_PORT:-5433}:5432"
+      - "127.0.0.1:${PG_PORT:-5433}:5432"
     volumes:
       - farmery-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U farmery -d farmery"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U farmery -d farmery"]
       interval: 3s
       timeout: 3s
       retries: 20
 
+  # Áp migration + nạp dữ liệu mẫu (chạy lại nhiều lần được) rồi thoát; api chỉ bật sau khi bước này xong.
+  # Dùng lại image của api, không khai build ở đây: hai dịch vụ cùng build một tên image sẽ báo "already exists".
+  migrate:
+    image: farmery-api
+    pull_policy: never
+    command: ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/system/prisma-seed.js"]
+    environment:
+      DATABASE_URL: postgresql://farmery:farmery@db:5432/farmery
+      DEMO_MODE: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   # Bản demo: DEMO_MODE bật (OTP trả devCode, có /api/dev/reset), khóa JWT mặc định công khai. Không dùng cho dữ liệu thật.
   api:
+    image: farmery-api
     build:
       context: .
       target: api
-    image: farmery-api
     environment:
       NODE_ENV: production
       PORT: "4000"
       DEMO_MODE: "true"
       DOCS_ENABLED: "true"
       JWT_SECRET: ${JWT_SECRET:-docker-demo-only-secret-0123456789abcdef}
-      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
-      STORAGE: memory
+      CORS_ORIGINS: http://localhost:${SHOP_PORT:-3000},http://localhost:${ADMIN_PORT:-5173}
+      STORAGE: prisma
+      DATABASE_URL: postgresql://farmery:farmery@db:5432/farmery
     ports:
-      - "4000:4000"
+      - "${API_PORT:-4000}:4000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 5s
@@ -48,28 +65,38 @@ services:
       context: .
       target: shop
       args:
-        NEXT_PUBLIC_API_URL: http://localhost:4000/api
+        NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:-4000}/api
     image: farmery-shop
     environment:
       API_INTERNAL_URL: http://api:4000/api
     ports:
-      - "3000:3000"
+      - "${SHOP_PORT:-3000}:3000"
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/icon-192.png').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
 
   admin:
     build:
       context: .
       target: admin
       args:
-        VITE_API_URL: http://localhost:4000/api
+        VITE_API_URL: http://localhost:${API_PORT:-4000}/api
     image: farmery-admin
     ports:
-      - "5173:80"
+      - "${ADMIN_PORT:-5173}:80"
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
 
 volumes:
   farmery-pgdata:

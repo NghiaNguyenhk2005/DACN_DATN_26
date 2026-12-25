@@ -22,14 +22,14 @@ Tạo cơ sở dữ liệu riêng cho kiểm thử, đặt `STORAGE=prisma` và 
 
 Chạy `browse.js` với `-e VUS=25`, `50`, `100` và `200`, mỗi mức một lần chạy độc lập. `-e HOLD=60` giữ mức đỉnh 60 giây. Để đếm phản hồi 5xx, xuất `--out json=...` rồi đếm các điểm `http_reqs` có thẻ trạng thái từ 500 đến 599. Bật và đặt lại `pg_stat_statements` trước mỗi lượt để đối chiếu 5 truy vấn đứng đầu theo tổng thời gian.
 
-Các hàm ở `tools/lib.sh` nhận `STORAGE` (mặc định `memory`) và `PG_CONTAINER` (mặc định `farmery-db`, để đọc CPU và `pg_stat_statements`). Đo trọn bản PostgreSQL thì đặt `STORAGE=prisma`, `DATABASE_URL` và `PG_CONTAINER` trỏ vào container riêng cho kiểm thử; đừng dùng container để dữ liệu trên tmpfs vì ghi sẽ nhanh hơn thực tế.
+Các hàm ở `tools/lib.sh` nhận `STORAGE` (mặc định `memory`) và `PG_CONTAINER` (mặc định là container `db` của `docker-compose.yml` ở gốc repo, để đọc CPU và `pg_stat_statements`). Đo trọn bản PostgreSQL thì đặt `STORAGE=prisma`, `DATABASE_URL` và `PG_CONTAINER` trỏ vào container riêng cho kiểm thử; đừng dùng container để dữ liệu trên tmpfs vì ghi sẽ nhanh hơn thực tế.
 
 ## Chạy với tồn kho trên PostgreSQL (chế độ hỗn hợp cũ)
 
 Chỉ mô-đun tồn kho dùng PostgreSQL, catalog, giỏ và đơn vẫn ở bộ nhớ (chống bán vượt bằng `SELECT ... FOR UPDATE`):
 
 1. `pnpm db:up`, rồi từ `apps/api`: `pnpm db:migrate`.
-2. Bật thống kê truy vấn một lần: `docker exec farmery-db psql -U farmery -d farmery -c "CREATE EXTENSION IF NOT EXISTS pg_stat_statements;"` (thư viện đã nạp sẵn ở `docker-compose.yml`); xóa số cũ bằng `select pg_stat_statements_reset();` trước mỗi lượt đo.
+2. Bật thống kê truy vấn một lần: `docker compose exec db psql -U farmery -d farmery -c "CREATE EXTENSION IF NOT EXISTS pg_stat_statements;"` (thư viện đã nạp sẵn ở `docker-compose.yml`); xóa số cũ bằng `select pg_stat_statements_reset();` trước mỗi lượt đo.
 3. Chạy API thêm `INVENTORY_STORAGE=prisma DATABASE_URL=postgresql://farmery:farmery@localhost:5433/farmery` (giữ `STORAGE=memory`). Lần khởi động đầu và mỗi lần `POST /api/dev/reset` sẽ xóa và nạp lại dữ liệu tồn mẫu trong PostgreSQL (chỉ khi `DEMO_MODE=true`).
 4. Chạy k6 như bình thường. Sau đó xem truy vấn tốn thời gian nhất: `select calls, mean_exec_time, total_exec_time, query from pg_stat_statements order by total_exec_time desc limit 5;`.
 
