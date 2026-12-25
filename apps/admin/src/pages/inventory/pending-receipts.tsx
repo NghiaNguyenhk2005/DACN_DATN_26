@@ -108,6 +108,7 @@ export function PendingReceipts() {
               <div style={{ flex: 1 }}>
                 <Typography.Text>Đạt ({receivingPo.unit})</Typography.Text>
                 <InputNumber
+                  aria-label="Số lượng đạt"
                   min={0}
                   max={receivingPo.orderedQty}
                   value={acceptedQty}
@@ -118,6 +119,7 @@ export function PendingReceipts() {
               <div style={{ flex: 1 }}>
                 <Typography.Text>Từ chối ({receivingPo.unit})</Typography.Text>
                 <InputNumber
+                  aria-label="Số lượng từ chối"
                   min={0}
                   max={receivingPo.orderedQty}
                   value={rejectedQty}
@@ -128,6 +130,7 @@ export function PendingReceipts() {
               <div style={{ flex: 1 }}>
                 <Typography.Text>Hao hụt ({receivingPo.unit})</Typography.Text>
                 <InputNumber
+                  aria-label="Số lượng hao hụt"
                   min={0}
                   max={receivingPo.orderedQty}
                   value={shrinkageQty}
