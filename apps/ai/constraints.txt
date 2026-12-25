@@ -1,0 +1,5 @@
+# Ghim bộ thư viện web đã chạy đạt; CI và Dockerfile cùng dùng qua pip -c.
+fastapi==0.166.0
+starlette==1.10.0
+pydantic==2.14.4
+opentelemetry-api==1.46.1

@@ -13,6 +13,15 @@ export const DEFAULT_SETTINGS: ResolvedSettings = {
   reservationMinutes: 15,
   retailVatPercent: 5,
   wholesaleCommissionRate: 0,
+  expiryWarnDays: 2,
+  tripDepartureTime: "18:00",
+  tripLateMinutes: 60,
+  deliveryWarnMinutes: 30,
+  complaintDecisionDays: 3,
+  complaintWarnHours: 4,
+  complaintRatePercent: 10,
+  cancelRatePercent: 30,
+  alertMinOrders: 5,
 };
 
 export abstract class PlatformSettingsRepository {

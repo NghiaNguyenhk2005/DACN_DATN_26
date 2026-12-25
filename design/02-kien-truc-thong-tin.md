@@ -15,14 +15,15 @@
 ├─ /thanh-toan                 │ cần đăng nhập (chặn ở proxy.ts)
 ├─ /don-hang, /don-hang/[ma]   ┘
 └─ /nha-cung-cap               Khu nhà cung cấp (vai trò seller)
-   ├─ /                        Tổng quan: việc cần xử lý, số liệu nhanh, yêu cầu báo giá mới
+   ├─ /                        Tổng quan: ô theo mục (đổi màu khi có việc), lô gần đây
    ├─ /lo-hang                 Danh sách lô, lọc theo trạng thái/sản phẩm
    │  ├─ /tao-moi              Khai báo lô (nút hành động, không phải tab)
    │  └─ /[id]                 Chi tiết lô: trạng thái, QR, nhật ký canh tác
    ├─ /san-pham                Sản phẩm của tôi
    │  └─ /tao-moi              Đăng sản phẩm (nút hành động, không phải tab)
-   ├─ /ho-so                   Hồ sơ & chứng nhận (thêm chứng nhận)
-   └─ /bao-gia                 Yêu cầu báo giá sỉ nhận được (vào từ Tổng quan, không có tab riêng)
+   ├─ /don-thu-mua             Đơn Farmery thu mua theo lô: xác nhận hoặc từ chối
+   ├─ /bao-gia                 Yêu cầu báo giá sỉ: báo giá, ký hợp đồng
+   └─ /ho-so                   Hồ sơ & chứng nhận (thêm chứng nhận)
 ```
 
 ### Admin (`apps/admin`, Refine + Ant Design)
@@ -40,8 +41,8 @@
 
 | Tầng | Shop | Khu nhà cung cấp | Admin |
 |---|---|---|---|
-| Toàn cục | Đầu trang: logo, tìm kiếm, tài khoản, giỏ; thanh danh mục | Như shop + nút "Khu nhà cung cấp" ở đầu trang | Sidebar theo `meta.roles` |
-| Khu vực | Breadcrumb ở danh mục, chi tiết, tìm kiếm | **Hàng tab = nơi đến**: Tổng quan · Lô hàng · Sản phẩm · Hồ sơ & chứng nhận | Tiêu đề trang + breadcrumb Refine |
+| Toàn cục | Đầu trang: logo, tìm kiếm, tài khoản, giỏ; thanh danh mục | Chỉ đầu trang (mobile: tìm kiếm thu thành biểu tượng); không có thanh giao hàng, dãy danh mục, footer | Sidebar theo `meta.roles` |
+| Khu vực | Breadcrumb ở danh mục, chi tiết, tìm kiếm | **Tab = nơi đến**: Tổng quan · Lô hàng · Sản phẩm · Đơn thu mua · Báo giá sỉ · Hồ sơ; mobile xếp lưới 3 cột | Tiêu đề trang + breadcrumb Refine |
 | Hành động chính | Nút cam (cta) duy nhất mỗi màn | "Khai báo lô" (cam), "Đăng sản phẩm" (viền) ở phải hàng tab; mobile: nút chính dính đáy | Nút quyết định ở **thanh dính đáy** của trang chi tiết |
 
 Quy tắc: **tab không bao giờ là hành động**. Mục nào bấm vào để *làm* (tạo, gửi) là nút; mục nào bấm vào để *xem* là

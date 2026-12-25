@@ -33,7 +33,6 @@ test.describe("Kịch bản lô hàng — nhà cung cấp, kiểm duyệt, truy 
     await expect(seller.getByText("Chờ duyệt", { exact: true }).first()).toBeVisible();
 
     const logText = `Tưới nhỏ giọt e2e ${Date.now()}`;
-    await seller.getByRole("button", { name: "Thêm nhật ký" }).click();
     await seller.getByLabel(/Mô tả chi tiết công việc canh tác/).fill(logText);
     await seller.getByRole("button", { name: "Lưu nhật ký" }).click();
     await expect(seller.getByText(logText).first()).toBeVisible();

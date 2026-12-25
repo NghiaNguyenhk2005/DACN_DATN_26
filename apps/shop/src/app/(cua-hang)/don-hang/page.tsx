@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, ReceiptText } from "lucide-react";
+import { ReceiptText } from "lucide-react";
 import type { Schema } from "@farmery/contract";
+import { linkButtonClass } from "@/components/farmery/link-button";
 import { EmptyState } from "@/components/farmery/empty-state";
 import { isNotImplemented, NotReadyState } from "@/components/farmery/not-ready-state";
 import { getMyOrders, requireViewer, type OrderPage } from "@/lib/data/account";
@@ -67,7 +68,7 @@ export default async function MyOrdersPage({ searchParams }: PageProps<"/don-han
                   </p>
                 </div>
                 <span className="flex-none text-title font-bold text-ink">{formatVnd(o.totalAmount)}</span>
-                <ChevronRight className="size-5 flex-none text-subtle" aria-hidden />
+                <span className={`${linkButtonClass.outline} hidden flex-none sm:inline-flex`}>Xem đơn</span>
               </Link>
             </li>
           ))}

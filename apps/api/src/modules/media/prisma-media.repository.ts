@@ -1,9 +1,11 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Inject, Injectable } from "@nestjs/common";
-import { PRISMA_CLIENT, type PrismaClient } from "../../core/prisma";
+import { PRISMA_CLIENT, nullIfMissing, toDbId, type PrismaClient } from "../../core/prisma";
+import type { MediaFile, Prisma } from "../../generated/prisma/client";
 import { MediaRepository, type MediaFileRecord } from "./media.repository";
 
-function toRecord(row: any): MediaFileRecord {
+const toJson = (variants: MediaFileRecord["variants"]) => variants as Prisma.InputJsonValue | undefined;
+
+function toRecord(row: MediaFile): MediaFileRecord {
   const id = row.id.toString();
   return {
     id,
@@ -16,9 +18,9 @@ function toRecord(row: any): MediaFileRecord {
     sha256: row.sha256,
     accessLevel: row.accessLevel,
     status: row.status,
-    variants: row.variants as any,
+    variants: (row.variants ?? undefined) as MediaFileRecord["variants"],
     retainUntil: row.retainUntil ? row.retainUntil.toISOString() : null,
-    createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : new Date().toISOString(),
+    createdAt: row.createdAt.toISOString(),
   };
 }
 
@@ -37,9 +39,9 @@ export class PrismaMediaRepository extends MediaRepository {
         mimeType: file.mimeType,
         sizeBytes: BigInt(file.sizeBytes),
         sha256: file.sha256,
-        accessLevel: file.accessLevel as any,
-        status: file.status as any,
-        variants: (file.variants as any) || undefined,
+        accessLevel: file.accessLevel,
+        status: file.status,
+        variants: toJson(file.variants),
         retainUntil: file.retainUntil ? new Date(file.retainUntil) : null,
       },
     });
@@ -47,25 +49,15 @@ export class PrismaMediaRepository extends MediaRepository {
   }
 
   async findById(id: string): Promise<MediaFileRecord | null> {
-    try {
-      const row = await this.prisma.mediaFile.findUnique({
-        where: { id: BigInt(id) },
-      });
-      return row ? toRecord(row) : null;
-    } catch {
-      return null;
-    }
+    const key = toDbId(id);
+    if (key === null) return null;
+    const row = await this.prisma.mediaFile.findUnique({ where: { id: key } });
+    return row ? toRecord(row) : null;
   }
 
   async findByObjectKey(objectKey: string): Promise<MediaFileRecord | null> {
-    try {
-      const row = await this.prisma.mediaFile.findUnique({
-        where: { objectKey },
-      });
-      return row ? toRecord(row) : null;
-    } catch {
-      return null;
-    }
+    const row = await this.prisma.mediaFile.findUnique({ where: { objectKey } });
+    return row ? toRecord(row) : null;
   }
 
   async updateStatus(
@@ -73,20 +65,19 @@ export class PrismaMediaRepository extends MediaRepository {
     status: MediaFileRecord["status"],
     patch?: Partial<MediaFileRecord>,
   ): Promise<MediaFileRecord | null> {
-    try {
-      const data: any = { status };
-      if (patch?.variants !== undefined) data.variants = patch.variants;
-      if (patch?.sha256 !== undefined) data.sha256 = patch.sha256;
-      if (patch?.sizeBytes !== undefined) data.sizeBytes = BigInt(patch.sizeBytes);
-
-      const updated = await this.prisma.mediaFile.update({
-        where: { id: BigInt(id) },
-        data,
-      });
-      return toRecord(updated);
-    } catch {
-      return null;
-    }
+    const key = toDbId(id);
+    if (key === null) return null;
+    const row = await nullIfMissing(
+      this.prisma.mediaFile.update({
+        where: { id: key },
+        data: {
+          status,
+          variants: toJson(patch?.variants),
+          sha256: patch?.sha256,
+          sizeBytes: patch?.sizeBytes === undefined ? undefined : BigInt(patch.sizeBytes),
+        },
+      }),
+    );
+    return row ? toRecord(row) : null;
   }
 }
-

@@ -91,10 +91,45 @@ export async function confirmContractOtp(
   return result;
 }
 
-/** Thanh toán đơn sỉ qua PaymentService / DemoPaymentGateway (POST /wholesale/quote-requests/:id/pay). */
-export async function payWholesaleOrder(id: string): Promise<ActionResult<Schema<"QuoteRequest">>> {
+/** Nhà cung cấp xin mã OTP để ký hợp đồng sỉ sau khách sỉ (POST /seller/quote-requests/:id/request-otp). */
+export async function sellerRequestContractOtp(
+  id: string,
+): Promise<ActionResult<{ sent: boolean; message: string; devCode?: string }>> {
+  return mutate(
+    (api) => api.POST("/seller/quote-requests/{id}/request-otp", { params: { path: { id } } }),
+    "Không thể gửi mã OTP. Vui lòng thử lại.",
+  );
+}
+
+/** Nhà cung cấp nhập OTP ký hợp đồng sỉ (POST /seller/quote-requests/:id/confirm-otp). */
+export async function sellerConfirmContractOtp(
+  id: string,
+  code: string,
+): Promise<ActionResult<Schema<"QuoteRequest">>> {
   const result = await mutate(
-    (api) => api.POST("/wholesale/quote-requests/{id}/pay", { params: { path: { id } } }),
+    (api) =>
+      api.POST("/seller/quote-requests/{id}/confirm-otp", {
+        params: { path: { id } },
+        body: { code: code.trim() },
+      }),
+    "Mã OTP không đúng hoặc không thể ký hợp đồng.",
+  );
+  revalidatePath("/khach-si");
+  revalidatePath("/nha-cung-cap/bao-gia");
+  return result;
+}
+
+/** Thanh toán đơn sỉ qua PaymentService / DemoPaymentGateway (POST /wholesale/quote-requests/:id/pay). */
+export async function requestWholesalePaymentOtp(id: string): Promise<ActionResult<Schema<"PaymentOtpChallenge">>> {
+  return mutate(
+    (api) => api.POST("/wholesale/quote-requests/{id}/pay/otp", { params: { path: { id } } }),
+    "Chưa gửi được OTP thanh toán.",
+  );
+}
+
+export async function payWholesaleOrder(id: string, proof: Schema<"PaymentOtpProof">): Promise<ActionResult<Schema<"QuoteRequest">>> {
+  const result = await mutate(
+    (api) => api.POST("/wholesale/quote-requests/{id}/pay/confirm", { params: { path: { id } }, body: proof }),
     "Chưa thanh toán được đơn hàng sỉ. Vui lòng thử lại.",
   );
   revalidatePath("/khach-si");

@@ -240,7 +240,7 @@ export const batches: Schema<"Batch">[] = [
     traceCode: null,
     traceUrl: null,
     recalledAt: null,
-    createdAt: "2026-10-17T06:00:00Z",
+    createdAt: "2026-10-15T06:00:00Z",
   },
 ];
 

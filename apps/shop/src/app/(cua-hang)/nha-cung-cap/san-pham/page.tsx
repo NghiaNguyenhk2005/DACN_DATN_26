@@ -4,6 +4,7 @@ import { CheckCircle2, Layers, Package, PlusCircle } from "lucide-react";
 import { SafeImage } from "@/components/farmery/safe-image";
 import { ReviewStatusBadge } from "@/components/farmery/status-badge";
 import { getSellerBatches, getSellerProducts } from "@/lib/data/seller";
+import { RejectedProductEdit } from "./rejected-product-edit";
 
 export const metadata: Metadata = { title: "Sản phẩm của tôi" };
 
@@ -60,6 +61,7 @@ export default async function SellerProductsPage({ searchParams }: PageProps<"/n
                     Đang bán <strong className="text-success">{onSale}</strong>
                   </span>
                 </p>
+                <RejectedProductEdit product={p} />
                 <div className="mt-auto grid grid-cols-2 divide-x divide-line border-t border-line text-small font-semibold">
                   {p.status === "approved" ? (
                     <Link href={`/nha-cung-cap/lo-hang/tao-moi?productId=${p.id}`} className="flex min-h-11 items-center justify-center gap-1.5 hover:bg-surface">

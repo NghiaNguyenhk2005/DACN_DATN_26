@@ -8,6 +8,9 @@ export const adminTheme: ThemeConfig = {
     ...RefineThemes.Green.token,
     colorPrimary: "#1f5132",
     colorLink: "#1f5132",
+    // Nền mục đang chọn ở menu và dòng bảng.
+    colorPrimaryBg: "#e8f1ea",
+    colorPrimaryBgHover: "#dbe9df",
     colorSuccess: "#2f7a48",
     colorWarning: "#d97706",
     colorError: "#b42318",

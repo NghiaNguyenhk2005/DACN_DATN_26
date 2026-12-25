@@ -36,6 +36,7 @@ model PriceTier {
   minQty       Decimal   @map("min_qty") @db.Decimal(12, 2)
   unitPrice    Decimal   @map("unit_price") @db.Decimal(14, 2)
   leadTimeDays Int?      @map("lead_time_days")
+  saleUnit     String?   @map("sale_unit") @db.VarChar
   validFrom    DateTime  @map("valid_from") @db.Date
   validTo      DateTime? @map("valid_to") @db.Date
 

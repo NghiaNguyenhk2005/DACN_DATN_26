@@ -3,10 +3,11 @@ import { Factory, ShieldCheck } from "lucide-react";
 import { EmptyState } from "@/components/farmery/empty-state";
 import { getSupplier } from "@/lib/data";
 import { isSeller, requireViewer } from "@/lib/data/account";
-import { getSellerBatches, getSellerCertifications } from "@/lib/data/seller";
+import { getSellerBatches, getSellerCertifications, getSellerPurchaseOrders, getSellerQuoteRequests } from "@/lib/data/seller";
 import { certValidity, todayVn } from "@/lib/decision";
 import { CERT_LABELS } from "@/lib/labels";
-import { SellerNav } from "./seller-nav-tabs";
+import { quoteNeedsSupplier } from "@/lib/quotes";
+import { SellerHeading, SellerNav } from "./seller-nav-tabs";
 
 export const metadata: Metadata = {
   title: "Khu nhà cung cấp",
@@ -28,18 +29,20 @@ export default async function SellerLayout({ children }: LayoutProps<"/nha-cung-
       </div>
     );
   }
-  const [supplier, rejected, certs] = await Promise.all([
+  const [supplier, rejected, certs, orders, quotes] = await Promise.all([
     getSupplier(viewer.supplierId!),
     getSellerBatches({ status: "rejected" }).catch(() => []),
     getSellerCertifications().catch(() => []),
+    getSellerPurchaseOrders().catch(() => []),
+    getSellerQuoteRequests().catch(() => []),
   ]);
   const today = todayVn();
   const validCerts = supplier?.certifications.filter((c) => c.valid) ?? [];
   const certAttention = certs.filter((c) => c.status === "rejected" || (c.status === "approved" && certValidity(c, today) !== "valid")).length;
 
   return (
-    <div className="pb-24 pt-5 md:pb-8 md:pt-7">
-      <header className="mb-4 flex items-start gap-3.5 md:mb-5 md:items-center md:gap-4">
+    <div className="pb-24 pt-3 md:pb-8 md:pt-7">
+      <SellerHeading>
         <span className="grid size-12 flex-none place-items-center rounded-panel bg-primary text-white md:size-14">
           <Factory className="size-6 md:size-7" aria-hidden />
         </span>
@@ -70,11 +73,18 @@ export default async function SellerLayout({ children }: LayoutProps<"/nha-cung-
             </p>
           )}
         </div>
-      </header>
+      </SellerHeading>
 
-      <SellerNav badges={{ batches: rejected.length, profile: certAttention }} />
+      <SellerNav
+        badges={{
+          batches: rejected.length,
+          orders: orders.filter((po) => po.status === "sent").length,
+          quotes: quotes.filter(quoteNeedsSupplier).length,
+          profile: certAttention,
+        }}
+      />
 
-      <div className="mt-5 md:mt-6">{children}</div>
+      <div className="mt-3 md:mt-6">{children}</div>
     </div>
   );
 }

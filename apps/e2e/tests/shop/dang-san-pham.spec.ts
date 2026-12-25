@@ -10,11 +10,13 @@ test.describe("Shop — nhà cung cấp đăng sản phẩm mới", () => {
 
     const name = `Mâm xôi Đà Lạt e2e ${Date.now()}`;
     await page.getByLabel(/Tên sản phẩm/).fill(name);
-    await page.getByRole("combobox", { name: /Danh mục/ }).selectOption({ index: 1 });
+    await page.getByRole("combobox", { name: /Danh mục/ }).fill("dâu");
+    await page.getByRole("option").first().click();
     await page.getByLabel(/Đơn vị bán/).fill("hộp 125g");
 
     // HACCP chưa khai báo: mở sheet nhập tại chỗ, lưu xong ô HACCP tự được tích.
-    await page.locator("li", { hasText: "HACCP — chưa khai báo" }).getByRole("button", { name: "Thêm chứng nhận" }).click();
+    await page.getByText(/Chứng nhận khác chưa khai/).click();
+    await page.locator("li", { hasText: "HACCP" }).getByRole("button", { name: "Thêm chứng nhận" }).click();
     const sheet = page.getByRole("dialog");
     await sheet.getByLabel(/Số chứng nhận/).fill("HACCP-E2E-01");
     await sheet.getByLabel(/Cơ quan cấp/).fill("Bureau Veritas Việt Nam");

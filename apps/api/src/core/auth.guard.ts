@@ -4,6 +4,7 @@ import type { Request } from "express";
 import type { RoleCode } from "@farmery/contract";
 import { CONTRACT_DOCUMENT } from "./contract-document";
 import { ProblemException } from "./problem";
+import { SessionGate } from "./session-gate";
 import { TokenService, type AuthUser } from "./token.service";
 
 interface ContractOperation {
@@ -27,6 +28,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     @Inject(CONTRACT_DOCUMENT) private readonly document: OpenAPIObject,
     private readonly tokens: TokenService,
+    private readonly gate: SessionGate,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -41,6 +43,13 @@ export class AuthGuard implements CanActivate {
     const user = token ? await this.tokens.verify(token) : undefined;
     if (!user) {
       throw new ProblemException(401, "UNAUTHENTICATED", "Thiếu hoặc sai token", { "WWW-Authenticate": 'Bearer realm="farmery"' });
+    }
+    const { locked, lockCount } = await this.gate.lockState(user.id);
+    if (locked) {
+      throw new ProblemException(401, "ACCOUNT_LOCKED", "Tài khoản đang bị tạm khóa");
+    }
+    if ((user.lockCount ?? 0) !== lockCount) {
+      throw new ProblemException(401, "UNAUTHENTICATED", "Phiên đã bị thu hồi, cần đăng nhập lại");
     }
     req.user = user;
 

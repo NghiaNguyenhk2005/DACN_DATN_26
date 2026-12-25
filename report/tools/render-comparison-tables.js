@@ -9,8 +9,15 @@ const outDir = path.join(__dirname, '..', 'image', 'comparison');
 
 const pages = [
   'thuc-trang-chuoi-cung-ung.html',
+  'mo-hinh-3p-1p.html',
   // Sơ đồ Use Case tổng quan — chương Phân tích & thiết kế
   'usecase-overview.html',
+  // Use case theo nhóm người dùng (Phụ lục M); HTML sinh từ tools/diagrams/gen_usecase.py
+  'usecase-nguoi-mua-le.html',
+  'usecase-nha-ban.html',
+  'usecase-nguoi-mua-si.html',
+  'usecase-noibo-nguonhang.html',
+  'usecase-noibo-vanhanh.html',
   // Sơ đồ C4 (ngữ cảnh, container, mô-đun) và sitemap; HTML sinh từ tools/diagrams/*.py
   'c4-ngu-canh.html',
   'c4-container.html',
@@ -27,6 +34,29 @@ const pages = [
   'erd-ban-si.html',
   'erd-giao-hang-doi-tra.html',
   'erd-danh-gia-van-hanh.html',
+  // EERD theo miền; HTML sinh từ tools/diagrams/gen_erd.py
+  'eerd-ban-le.html',
+  'eerd-ban-si.html',
+  'eerd-danh-gia.html',
+  'eerd-danh-muc.html',
+  'eerd-giao-hang.html',
+  'eerd-ho-so.html',
+  'eerd-tai-khoan.html',
+  'eerd-thanh-toan.html',
+  'eerd-thong-bao.html',
+  'eerd-thu-mua.html',
+  'eerd-ton-kho.html',
+  'eerd-van-hanh.html',
+  // Lược đồ quan hệ dạng ô ngang (Phụ lục I); HTML sinh từ tools/diagrams/gen_mapping.py
+  'qh-vi-du.html',
+  'qh-tai-khoan.html',
+  'qh-nha-cung-cap-danh-muc.html',
+  'qh-ton-kho-thu-mua.html',
+  'qh-ban-le.html',
+  'qh-ban-si.html',
+  'qh-thanh-toan.html',
+  'qh-giao-hang-danh-gia.html',
+  'qh-thong-bao-tep-van-hanh.html',
   'sitemap-tong-quan.html',
   'ai-luong-du-lieu.html',
   // Sơ đồ hoạt động UML; HTML sinh từ tools/diagrams/gen_activity.py
@@ -36,7 +66,7 @@ const pages = [
 
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
   const page = await browser.newPage({ deviceScaleFactor: 2 });
 
   // node tools/render-comparison-tables.js a.html b.html — chỉ chụp các trang được nêu

@@ -21,16 +21,20 @@ import { OperationsService } from "../operations/operations.service";
 import { APP_CONFIG, type AppConfig } from "../../core/app-config";
 import { InventoryService } from "../inventory/inventory.service";
 import { EventBus } from "../../core/events/event-bus";
+import { SharedRead } from "../../core/shared-read";
 import type { AuthUser } from "../../core/token.service";
 import { SemanticSearch } from "./search/semantic-search";
 import { ProductEmbeddingIndex } from "./search/product-embedding-index";
 import { KeywordSearch } from "./search/keyword-search";
 import { fuseRrf } from "./search/fusion";
 import { containsAllTokens, fold, tokenize } from "./search/text-match";
+import { sortCards } from "./product-sort";
 import { buildVocabulary, correctQuery, interpretQuery, PILOT_REGIONS } from "./search/query-understanding";
 
 export type TraceView = Schema<"TraceView">;
 export type PublicFarmingLog = Schema<"PublicFarmingLog">;
+
+const MAX_HARVEST_AHEAD_DAYS = 2;
 
 /** Ngày hôm nay theo giờ Việt Nam (UTC+7), dạng "YYYY-MM-DD". */
 function todayVN(): string {
@@ -60,6 +64,8 @@ const SIMILAR_LIMIT = 5;
 
 @Injectable()
 export class CatalogService {
+  private readonly freshness = new SharedRead(() => this.loadFreshness());
+
   constructor(
     private readonly categories: CategoryRepository,
     private readonly products: ProductRepository,
@@ -120,7 +126,11 @@ export class CatalogService {
   }
 
   /** Lô bán trước của từng sản phẩm: lô đã duyệt, chưa thu hồi, hạn sử dụng sớm nhất. */
-  private async freshnessByProduct(): Promise<Map<string, Freshness>> {
+  private freshnessByProduct(): Promise<Map<string, Freshness>> {
+    return this.freshness.get();
+  }
+
+  private async loadFreshness(): Promise<Map<string, Freshness>> {
     const approved = await this.batches.findBatches({ status: "approved" });
     const map = new Map<string, Freshness>();
     for (const b of approved) {
@@ -136,16 +146,12 @@ export class CatalogService {
   }
 
   // Lượng còn bán được lấy từ dòng tồn (inventory), không dùng số tĩnh trong dữ liệu mẫu.
-  async searchProducts(rawFilter: ProductFilter): Promise<ProductSearchResult> {
+  // Lọc "còn hàng", sắp xếp và đếm tổng cần đủ kết quả khớp nên lấy hết rồi mới phân trang.
+  async searchProducts(rawFilter: ProductFilter): Promise<ProductSearchResult & { total: number }> {
     const filter: ProductFilter = rawFilter.q?.trim() ? { ...rawFilter, rankedIds: await this.rankByQuery(rawFilter.q) } : rawFilter;
     const [availability, freshness] = await Promise.all([this.inventory.availabilityByListing(), this.freshnessByProduct()]);
-    if (filter.inStock === undefined) {
-      const result = await this.products.search(filter);
-      return { ...result, items: this.withFreshness(result.items.map((c) => withStock(c, availability)), freshness) };
-    }
 
-    // Lọc "còn hàng" theo tồn thật: lấy hết kết quả khớp, lọc rồi phân trang lại.
-    const { inStock, cursor, limit, ...rest } = filter;
+    const { inStock, sort, cursor, limit, ...rest } = filter;
     const matched: ProductSearchResult["items"] = [];
     let next: string | undefined;
     do {
@@ -154,15 +160,17 @@ export class CatalogService {
       next = page.nextCursor ?? undefined;
     } while (next);
 
-    const filtered = matched
-      .map((c) => withStock(c, availability))
-      .filter((c) => (c.listing ? c.listing.available > 0 : false) === inStock);
+    let cards = this.withFreshness(matched.map((c) => withStock(c, availability)), freshness);
+    if (inStock !== undefined) cards = cards.filter((c) => (c.listing ? c.listing.available > 0 : false) === inStock);
+    if (sort) cards = sortCards(cards, sort);
+
     const pageSize = limit && limit > 0 ? Math.min(limit, 100) : 20;
     const parsed = cursor ? parseInt(cursor, 10) : 0;
     const offset = Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
     return {
-      items: this.withFreshness(filtered.slice(offset, offset + pageSize), freshness),
-      nextCursor: offset + pageSize < filtered.length ? String(offset + pageSize) : null,
+      items: cards.slice(offset, offset + pageSize),
+      nextCursor: offset + pageSize < cards.length ? String(offset + pageSize) : null,
+      total: cards.length,
     };
   }
 
@@ -276,7 +284,7 @@ export class CatalogService {
     const isRecalled = Boolean(batch.recalledAt);
     const recall = {
       recalled: isRecalled,
-      reason: isRecalled ? batch.rejectReason ?? "Lô hàng đã bị thu hồi" : null,
+      reason: isRecalled ? (batch.recallReason ?? batch.rejectReason ?? "Lô hàng đã bị thu hồi") : null,
       recalledAt: batch.recalledAt ?? null,
     };
 
@@ -315,6 +323,7 @@ export class CatalogService {
       categoryId: p.categoryId ?? "",
       unit: p.unit,
       status: p.status ?? "approved",
+      rejectReason: p.rejectReason ?? null,
       imageUrl: p.imageUrl ?? null,
     };
   }
@@ -385,6 +394,64 @@ export class CatalogService {
     await this.operationsService.createReviewTask("product", created.id, `Sản phẩm ${created.name} — ${profile.displayName}`);
     await this.events.publish("ProductChanged", { productId: created.id, change: "created" });
     return this.toSellerProduct(created);
+  }
+
+  /** Sửa sản phẩm bị từ chối hoặc bản nháp và gửi kiểm duyệt lại (FR4.1). */
+  async updateSellerProduct(
+    user: AuthUser | undefined,
+    productId: string,
+    input: Schema<"ProductUpdateInput">,
+  ): Promise<Schema<"SellerProduct">> {
+    const supplierId = await this.supplierService.requireSupplierId(user?.id);
+    const existing = await this.products.findRecord(productId);
+    if (!existing) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy sản phẩm với ID: ${productId}`);
+    }
+    if (existing.supplier.id !== supplierId) {
+      throw new ProblemException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Bạn không có quyền sửa sản phẩm này.");
+    }
+    if (existing.status !== "rejected" && existing.status !== "draft") {
+      throw new ProblemException(
+        HttpStatus.CONFLICT,
+        "INVALID_STATE",
+        "Chỉ có thể sửa và gửi duyệt lại sản phẩm bị từ chối hoặc bản nháp.",
+      );
+    }
+
+    let categoryId = existing.categoryId ?? "1";
+    let categoryName = existing.categoryName ?? "";
+    if (input.categoryId !== undefined) {
+      const tree = await this.categories.findTree();
+      const flat = tree.flatMap((c) => [c, ...c.children]);
+      const cat = flat.find((c) => c.id === input.categoryId);
+      if (!cat || !cat.isLeaf) {
+        throw new ProblemException(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          "CATEGORY_NOT_LEAF",
+          "Danh mục phải là danh mục lá.",
+        );
+      }
+      categoryId = cat.id;
+      categoryName = cat.name;
+    }
+
+    const updated = await this.products.update(productId, {
+      ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.unit !== undefined ? { unit: input.unit.trim() } : {}),
+      ...(input.categoryId !== undefined ? { categoryId, categoryName } : {}),
+      ...(input.referenceRetailPrice !== undefined ? { referenceRetailPrice: input.referenceRetailPrice } : {}),
+      ...(input.seasonality !== undefined ? { seasonality: input.seasonality } : {}),
+      status: "pending_review",
+      rejectReason: null,
+    });
+    if (!updated) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy sản phẩm với ID: ${productId}`);
+    }
+    const profile = await this.supplierService.getSupplierProfile(supplierId);
+    await this.operationsService.createReviewTask("product", updated.id, `Sản phẩm ${updated.name} — ${profile.displayName}`);
+    await this.events.publish("ProductChanged", { productId: updated.id, change: "created" });
+    return this.toSellerProduct(updated);
   }
 
   /** Dữ liệu cho màn duyệt sản phẩm (ReviewTaskDetail.product). */
@@ -463,6 +530,17 @@ export class CatalogService {
     return batch;
   }
 
+  private assertHarvestNotTooFar(harvestDate: string) {
+    const latest = new Date(Date.parse(`${todayVN()}T00:00:00Z`) + MAX_HARVEST_AHEAD_DAYS * 86_400_000).toISOString().slice(0, 10);
+    if (harvestDate > latest) {
+      throw new ProblemException(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        "VALIDATION_FAILED",
+        `Ngày thu hoạch chỉ được khai trước tối đa ${MAX_HARVEST_AHEAD_DAYS} ngày`,
+      );
+    }
+  }
+
   async createBatch(input: Schema<"BatchInput">, user?: AuthUser): Promise<Batch> {
     const supplierId = user ? await this.supplierService.requireSupplierId(user.id) : undefined;
     const product = await this.products.findById(input.productId);
@@ -484,6 +562,8 @@ export class CatalogService {
         throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "PRODUCT_NOT_APPROVED", "Chỉ được khai báo lô cho sản phẩm đã được duyệt");
       }
     }
+
+    this.assertHarvestNotTooFar(input.harvestDate);
 
     if (input.bestBefore <= input.harvestDate) {
       throw new ProblemException(
@@ -511,9 +591,13 @@ export class CatalogService {
         .slice(0, 4)
         .join("") || "LO";
     const yymm = todayVN().slice(2, 7).replace("-", "");
-    const existing = await this.batches.findBatches({ productId: product.id });
-    const seq = String(existing.length + 1).padStart(2, "0");
-    const batchCode = `${initials}-${yymm}-${seq}`;
+    const all = await this.batches.findBatches({});
+    const codes = new Set(all.map((b) => b.batchCode));
+    const codeOf = (seq: number) => `${initials}-${yymm}-${String(seq).padStart(2, "0")}`;
+    // Hai sản phẩm có thể trùng chữ cái đầu, mã lô phải duy nhất toàn sàn.
+    let seq = all.filter((b) => b.productId === product.id).length + 1;
+    while (codes.has(codeOf(seq))) seq++;
+    const batchCode = codeOf(seq);
 
     const id = String(Date.now());
     const now = new Date().toISOString();
@@ -528,6 +612,7 @@ export class CatalogService {
       declaredQuantity: input.declaredQuantity,
       status: "pending_review",
       rejectReason: null,
+      recallReason: null,
       traceCode: null,
       traceUrl: null,
       recalledAt: null,
@@ -676,6 +761,94 @@ export class CatalogService {
       traceCode: null,
       traceUrl: null,
     });
+    return updated!;
+  }
+
+  /** Sửa lô đang chờ duyệt hoặc nộp lại lô bị từ chối (giữ nguyên nhật ký canh tác). */
+  async updateSellerBatch(
+    user: AuthUser | undefined,
+    batchId: string,
+    input: Schema<"BatchUpdateInput">,
+  ): Promise<Batch> {
+    const batch = await this.batches.findById(batchId);
+    if (!batch) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy lô hàng với ID: ${batchId}`);
+    }
+    await this.assertBatchOwnership(batchId, batch, user);
+    if (batch.status !== "pending_review" && batch.status !== "rejected") {
+      throw new ProblemException(
+        HttpStatus.CONFLICT,
+        "INVALID_STATE",
+        "Chỉ có thể sửa lô đang chờ duyệt hoặc nộp lại lô bị từ chối.",
+      );
+    }
+
+    if (input.harvestDate) this.assertHarvestNotTooFar(input.harvestDate);
+    const harvestDate = input.harvestDate ?? batch.harvestDate;
+    const bestBefore = input.bestBefore ?? batch.bestBefore;
+    if (bestBefore <= harvestDate) {
+      throw new ProblemException(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        "INVALID_DATES",
+        "Hạn sử dụng phải sau ngày thu hoạch.",
+      );
+    }
+
+    const wasRejected = batch.status === "rejected";
+    const updated = await this.batches.updateBatch(batchId, {
+      harvestDate,
+      bestBefore,
+      declaredQuantity: input.declaredQuantity ?? batch.declaredQuantity,
+      status: "pending_review",
+      rejectReason: null,
+    });
+    if (!updated) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy lô hàng với ID: ${batchId}`);
+    }
+    if (wasRejected) {
+      await this.operationsService.createBatchReviewTask(updated);
+    }
+    return updated;
+  }
+
+  /** Rút lô đang chờ duyệt (chuyển sang trạng thái `hidden`). */
+  async withdrawSellerBatch(user: AuthUser | undefined, batchId: string): Promise<Batch> {
+    const batch = await this.batches.findById(batchId);
+    if (!batch) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy lô hàng với ID: ${batchId}`);
+    }
+    await this.assertBatchOwnership(batchId, batch, user);
+    if (batch.status !== "pending_review") {
+      throw new ProblemException(
+        HttpStatus.CONFLICT,
+        "INVALID_STATE",
+        "Chỉ có thể rút lô đang ở trạng thái chờ duyệt.",
+      );
+    }
+    const updated = await this.batches.updateBatch(batchId, { status: "hidden" });
+    return updated!;
+  }
+
+  /** Thu hồi lô đã duyệt kèm lý do và khóa mọi dòng tồn liên quan (FR13.6). */
+  async recallBatch(batchId: string, reason: string): Promise<Batch> {
+    const batch = await this.batches.findById(batchId);
+    if (!batch) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy lô hàng với ID: ${batchId}`);
+    }
+    if (batch.status !== "approved" || batch.recalledAt) {
+      throw new ProblemException(
+        HttpStatus.CONFLICT,
+        "INVALID_STATE",
+        "Chỉ thu hồi được lô đã duyệt và chưa bị thu hồi trước đó.",
+      );
+    }
+
+    const cleanReason = reason.trim();
+    const updated = await this.batches.updateBatch(batchId, {
+      recalledAt: new Date().toISOString(),
+      recallReason: cleanReason,
+    });
+    await this.inventory.lockByBatch(batchId, cleanReason);
     return updated!;
   }
 }

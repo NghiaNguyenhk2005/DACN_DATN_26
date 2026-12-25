@@ -4,6 +4,17 @@ import { formatVnd } from "@/lib/format";
 
 export type ProductQuery = NonNullable<paths["/products"]["get"]["parameters"]["query"]>;
 type CertType = Schema<"CertType">;
+export type ProductSort = Schema<"ProductSort">;
+
+export const SORT_LABELS: Record<ProductSort, string> = {
+  price_asc: "Giá thấp đến cao",
+  price_desc: "Giá cao đến thấp",
+  price_per_kg_asc: "Giá/kg thấp nhất",
+  harvest_desc: "Mới thu hoạch",
+  best_before_desc: "Hạn dùng còn dài",
+};
+
+export const SORT_OPTIONS = Object.keys(SORT_LABELS) as ProductSort[];
 
 export const CERT_OPTIONS = Object.keys(CERT_LABELS) as CertType[];
 
@@ -18,6 +29,8 @@ export interface Filters {
   maxPrice?: number;
   inStock?: boolean;
   inSeason?: boolean;
+  /** Cách sắp xếp, không tính là bộ lọc. */
+  sort?: ProductSort;
 }
 
 export type RawSearchParams = Record<string, string | string[] | undefined>;
@@ -35,6 +48,7 @@ export function parseQ(sp: RawSearchParams): string | undefined {
 
 export function parseFilters(sp: RawSearchParams): Filters {
   const cert = first(sp.cert);
+  const sort = first(sp.sort);
   return {
     cert: CERT_OPTIONS.includes(cert as CertType) ? (cert as CertType) : undefined,
     region: first(sp.region),
@@ -42,6 +56,7 @@ export function parseFilters(sp: RawSearchParams): Filters {
     maxPrice: toPrice(first(sp.maxPrice)),
     inStock: first(sp.inStock) === "true" || undefined,
     inSeason: first(sp.inSeason) === "true" || undefined,
+    sort: SORT_OPTIONS.includes(sort as ProductSort) ? (sort as ProductSort) : undefined,
   };
 }
 
@@ -54,6 +69,7 @@ export function filtersToSearch(q: string | undefined, f: Filters): string {
   if (f.maxPrice !== undefined) p.set("maxPrice", String(f.maxPrice));
   if (f.inStock) p.set("inStock", "true");
   if (f.inSeason) p.set("inSeason", "true");
+  if (f.sort) p.set("sort", f.sort);
   const s = p.toString();
   return s ? `?${s}` : "";
 }
@@ -97,6 +113,7 @@ export function toProductQuery(q: string | undefined, f: Filters, extra: Partial
   if (f.maxPrice !== undefined) query.maxPrice = f.maxPrice;
   if (f.inStock) query.inStock = true;
   if (f.inSeason) query.inSeason = true;
+  if (f.sort) query.sort = f.sort;
   return query;
 }
 

@@ -50,7 +50,7 @@ async function optional<T>(call: () => Promise<Sent<T>>): Promise<T | null> {
   throw new ApiUnavailableError(response.status);
 }
 
-export type ProductPage = { items: Schema<"ProductCard">[]; nextCursor: string | null };
+export type ProductPage = { items: Schema<"ProductCard">[]; nextCursor: string | null; total: number };
 
 // Layout và trang danh mục cùng cần cây danh mục: gộp thành một lần gọi trong mỗi request.
 export const getCategories = cache((): Promise<Schema<"Category">[]> => required(() => api.GET("/categories")));
@@ -63,6 +63,9 @@ export const searchProducts = (query: ProductQuery): Promise<ProductPage> =>
 
 export const getProduct = (productId: string): Promise<Schema<"ProductDetail"> | null> =>
   optional(() => api.GET("/products/{productId}", { params: { path: { productId } } }));
+
+export const getProductReviews = (productId: string, cursor?: string): Promise<Schema<"ProductReviews"> | null> =>
+  optional(() => api.GET("/products/{productId}/reviews", { params: { path: { productId }, query: { cursor, limit: 5 } } }));
 
 export const getTrace = (traceCode: string): Promise<Schema<"TraceView"> | null> =>
   optional(() => api.GET("/public/trace/{traceCode}", { params: { path: { traceCode } } }));

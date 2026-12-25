@@ -69,6 +69,7 @@ export async function requestOtp(prev: OtpState, formData: FormData): Promise<Ot
 export async function verifyOtp(_prev: VerifyState, formData: FormData): Promise<NonNullable<VerifyState>> {
   const challengeId = String(formData.get("challengeId") ?? "");
   const code = String(formData.get("code") ?? "").trim();
+  const totpCode = String(formData.get("totpCode") ?? "").trim();
   const registering = formData.has("displayName");
   const displayName = String(formData.get("displayName") ?? "").trim();
   if (!/^\d{6}$/.test(code)) return { message: "Mã OTP gồm 6 chữ số.", nonce: Date.now(), registering };
@@ -81,7 +82,7 @@ export async function verifyOtp(_prev: VerifyState, formData: FormData): Promise
     const client = createServerClient();
     const { data, error, response } = registering
       ? await client.POST("/auth/register", { body: { challengeId, code, displayName } })
-      : await client.POST("/auth/login", { body: { challengeId, code } });
+      : await client.POST("/auth/login", { body: { challengeId, code, ...(/^\d{6}$/.test(totpCode) ? { totpCode } : {}) } });
     if (!data) {
       const problem = error as Schema<"Problem"> | undefined;
       if (problem?.code === "REGISTRATION_REQUIRED") {

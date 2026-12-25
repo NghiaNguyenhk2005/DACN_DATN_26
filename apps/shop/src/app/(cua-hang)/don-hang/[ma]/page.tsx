@@ -3,17 +3,24 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, CircleX, PackageCheck, TimerOff } from "lucide-react";
 import type { Schema } from "@farmery/contract";
+import { BackLink } from "@/components/farmery/link-button";
 import { AutoRefresh } from "@/components/farmery/auto-refresh";
 import { CheckoutSteps } from "@/components/farmery/checkout-steps";
 import { isNotImplemented, NotReadyState } from "@/components/farmery/not-ready-state";
+import { OrderReviewPanel } from "@/components/farmery/order-review-panel";
+import { RebuyButton } from "@/components/farmery/rebuy-button";
+import { ReturnRequestPanel } from "@/components/farmery/return-request-panel";
 import { OrderTimeline } from "@/components/farmery/order-timeline";
-import { CancelOrderButton, PaymentPanel } from "@/components/farmery/payment-panel";
-import { getOrder, requireViewer } from "@/lib/data/account";
+import { RestoreCartButton, CancelOrderButton, PaymentPanel } from "@/components/farmery/payment-panel";
+import { getOrder, getOrderReviews, requireViewer } from "@/lib/data/account";
 import { formatDayVi, formatQty, formatSlot, formatVnd } from "@/lib/format";
 import { ORDER_STATUS_LABELS } from "@/lib/labels";
 import { traceHref } from "@/lib/slug";
 
 export const metadata: Metadata = { title: "Đơn hàng" };
+
+/** Đơn đã kết thúc hoặc đã tới tay: mua lại được các món cũ. */
+const REBUY_STATUSES: readonly Schema<"OrderStatus">[] = ["delivered", "completed", "returned"];
 
 /** Đơn còn đang chạy trên dòng thời gian: trang tự hỏi lại API mỗi 5 giây. */
 const LIVE_STATUSES: readonly Schema<"OrderStatus">[] = [
@@ -42,6 +49,7 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[ma]">)
 
   const awaitingPayment = order.status === "placed" && order.paymentOption === "prepaid" && !!order.reserveExpiresAt;
 
+  const reviews = order.status === "completed" ? await getOrderReviews(order.id).catch(() => null) : null;
   const justOrdered = awaitingPayment || order.status === "paid";
 
   return (
@@ -50,9 +58,9 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[ma]">)
       {justOrdered ? (
         <CheckoutSteps current={2} />
       ) : (
-        <Link href="/don-hang" className="flex min-h-11 items-center py-3 text-small font-semibold text-primary md:py-4">
-          ← Đơn hàng của tôi
-        </Link>
+        <div className="py-3 md:py-4">
+          <BackLink href="/don-hang">Quay lại đơn hàng của tôi</BackLink>
+        </div>
       )}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8">
         <div className="flex min-w-0 flex-col gap-5">
@@ -70,6 +78,16 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[ma]">)
           )}
           {!awaitingPayment && order.cancellable && <CancelOrderButton orderId={order.id} />}
           {!awaitingPayment && order.status !== "cancelled" && <OrderTimeline order={order} />}
+          {REBUY_STATUSES.includes(order.status) && <RebuyButton orderId={order.id} />}
+          {reviews && <OrderReviewPanel order={order} reviews={reviews} />}
+          <ReturnRequestPanel order={order} />
+          {order.invoice && (
+            <section className="rounded-panel border border-border p-4">
+              <h2 className="text-title font-semibold">Hóa đơn giả lập</h2>
+              <p className="text-small">Mã tra cứu {order.invoice.lookupCode}</p>
+              <p className="text-small">Tổng tiền {formatVnd(order.invoice.total)}</p>
+            </section>
+          )}
         </div>
         <OrderSummaryCard order={order} />
       </div>
@@ -96,9 +114,11 @@ function StatusPanel({ order }: { order: Schema<"OrderDetail"> }) {
             ? "Đơn chưa được thanh toán kịp nên đã tự hủy, hàng được trả lại kho. Vui lòng đặt lại."
             : (cancelled?.note ?? "Đơn không còn hiệu lực, hàng đã được trả lại kho.")}
         </p>
-        <Link href="/" className="inline-grid h-11 place-items-center rounded-btn bg-primary px-5 text-title font-semibold text-white hover:bg-primary-hover">
-          Tiếp tục mua sắm
-        </Link>
+        {expired ? <RestoreCartButton orderId={order.id} /> : (
+          <Link href="/" className="inline-grid h-11 place-items-center rounded-btn bg-primary px-5 text-title font-semibold text-white hover:bg-primary-hover">
+            Tiếp tục mua sắm
+          </Link>
+        )}
       </section>
     );
   }

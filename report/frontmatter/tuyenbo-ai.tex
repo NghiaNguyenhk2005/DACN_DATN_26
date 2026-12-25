@@ -1,0 +1,32 @@
+\chapter*{Tuyên bố về việc sử dụng AI}
+\addcontentsline{toc}{chapter}{Tuyên bố về việc sử dụng AI}
+
+Trong quá trình thực hiện đồ án, nhóm có dùng các công cụ AI sinh văn bản và mã nguồn. Tuyên bố này nêu rõ công cụ nào đã được dùng và dùng vào việc gì, để người đọc đánh giá đúng phần đóng góp của nhóm. Tuyên bố chỉ nói về AI dùng \emph{làm công cụ thực hiện đồ án}. Các mô-đun AI nằm trong hệ thống Farmery (hybrid search với BGE-M3, gợi ý sản phẩm tương tự, dự báo giá) là đối tượng nghiên cứu của đồ án, được trình bày ở Chương~\ref{chap:coso} đến Chương~\ref{chap:danhgia}, và không thuộc phạm vi tuyên bố này.
+
+\section*{Công cụ đã dùng}
+
+\begin{itemize}
+    \item \textbf{Claude Code} (Anthropic), với các mô hình Claude Opus và Claude Sonnet phiên bản 5 và 5.5: công cụ dùng nhiều nhất, trực tiếp trên kho mã nguồn của dự án.
+    \item \textbf{Claude Design} (Anthropic): dựng mockup và gói bàn giao giao diện.
+    \item \textbf{Codex} (OpenAI): hỗ trợ viết mã ở một số thay đổi.
+    \item \textbf{ChatGPT} (OpenAI), \textbf{Gemini} và \textbf{NotebookLM} (Google): một số thành viên dùng thêm để hỏi đáp, tra cứu bài báo, tóm tắt tài liệu và làm slide.
+\end{itemize}
+
+\section*{Công việc có AI hỗ trợ}
+
+\begin{itemize}
+    \item \textbf{Mã nguồn:} sinh mã, tái cấu trúc, viết kiểm thử, tìm và sửa lỗi, rà soát mã trước khi gộp vào nhánh chính.
+    \item \textbf{Báo cáo:} soạn nháp nội dung một số phần; rà soát số liệu, thuật ngữ, trích dẫn và tham chiếu chéo giữa các chương; đề xuất cách diễn đạt.
+    \item \textbf{Giao diện:} dựng mockup, rà soát trải nghiệm bằng cách chạy giao diện trên trình duyệt tự động, đề xuất bố cục.
+    \item \textbf{Tài liệu, slide và kiểm thử:} ghi chú quyết định kỹ thuật, kế hoạch công việc, dàn ý và nội dung slide; chạy bộ kiểm thử và đọc kết quả.
+    \item \textbf{Tra cứu và đọc tài liệu:} hỏi đáp về kiến thức nền, tìm bài báo liên quan, tóm tắt tài liệu để đọc nhanh.
+\end{itemize}
+
+\section*{Cách nhóm kiểm soát và chịu trách nhiệm}
+
+\begin{itemize}
+    \item Nhóm chịu trách nhiệm về toàn bộ nội dung đồ án, kể cả phần có AI hỗ trợ. Nội dung do công cụ AI sinh ra đều được thành viên xem lại và chỉnh sửa trước khi đưa vào đồ án.
+    \item Mã nguồn đi qua kiểm tra kiểu, kiểm tra quy tắc mã, kiểm thử tự động và tích hợp liên tục trước khi gộp. Các thay đổi mã có Claude tham gia được ghi trong lịch sử Git bằng dòng đồng tác giả.
+    \item Số đo ở Chương~\ref{chap:danhgia} lấy từ kết quả chạy các công cụ đo trên hệ thống (k6, Playwright, Lighthouse, Jest), không do mô hình ngôn ngữ ước lượng.
+    \item Dữ liệu của hệ thống là dữ liệu mô phỏng.
+\end{itemize}

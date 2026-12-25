@@ -40,7 +40,7 @@ test("điện thoại: báo tên món hết hàng cạnh nút đặt, kho hiển
       phone: "0987654321",
       addressLine: "12 Phan Đình Phùng",
       ward: "Phường 1",
-      province: "Lâm Đồng",
+      province: "TP. Hồ Chí Minh",
     },
   });
   expect(address.ok()).toBe(true);
@@ -60,8 +60,11 @@ test("điện thoại: báo tên món hết hàng cạnh nút đặt, kho hiển
   const order = await placed.json();
 
   try {
-    const paid = await request.post(`${API_URL}/orders/${order.id}/pay`, { headers });
-    expect(paid.ok()).toBe(true);
+    const otp = await request.post(`${API_URL}/orders/${order.id}/pay/otp`, { headers });
+    await expect(otp).toBeOK();
+    const { challengeId, devCode } = await otp.json();
+    const paid = await request.post(`${API_URL}/orders/${order.id}/pay/confirm`, { headers, data: { challengeId, code: devCode } });
+    await expect(paid).toBeOK();
     await place.click();
     const error = page.getByRole("alert").filter({ hasText: productName });
     await expect(error).toBeInViewport();

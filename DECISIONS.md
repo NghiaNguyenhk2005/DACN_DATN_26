@@ -94,6 +94,9 @@ tên label dù giờ là `figure` không phải `table`, đã sửa các chỗ g
 Giống trang bìa chính nhưng in trên giấy trắng"), không phải lỗi. Khi in/đóng
 quyển thật sẽ không thấy trùng vì bìa chính là bìa cứng ngoài cùng.
 **Đánh đổi:** Không đổi.
+SỬA 2026-12-20: user yêu cầu bỏ 1 trong 2 trang bìa trùng nhau trong main.pdf; đã tắt
+`\input{frontmatter/biaphu}` trong main.tex (giữ file biaphu.tex, bật lại bằng cách
+bỏ dấu % nếu giảng viên vẫn yêu cầu bìa phụ khi in nộp).
 
 ### Kết quả kiểm chứng số liệu Ch.1–2 và rà văn phong — 2026-09-15
 **Bối cảnh:** Theo yêu cầu "vừa đủ, tránh dư thừa để bị hỏi", đã kiểm chứng
@@ -538,6 +541,8 @@ kỳ. Ghi rõ tuần 14 không có dự phòng nên chậm trễ phải xử lý
 sinh.
 **Sửa đồng bộ:** mục Phạm vi thời gian và mục Cấu trúc báo cáo ở Chương 1 trước
 đây đều nhắc "kế hoạch mười lăm tuần", nay đổi theo hai mốc ngày thật.
+**SỬA 2026-12-03:** mốc cuối kỳ 31/12/2026 không còn đúng; báo cáo nộp trước 21/12/2026, bảo vệ 06/01/2027 — xem mục
+"Mốc nộp báo cáo dời lên trước 21/12/2026..." ngày 2026-12-03.
 
 ### Lập luận blockchain: bỏ căn cứ chi phí, chuyển sang căn cứ rào cản người dùng — 2026-09-24
 **Bối cảnh:** Nhánh của thành viên khác đưa vào `chapters/_incoming/` một bản mở
@@ -1496,6 +1501,8 @@ LightGBM thắng seasonal naive ở cả bốn mặt hàng.
 `report/schema.dbml`; kèm 10 ERD theo miền, Phụ lục D còn 20 trang, tổng PDF 160 trang. Đã xóa ảnh và HTML của các hình không còn dùng
 (8 sơ đồ hoạt động, 5 use case chi tiết, 3 cụm BMC, luồng đơn lẻ, OCOP, 2 tuần tự phụ).
 **SỬA 2026-11-24:** Phụ lục V (danh mục sự kiện) được giữ lại thành **Phụ lục G**: `apps/api/test/events.e2e-spec.ts` đọc `report/backmatter/phuluc-sukien.tex` để kiểm 17 tên sự kiện trong mã khớp báo cáo, nên xóa file làm CI đỏ. Phụ lục nay là A–G; nội dung đã sửa từ "phát vào Redis" thành bus sự kiện trong tiến trình.
+**SỬA 2026-12-03:** giới hạn báo cáo nâng lên tối đa 150 trang phần thân (không tính phụ lục); mục tiêu "thân khoảng 75
+trang" ở trên không còn là ràng buộc — xem mục ngày 2026-12-03.
 
 
 SỬA 24/11 (mục "Dự báo giá theo tháng..."): "8 trên 30 sản phẩm" sai vì mới đếm 30 sản phẩm đầu của dữ liệu mẫu; thực tế dữ liệu mẫu có 39 sản phẩm
@@ -1547,3 +1554,174 @@ và điền Ch.7. Ch.6 mục "Khóa dòng tồn" đã sửa từ "áp dụng FOR
 **Bối cảnh:** NFR1.2 và NFR4.1 chỉ cần tồn kho có khóa dòng thật; chuyển cả retail và catalog không kịp mốc đóng băng 15/12. Plan làm giàu `HoldingRecord` từ catalog bị bỏ vì `CatalogModule` đã import `InventoryModule` (vòng phụ thuộc), nên chụp thông tin lô vào chính dòng tồn.
 **Đánh đổi:** thông tin lô lặp ở dòng tồn (bất biến sau khi duyệt lô, riêng tên sản phẩm có thể lệch nếu đổi sau). Giữ chỗ (PostgreSQL) và ghi đơn (bộ nhớ) chưa chung giao dịch. Cần thêm một `ci-pg` bước chạy bài kiểm tích hợp `inventory-pg`.
 Kết quả (máy Nghĩa, PostgreSQL 17 trong Docker, 3 lượt, API mới mỗi lượt): oversell 188/197/186 đơn nhận, 0 bán vượt trong 150 vòng × 50 yêu cầu; browse p95 luồng duyệt 125–372 ms, lỗi 0%; truy vấn chậm nhất là câu `FOR UPDATE` theo tin bán (trung bình 13,5–25,7 ms, phần lớn là đợi khóa). Bỏ `FOR UPDATE` thì bài kiểm đỏ (tổng giữ chỗ 58/75/77 trên tồn 8).
+
+### Chốt phạm vi cuối kỳ trước mốc đóng băng 15/12 (chỉ thiết kế và bản mỏng) — 2026-12-02
+**Quyết định:**
+- Chốt các mục chuyển sang *(chỉ thiết kế)* theo rà soát 28/11:
+  - Email theo trạng thái đơn (`FR11.1`, chỉ giữ thông báo trong web).
+  - Điểm uy tín và luật gắn cờ đánh giá (`FR5.5`, chỉ giữ gửi đánh giá và điểm trung bình).
+  - Đóng gói một bước, in tem QR đơn vị bán lẻ, ghi hao hụt (`FR13.4`).
+  - Giao diện vận đơn, thanh toán trước một bước, giữ chỗ do người bán cấu hình.
+  - Ghi nhận đồng ý điều khoản và xem/sửa/xóa dữ liệu cá nhân (`FR1.6`, chỉ giữ trang `/dieu-khoan`).
+  - Quy tắc số lượng lấy từ tin bán; chọn nhiều chứng nhận trên sản phẩm.
+  - Tìm kiếm trên PostgreSQL (`pgvector`, HNSW); chuyển `wholesale` và `operations` (cấu hình, `review-task`) sang Prisma.
+- Chốt các mục làm **bản mỏng**: đơn thu mua (`FR13.1`, đã hiện thực `ProcurementModule` có cả bản bộ nhớ và Prisma, nối trang `/nha-cung-cap/don-thu-mua`), nghiệm thu và nhập tồn (`FR13.2`), thu hồi lô (`FR13.6`), giao ba chặng, đổi trả hoàn tiền, đánh giá, mua lại, thông báo web.
+- Thống nhất một pipeline dự báo giá duy nhất tại `apps/ai/forecast/run_forecast.py` và kết quả `apps/ai/forecast/results/`, xóa bản `evaluate_forecasts.py` và `forecasts.json` cũ.
+**Bối cảnh:** dồn việc ưu tiên trục chính trước mốc đóng băng tính năng 15/12, bảo đảm mọi mô-đun có mã nguồn thật, test đầy đủ và không cam kết tính năng chưa hoàn thiện trong báo cáo.
+**Đánh đổi:** một số cấu hình nâng cao và tự động hóa chuyển sang hướng phát triển Chương 8; dữ liệu bán sỉ (`wholesale`) và vận hành (`operations`) giữ ở kho bộ nhớ.
+
+### Mốc nộp báo cáo dời lên trước 21/12/2026, bảo vệ 06/01/2027; thân báo cáo tối đa 150 trang — 2026-12-03
+**Quyết định (theo thông báo mới, user báo 03/12):**
+- Báo cáo hoàn thiện và nộp **trước 21/12/2026** (hạn thực tế 20/12), thay mốc cuối kỳ 31/12/2026.
+- Bảo vệ lúc **7h30 ngày 06/01/2027**. Sau khi nộp báo cáo vẫn được làm tiếp phần hiện thực tới ngày bảo vệ.
+- Giới hạn độ dài: **tối đa 150 trang phần thân** Ch.1–8, không tính phụ lục.
+- `kehoach.tex`: tuần 12 (11–17/12) gộp kiểm thử với thử khả dụng và đo đánh giá (Ch.7, trước ở tuần 13); tuần 13
+  rút còn 18–20/12 cho Ch.8, rà soát, nộp; bỏ tuần 14 cũ. Thêm dải "Sau mốc nộp báo cáo" (21/12–5/1: làm tiếp hiện
+  thực, slide, diễn tập) và dòng bảo vệ 6/1; thêm một ý rủi ro tiến độ về mốc nộp sớm. Ch.1 mục phạm vi thời gian sửa theo.
+**Bối cảnh:** mốc mới sớm hơn kế hoạch 10 ngày; phần thử khả dụng, đo đánh giá và viết Ch.8 vốn xếp trong 18–31/12.
+Mốc đóng băng nội dung nội bộ 15/12 (plan phân công) giữ nguyên, 16–20/12 thành đệm.
+**Đánh đổi:** báo cáo chỉ mô tả cái đã chạy lúc nộp; phần code làm thêm sau 21/12 chỉ xuất hiện trong demo, nên khi bảo
+vệ phải nói rõ phần nào có sau bản nộp. Giới hạn 150 trang thân rộng hơn nhiều so với hiện tại (khoảng 78 trang), không
+cần cắt thêm vì độ dài.
+**Sửa đồng bộ:** `README.md` (mốc "Bản nộp cuối kỳ"), `INDEX.md` (mô tả `kehoach.tex`), `VIVA-HOI-DAP.md`, `VIVA-TOMTAT.md`
+(kế hoạch, bảng tổng hợp).
+
+### Báo cáo mô tả phạm vi sẽ hoàn thiện trước buổi bảo vệ; nhãn phạm vi theo bản chất; văn phong tự nhiên — 2026-12-03
+**Quyết định (user chốt 03/12):**
+- Báo cáo nộp trước 21/12 mô tả các chức năng nhóm **sẽ hoàn thiện theo kế hoạch trước buổi bảo vệ 06/01/2027**
+  (bước xác thực nâng khi thanh toán, từ điển tìm kiếm tự bổ sung, kiểm thử tải nhiều mức, Lighthouse), không chỉ
+  phần đã chạy lúc nộp. Số đo chỉ ghi khi đã đo thật.
+- Nhãn phạm vi phải đúng bản chất: **chỉ thiết kế** khi báo cáo có thiết kế đầy đủ; **hướng phát triển** khi chỉ được
+  nhắc tới; phần **đã bỏ** thì xoá hoặc ghi rõ đã bỏ kèm lý do.
+- Văn phong: pha trộn văn xuôi giải thích + gạch đầu dòng khi liệt kê; không đưa số PR, đường dẫn file, tên hàm/biến/
+  endpoint không cần thiết; được đưa đoạn code minh họa khi giúp hiểu cơ chế.
+- Báo cáo hoàn thiện tối đa trước **thứ 7 05/12**; 06–15/12 code tiếp và cập nhật số đo.
+- Thử khả dụng với nông dân/HTX và PWA trên điện thoại thật: không tổ chức, ghi chỉ thiết kế; tải nền khi demo: video
+  quay sẵn.
+- SỬA 2026-12-03 (mục "Mốc nộp báo cáo dời lên trước 21/12/2026..."): ý "báo cáo chỉ mô tả cái đã chạy được lúc nộp"
+  được thay bằng quyết định trên.
+**Bối cảnh:** báo cáo đọc như nhật ký code (khoảng 170 tên mã trong thân); nhãn "chỉ thiết kế" (khoảng 125 lần) bị dùng
+cả cho phần chỉ nhắc tới hoặc đã bỏ.
+**Đánh đổi:** chức năng mô tả mà chưa kịp xong trước bảo vệ sẽ thành điểm yếu khi bị hỏi; phải bám điểm quyết định
+10/12 và sửa báo cáo nếu cắt.
+
+### Cải thiện UX khu nhà cung cấp và trang quản trị — 2026-12-11
+**Quyết định** (user duyệt plan và mockup 10/12):
+- Khu nhà cung cấp có 6 mục, thêm tab "Báo giá sỉ". Tổng quan là lưới ô theo mục, nền chỉ đổi màu khi có việc. Điện
+  thoại thay hàng tab cuộn bằng lưới 3 cột. Bỏ thanh giao hàng, dãy danh mục và footer của người mua trong khu này.
+- Thao tác gửi rồi không sửa được phải có bước xem lại: khai lô, xác nhận đơn thu mua; từ chối đơn thu mua bắt buộc
+  ghi lý do (trước đây gửi một câu cố định).
+  SỬA 2026-12-11: sau khi ghép `develop`, lô còn chờ duyệt (hoặc bị từ chối) đã sửa được và lô chờ duyệt rút được; bước xem lại khi khai lô vẫn giữ vì lô đã duyệt thì không sửa được.
+- Ngày thu hoạch được khai trước tối đa 2 ngày theo giờ Việt Nam, cùng một ngưỡng ở form, đối chiếu admin và API.
+- Chuyển trang trong nội dung dùng nút, không dùng link chữ kèm mũi tên.
+- Admin: danh sách đơn theo hàng đợi công việc; chuyển bước hàng loạt gọi API từng đơn, không đổi hợp đồng; Tổng quan
+  theo vai trò.
+- SỬA 2026-12-11 (mục "Bộ tài liệu thiết kế FE và 10 hạng mục UI/UX — 2026-11-05"): hàng tab khu nhà cung cấp 4 mục và
+  khối "Việc cần làm" dạng danh sách được thay bằng quyết định trên.
+**Bối cảnh:** rà bằng trình duyệt thấy tab trên điện thoại bị khuất, tiêu đề form khai lô nằm quá nửa màn đầu, gửi lô
+không có bước xem lại, trang quản trị thừa khoảng trắng và không cho biết còn bao nhiêu việc.
+**Đánh đổi:** khu nhà cung cấp không còn đường tắt tới danh mục mua (về trang chủ qua logo); ô tìm kiếm trên điện thoại
+thu thành biểu tượng. Chuyển bước hàng loạt có thể thành công một phần, nên phải báo kết quả từng đơn.
+
+### README rút theo khung cửa vào; phạm vi chỉ ghi ở MVP.md và báo cáo — 2026-12-11
+**Quyết định:**
+- `README.md` chỉ giữ: giới thiệu, cài và chạy (pnpm, Docker), kiến trúc tổng quan kèm bảng nhóm API, link sang tài liệu,
+  quy trình git. Các bảng phạm vi theo FR, AI, NFR, giới hạn kỹ thuật, hướng phát triển và mục "Hiện trạng mã nguồn" bỏ khỏi README.
+- Phạm vi hiện thực: `MVP.md` (theo mã) cùng báo cáo mục 1.3.4 và Chương 4; giới hạn kỹ thuật và hướng phát triển: báo
+  cáo Chương 1 và Chương 8; tính năng AI và ngưỡng đạt: báo cáo Phụ lục E, J, K và `apps/ai/README.md`.
+- Dòng mốc prototype (M1–M3, đóng băng 20/10, demo 21/10) chuyển nguyên văn sang `MVP.md` mục 6.
+**Bối cảnh:** các bảng phạm vi trong README trùng `MVP.md` và đã lệch sau đợt siết phạm vi 28/11 (còn ghi VNPay, GHN,
+Web Push, đóng gói một bước là hiện thực; còn mô tả nhãn *(để sau prototype)* đã bỏ từ 06/11; trỏ ngưỡng đạt sang Phụ
+lục L trong khi đó là danh mục API). Mục "Hiện trạng" dừng ở 06/11. Đây là bước 3 của mục `2026-11-27-c` trong quy ước chung.
+**Đánh đổi:** người mới vào repo phải mở thêm `MVP.md` để thấy phạm vi; bù lại chỉ còn một nơi phải sửa khi đổi phạm vi.
+
+### Bỏ Phiếu nhiệm vụ và Kế hoạch thực hiện khỏi báo cáo — 2026-12-12
+**Quyết định:**
+- Xóa `frontmatter/phieunhiemvu.tex` (đã gỡ khỏi `main.tex` từ 2026-09-23, trước đó giữ phòng khi dùng lại); nhóm không dùng phiếu nhiệm vụ trong báo cáo.
+- Gỡ `\input{backmatter/kehoach}` và khối đếm bảng/hình `KH.` khỏi `main.tex`; câu cuối mục bố cục ở Chương 1 bỏ nhắc kế hoạch. File `backmatter/kehoach.tex` giữ nguyên trong repo làm tài liệu riêng.
+**Bối cảnh:** hai mục này không nằm trong yêu cầu nộp của báo cáo.
+**Đánh đổi:** báo cáo không còn lịch tuần và bảng rủi ro tiến độ; `MVP.md` vẫn trỏ tới `kehoach.tex` cho thứ tự cắt khi chậm tiến độ.
+
+### Chỉnh báo cáo theo góp ý ngày 19/12: phụ lục tự đánh chữ, giới hạn 150 trang, Chương 8 có kế hoạch — 2026-12-19
+**Quyết định:**
+- Giới hạn 150 trang tính phần thân cộng tài liệu tham khảo. Để vừa: danh sách 61 yêu cầu chức năng (`tab:fr`) chuyển xuống phụ lục yêu cầu, thân Chương 4 giữ bảng 13 nhóm; danh mục tài liệu tham khảo in cỡ chữ nhỏ, giãn dòng đơn và bỏ `\nocite{*}` (chỉ in nguồn được trích dẫn).
+- Chữ cái phụ lục đánh tự động (`\apdxsection`), thân bài tham chiếu bằng `\ref`; thứ tự phụ lục theo lần đầu được nhắc trong thân. Bỏ "Phần chưa hiện thực", thêm checklist FR/NFR và Phân công nhiệm vụ; mục 2.3, 2.4 cũ và lược đồ tuần tự phụ chuyển xuống phụ lục.
+- Chương 1–4 không dùng mã FR/NFR trước mục Yêu cầu hệ thống, không tham chiếu tới mục chương sau, không ghi nhãn trạng thái hiện thực; trạng thái chỉ còn ở checklist, Chương 6–8.
+- Thiết kế API chuyển từ Chương 6 sang Chương 5; mục 6.2 là "Kiểm thử", có ảnh kết quả lần chạy CI.
+- Chương 8: bỏ mục Hạn chế, thay bằng đối sánh ba tầng (mục tiêu tổng quát, V1–V4, MT1–MT7) và Kế hoạch hoàn thiện có tiêu chí đo được.
+- Thuật ngữ: dùng "hybrid search" (không dùng "tìm kiếm lai"), "kiểm thử đầu--cuối", "thử khả dụng".
+**Bối cảnh:** danh sách góp ý ngày 19/12/2026 về bố cục, hướng logic tham chiếu và cách trình bày kết quả.
+**Đánh đổi:** người đọc phải mở phụ lục để xem từng mã FR; tài liệu tham khảo chữ nhỏ hơn thân bài.
+
+### Chương 5–7 gọn theo mục, bảng kết quả có ngưỡng và mức kết luận — 2026-12-19
+Tags: #status/active #type/decision #area/report
+**Quyết định:**
+- Chương 5 và 6 chỉ chia tới `\subsection`: mỗi phần thiết kế (kiến trúc, giao diện, tuần tự và lớp, CSDL, API, AI, chính sách) là một `\section`; không có mục nào chỉ có một tiểu mục.
+- Bỏ phần giải thích chung chung (quy tắc ánh xạ EERD sang quan hệ theo giáo trình, quy ước ký hiệu mũi tên); mục lược đồ quan hệ chỉ nêu 4 quyết định riêng của Farmery.
+- Thiết kế API có nội dung chính: bảng API của trục bán lẻ (bước, thao tác, vai trò, lỗi nghiệp vụ) và một ví dụ yêu cầu, phản hồi đặt đơn. Giá trị trong ví dụ là minh họa.
+- Chương 6 có mục "Giao diện đã hiện thực" với ảnh chụp ứng dụng nội bộ và kênh nhà cung cấp ngày 11/12/2026.
+- Cách chia dữ liệu và ngưỡng nghiệm thu AI chuyển từ Chương 5 sang đầu mục đánh giá AI ở Chương 7.
+- Bảng kết quả ở Chương 7: Lighthouse tách thành 2 bảng (điểm hạng mục; chỉ số thời gian), đủ cột M và D, có dòng ngưỡng, số chưa đạt in đậm màu đỏ, có đoạn "Cách đọc kết quả" trước bảng. Bảng theo nhóm FR dùng 3 mức (Đạt / Đạt một phần / Không xét) và cột "Chưa có ca". Bảng NFR có cột Ngưỡng, Kết quả đo và 5 mức kết luận có định nghĩa (Đạt / Một phần / Chưa đạt / Chưa đo / Không áp dụng).
+- Không xoay ngang trang nào: sau khi rút gọn ô, các bảng vừa khổ dọc.
+**Bối cảnh:** góp ý ngày 19/12 (đợt 2): hai chương thiết kế và hiện thực chia quá sâu, nhiều giải thích không cần thiết, thiếu nội dung chính; bảng nhiều số nhưng không giải thích thang đo, bảng front-end thiếu cột desktop, ô dài dòng, giá trị định tính khó đánh giá.
+**Đánh đổi:** kết luận NFR1.1 ở phía máy chủ nay ghi cả số đợt đo lại trên PostgreSQL (p95 1,1–2,0 s ở 200 VUs), kém đẹp hơn con số 50 ms của đợt đầu nhưng khớp với phần thân Chương 7.
+
+### Báo cáo chỉ dùng hai nhãn, thuật ngữ kỹ thuật giữ tiếng Anh, Chương 5 còn 6 mục — 2026-12-19
+Tags: #status/active #type/decision #area/report
+**Quyết định:**
+- Trạng thái trong toàn báo cáo (chữ, bảng, chú giải hình) chỉ có hai nhãn: *hiện thực* và *hướng phát triển*. Bỏ "đã thiết kế, chưa hiện thực", "hiện thực tối giản", "đã bỏ khỏi phạm vi"; phần mới chạy luồng chính ghi "hiện thực luồng chính". Checklist dùng \iyes (trọn) / \ipart (hiện thực, một phần là hướng phát triển) / \ino (hướng phát triển): FR 22/21/18, NFR 10/13/3 + 1 không phát sinh. Script sơ đồ sinh đúng hai nhãn; `gen_erd.py` chuẩn hóa ghi chú cũ của `schema.dbml` khi sinh, sitemap bỏ trạng thái "trong phạm vi, chưa có màn hình".
+- Thuật ngữ giữ tiếng Anh: source code, open source, hash, cardholder data, nhóm lựa chọn công nghệ (Storefront, Backend framework, ORM, Database...). Thống nhất "mô-đun" (không dùng "module").
+- Chương 5 gom thành 6 mục: Phân tích, Giải pháp, Thiết kế hệ thống, CSDL, API và tích hợp (chính sách bên thứ ba là mục con), AI. CSDL giải thích vì sao có 13 schema và 67 bảng, đặt 3 EERD trong thân, gộp phân lớp với cách lưu xuống bảng, bỏ câu quy tắc ánh xạ và hình ví dụ giỏ hàng.
+- Tham chiếu tới chương sau trong Chương 1–5 chuyển vào footnote; footnote cho thuật ngữ và nguồn công thức (3P/1P, B2B/B2C, MOQ, 3PL, eKYC, INP, median, công thức giá vốn).
+- Phần kiểm thử, đánh giá không ghi ngày đo, ngày chạy (ảnh minh chứng ở phụ lục vẫn giữ ngày).
+- Để giữ 150 trang: bảng hiệu năng suy luận và đối chứng Multilingual-E5 chuyển sang phụ lục BGE-M3; đường cong @k và bảng sai số theo tầm dự báo sang phụ lục minh chứng; hai EERD tài khoản và tồn kho chung một trang.
+**Bối cảnh:** góp ý ngày 19/12/2026 (đợt 3).
+**Đánh đổi:** thân bài cộng tài liệu tham khảo còn dư 1 trang; mọi bổ sung sau phải bù bằng cách chuyển nội dung xuống phụ lục. `gen_erd`, `gen_usecase`, `gen_quanhe`, `gen_api` vẫn sinh tiêu đề phụ lục kiểu cũ, chạy lại phải khôi phục các file `.tex` phụ lục tương ứng.
+
+### Khu nhà cung cấp chạy trọn trên PostgreSQL, CI kiểm Playwright ở cả hai kiểu lưu trữ — 2026-12-25
+Tags: #status/active #type/decision #area/api #area/ci
+**Quyết định:**
+- Migration `20261225100000_seller_persistence` chỉ thêm cột và nới NOT NULL: lý do từ chối (sản phẩm, lô, chứng nhận, đơn thu mua), loại chứng nhận và cờ vào mùa của sản phẩm, ngày tạo của lô và chứng nhận, kho nhận và ghi chú của đơn thu mua, đơn vị bán của bậc giá sỉ; chứng nhận được phép chưa gắn tệp minh chứng.
+- Mã lô duy nhất trên toàn sàn, không chỉ trong một nhà cung cấp, vì mã này in trên tem truy xuất.
+- Job CI `e2e-pg` chạy trọn bộ Playwright với `STORAGE=prisma` và coi là điều kiện để gộp; job `e2e` (bộ nhớ) giữ nguyên.
+- `wholesale` và `operations` vẫn ở bộ nhớ theo chốt 28/11; phần này không đổi.
+**Bối cảnh:** test chạy bằng bộ nhớ đều đạt nhưng bản PostgreSQL trả lỗi hoặc mất dữ liệu ở khu nhà cung cấp, vì chưa có ca nào chạy khu này trên PostgreSQL.
+**Đánh đổi:** mỗi lượt CI thêm một job khoảng 10 phút; ảnh mẫu trong dữ liệu demo vẫn là đường dẫn ngoài, máy không có mạng thì không hiện ảnh.
+
+### Đánh giá, mua lại, khóa tài khoản, PWA và bảng giám sát: cách làm ở bản hiện thực — 2026-12-25
+Tags: #status/active #type/decision #area/api #area/shop #area/admin
+**Quyết định:**
+- Đánh giá (FR5.5): chỉ đơn hoàn tất, mỗi sản phẩm trong đơn một lần; tên người đánh giá được che bớt; chưa nhận ảnh vì API media mới trả thông tin tệp, chưa phục vụ ảnh.
+- Khóa tài khoản (FR10.1): token mang số lần tài khoản đã bị khóa lúc cấp, lệch với hiện tại thì bị từ chối. Nhờ vậy khóa là thu hồi mọi phiên cũ và mở khóa không làm phiên cũ sống lại. Khóa không tự dừng đơn đang xử lý hay tin bán.
+- PWA (NFR7.3): service worker chỉ giữ trang báo mất mạng, không lưu trang đã xem, để khách không thấy giá, tồn hoặc trạng thái thu hồi đã cũ.
+- Bảng giám sát (FR10.5): năm ô, chín ngưỡng nằm trong cấu hình nền tảng. Đơn phải lên chuyến tối hôm trước ngày giao, không sớm hơn chuyến đầu tiên sau giờ chốt; giờ xuất bến mặc định 18:00 và không được sớm hơn giờ chốt.
+- Luật tỷ lệ (FR10.2): khiếu nại trên đơn giao trong 7 ngày (10%), hủy trên đơn đặt trong 24 giờ (30%), cần ít nhất 5 đơn; xác nhận xong thì luật đó im 24 giờ tính từ lúc lập cảnh báo.
+- Hạn quyết định đổi trả đổi từ 48 giờ sang 3 ngày làm việc cho khớp cam kết ở quy trình 9; chưa trừ ngày lễ.
+**Bối cảnh:** rà mã với danh sách yêu cầu sau khi nộp báo cáo thấy các mục này ghi là hiện thực hoặc nằm trong kế hoạch giai đoạn một nhưng mã chưa có.
+**Đánh đổi:** quy trình hiện không có trạng thái "giao thất bại" và bước "tiếp nhận khiếu nại", nên ô đơn trễ chỉ xét khung giờ và ô khiếu nại chỉ xét hạn quyết định. Mỗi yêu cầu có token thêm một truy vấn đọc trạng thái khóa.
+
+### Bỏ khung chờ ở trang chủ, tìm kiếm, danh mục, chi tiết sản phẩm; ảnh đầu trang tải ưu tiên cao — 2026-12-25
+Tags: #status/active #type/decision #area/shop
+**Quyết định:**
+- Bốn nhóm trang trên không dùng `loading.tsx`; khi chuyển trang chậm hơn 150 ms thì hiện vạch chạy ở mép trên. Các khu cần đăng nhập vẫn giữ khung chờ.
+- Ảnh chính đầu trang dùng `loading="eager"` và `fetchPriority="high"` (thuộc tính `priority` ở Next 16 chỉ tải trước, không nâng mức ưu tiên).
+**Bối cảnh:** LCP trên điện thoại 2,6–3,0 s, vượt ngưỡng 2,5 s của NFR1.1. React giữ khung chờ khoảng 300 ms trước khi thay bằng nội dung thật, nên nội dung đã về vẫn hiện muộn. Lighthouse cấu hình điện thoại, trung vị 3 lượt, cùng máy: trang chủ 2,90 → 1,91 s, tìm kiếm 2,95 → 1,76 s, chi tiết 3,02 → 1,90 s, truy xuất 2,59 → 1,97 s; CLS bằng 0.
+**Đánh đổi:** khi máy chủ phản hồi chậm, khách thấy trang cũ kèm vạch chạy thay vì khung xám của trang mới.
+SỬA 2026-12-25: vạch bật tắt thẳng trên DOM, không dùng trạng thái React. Bản đầu nằm trong `Suspense` (vì đọc `useSearchParams`), khách bấm lúc trang đang hydrate thì vạch không hiện (tái hiện 9/10 lần; sau sửa 0/10).
+
+### Gộp lượt đọc danh mục, tồn và lô bán trước khi chạy trên PostgreSQL — 2026-12-25
+Tags: #status/active #type/decision #area/api #area/perf
+**Quyết định:**
+- Các yêu cầu tới cùng lúc dùng chung một lượt đọc danh sách sản phẩm công khai, lượng còn bán được và lô bán trước. Yêu cầu chỉ ghép vào lượt chưa bắt đầu, nên dữ liệu luôn được đọc sau thời điểm yêu cầu tới; không dùng cache có hạn. Trong giao dịch thì đọc riêng.
+- Công cụ đo tải nhận `STORAGE` và `PG_CONTAINER` để đo trọn bản PostgreSQL trên cơ sở dữ liệu riêng.
+**Bối cảnh:** ở 200 người dùng đồng thời, mỗi lượt tìm, liệt kê, xem chi tiết đều đọc và dựng lại cả danh mục; tiến trình Node dùng hết một nhân CPU trong khi PostgreSQL gần như rảnh. k6, 3 lượt liên tiếp, cùng máy: p95 1,77 / 1,83 / 1,90 s → 0,58 / 0,54 / 0,46 s; thông lượng khoảng 105 → 173 yêu cầu/giây; 0 lỗi. Đo với 39 sản phẩm mẫu, không bật dịch vụ AI.
+**Đánh đổi:** kết quả dùng chung nên bên nhận không được sửa tại chỗ. Mỗi lượt vẫn đọc cả danh mục, khi có hàng nghìn sản phẩm thì phải chuyển lọc và phân trang xuống PostgreSQL.
+
+### Đo lại sản phẩm tương tự trên 53 sản phẩm; báo cáo sau khi nộp viết riêng — 2026-12-25
+Tags: #status/active #type/decision #area/ai #area/docs
+**Quyết định:**
+- 14 sản phẩm thêm chỉ nằm trong bộ đo, không vào dữ liệu mẫu, để số đo 39 sản phẩm của báo cáo đã nộp vẫn chạy lại được và dữ liệu trình diễn không đổi.
+- Nhãn 14 sản phẩm này là bản nháp do Claude gán trước khi đo; chưa có người duyệt thì chỉ báo là số tạm tính.
+- `report/` giữ nguyên bản đã nộp; nội dung sau ngày nộp ghi ở `bao-cao-bo-sung/`.
+**Bối cảnh:** BGE-M3 thật, Precision@5 (chia cho 5): chung 0,657; 39 sản phẩm cũ 0,687; 14 sản phẩm mới 0,571; chỉ cùng danh mục 0,596. Trần theo nhãn 0,85 → 0,95 nên không so trực tiếp với 0,56 của báo cáo.
+**Đánh đổi:** tập đo có sản phẩm khách không thấy trên trang.

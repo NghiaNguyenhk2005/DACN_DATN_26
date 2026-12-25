@@ -12,6 +12,9 @@ const MESSAGES: Record<string, string> = {
   CONFLICT: "Việc duyệt này đã có quyết định trước đó.",
   ORDER_STATUS_CHANGED: "Đơn vừa được chuyển bước. Kiểm tra trạng thái mới trước khi thao tác lại.",
   ORDER_TRANSITION_INVALID: "Đơn ở trạng thái này không chuyển bước được. Tải lại để xem trạng thái mới nhất.",
+  ACCOUNT_ALREADY_LOCKED: "Tài khoản này đã bị khóa trước đó.",
+  ACCOUNT_NOT_LOCKED: "Tài khoản này đang hoạt động, không cần mở khóa.",
+  CANNOT_LOCK_SELF: "Bạn không thể tự khóa tài khoản của mình.",
   NOT_FOUND: "Không tìm thấy dữ liệu yêu cầu.",
   VALIDATION_FAILED: "Thông tin chưa hợp lệ, vui lòng kiểm tra lại.",
   NOT_IMPLEMENTED: "Chức năng đang được hoàn thiện phía máy chủ.",
@@ -46,7 +49,7 @@ export async function unwrap<T>(request: Promise<ApiResult<T>>, fallback: string
   const status = result.response.status;
   const problem = result.error as Partial<Problem> | undefined;
   const retryAfter = Number(result.response.headers.get("Retry-After"));
-  const message = (status === 429 || problem?.code === "OTP_EXPIRED") && problem?.detail
+  const message = (status === 429 || problem?.code === "OTP_EXPIRED" || problem?.code === "ACCOUNT_LOCKED") && problem?.detail
     ? problem.detail
     : problemMessage(problem, status, fallback);
   throw {

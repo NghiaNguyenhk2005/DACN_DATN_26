@@ -12,7 +12,7 @@ import { SafeImage } from "./safe-image";
  * Thẻ sản phẩm. Viền 1.5px #d5ddd0, bo 12px, không đổ bóng.
  * Ảnh: cao 150px (desktop) / 120px (mobile). Nút Thêm thêm 1 đơn vị bán vào giỏ.
  */
-export function ProductCard({ product: p }: { product: Schema<"ProductCard"> }) {
+export function ProductCard({ product: p, lead }: { product: Schema<"ProductCard">; lead?: boolean }) {
   const href = productHref(p);
   const cert = p.certifications[0];
   const quickQty = p.listing ? defaultQty(p.listing.saleUnit, p.listing.available) : null;
@@ -28,6 +28,7 @@ export function ProductCard({ product: p }: { product: Schema<"ProductCard"> }) 
           src={p.imageUrl}
           alt={p.name}
           fill
+          lead={lead}
           sizes="(min-width:1280px) 20vw, (min-width:1024px) 25vw, 50vw"
           className="object-cover"
         />

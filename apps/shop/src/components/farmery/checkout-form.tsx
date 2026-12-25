@@ -10,11 +10,13 @@ import { placeOrder } from "@/lib/data/order-actions";
 import { formatDayVi, formatQty, formatSlot, formatVnd } from "@/lib/format";
 import { isStockCode, type ActionResult } from "@/lib/problem";
 import { cn } from "@/lib/utils";
+import { deleteAddress } from "@/lib/data/order-actions";
 import { AddressForm } from "./address-form";
 
 interface Props {
   cart: Schema<"Cart">;
   addresses: Schema<"Address">[];
+  recipient: { name: string; phone?: string };
   selectedAddressId: string | null;
   /** null khi chưa có địa chỉ; lỗi 422 của báo giá hiện thành câu báo. */
   quote: ActionResult<Schema<"CheckoutQuote">> | null;
@@ -65,10 +67,14 @@ function Section({ title, children, action }: { title: string; children: React.R
 }
 
 /** Trang thanh toán: địa chỉ → khung giờ → hình thức thanh toán → đặt đơn. Mọi số tiền lấy từ báo giá của API. */
-export function CheckoutForm({ cart, addresses, selectedAddressId, quote, idempotencyKey }: Props) {
+export function CheckoutForm({ cart, addresses, selectedAddressId, quote, idempotencyKey, recipient }: Props) {
   const router = useRouter();
   const [key] = useState(idempotencyKey);
-  const [addingAddress, setAddingAddress] = useState(addresses.length === 0);
+  const [addingAddress, setAddingAddress] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [addressError, setAddressError] = useState<string | null>(null);
+  const [deliveryNote, setDeliveryNote] = useState("");
   const [requoting, startRequote] = useTransition();
   const [placing, startPlacing] = useTransition();
   const [chosenSlot, setChosenSlot] = useState<string | null>(null);
@@ -100,6 +106,7 @@ export function CheckoutForm({ cart, addresses, selectedAddressId, quote, idempo
         addressId: selectedAddressId,
         deliveryDate: slot.date,
         deliverySlot: slot.slot,
+        deliveryNote,
         paymentOption: payment,
         idempotencyKey: key,
       });
@@ -118,7 +125,7 @@ export function CheckoutForm({ cart, addresses, selectedAddressId, quote, idempo
           title="Giao đến"
           action={
             addresses.length > 0 &&
-            !addingAddress && (
+            !addingAddress && !editing && (
               <button type="button" onClick={() => setAddingAddress(true)} className="flex min-h-11 items-center gap-1 text-small font-semibold text-primary">
                 <Plus className="size-4" aria-hidden /> Thêm địa chỉ
               </button>
@@ -128,7 +135,8 @@ export function CheckoutForm({ cart, addresses, selectedAddressId, quote, idempo
           {addresses.length > 0 && (
             <div role="radiogroup" aria-label="Địa chỉ giao hàng" className="mb-3 flex flex-col gap-2.5 last:mb-0">
               {addresses.map((a) => (
-                <label key={a.id} className={optionClass(a.id === selectedAddressId)}>
+                <div key={a.id} role="group" aria-label={`Địa chỉ ${a.recipientName}`} className="space-y-2">
+                  <label className={optionClass(a.id === selectedAddressId)}>
                   <input
                     type="radio"
                     name="address"
@@ -145,14 +153,43 @@ export function CheckoutForm({ cart, addresses, selectedAddressId, quote, idempo
                     </span>
                     {a.addressLine}, {a.ward}, {a.province}
                   </span>
-                </label>
+                  </label>
+                  {editing === a.id ? (
+                    <AddressForm address={a} onCancel={() => setEditing(null)} />
+                  ) : (
+                    <div className="flex flex-wrap gap-3 px-3 text-small font-semibold text-primary">
+                      <button type="button" className="min-h-11" disabled={busy} onClick={() => { setAddingAddress(false); setEditing(a.id); }}>Sửa</button>
+                      {deleting === a.id ? (
+                        <>
+                          <button type="button" className="min-h-11 text-danger" disabled={busy} onClick={() => {
+                            setAddressError(null);
+                            startRequote(async () => {
+                              const result = await deleteAddress(a.id);
+                              if (result.ok) setDeleting(null);
+                              else setAddressError(result.message);
+                            });
+                          }}>Xác nhận xóa</button>
+                          <button type="button" className="min-h-11" onClick={() => setDeleting(null)}>Hủy</button>
+                        </>
+                      ) : (
+                        <button type="button" className="min-h-11 text-danger" disabled={busy} onClick={() => setDeleting(a.id)}>Xóa</button>
+                      )}
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           )}
-          {addingAddress && <AddressForm onCancel={addresses.length > 0 ? () => setAddingAddress(false) : undefined} />}
+          {addressError && <p role="alert" className="text-small text-danger">{addressError}</p>}
+          {(addingAddress || addresses.length === 0) && <AddressForm recipient={recipient} onCancel={addresses.length > 0 ? () => setAddingAddress(false) : undefined} />}
         </Section>
 
         <Section title="Khung giờ giao">
+          <label className="mb-3 grid gap-1 text-small text-ink-2">
+            Ghi chú giao hàng
+            <input className="h-11 rounded-btn border border-border px-3" maxLength={300} value={deliveryNote}
+              disabled={busy} onChange={(event) => setDeliveryNote(event.target.value)} />
+          </label>
           {!selectedAddressId ? (
             <p className="flex items-center gap-2 text-small text-muted-foreground">
               <MapPin className="size-4" aria-hidden /> Thêm địa chỉ giao hàng để xem khung giờ còn nhận đơn.

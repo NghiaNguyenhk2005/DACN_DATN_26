@@ -50,6 +50,7 @@ jobs:
           --health-retries 20
     env:
       STORAGE: prisma
+      LOADTEST_BUYERS: 10
       DATABASE_URL: postgresql://farmery:farmery@localhost:5432/farmery
     steps:
       - uses: actions/checkout@v7.0.1
@@ -71,7 +72,7 @@ jobs:
       - name: Seed lần 2 (phải chạy lại được)
         run: pnpm db:seed
       - name: Test trên PostgreSQL
-        run: pnpm --filter @farmery/api exec jest test/storage.e2e-spec.ts test/inventory-pg.e2e-spec.ts --coverage=false
+        run: pnpm --filter @farmery/api exec jest test/storage.e2e-spec.ts test/inventory-pg.e2e-spec.ts test/retail-pg.e2e-spec.ts test/address-book.e2e-spec.ts test/retail-week11.e2e-spec.ts test/payment-lifecycle.e2e-spec.ts test/search-dictionary-pg.e2e-spec.ts test/totp-pg.e2e-spec.ts test/seller-pg.e2e-spec.ts test/reviews.e2e-spec.ts test/account-lock.e2e-spec.ts test/monitoring.e2e-spec.ts --runInBand --coverage=false
 
   # Chưa chặn gộp: job đỏ vẫn để PR gộp được; xem báo cáo Playwright ở artifact.
   e2e:
@@ -102,6 +103,53 @@ jobs:
             apps/e2e/test-results
           retention-days: 7
 
+  # Cùng bộ Playwright nhưng API lưu trên PostgreSQL; chặn gộp để lỗi chỉ có ở bản PostgreSQL không lọt vào develop.
+  e2e-pg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: farmery
+          POSTGRES_PASSWORD: farmery
+          POSTGRES_DB: farmery
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U farmery -d farmery"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      STORAGE: prisma
+      DATABASE_URL: postgresql://farmery:farmery@localhost:5432/farmery
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.0
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm generate
+      - name: Build các package dùng chung
+        run: pnpm turbo run build --filter="./packages/*"
+      - name: Áp migration và seed
+        run: pnpm db:migrate && pnpm db:seed
+      - name: Cài Chromium cho Playwright
+        run: pnpm --filter @farmery/e2e exec playwright install --with-deps chromium
+      - name: Chạy e2e trên PostgreSQL
+        run: pnpm --filter @farmery/e2e e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-pg
+          path: |
+            apps/e2e/playwright-report
+            apps/e2e/test-results
+          retention-days: 7
+
   # Dịch vụ AI (Python): lint và test bằng bộ nhúng giả, không tải mô hình BGE-M3 (2 GB) trên CI.
   ai:
     runs-on: ubuntu-latest
@@ -114,6 +162,6 @@ jobs:
       - name: Cài thư viện nhẹ (không có sentence-transformers và torch)
         run: |
           python3 -m venv .venv
-          .venv/bin/pip install -q fastapi uvicorn numpy pytest httpx ruff
+          .venv/bin/pip install -q -c constraints.txt fastapi uvicorn numpy pytest httpx ruff
       - run: .venv/bin/ruff check .
       - run: .venv/bin/python -m pytest -q

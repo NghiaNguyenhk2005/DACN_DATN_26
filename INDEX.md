@@ -1,6 +1,8 @@
 # INDEX.md — Chỉ mục file/thư mục
 
-Cập nhật lần cuối: 2026-11-23 (tinh giản báo cáo: thân Ch.1–8 từ 149 xuống khoảng 78 trang, tổng 290 xuống 160 trang,
+Cập nhật lần cuối: 2026-12-25 (đánh giá, mua lại, khóa tài khoản, bảng giám sát, PWA, tập đo mở rộng, báo cáo bổ sung sau khi nộp).
+Trước đó: 2026-12-11 (README rút theo khung cửa vào: cài và chạy, kiến trúc, nhóm API, link tài liệu; phạm vi chỉ còn ghi ở `MVP.md`
+và báo cáo). Trước đó: 2026-11-23 (tinh giản báo cáo: thân Ch.1–8 từ 149 xuống khoảng 78 trang, tổng 290 xuống 160 trang,
 phụ lục từ A–W xuống A–G). Trước đó: 2026-11-05 (thư mục `design/`; khu nhà cung cấp chia tab Tổng quan · Lô hàng · Sản phẩm · Hồ sơ;
 tìm kiếm có gợi ý, mua sỉ, chứng nhận của nhà cung cấp; mô-đun `wholesale` của API).
 Trước đó: 2026-10-21 (khu nhà cung cấp trong shop; endpoint `/seller/*`, `identity`, `operations` của API).
@@ -18,14 +20,16 @@ Gốc repo chứa tài liệu dự án dùng chung cho cả báo cáo lẫn mã 
 
 | File | Vai trò |
 |---|---|
-| `README.md` | Giới thiệu, bố cục repo, phạm vi (hiện thực / chỉ thiết kế theo nhóm FR, AI, NFR, hướng phát triển), hiện trạng mã nguồn theo mô-đun, cách chạy, quy trình git |
+| `README.md` | Cửa vào cho người clone repo: cài và chạy (pnpm, Docker), kiến trúc tổng quan, bảng nhóm API, link sang `MVP.md` (phạm vi), báo cáo, `design/`, `DECISIONS.md`, `NOTES.md`, `INDEX.md`; quy trình git. Không chép phạm vi, hiện trạng hay lịch sử (để ở `MVP.md`, báo cáo, `DECISIONS.md`) |
 | `DECISIONS.md` | Log quyết định kỹ thuật/nội dung đã chốt (append-only) |
 | `MVP.md` | Phạm vi MVP chi tiết theo mã FR/NFR; báo cáo ghi phạm vi hiện thực ở mục 1.3.4 và đánh dấu *(chỉ thiết kế)* trong từng FR — ba chỗ phải khớp nhau. Mục 6: phần giả lập ở prototype và bản thật ở MVP, bốn điều kiện rà ở mốc 21/10 |
 | `NOTES.md` | Việc đang mở, chưa chốt |
 | `design/` | Tài liệu thiết kế giao diện (doc sống): `README.md` quy trình 7 bước; `01` người dùng và hành trình, `02` kiến trúc thông tin và sitemap, `03` luồng tác vụ, `04` hệ thống thiết kế (token, component), `05` đặc tả màn hình, `06` nội dung và **bảng thuật ngữ chuẩn**, `07` quy ước FE, `08` rà soát hiện trạng (điểm lệch, trạng thái xử lý); `thiet-ke-fe.html` bản gộp để chia sẻ (sinh bằng `python scripts/design-html.py`) |
 | `INDEX.md` | File này |
 | `.gitignore` | `node_modules/`, artifact build LaTeX, `*-PLAN.md`/`.html` (file kế hoạch tạm), `slide-pack/`, `review/`; build của monorepo (`.turbo/`, `dist/`, `.next/`, kiểu sinh trong `packages/contract/src/generated/`, client Prisma `apps/api/src/generated/`, `coverage/`) |
-| `docker-compose.yml` | PostgreSQL 17 + pgvector cho `STORAGE=prisma` (`pnpm db:up`; cổng `PG_PORT`, mặc định 5433, tránh PostgreSQL cài sẵn trên máy ở 5432; nạp sẵn `pg_stat_statements`) |
+| `docker-compose.yml` | PostgreSQL 17 + pgvector cho `STORAGE=prisma` (`pnpm db:up`; cổng `PG_PORT`, mặc định 5433, tránh PostgreSQL cài sẵn trên máy ở 5432; nạp sẵn `pg_stat_statements`); thêm các dịch vụ `api`, `shop`, `admin` chạy bản build (`pnpm docker:up`, xem README mục "Chạy bằng Docker") |
+| `docker-compose.pg.yml`, `docker-compose.ai.yml` | File ghép thêm: API dùng PostgreSQL (dịch vụ `migrate` áp migration + seed rồi thoát) / bật dịch vụ AI `apps/ai` (mặc định `AI_EMBEDDER=fake`) |
+| `Dockerfile`, `.dockerignore`, `docker/admin-nginx.conf` | Image đa tầng cho cả monorepo (target `api`, `api-migrate`, `shop` dạng Next standalone, `admin` phục vụ bằng nginx); `apps/ai/Dockerfile` riêng cho dịch vụ AI |
 | `.gitattributes` | `* text=auto eol=lf` — mọi file văn bản lưu LF kể cả trên Windows |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | Gốc workspace pnpm (`apps/*`, `packages/*`; `report/` đứng ngoài). Ghim `packageManager: pnpm@9.15.9`, Node `>=22.12 <23`; script gốc gọi turbo: `dev`, `build`, `lint`, `lint:spec`, `generate`, `typecheck`, `test`; `db:up`, `db:down`, `db:migrate`, `db:seed` (PostgreSQL cục bộ); `e2e` build contract + mock-data rồi chạy Playwright của `apps/e2e` |
 | `turbo.json` | Đồ thị tác vụ: `build`/`typecheck`/`lint`/`test` chờ `^build` và `generate`; `dev` chờ `^build` rồi chạy song song 3 app; `agentGuidance: false` để turbo không tự ghi `AGENTS.md` ở gốc |
@@ -42,11 +46,12 @@ làm nền MVP: mục "Chuẩn bị prototype làm nền MVP".
 
 | Thư mục | Gói | Vai trò | Cổng / lệnh |
 |---|---|---|---|
+| `bao-cao-bo-sung/` | — | `BAO-CAO-BO-SUNG.md`: báo cáo riêng về phần làm sau khi nộp; `report/` giữ nguyên bản đã nộp | — |
 | `apps/shop/` | `@farmery/shop` | Ứng dụng mua hàng (gồm khu nhà cung cấp): Next.js 16 App Router + Tailwind 4 + shadcn/ui (`components.json`, style base-nova). `src/app/` trang: `(cua-hang)/` các trang dùng chung đầu/chân trang: công khai (trang chủ, `danh-muc/[slug]`, `san-pham/[slug]`, `tim-kiem`; đường dẫn dạng `ten-<id>`) và luồng khách lẻ (`dang-nhap` OTP qua email, `gio-hang`, `thanh-toan`, `don-hang/[ma]` trả tiền giả lập có đếm ngược giữ chỗ), `nha-cung-cap/` khu nhà cung cấp (tab Tổng quan có việc cần làm, `lo-hang/` danh sách, `tao-moi`, chi tiết lô kèm nhật ký; `san-pham/` sản phẩm của tôi, `tao-moi` đăng sản phẩm có nhập chứng nhận tại chỗ; `ho-so/` hồ sơ và chứng nhận; `bao-gia/` yêu cầu báo giá sỉ; `seller-nav-tabs.tsx` tab + nút hành động; `certification-form.tsx` form chứng nhận dùng chung), `truy-xuat/[ma]/` trang truy xuất theo `traceCode` có layout gọn; `src/components/farmery/` component theo gói thiết kế (token trong `src/app/globals.css`), `src/components/ui/` thành phần shadcn (`pnpm dlx shadcn@4.21.0 add <tên>`); `src/lib/data/` lớp dữ liệu phía máy chủ cho Server Components (gọi API, 404 → null, lỗi → `error.tsx`), `src/lib/data/actions.ts` Server Action "Xem thêm"; `src/lib/data/account.ts` lớp dữ liệu cần đăng nhập (`requireViewer`, giỏ, địa chỉ, báo giá, đơn) và `auth-`, `cart-`, `order-actions.ts` Server Action ghi; `src/lib/session.ts` cookie phiên httpOnly; `src/proxy.ts` chặn nhanh `/gio-hang`, `/thanh-toan`, `/don-hang/*` khi chưa có cookie; `src/lib/problem.ts` mã lỗi `Problem.code` → câu báo tiếng Việt; `src/lib/filters.ts` bộ lọc trên URL, `src/lib/decision.ts` thông tin hỗ trợ quyết định (độ tươi, giá quy đổi theo kg, hiệu lực chứng nhận, bậc giá sỉ), `src/lib/data/wholesale-actions.ts` gửi yêu cầu báo giá, `src/lib/api.ts` client gọi API từ trình duyệt (`NEXT_PUBLIC_API_URL`), `src/lib/image-hosts.ts` host ảnh ngoài được phép (dùng chung với `next.config.ts`) | 3000 · `typecheck` chạy `next typegen` trước `tsc` |
-| `apps/admin/` | `@farmery/admin` | Ứng dụng nội bộ: Vite + React + Refine 5 + Ant Design 5 (`@refinedev/antd`), cấu trúc theo mẫu Finefoods. `src/App.tsx` khai resource và route; `src/providers/` `authProvider` (OTP), `dataProvider` (ánh xạ resource → thao tác hợp đồng, phân trang cursor), `accessControlProvider` (menu theo `meta.roles` chép từ `x-roles`); `src/theme.ts` token antd; `src/pages/<resource>/` màn hình: `dashboard` (Tổng quan, khối Kiểm duyệt cho `staff_moderation`), `review-tasks` (`/kiem-duyet`, chi tiết theo bốn loại việc duyệt), `orders` (`/van-hanh`), `inventory` (`/kho`, tồn theo lô + sổ nhập xuất), `settings` (`/cau-hinh`, chỉ `platform_owner` sửa); `src/lib/labels.ts` nhãn tiếng Việt cho enum hợp đồng; `src/lib/api.ts` client (`VITE_API_URL`) | 5173 |
+| `apps/admin/` | `@farmery/admin` | Ứng dụng nội bộ: Vite + React + Refine 5 + Ant Design 5 (`@refinedev/antd`), cấu trúc theo mẫu Finefoods. `src/App.tsx` khai resource và route; `src/providers/` `authProvider` (OTP), `dataProvider` (ánh xạ resource → thao tác hợp đồng, phân trang cursor), `accessControlProvider` (menu theo `meta.roles` chép từ `x-roles`); `src/theme.ts` token antd; `src/pages/<resource>/` màn hình: `dashboard` (Tổng quan, khối Kiểm duyệt cho `staff_moderation`), `review-tasks` (`/kiem-duyet`, chi tiết theo bốn loại việc duyệt), `orders` (`/van-hanh`), `inventory` (`/kho`, tồn theo lô + sổ nhập xuất), `settings` (`/cau-hinh`, chỉ `platform_owner` sửa), `monitoring` (`/giam-sat`, năm ô cảnh báo và cảnh báo theo tỷ lệ), `accounts` (khóa, mở khóa tài khoản); `src/lib/labels.ts` nhãn tiếng Việt cho enum hợp đồng; `src/lib/api.ts` client (`VITE_API_URL`) | 5173 |
 | `apps/api/` | `@farmery/api` | NestJS 11, mọi đường dẫn dưới `/api`. `prisma/` (`schema/` 13 file `.prisma` + `base.prisma`, `migrations/`, `seed.ts`), `prisma.config.ts`; `src/core/prisma.ts` + `storage.ts` chọn kho theo `STORAGE=memory|prisma` (riêng mô-đun tồn kho chọn bằng `INVENTORY_STORAGE`, mặc định theo `STORAGE`); `src/modules/inventory/`: `inventory.repository.ts` cổng với các thao tác ghi nguyên tử (`openFromBatch`, `reserve`, `settle`), `stock-math.ts` phần tính thuần (FEFO, quy tắc khép giữ chỗ) dùng chung hai kho, `in-memory-inventory.repository.ts` (khóa trong tiến trình), `prisma-inventory.repository.ts` (transaction + `SELECT ... FOR UPDATE`, tự nạp và đặt lại dữ liệu mẫu ở `DEMO_MODE`); `src/core/events/` bus sự kiện trong tiến trình (`events.ts` kiểu 17 sự kiện Phụ lục V, `event-bus.ts` cổng `EventBus`, `on-domain-event.ts` decorator bên nhận chống lặp), bên nhận mẫu `modules/inventory/inventory-events.ts`. `src/core/` nền chung: cấu hình (`app-config.ts`: `PORT`, `CORS_ORIGINS`, `DEMO_MODE`, `JWT_SECRET`, `VALIDATE_RESPONSES`, `STORAGE`, `DATABASE_URL`), kiểm dữ liệu vào/ra theo `openapi.yaml` (`openapi-validator.ts`), `AuthGuard` đọc `security`/`x-roles` từ hợp đồng, JWT (`token.service.ts`), lỗi RFC 9457 (`problem.ts`, `problem.filter.ts`), `Idempotency-Key`, `DemoResetRegistry`. `src/modules/` 13 mô-đun theo báo cáo, `catalog` là mẫu controller → service → repository (bản trong bộ nhớ). `catalog/search/`: hai bộ tìm `KeywordSearch` (khớp theo từ, theo dấu) và `SemanticSearch` (`VectorSemanticSearch` khi có dịch vụ AI: chỉ mục vector `product-embedding-index.ts`, ngưỡng ở `vector-config.ts`; không thì `ConceptSemanticSearch` từ điển khái niệm), gộp bằng RRF (`fusion.ts`), dùng chung `text-match.ts` và `search-corpus.ts`; sản phẩm tương tự lấy láng giềng vector ở `CatalogService`; hiểu câu tìm cho `GET /search/suggest`; bộ đánh giá ở `test/search-eval/` (nDCG@10, bộ chính, độc lập, mở rộng), `test/similar-eval/` (Precision@5), đo với BGE-M3 thật ở `test/ai-eval.e2e-spec.ts` (chỉ chạy khi có `AI_SERVICE_URL`); `supplier` giữ chứng nhận kèm trạng thái duyệt; `wholesale` yêu cầu báo giá sỉ. `src/integrations/` interface dịch vụ ngoài (`OtpSender`, `PaymentGateway`, `EmbeddingProvider` gọi `apps/ai`) kèm bản giả. `src/system/` `GET /api/health`, `POST /api/dev/reset` (204, chỉ khi `DEMO_MODE`). `app.setup.ts` dùng chung cho `main.ts` và test. Swagger ở `/docs` (JSON `/docs-json`). `test/` e2e jest + supertest. `README.md`: khuôn viết endpoint, quy tắc, mã lỗi khung tự trả | 4000 · `dev` = `nest start --watch` · `test` |
-| `apps/e2e/` | `@farmery/e2e` | Test e2e trên trình duyệt (Playwright, Chromium). `playwright.config.ts` ba project: `shop`, `admin` (mỗi project một `baseURL`) và `kich-ban` (kịch bản xuyên hai app, dùng `SHOP_URL`/`ADMIN_URL` export từ config), `webServer` tự bật api + shop + admin ở cổng mặc định hoặc dùng lại server đang chạy (trừ khi `CI`), chạy tuần tự một worker; `tests/global-setup.ts` gọi `POST /api/dev/reset`; `tests/shop/`, `tests/admin/` spec đăng nhập OTP; `tests/kich-ban/` kịch bản nhiều vai (mỗi vai một browser context): đăng lô + nhật ký → duyệt → truy xuất, và từ chối lô; `tests/helpers.ts` hàm đăng nhập shop/admin. Kết quả ở `test-results/`, `playwright-report/` (gitignore) | `pnpm e2e` ở gốc · `e2e:ui`, `e2e:report` · không thuộc `pnpm test` |
-| `apps/perf/` | — (không phải package pnpm) | Kịch bản k6 đo hiệu năng và chống bán vượt. `scenarios/browse.js` (tải tăng dần tới 100 VU, p95/trung vị/lỗi), `scenarios/oversell.js` (nhiều người mua cùng đặt trên dòng tồn 8, đối chiếu tồn); `lib/common.js` đăng nhập OTP, sinh `Idempotency-Key`, chọn khung giao. Chạy trên API `STORAGE=memory` (hoặc chế độ hỗn hợp `INVENTORY_STORAGE=prisma`, tồn ở PostgreSQL) với `RATE_LIMIT_ENABLED=false`, `VALIDATE_RESPONSES=false`, `DEMO_MODE=true`; muốn 50 người mua tranh nhau thì API đặt `LOADTEST_BUYERS=50`. `README.md` cách chạy và giới hạn | `k6 run apps/perf/scenarios/<tên>.js` · không thuộc `pnpm test` |
+| `apps/e2e/` | `@farmery/e2e` | Test e2e trên trình duyệt (Playwright, Chromium). `playwright.config.ts` ba project: `shop`, `admin` (mỗi project một `baseURL`) và `kich-ban` (kịch bản xuyên hai app, dùng `SHOP_URL`/`ADMIN_URL` export từ config), `webServer` tự bật api + shop + admin ở cổng mặc định hoặc dùng lại server đang chạy (trừ khi `CI`), chạy tuần tự một worker; `tests/global-setup.ts` gọi `POST /api/dev/reset`; `tests/shop/`, `tests/admin/` spec đăng nhập OTP; `tests/kich-ban/` kịch bản nhiều vai (mỗi vai một browser context): đăng lô + nhật ký → duyệt → truy xuất, và từ chối lô; đánh giá và mua lại, khóa tài khoản, bảng giám sát; `lighthouse/run-lighthouse.mjs` đo tốc độ trang (`DEVICES` chọn thiết bị); `tests/helpers.ts` hàm đăng nhập shop/admin. Kết quả ở `test-results/`, `playwright-report/` (gitignore) | `pnpm e2e` ở gốc · `e2e:ui`, `e2e:report` · không thuộc `pnpm test` |
+| `apps/perf/` | — (không phải package pnpm) | Kịch bản k6 đo hiệu năng và chống bán vượt. `scenarios/browse.js` (tải tăng dần tới 100 VU, p95/trung vị/lỗi), `scenarios/oversell.js` (nhiều người mua cùng đặt trên dòng tồn 8, đối chiếu tồn); `lib/common.js` đăng nhập OTP, sinh `Idempotency-Key`, chọn khung giao. `tools/lib.sh` hàm bật, tắt API đo, nhận `STORAGE` và `PG_CONTAINER`. Chạy trên API `STORAGE=memory`, `STORAGE=prisma` (hoặc chế độ hỗn hợp `INVENTORY_STORAGE=prisma`, tồn ở PostgreSQL) với `RATE_LIMIT_ENABLED=false`, `VALIDATE_RESPONSES=false`, `DEMO_MODE=true`; muốn 50 người mua tranh nhau thì API đặt `LOADTEST_BUYERS=50`. `README.md` cách chạy và giới hạn | `k6 run apps/perf/scenarios/<tên>.js` · không thuộc `pnpm test` |
 | `packages/contract/` | `@farmery/contract` | `openapi.yaml` — hợp đồng API (OpenAPI 3.1, 37 đường dẫn, 45 thao tác, `servers` có tiền tố `/api`), tên trường bám `report/schema.dbml`, vai trò ở `x-roles`. `lint:spec` (Redocly, cấu hình `redocly.yaml`; thiếu `summary` là lỗi); `generate` sinh `src/generated/schema.ts` (openapi-typescript, không commit); `build` (tsup, ESM + CJS). Export `paths`, `components`, `Schema<K>`, `OrderStatus`, `createApiClient` (openapi-fetch, gắn Bearer token) | sửa spec xong chạy `pnpm generate` |
 | `packages/mock-data/` | `@farmery/mock-data` | Dữ liệu giả gõ theo `Schema<K>` của contract, theo vùng thí điểm Lâm Đồng (dâu tây Đà Lạt), không dùng thông tin người thật; `createSeed()` trả bản sao để repository nạp lại khi `/api/dev/reset`; `createSeed()` dời ngày lô, nhật ký theo ngày chạy (mốc `SEED_ANCHOR_DATE`); `extra.ts` sản phẩm, lô, bảng giá sỉ, ảnh danh mục bổ sung 05/11 | — |
 
@@ -73,32 +78,40 @@ Mọi đường dẫn từ đây trở xuống (`chapters/`, `backmatter/`, `too
 
 | File | Nội dung | Trạng thái |
 |---|---|---|
-| `chuong1-gioithieu.tex` | 1.1 Động cơ (bối cảnh, 4 vấn đề V1–V4) · 1.2 Mục tiêu (MT1–MT7, mục tiêu đánh giá) · 1.3 Phạm vi (không gian, thời gian, nội dung, mức hiện thực, giới hạn kỹ thuật) · 1.4 Ý nghĩa · 1.5 Cấu trúc báo cáo | Xong (5 trang) |
-| `chuong2-kienthuc-nentang.tex` | 2.1 Đặc điểm hàng nông sản (phạm vi, khác biệt, chứng nhận, vì sao xuất khẩu ngoài phạm vi) · 2.2 Bối cảnh chính sách (**bảng pháp lý** `tab:phaply`) · 2.3 Lý thuyết nền (hai trục TMĐT và SFSC, GS1/blockchain/TraceViet, uy tín, công nghệ–doanh thu–kho 3PL) · 2.4 Ứng dụng AI (gồm nguồn dữ liệu giá) | Xong (8 trang) |
-| `chuong3-congtrinh-lienquan.tex` | 3.1 Nghiên cứu liên quan · 3.2 Nền tảng trong nước/quốc tế (một bảng so sánh, bảng quốc tế gộp thành đoạn) · 3.3 Vì sao các nền tảng hiện có chưa đi theo hướng này · 3.4 Khoảng trống nghiên cứu (`tab:researchgap`) | Xong (5 trang); còn TODO 3.1 |
-| `chuong4-hethong-dexuat.tex` | 4.1 Ngữ cảnh nghiệp vụ (hai luồng, **BMC dạng bảng `tab:bmc`**, điều kiện hòa vốn 1P, 10 quy trình dạng gạch đầu dòng, bảng `tab:chi-thiet-ke`, chính sách) · 4.2 Mô tả hệ thống (5 khối, hai ứng dụng, sơ đồ ngữ cảnh C4, nhóm người dùng + 6 vai trò, 4 persona dạng bảng) · 4.3 Yêu cầu (FR1–FR13 và NFR1–NFR9 dạng bảng `tab:fr`, `tab:nfr`; yêu cầu dữ liệu) | Xong (24 trang) |
-| `chuong5-phantich-thietke.tex` | 5.1 Phân tích: 2 sơ đồ hoạt động UML (thu mua, đặt hàng) · use case tổng quan · đặc tả UC-B4, UC-C4, UC-C6 · 5.2 Giải pháp công nghệ (một bảng `tab:congnghe` + đoạn AI) · 5.3 Thiết kế: kiến trúc C4 (container, 13 mô-đun, bảng I/O) · sitemap · lược đồ tuần tự (đặt hàng, hợp đồng sỉ) · lược đồ lớp miền · CSDL (chỉ ERD tổng quan; 10 ERD theo miền ở Phụ lục D) · mô-đun AI · chính sách bên thứ ba | Xong (23 trang) |
-| `chuong6-hienthuc-kiemthu.tex` | 6.1 Hiện thực (môi trường, triển khai, các mô-đun, giải thuật) · 6.2 Giao diện, API và kiểm thử (TODO: thiết kế API, UI/UX, test case, kết quả — chuyển từ 5.3.7–5.3.9 cũ) | §6.1 đã có nội dung các mô-đun; §6.2 còn TODO |
-| `chuong7-danhgia.tex` | 7.1 Mục tiêu và phương pháp (6 trụ cột) · 7.2 Chức năng · 7.3 Back-end · 7.4 Front-end · 7.5 Mô-đun AI (không còn Kết chương) | Phương pháp, công cụ đã chốt; số liệu chờ đo thật |
-| `chuong8-tongket.tex` | Kết quả · Hạn chế · Hướng phát triển (gồm các mã FR đã rút: TraceViet, ký số, khan hiếm, thuê kho, chào sỉ tồn dư, đội giao riêng) | Phần hạn chế và hướng phát triển xong |
+| `chuong1-gioithieu.tex` | 1.1 Động cơ (bối cảnh, 4 vấn đề V1–V4) · 1.2 Mục tiêu (mục tiêu tổng quát, MT1–MT7 phát biểu dạng kết quả, mục tiêu đánh giá) · 1.3 Phạm vi · 1.4 Ý nghĩa (thực tiễn; khoa học và kỹ thuật) · 1.5 Cấu trúc báo cáo. Không tham chiếu tới mục chương sau | Xong |
+| `chuong2-kienthuc-nentang.tex` | "Đặc thù nông sản và khung pháp lý": 2.1 Đặc điểm hàng nông sản · 2.2 Bối cảnh chính sách (`tab:phaply`) và chữ ký số qua VNeID. Lý thuyết nền và kiến thức AI chuyển sang `backmatter/phuluc-kienthuc.tex` | Xong |
+| `chuong3-congtrinh-lienquan.tex` | 3.1 Nghiên cứu liên quan · 3.2 Nền tảng liên quan · 3.3 Nguyên nhân các nền tảng chưa kết hợp hai luồng · 3.4 Khoảng trống và vị trí của Farmery (tổng–phân–hợp, `tab:researchgap`) | Xong |
+| `chuong4-hethong-dexuat.tex` | 4.1 Giới thiệu hệ thống Farmery (C4 ngữ cảnh) · 4.2 Ngữ cảnh nghiệp vụ (BMC, 10 quy trình, chính sách) · 4.3 Người dùng, vấn đề nghiên cứu, thách thức · 4.4 Yêu cầu hệ thống (bảng 13 nhóm `tab:fr-nhom`, `tab:nfr`, yêu cầu dữ liệu; danh sách FR đầy đủ `tab:fr` ở phụ lục yêu cầu). Mã FR/NFR chỉ xuất hiện từ 4.4; không ghi nhãn trạng thái hiện thực | Xong |
+| `chuong5-phantich-thietke.tex` + `chuong5/*.tex` | 5.1 Phân tích (`phantich`) · 5.2 Giải pháp công nghệ (`giaiphap`) · 5.3 Thiết kế hệ thống: kiến trúc và container, mô-đun, giao diện, lược đồ tuần tự, lược đồ lớp (`kientruc`; tuần tự khác ở `phuluc-tuantu.tex`) · 5.4 CSDL: lý do 13 schema/67 bảng, miền dữ liệu, 3 EERD trong thân (tài khoản, tồn kho, bán lẻ), ràng buộc toàn vẹn (`csdl`) · 5.5 API và tích hợp (`api`, kèm `chinhsach` là 1 `\subsection`) · 5.6 AI (`ai`). Chỉ chia tới `\subsection` | Xong |
+| `chuong6-hienthuc-kiemthu.tex` | 6.1 Môi trường và cấu trúc mã nguồn (`fig:caythumuc`) · 6.2 Hiện thực các mô-đun chính · 6.3 Giải thuật · 6.4 Giao diện đã hiện thực (ảnh ở `image/giaodien/`) · 6.5 Kiểm thử (kết quả CI `fig:kt-ci`) | Xong |
+| `chuong7-danhgia.tex` | 7.1 Phương pháp · 7.2 Chức năng (`tab:datFR` theo nhóm, 2 mức có chữ, FR9 ghi chú cuối bảng) · 7.3 Back-end · 7.4 Front-end (2 bảng Lighthouse M/D có ngưỡng, chú giải thuật ngữ) · 7.5 Mô-đun AI (bảng hiệu năng suy luận và đối chứng E5 ở `phuluc-bgem3.tex`; đường cong @k và sai số theo tầm dự báo ở `phuluc-minhchung.tex`) · 7.6 Tổng hợp (`tab:datNFR`). Không ghi ngày đo, ngày chạy | Xong |
+| `chuong8-tongket.tex` | 8.1 Đối sánh kết quả với mục tiêu (tổng quát, V1–V4 `tab:doichieuvande`, MT1–MT7 `tab:doichieumuctieu`, bốn nhóm đánh giá) · 8.2 Kế hoạch hoàn thiện (`tab:kehoach-gd1`, giai đoạn hai) · 8.3 Hướng phát triển · 8.4 Phân công nhiệm vụ (`tab:phancong`, chuyển từ phụ lục) | Xong |
 
-## `report/backmatter/` — Phụ lục A–G
+## `report/backmatter/` — Phụ lục
 
-Phụ lục đã được tinh giản từ 21 mục (A–W) xuống 7 mục để thân báo cáo ngắn lại; chữ cái đánh lại liên tục. Mỗi
-phụ lục dùng `\section*` nên trong thân phải viết thẳng "Phụ lục B", không dùng `\ref`.
+Chữ cái phụ lục đánh tự động bằng macro `\apdxsection{tiêu đề}{nhãn}` (mục con `\apdxsub`, `\apdxsubsub`) khai ở `main.tex`; trong thân viết `Phụ lục~\ref{nhãn}`, không gõ chữ cái cứng. Thứ tự `\input` trong `phuluc.tex` theo lần đầu phụ lục được nhắc trong thân; thêm hay chuyển phụ lục thì sắp lại theo quy tắc này. Bảng, hình, công thức trong phụ lục đánh số `PL.n`.
 
-| File | Nội dung |
+| File | Nội dung (theo thứ tự trong `phuluc.tex`) |
 |---|---|
-| `phuluc.tex` | Khung phụ lục; `\input` các file bên dưới theo thứ tự A–F |
-| `phuluc-khaosat.tex` | **Phụ lục A** — bộ công cụ đánh giá khả dụng (A.1–A.6) |
-| `phuluc-tos.tex`, `phuluc-chinhsach.tex` | **Phụ lục B** — B.1 Điều khoản dịch vụ (17 điều, viết để đọc độc lập) · B.2 bộ chính sách (`tab:bochinhsach`) |
-| `phuluc-yeucau.tex` | **Phụ lục C** — truy vết user story → yêu cầu, bảng FR theo nhóm người dùng |
-| `phuluc-csdl.tex`, `phuluc-erd.tex` | **Phụ lục D** — bảng mô tả 65 bảng theo 13 schema `tab:db-<schema>` (mục đích, số cột, khóa; **sinh tự động** từ `schema.dbml` bằng `gen_erd.py`, không sửa tay; đủ từng cột nằm trong `schema.dbml`) và 10 ERD theo miền (viết tay, `fig:erd-*`) |
-| `phuluc-nguong.tex`, `phuluc-matran.tex` | **Phụ lục E** — E.1 ngưỡng NFR và AI kèm căn cứ (`tab:nguongNFR`, `tab:nguongAI`) · E.2 ma trận Priority/Feasibility/Testability |
-| `phuluc-sukien.tex` | **Phụ lục G** — danh mục 17 sự kiện nghiệp vụ (bên phát, bên nhận, tác dụng). `apps/api/test/events.e2e-spec.ts` đọc file này để kiểm tên sự kiện trong mã khớp báo cáo: đổi tên hay thứ tự sự kiện phải sửa cả hai |
-| `phuluc-congnghe.tex` | **Phụ lục F** — đối sánh các hướng tiếp cận cho 5 nhóm AI (`tab:sosanh-ai`); bảng công nghệ nền đã gộp vào `tab:congnghe` ở Ch.5 |
-| `kehoach.tex` | Kế hoạch hai giai đoạn (giữa kỳ 15/10/2026, cuối kỳ 31/12/2026) kèm rủi ro tiến độ; tuần 4 (16–22/10) là prototype, tuần 5 thay lớp lưu trữ bằng Prisma |
-| `tailieuthamkhao.tex` | `\printbibliography` |
+| `phuluc.tex` | Khung phụ lục, `\input` các file bên dưới |
+| `phuluc-kienthuc.tex` | Cơ sở lý thuyết kinh tế và công nghệ (`sec:lythuyet`) · Kiến thức nền tảng về các bài toán AI (`apdx:ai-nentang`); chuyển từ Ch.2 cũ |
+| `phuluc-tos.tex`, `phuluc-chinhsach.tex` | Điều khoản dịch vụ (17 điều) và bộ chính sách (`tab:bochinhsach`) |
+| `phuluc-nguong.tex`, `phuluc-matran.tex` | Ngưỡng NFR và AI kèm căn cứ (`tab:nguongNFR`, `tab:nguongAI`) · ma trận Priority/Feasibility/Testability |
+| `phuluc-yeucau.tex` | Danh sách yêu cầu chức năng `tab:fr` · truy vết user story → yêu cầu · FR theo nhóm người dùng |
+| `phuluc-checklist.tex` | Checklist trạng thái từng FR, NFR tại thời điểm nộp (`tab:checklist-fr`, `tab:checklist-nfr`); trạng thái NFR căn theo `tab:datNFR` Ch.7 |
+| `phuluc-usecase.tex` | Use case chi tiết (**sinh** bởi `tools/diagrams/gen_usecase.py`) |
+| `phuluc-congnghe.tex` | Hồ sơ công nghệ và mô hình được đối sánh |
+| `phuluc-bgem3.tex` | Mô hình nhúng BGE-M3 |
+| `phuluc-sukien.tex` | Danh mục 17 sự kiện nghiệp vụ. `apps/api/test/events.e2e-spec.ts` đọc các dòng bảng của file này để kiểm tên sự kiện: đổi tên hay thứ tự phải sửa cả hai |
+| `phuluc-tuantu.tex` | Lược đồ tuần tự bổ sung (bước nâng, hợp đồng sỉ, tìm kiếm, từ điển, kết nối ngoài) |
+| `phuluc-csdl.tex`, `phuluc-erd.tex`, `phuluc-csdl-truc.tex` | Từ điển dữ liệu (`tab:db-<schema>`, khung sinh bằng `gen_erd.py` nhưng đã sửa tay: chạy lại script thì khôi phục file `.tex`) và ERD theo miền |
+| `phuluc-quanhe.tex` | Lược đồ quan hệ và chiến lược chỉ mục |
+| `phuluc-api.tex` | Danh mục API (**sinh** bằng `tools/diagrams/gen_api.py`) |
+| `phuluc-testcase.tex` | Bộ test case |
+| `phuluc-minhchung.tex` | Ảnh minh chứng số đo (dựng bằng `tools/minhchung/`) |
+| `phuluc-khaosat.tex` | Bộ công cụ đánh giá khả dụng |
+| `phuluc-chuahienthuc.tex`, `kehoach.tex` | Không còn `\input`; giữ làm tài liệu riêng |
+| `tailieuthamkhao.tex` | `\printbibliography` cỡ chữ nhỏ, giãn dòng đơn; chỉ in nguồn được trích dẫn |
 
 ## `report/frontmatter/` — Phần mở đầu
 
@@ -108,7 +121,6 @@ phụ lục dùng `\section*` nên trong thân phải viết thẳng "Phụ lụ
 | `loicamon.tex` | TODO — trống |
 | `tomtat.tex` | TODO — trống (VN + Abstract) |
 | `danhmuc-tuvietat.tex` | Xong |
-| `phieunhiemvu.tex` | Không còn được `\input` từ `main.tex`; giữ phòng khi dùng lại |
 
 ## `report/tools/` — Sinh hình
 
@@ -136,7 +148,7 @@ Quy trình sửa hình (chạy trong `report/`): sửa bộ sinh → `python too
 ## Nhãn (`\label`) quan trọng
 
 **Chương:** `chap:gioithieu`, `chap:coso`, `chap:lienquan`, `chap:hethong`, `chap:phantich`, `chap:hienthuc`,
-`chap:danhgia`, `chap:ketluan`, `chap:kehoach`, `chap:references`.
+`chap:danhgia`, `chap:ketluan`, `chap:references`.
 
 **Mục:** `sec:dongco`, `sec:vande`, `sec:muctieu`, `sec:muctieudanhgia`, `sec:phamvi`, `sec:ynghia`;
 `sec:dacdiemnongsan`, `subsec:dinhnghianongsan`, `subsec:sosanhnongsan`, `subsec:chungnhan`, `sec:boicanhchinhsach`,
@@ -161,7 +173,7 @@ Quy trình sửa hình (chạy trong `report/`): sửa bộ sinh → `python too
 *đã hiện thực* và *chỉ thiết kế* định nghĩa cuối mục 4.1.2); `tab:uc-b4`, `tab:uc-c4`, `tab:uc-c6`, `tab:congnghe`,
 `tab:container-io`, `tab:module-io`, `tab:tinhnangAI` (Ch.5).
 **Bảng ở phụ lục:** `tab:kichban-khaosat`, `tab:phieu-quansat` (A); `tab:bochinhsach` (B); `tab:truyvet-us`, `tab:fr-nguoidung` (C);
-`tab:db-<schema>` ×13 (D); `tab:nguongNFR`, `tab:nguongAI`, `tab:fr-matrix`, `tab:nfr-matrix` (E); `tab:sosanh-ai` (F); `tab:kehoach`.
+`tab:db-<schema>` ×13 (D); `tab:nguongNFR`, `tab:nguongAI`, `tab:fr-matrix`, `tab:nfr-matrix` (E); `tab:sosanh-ai` (F).
 
 **Quy ước bảng:** macro `\tblsetup` (cỡ `\small`, giãn dòng 1,25, khoảng cách cột 5pt) và `\tblzebra` (tô xen kẽ
 tự động) định nghĩa trong `main.tex`. Tổng bề rộng cột ≤ 16 cm − số cột × 0,353 cm.

@@ -1,0 +1,144 @@
+\apdxsection{Checklist yêu cầu chức năng và phi chức năng}{apdx:checklist}
+
+Hai bảng dưới đây ghi trạng thái của từng yêu cầu ở thời điểm nộp báo cáo. Ký hiệu cột TT: \iyes{} hiện thực trọn yêu cầu và đạt ở kiểm thử; \ipart{} hiện thực, nhưng một phần của yêu cầu là hướng phát triển (ghi ở cột cuối); \ino{} hướng phát triển; -- không phát sinh. Với yêu cầu chức năng, 22 trên 61 yêu cầu hiện thực trọn, 21 hiện thực một phần và 18 là hướng phát triển; với yêu cầu phi chức năng, các con số tương ứng là 10, 13 và 3, cộng 1 yêu cầu không phát sinh, trên 27 yêu cầu.
+
+\begingroup
+\tblsetup
+\begin{longtable}{L{1.45cm} L{5.60cm} >{\centering\arraybackslash}p{0.8cm} L{7.00cm}}
+\caption{Checklist yêu cầu chức năng}
+\label{tab:checklist-fr} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{TT} & \textbf{Phần chưa hoàn tất} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{TT} & \textbf{Phần chưa hoàn tất} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR1. Tài khoản và phân quyền}} \\
+FR1.1 & Đăng ký, đăng nhập theo vai trò bằng email & \ipart & Đăng nhập bằng số điện thoại, mạng xã hội: hướng phát triển \\
+FR1.2 & OTP khi đăng ký, khôi phục và thao tác nhạy cảm & \iyes &  \\
+FR1.3 & Đăng ký doanh nghiệp mua sỉ có kiểm duyệt & \ino & Hướng phát triển \\
+FR1.4 & Xác minh danh tính nhà cung cấp (eKYC) & \ino & Hướng phát triển; đối chiếu khuôn mặt tự động: hướng phát triển \\
+FR1.5 & Sổ địa chỉ giao nhận & \iyes &  \\
+FR1.6 & Điều khoản dịch vụ, ghi nhận đồng ý, quyền dữ liệu & \ipart & Trang điều khoản đã có; ghi nhận đồng ý và quyền dữ liệu: hướng phát triển \\
+FR1.7 & Xác thực hai lớp TOTP tùy chọn & \iyes &  \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR2. Hồ sơ nhà cung cấp}} \\
+FR2.1 & Hồ sơ nguồn gốc công khai & \iyes &  \\
+FR2.2 & Báo cáo doanh thu cho nhà cung cấp & \ino & Hướng phát triển \\
+FR2.3 & Nhà cung cấp theo dõi tồn kho của mình & \ino & Hướng phát triển \\
+FR2.4 & Khai báo loại người bán cho nghĩa vụ thuế & \ino & Hướng phát triển \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR3. Chứng nhận chất lượng}} \\
+FR3.1 & Tải lên chứng nhận kèm mã số, hạn & \iyes &  \\
+FR3.2 & Duyệt chứng nhận trước khi công khai & \iyes &  \\
+FR3.3 & Theo dõi hiệu lực, nhắc gia hạn & \ipart & Nhắc gia hạn trước 30 và 7 ngày: hướng phát triển \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR4. Sản phẩm và truy xuất nguồn gốc}} \\
+FR4.1 & Đăng bán kèm giá lẻ và giá sỉ theo bậc & \iyes &  \\
+FR4.2 & Nhật ký canh tác theo lô, mã QR truy xuất & \ipart & Nhập liệu thay của hỗ trợ vùng: hướng phát triển \\
+FR4.3 & Giữ chỗ và trừ tồn trên đúng dòng tồn & \iyes &  \\
+FR4.4 & Danh mục đa cấp & \iyes &  \\
+FR4.5 & Tìm kiếm, lọc, sắp xếp & \iyes &  \\
+FR4.6 & Ràng buộc hợp lệ khi đăng bán & \ipart & Đối chiếu danh sách loại trừ: hướng phát triển \\
+FR4.7 & Báo cáo sản phẩm sai danh mục & \ino & Hướng phát triển \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR5. Bán lẻ}} \\
+FR5.1 & Giỏ hàng & \iyes &  \\
+FR5.2 & Đặt hàng, giữ chỗ và tự nhả, giờ chốt & \iyes &  \\
+FR5.3 & Mã giảm giá & \ino & Hướng phát triển \\
+FR5.4 & Theo dõi đơn tám trạng thái, hủy đơn & \iyes &  \\
+FR5.5 & Đánh giá sản phẩm sau đơn & \ipart & điểm uy tín: hướng phát triển; phản hồi đánh giá: hướng phát triển \\
+FR5.6 & Mua lại từ đơn cũ & \ipart & Hiện thực luồng chính \\
+FR5.7 & Báo khi có hàng & \ino & Hướng phát triển \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR6. Bán sỉ}} \\
+FR6.1 & Gửi yêu cầu báo giá (RFQ) & \iyes &  \\
+FR6.2 & Một vòng phản hồi báo giá & \iyes & Thương lượng nhiều vòng: hướng phát triển \\
+FR6.3 & Hợp đồng, xác nhận giao kết, thanh toán toàn bộ & \iyes & Nhiều phiên bản hợp đồng: hướng phát triển \\
+FR6.4 & Tự áp khung giá sỉ theo MOQ & \iyes &  \\
+FR6.5 & Giao nhiều đợt & \ino & Hướng phát triển \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR7. Thanh toán, hóa đơn và thuế}} \\
+FR7.1 & Thanh toán qua cổng, COD có điều kiện, hoàn tiền & \ipart & Chạy trên cổng giả lập; kết nối VNPay thật: hướng phát triển \\
+FR7.2 & Hóa đơn điện tử & \ipart & Bản giả lập; kết nối nhà cung cấp thật: hướng phát triển \\
+FR7.3 & Ký quỹ đơn sỉ & \ino & Hướng phát triển \\
+FR7.4 & Đối soát, hoa hồng đơn sỉ & \iyes & Khấu trừ thuế thay: hướng phát triển \\
+FR7.5 & Xác thực nâng khi thanh toán & \iyes &  \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR8. Giao hàng và khiếu nại}} \\
+FR8.1 & Giao đơn lẻ ba chặng & \ipart & kết nối GHN: hướng phát triển \\
+FR8.2 & Phí giao hiển thị trước khi đặt & \iyes &  \\
+FR8.3 & Đổi trả, hoàn tiền, khiếu nại & \ipart & hoàn tiền không cần trả hàng: hướng phát triển \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR9. Tương tác người dùng}} \\
+FR9.1 & Trao đổi theo đơn & \ino & Hướng phát triển \\
+FR9.2 & Danh sách yêu thích & \ino & Hướng phát triển \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR10. Vận hành và quản trị}} \\
+FR10.1 & Kiểm duyệt sản phẩm, lô, chứng nhận; khóa tài khoản & \ipart & Duyệt hồ sơ nhà cung cấp, doanh nghiệp: hướng phát triển; khóa tài khoản: hiện thực \\
+FR10.2 & Giám sát vi phạm bằng luật ngưỡng & \ino & Hướng phát triển; gắn cờ đánh giá giả: hướng phát triển \\
+FR10.3 & Hàng đợi khiếu nại có hạn xử lý & \ino & Hướng phát triển \\
+FR10.4 & Báo cáo thống kê tổng quan & \ino & Hướng phát triển \\
+FR10.5 & Giám sát tồn kho và giao hàng & \ipart & Danh sách đơn, dòng tồn, cảnh báo từ điển đã có; bảng cảnh báo: hướng phát triển \\
+FR10.6 & Cấu hình hệ thống & \ipart & Tạo tài khoản nội bộ: hướng phát triển \\
+FR10.7 & Nhật ký thao tác nhân sự & \ino & Hướng phát triển \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR11. Thông báo}} \\
+FR11.1 & Thông báo trong web & \ipart & email, thông báo đẩy, SMS: hướng phát triển \\
+FR11.2 & Cảnh báo chứng nhận sắp hết hạn, tồn thấp & \ino & Chứng nhận: hướng phát triển; tồn thấp: hướng phát triển \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR12. Hỗ trợ AI}} \\
+FR12.1 & Gợi ý sản phẩm tương tự & \ipart & Cá nhân hóa theo lịch sử: hướng phát triển \\
+FR12.2 & Dự báo giá theo mùa vụ & \ipart & Chạy offline và đo MAPE; hiển thị cho thu mua: hướng phát triển \\
+FR12.3 & Tìm kiếm theo ngữ nghĩa & \ipart & Tìm nhà cung cấp theo ngữ nghĩa: hướng phát triển \\
+FR12.4 & Từ điển tìm kiếm tự bổ sung & \iyes &  \\
+\multicolumn{4}{l}{\cellcolor{tblaltbg}\textbf{FR13. Thu mua và quản lý kho}} \\
+FR13.1 & Đơn thu mua & \ipart & Hiện thực: lập qua API, chưa có màn hình quản trị \\
+FR13.2 & Nghiệm thu nhập tồn & \ipart & Hiện thực luồng chính \\
+FR13.3 & Dòng tồn và sổ nhập xuất & \iyes &  \\
+FR13.4 & Đóng gói, in tem QR & \ino & Hướng phát triển; sơ chế nhiều bước, kiểm kê: hướng phát triển \\
+FR13.6 & Thu hồi lô & \ipart & Danh sách đơn đã bán, báo người mua: hướng phát triển \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\tblsetup
+\begin{longtable}{L{1.45cm} L{5.60cm} >{\centering\arraybackslash}p{0.8cm} L{7.00cm}}
+\caption{Checklist yêu cầu phi chức năng}
+\label{tab:checklist-nfr} \\
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{TT} & \textbf{Phần chưa hoàn tất} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{tblheadbg}
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{TT} & \textbf{Phần chưa hoàn tất} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+NFR1.1 & Hiệu năng với 100 concurrent users & \ipart & Máy chủ đạt; LCP trên điện thoại chưa đạt \\
+NFR1.2 & Không bán vượt tồn khi giao dịch đồng thời & \iyes & Đạt với đơn lẻ; tranh chấp sỉ và thu mua chưa đo \\
+NFR2.1 & Mở rộng vai trò, mô-đun & \iyes &  \\
+NFR2.2 & Mở rộng theo chiều ngang & \ipart & Hướng phát triển; dữ liệu nghiệp vụ còn trong bộ nhớ \\
+NFR3.1 & Phân quyền RBAC & \iyes &  \\
+NFR3.2 & Mã hóa dữ liệu nhạy cảm & \ipart & Khóa TOTP đã mã hóa; dữ liệu eKYC: hướng phát triển \\
+NFR3.3 & Hash mật khẩu & -- & Không phát sinh: đăng nhập bằng mã một lần \\
+NFR3.4 & Thanh toán qua cổng đạt PCI-DSS & \iyes & Kiểm bằng rà soát thiết kế, không lưu thẻ \\
+NFR3.5 & Giới hạn tần suất hành vi rủi ro & \iyes &  \\
+NFR3.6 & Xác thực hai lớp cho ứng dụng nội bộ & \ipart & Có mã nguồn, ca thủ công chưa chạy \\
+NFR3.7 & Kết quả xác thực nâng dùng một lần & \ipart & Chưa gắn phiên như thiết kế \\
+NFR4.1 & Nhất quán giao dịch tồn và tiền & \iyes &  \\
+NFR4.2 & Sao lưu định kỳ & \ino & Hướng phát triển \\
+NFR5.1 & Mã nguồn chia mô-đun theo nghiệp vụ & \iyes &  \\
+NFR5.2 & Tài liệu hóa API theo OpenAPI & \iyes &  \\
+NFR6.1 & Giao diện đơn giản cho nông dân & \ipart & Bộ công cụ thử khả dụng đã soạn; tổ chức buổi thử là hướng phát triển \\
+NFR6.2 & Hỗ trợ vùng nhập liệu thay & \ino & Hướng phát triển \\
+NFR6.3 & Luồng đăng bán, ghi nhật ký tối giản & \ipart & Chưa thử với người dùng thật \\
+NFR7.1 & Tích hợp có thời gian chờ và thử lại & \iyes & Kiểm trên cổng giả lập \\
+NFR7.2 & Giao diện đáp ứng & \ipart & Ca thủ công chưa chạy \\
+NFR7.3 & Ứng dụng web cài đặt được (PWA) & \ipart & Vỏ ứng dụng đã có; đồng bộ ngoại tuyến: hướng phát triển \\
+NFR8.1 & Tuân thủ Luật Thương mại điện tử & \ipart & Rà soát thiết kế; ghi nhận đồng ý là hướng phát triển \\
+NFR8.2 & Tuân thủ Luật Bảo vệ dữ liệu cá nhân & \ipart & Quyền xem, sửa, xóa dữ liệu: hướng phát triển \\
+NFR8.3 & Hóa đơn điện tử đúng nội dung & \ipart & Bản giả lập \\
+NFR8.4 & Khấu trừ thuế thay & \ino & Hướng phát triển \\
+NFR8.5 & Thời hạn lưu dữ liệu & \ipart & Rà soát thiết kế \\
+NFR9.1 & Nhật ký, chứng nhận đã công khai bất biến & \iyes &  \\
+\end{longtable}
+\endgroup

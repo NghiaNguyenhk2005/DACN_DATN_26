@@ -31,7 +31,8 @@
       ],
       "env": [
         "NEXT_PUBLIC_*",
-        "VITE_*"
+        "VITE_*",
+        "NEXT_OUTPUT"
       ],
       "outputs": [
         "dist/**",
@@ -62,7 +63,8 @@
         "^build"
       ],
       "passThroughEnv": [
-        "RATE_LIMIT_*"
+        "RATE_LIMIT_*",
+        "OTP_*"
       ],
       "cache": false,
       "persistent": true

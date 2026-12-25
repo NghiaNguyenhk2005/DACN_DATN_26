@@ -123,7 +123,7 @@ function CodeStep({ otp, sendAction, sending, next, them, onChangeEmail }: CodeS
   const [seenState, setSeenState] = useState(state);
   if (state !== seenState) {
     setSeenState(state);
-    if (state?.message && !state.registering) setCode("");
+    if (state?.message && !state.registering && !isTotpState(state.code)) setCode("");
   }
   // Mã hết hạn hoặc nhập sai quá 5 lần: phiên mã đã hủy, nhập tiếp vô ích, chỉ còn cách xin mã mới.
   const dead = state?.code === "OTP_EXPIRED";
@@ -160,6 +160,33 @@ function CodeStep({ otp, sendAction, sending, next, them, onChangeEmail }: CodeS
             <p className="text-small text-ink-2">Email đã được xác minh. Nhập họ tên để tạo tài khoản Farmery.</p>
             <label htmlFor="displayName" className="text-small font-semibold text-ink-2">Họ và tên</label>
             <input id="displayName" name="displayName" autoComplete="name" maxLength={120} required className={inputClass} />
+            <p className="text-small text-ink-2">
+              Tạo tài khoản nghĩa là bạn đồng ý với{" "}
+              <a href="/dieu-khoan" target="_blank" rel="noreferrer" className="font-semibold">
+                Điều khoản dịch vụ
+              </a>
+              .
+            </p>
+          </>
+        )}
+        {isTotpState(state?.code) && !dead && (
+          <>
+            <label htmlFor="totpCode" className="text-small font-semibold text-ink-2">
+              Mã từ ứng dụng xác thực
+            </label>
+            <input
+              id="totpCode"
+              name="totpCode"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              required
+              autoFocus
+              placeholder="••••••"
+              key={state?.nonce}
+              className={`${inputClass} text-center text-[20px] font-semibold tracking-[0.4em]`}
+            />
           </>
         )}
         <ErrorText id="code-error" message={state?.message} />
@@ -176,6 +203,8 @@ function CodeStep({ otp, sendAction, sending, next, them, onChangeEmail }: CodeS
     </div>
   );
 }
+
+const isTotpState = (code?: string) => code === "TOTP_REQUIRED" || code === "TOTP_INVALID";
 
 function SubmitCode({ verifying, dead, lockSeconds, registering }: { verifying: boolean; dead: boolean; lockSeconds?: number; registering?: boolean }) {
   const left = useCountdown(lockSeconds);

@@ -1,4 +1,4 @@
-import { AuditOutlined, DashboardOutlined, InboxOutlined, SettingOutlined, ShoppingCartOutlined } from "@ant-design/icons";
+import { AlertOutlined, AuditOutlined, DashboardOutlined, InboxOutlined, SearchOutlined, SettingOutlined, ShoppingCartOutlined, TeamOutlined } from "@ant-design/icons";
 import { ErrorComponent, ThemedLayout, ThemedTitle, useNotificationProvider } from "@refinedev/antd";
 import { Authenticated, CanAccess, Refine } from "@refinedev/core";
 import routerProvider, {
@@ -7,16 +7,21 @@ import routerProvider, {
   NavigateToResource,
   UnsavedChangesNotifier,
 } from "@refinedev/react-router";
-import { App as AntdApp, ConfigProvider, Result } from "antd";
+import type { ReactNode } from "react";
+import { App as AntdApp, ConfigProvider, Grid, Result } from "antd";
 import viVN from "antd/locale/vi_VN";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router";
+import { NotificationHeader } from "./components/notification-header";
+import { AccountList } from "./pages/accounts/list";
 import { DashboardPage } from "./pages/dashboard";
 import { InventoryList } from "./pages/inventory/list";
 import { LoginPage } from "./pages/login";
+import { MonitoringPage } from "./pages/monitoring";
 import { OrderList } from "./pages/orders/list";
 import { OrderShow } from "./pages/orders/show";
 import { ReviewTaskList } from "./pages/review-tasks/list";
 import { ReviewTaskShow } from "./pages/review-tasks/show";
+import { SearchDictionaryPage } from "./pages/search-dictionary";
 import { SettingsPage } from "./pages/settings";
 import { accessControlProvider } from "./providers/access-control-provider";
 import { AdminSessionExpiry, authProvider } from "./providers/auth-provider";
@@ -25,6 +30,12 @@ import { i18nProvider } from "./providers/i18n-provider";
 import { adminTheme } from "./theme";
 
 import "@refinedev/antd/dist/reset.css";
+
+/** Màn hẹp: chừa chỗ cho nút mở menu cố định ở góc trên trái, để không đè tiêu đề trang. */
+function MenuButtonSpace({ children }: { children: ReactNode }) {
+  const wide = Grid.useBreakpoint().lg;
+  return <div style={{ paddingTop: wide === false ? 40 : 0 }}>{children}</div>;
+}
 
 export function App() {
   return (
@@ -43,6 +54,15 @@ export function App() {
                 name: "dashboard",
                 list: "/",
                 meta: { label: "Tổng quan", icon: <DashboardOutlined /> },
+              },
+              {
+                name: "monitoring",
+                list: "/giam-sat",
+                meta: {
+                  label: "Bảng giám sát",
+                  icon: <AlertOutlined />,
+                  roles: ["staff_sourcing", "staff_warehouse", "staff_operations", "platform_owner"],
+                },
               },
               {
                 name: "review-tasks",
@@ -66,6 +86,16 @@ export function App() {
                 meta: { label: "Tồn kho", icon: <InboxOutlined />, roles: ["staff_warehouse", "staff_operations"] },
               },
               {
+                name: "search-dictionary",
+                list: "/tu-dien-tim-kiem",
+                meta: { label: "Từ điển tìm kiếm", icon: <SearchOutlined />, roles: ["platform_owner", "staff_operations"] },
+              },
+              {
+                name: "accounts",
+                list: "/tai-khoan",
+                meta: { label: "Tài khoản", icon: <TeamOutlined />, roles: ["platform_owner"] },
+              },
+              {
                 name: "settings",
                 list: "/cau-hinh",
                 meta: { label: "Cấu hình", icon: <SettingOutlined />, roles: ["platform_owner", "staff_operations"] },
@@ -78,17 +108,23 @@ export function App() {
                 element={
                   <Authenticated key="authenticated-routes" fallback={<CatchAllNavigate to="/login" />}>
                     <AdminSessionExpiry />
-                    <ThemedLayout Title={({ collapsed }) => <ThemedTitle collapsed={collapsed} text="Farmery" />}>
-                      <CanAccess
-                        fallback={<Result status="403" title="Không có quyền" subTitle="Tài khoản của bạn không có quyền vào mục này." />}
-                      >
-                        <Outlet />
-                      </CanAccess>
+                    <ThemedLayout
+                      Header={NotificationHeader}
+                      Title={({ collapsed }) => <ThemedTitle collapsed={collapsed} text="Farmery" />}
+                    >
+                      <MenuButtonSpace>
+                        <CanAccess
+                          fallback={<Result status="403" title="Không có quyền" subTitle="Tài khoản của bạn không có quyền vào mục này." />}
+                        >
+                          <Outlet />
+                        </CanAccess>
+                      </MenuButtonSpace>
                     </ThemedLayout>
                   </Authenticated>
                 }
               >
                 <Route index element={<DashboardPage />} />
+                <Route path="/giam-sat" element={<MonitoringPage />} />
                 <Route path="/kiem-duyet">
                   <Route index element={<ReviewTaskList />} />
                   <Route path=":id" element={<ReviewTaskShow />} />
@@ -98,6 +134,8 @@ export function App() {
                   <Route path=":id" element={<OrderShow />} />
                 </Route>
                 <Route path="/kho" element={<InventoryList />} />
+                <Route path="/tu-dien-tim-kiem" element={<SearchDictionaryPage />} />
+                <Route path="/tai-khoan" element={<AccountList />} />
                 <Route path="/cau-hinh" element={<SettingsPage />} />
                 <Route path="*" element={<ErrorComponent />} />
               </Route>

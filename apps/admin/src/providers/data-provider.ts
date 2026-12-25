@@ -34,11 +34,20 @@ const resources: Record<string, ResourceHandlers> = {
         "Không tải được việc duyệt.",
       ),
   },
+  accounts: {
+    list: ({ filters, cursor, limit }) =>
+      unwrap(
+        api.GET("/admin/users", {
+          params: { query: { q: filters.q, status: filters.status as Schema<"AccountStatus"> | undefined, cursor, limit } },
+        }),
+        "Không tải được danh sách tài khoản.",
+      ),
+  },
   orders: {
     list: ({ filters, cursor, limit }) =>
       unwrap(
         api.GET("/admin/orders", {
-          params: { query: { status: filters.status as Schema<"OrderStatus"> | undefined, cursor, limit } },
+          params: { query: { status: filters.status as Schema<"OrderStatus"> | undefined, q: filters.q, cursor, limit } },
         }),
         "Không tải được danh sách đơn.",
       ),

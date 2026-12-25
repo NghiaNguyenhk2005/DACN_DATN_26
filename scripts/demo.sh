@@ -23,8 +23,8 @@ if [ $ALL -eq 1 ]; then
   echo "!! Giới hạn đăng nhập theo cấu hình của server đang chạy (mặc định 30 lượt/phút); e2e có thể gặp 429 — tắt server để script tự bật với RATE_LIMIT_AUTH_MAX=300"
 else
   echo ">> Bật server (log: scripts/.demo-dev.log)"
-  # Như webServer của playwright.config.ts: cả bộ e2e cần hơn 30 lượt /api/auth mỗi phút.
-  [ $SERVE -eq 0 ] && export RATE_LIMIT_AUTH_MAX="${RATE_LIMIT_AUTH_MAX:-300}"
+  # Như webServer của playwright.config.ts: cả bộ e2e cần hơn 30 lượt /api/auth, 600 lượt chung mỗi phút và giãn cách gửi lại mã 5 giây.
+  [ $SERVE -eq 0 ] && export RATE_LIMIT_AUTH_MAX="${RATE_LIMIT_AUTH_MAX:-300}" RATE_LIMIT_MAX=6000 OTP_RESEND_COOLDOWN_SECONDS=5
   set -m; pnpm dev > "$ROOT/scripts/.demo-dev.log" 2>&1 & PID=$!; set +m
   END=$((SECONDS+240))
   for i in 0 1 2; do

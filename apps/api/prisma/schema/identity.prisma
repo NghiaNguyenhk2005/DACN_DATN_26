@@ -89,8 +89,35 @@ model User {
   consentRecords               ConsentRecord[] @relation("ConsentRecord_user")
   dataRequests                 DataRequest[]   @relation("DataRequest_user")
   dataRequestsByHandledByRel   DataRequest[]   @relation("DataRequest_handledByRel")
+  lockEvents                   AccountLockEvent[] @relation("AccountLockEvent_user")
+  lockEventsByActor            AccountLockEvent[] @relation("AccountLockEvent_actor")
 
   @@map("users")
+  @@schema("identity")
+}
+
+enum AccountLockAction {
+  lock
+  unlock
+
+  @@map("account_lock_action")
+  @@schema("identity")
+}
+
+/// Lịch sử khóa, mở khóa do quản trị viên thực hiện (FR10.1); chỉ nối thêm
+model AccountLockEvent {
+  id          BigInt            @id @default(autoincrement())
+  userId      BigInt            @map("user_id")
+  action      AccountLockAction
+  reason      String            @db.VarChar(300)
+  actorUserId BigInt            @map("actor_user_id")
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamp(6)
+
+  user  User @relation("AccountLockEvent_user", fields: [userId], references: [id])
+  actor User @relation("AccountLockEvent_actor", fields: [actorUserId], references: [id])
+
+  @@index([userId, id])
+  @@map("account_lock_events")
   @@schema("identity")
 }
 

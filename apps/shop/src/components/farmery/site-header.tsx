@@ -5,6 +5,7 @@ import { BackButton } from "./back-button";
 import { HeaderActions } from "./header-actions";
 import { Logo } from "./logo";
 import { SearchBox } from "./search-box";
+import { SearchBoxFallback } from "./search-box-fallback";
 
 /**
  * Desktop: logo | ô tìm kiếm (max 520px) | tài khoản | giỏ (tên, số món tải riêng trong Suspense).
@@ -21,11 +22,7 @@ export function SiteHeader() {
           <Logo size={24} className="hidden md:inline-flex" />
         </Link>
 
-        <Suspense
-          fallback={
-            <div className="order-last h-11 w-full rounded-search border border-border bg-surface md:order-none md:max-w-[520px] md:flex-1" />
-          }
-        >
+        <Suspense fallback={<SearchBoxFallback />}>
           <SearchBox />
         </Suspense>
 
@@ -45,6 +42,7 @@ async function HeaderAccount() {
       cartCount={account?.cartCount}
       isSeller={account?.isSeller}
       isWholesale={account?.isWholesale}
+      notifications={account?.notifications}
     />
   );
 }

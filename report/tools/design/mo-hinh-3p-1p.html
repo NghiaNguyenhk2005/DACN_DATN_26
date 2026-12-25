@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:4px; width:950px; background:#ffffff;
+    font-family:'Segoe UI','Noto Sans',Arial,sans-serif; color:#16241e;
+  }
+  .lane{border:1px solid #dfe5e2; border-radius:14px; background:#f7f9f8; padding:10px 14px 14px; border-left:6px solid var(--bar);}
+  .lane + .lane{margin-top:12px;}
+  .title{font-size:21px; font-weight:700; color:var(--bar); margin-bottom:8px;}
+  .flow{display:grid; grid-template-columns:1fr 130px 1fr 130px 1fr; align-items:stretch;}
+  .box{background:#fff; border:1.5px solid #c9d3ce; border-radius:10px; padding:10px 12px; text-align:center;}
+  .box.own{border:2.5px solid var(--bar); background:var(--tint);}
+  .name{font-size:20px; font-weight:700;}
+  .desc{font-size:17px; color:#4b5a53; margin-top:3px; line-height:1.3;}
+  .arrow{display:flex; flex-direction:column; justify-content:center; align-items:center; font-size:16px; color:#4b5a53; text-align:center; line-height:1.25;}
+  .arrow b{font-size:28px; font-weight:400; line-height:1; color:var(--bar);}
+</style>
+</head>
+<body>
+  <div class="lane" style="--bar:#1f5fa8; --tint:#eaf2fb">
+    <div class="title">Bán sỉ theo 3P: nhà cung cấp sở hữu hàng</div>
+    <div class="flow">
+      <div class="box own"><div class="name">Nhà cung cấp</div><div class="desc">giữ hàng, định giá, chịu rủi ro tồn kho</div></div>
+      <div class="arrow">chào bán<b>⟶</b></div>
+      <div class="box"><div class="name">Farmery</div><div class="desc">trung gian, thu hoa hồng</div></div>
+      <div class="arrow">đặt hàng<br>theo hợp đồng<b>⟶</b></div>
+      <div class="box"><div class="name">Khách sỉ</div><div class="desc">doanh nghiệp</div></div>
+    </div>
+  </div>
+  <div class="lane" style="--bar:#2e7d32; --tint:#eaf6ec">
+    <div class="title">Bán lẻ theo 1P: nền tảng sở hữu hàng</div>
+    <div class="flow">
+      <div class="box"><div class="name">Nhà cung cấp</div><div class="desc">bán cả lô, nhận tiền ngay</div></div>
+      <div class="arrow">thu mua<b>⟶</b></div>
+      <div class="box own"><div class="name">Farmery</div><div class="desc">sở hữu hàng, định giá, chịu rủi ro tồn kho</div></div>
+      <div class="arrow">bán lẻ<b>⟶</b></div>
+      <div class="box"><div class="name">Khách lẻ</div><div class="desc">người tiêu dùng</div></div>
+    </div>
+  </div>
+</body>
+</html>

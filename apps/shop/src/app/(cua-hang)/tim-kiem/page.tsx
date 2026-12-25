@@ -40,7 +40,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/tim-kiem"
   const suggest = q ? await getSearchSuggest(q).catch(() => null) : null;
   const interp = suggest?.interpretation;
   if (q && interp && interp.phrases.length > 0 && !literal && countFilters(filters) === 0 && !filters.inStock && !filters.inSeason) {
-    const target = filtersToSearch(interp.keywords || undefined, filtersFromInterpretation(interp));
+    const target = filtersToSearch(interp.keywords || undefined, { ...filtersFromInterpretation(interp), sort: filters.sort });
     redirect(`/tim-kiem${target}${target ? "&" : "?"}tu=${encodeURIComponent(q)}`);
   }
 
@@ -72,7 +72,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/tim-kiem"
           ?
         </p>
       )}
-      <ProductFilters basePath="/tim-kiem" q={q} filters={filters}>
+      <ProductFilters basePath="/tim-kiem" q={q} filters={filters} total={page.total}>
         <ProductResults
           key={JSON.stringify(query)}
           initial={page}
@@ -80,7 +80,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/tim-kiem"
           withSidebar
           empty={{
             title: q ? `Không tìm thấy sản phẩm cho “${q}”` : undefined,
-            action: { label: "Bỏ bộ lọc", href: `/tim-kiem${filtersToSearch(q, {})}` },
+            action: { label: "Bỏ bộ lọc", href: `/tim-kiem${filtersToSearch(q, { sort: filters.sort })}` },
           }}
         />
       </ProductFilters>

@@ -23,35 +23,29 @@ def esc(name):
     return name.replace("_", BS + "_" + BS + "allowbreak{}")
 
 
-def short(full):
-    return full.split(".", 1)[1]
+# (tệp hình do gen_mapping.py sinh, chú thích)
+MAPPING_FIGS = [
+    ("qh-tai-khoan", r"tài khoản và định danh (schema \texttt{identity})"),
+    ("qh-nha-cung-cap-danh-muc", r"nhà cung cấp và danh mục (schema \texttt{supplier}, \texttt{catalog})"),
+    ("qh-ton-kho-thu-mua", r"tồn kho và thu mua (schema \texttt{inventory}, \texttt{procurement})"),
+    ("qh-ban-le", r"bán lẻ (schema \texttt{retail})"),
+    ("qh-ban-si", r"bán sỉ và hợp đồng (schema \texttt{wholesale})"),
+    ("qh-thanh-toan", r"thanh toán (schema \texttt{payment})"),
+    ("qh-giao-hang-danh-gia", r"giao hàng, đổi trả và đánh giá (schema \texttt{fulfillment}, \texttt{engagement})"),
+    ("qh-thong-bao-tep-van-hanh", r"tệp, thông báo và vận hành (schema \texttt{media}, \texttt{notification}, \texttt{operations})"),
+]
 
 
-def column_tex(table, col):
-    n = esc(col["name"])
-    if col["name"] in table["pk"] or col["pk"]:
-        n = BS + "underline{" + n + "}"
-    if col["ref"]:
-        return BS + "textit{" + n + "}$" + BS + "rightarrow$" + esc(short(col["ref"][1]))
-    x = g.xref(col)
-    if x:
-        return BS + "textit{" + n + "}$" + BS + "dashrightarrow$" + esc(x)
-    return n
-
-
-def relational_rows():
-    rows = []
-    by_schema = collections.OrderedDict()
-    for name in ORDER:
-        by_schema.setdefault(name.split(".")[0], []).append(name)
-    for schema, names in by_schema.items():
-        rows.append(BS + "rowcolor{tblheadbg}")
-        rows.append(BS + "multicolumn{2}{l}{" + BS + "textbf{Schema " + BS + "texttt{" + schema + "}}} " + BS + BS)
-        for name in names:
-            t = TABLES[name]
-            cols = ", ".join(column_tex(t, c) for c in t["cols"])
-            rows.append(BS + "texttt{" + esc(short(name)) + "} & (" + cols + ") " + BS + BS)
-    return rows
+def mapping_figures():
+    out = []
+    for name, caption in MAPPING_FIGS:
+        out.append("\n".join([
+            BS + "begin{figure}[H]", BS + "centering",
+            BS + "makebox[" + BS + "textwidth][c]{" + BS + "includegraphics[width=1.07" + BS
+            + "textwidth,height=0.9" + BS + "textheight,keepaspectratio]{image/comparison/" + name + ".png}}",
+            BS + "caption{Lược đồ quan hệ miền " + caption + "}",
+            BS + "label{fig:" + name + "}", BS + "end{figure}"]))
+    return "\n\n".join(out)
 
 
 def stats():
@@ -66,7 +60,7 @@ def stats():
 
 def existing_indexes():
     out = []
-    pat = re.compile(r'CREATE (UNIQUE )?INDEX "([^"]+)" ON "(\w+)"\."(\w+)"\s*(USING (\w+) )?\(([^;]*)\);', re.S)
+    pat = re.compile(r'CREATE (UNIQUE )?INDEX "([^"]+)"\s+ON "(\w+)"\."(\w+)"\s*(USING (\w+) )?\(([^;]*)\);', re.S)
     for f in sorted(glob.glob("../apps/api/prisma/migrations/*/migration.sql")):
         sql = io.open(f, encoding="utf-8").read()
         for m in pat.finditer(sql):
@@ -95,6 +89,12 @@ PROPOSED = [
 ]
 
 
+def proposed_open(ex):
+    """Bỏ đề xuất đã có chỉ mục cùng cột trong migration (tạo sau khi đề xuất được viết)."""
+    have = {(i["schema"] + "." + i["table"], tuple(c.strip() for c in i["cols"].split(","))) for i in ex}
+    return [p for p in PROPOSED if (p[1], tuple(p[2])) not in have]
+
+
 def check_proposed():
     bad = []
     for _, tbl, cols, _, _ in PROPOSED:
@@ -107,21 +107,25 @@ def check_proposed():
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     bad = check_proposed()
     if bad:
         print("CỘT KHÔNG CÓ TRONG DBML:", bad)
         sys.exit(1)
     s = stats()
     ex = existing_indexes()
-    rel = "\n".join(relational_rows())
     uniq = collections.defaultdict(list)
     special = []
+    plain = []
     for i in ex:
-        label = f"{i['schema']}.{i['table']}({i['cols']})"
         if i["unique"]:
             uniq[i["schema"]].append(BS + "texttt{" + esc(i["table"]) + "}(" + esc(i["cols"]) + ")")
+        elif i["using"] == "btree":
+            plain.append(BS + "texttt{" + i["schema"] + "." + BS + "allowbreak{}" + esc(i["table"]) + "}" + BS
+                         + "allowbreak{}(" + esc(i["cols"]) + ")")
         else:
             special.append(i)
+    props = proposed_open(ex)
     uniq_lines = "\n".join(
         BS + "texttt{" + sch + "}: " + "; ".join(v) + " " + BS + BS for sch, v in uniq.items()
     )
@@ -132,7 +136,7 @@ def main():
             BS + "texttt{" + esc(i["schema"] + "." + i["table"]) + "} & " + esc(i["cols"].replace("public.", "")) + " & " + what + " " + BS + BS
         )
     prop_rows = []
-    for q, tbl, cols, kind, why in PROPOSED:
+    for q, tbl, cols, kind, why in props:
         prop_rows.append(f"{q} & " + BS + "texttt{" + esc(tbl).replace(".", "." + BS + "allowbreak{}") + "}(" + BS + "allowbreak{}" + ", ".join(esc(c) for c in cols) + f") & {kind.replace('_', BS + '_')} & {why} " + BS + BS)
 
     tex = r"""% Phụ lục I — lược đồ quan hệ và chiến lược chỉ mục (sinh bởi tools/diagrams/gen_quanhe.py).
@@ -141,31 +145,17 @@ def main():
 \label{apdx:quanhe}
 \addcontentsline{toc}{section}{Phụ lục I. Lược đồ quan hệ và chiến lược chỉ mục}
 
-Phụ lục này là kết quả ánh xạ sơ đồ ERD ở mục~\ref{sec:csdl} sang lược đồ quan hệ, theo quy tắc nêu ở đó. Cột \underline{gạch chân} là khóa chính; cột \textit{in nghiêng} kèm $\rightarrow$ là khóa ngoại vật lý tới bảng cha trong cùng schema; cột \textit{in nghiêng} kèm $\dashrightarrow$ là tham chiếu logic sang schema khác (chỉ lưu định danh, không có khóa ngoại vật lý). Kiểu dữ liệu, ràng buộc và ý nghĩa từng cột ở Phụ lục~D.
+Phụ lục này trình bày lược đồ quan hệ thu được khi ánh xạ các sơ đồ EERD và ERD ở mục~\ref{sec:csdl}. Trong mỗi hình, một bảng là một hàng ô và một ô là một cột. Khóa chính được gạch chân và đứng đầu hàng, tiếp theo là các khóa ngoại in nghiêng, sau cùng là những thuộc tính còn lại.
+
+Từ mỗi khóa ngoại có một mũi tên chạy về khóa chính của bảng được tham chiếu; các mũi tên cùng đích dùng chung một màu để dễ lần theo. Nét liền là khóa ngoại thật giữa hai bảng cùng schema, còn nét đứt là tham chiếu sang schema khác, ở đó cơ sở dữ liệu chỉ lưu định danh. Bảng đích nằm ở hình khác được vẽ thu gọn ở cuối hình.
 
 \subsection*{I.1. Lược đồ quan hệ}
 
-\begingroup
-\tblsetup\tblzebra
-\begin{longtable}{L{3.10cm} L{11.90cm}}
-\caption{Lược đồ quan hệ của 65 bảng theo 13 schema}
-\label{tab:luocdoquanhe} \\
-\toprule
-\rowcolor{tblheadbg}
-\textbf{Bảng} & \textbf{Lược đồ quan hệ (khóa chính, khóa ngoại, thuộc tính)} \\
-\midrule
-\endfirsthead
-\toprule
-\rowcolor{tblheadbg}
-\textbf{Bảng} & \textbf{Lược đồ quan hệ (khóa chính, khóa ngoại, thuộc tính)} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-%REL%
-\end{longtable}
-\endgroup
+Tám hình dưới đây phủ đủ 65 bảng của lược đồ hiện tại, cùng ba bảng của phần xác thực nâng và từ điển tìm kiếm. Bảng vẽ nét đứt trên nền xám là bảng thuộc hướng phát triển. Kiểu dữ liệu, ràng buộc và ý nghĩa của từng cột có ở Phụ lục~D.
 
+%REL%
+
+\clearpage
 \subsection*{I.2. Chiến lược chỉ mục}
 
 Chỉ mục được chọn theo truy vấn thực tế của hệ thống, không theo từng cột. Khóa chính và ràng buộc duy nhất luôn có chỉ mục B-tree đi kèm; PostgreSQL không tự tạo chỉ mục cho khóa ngoại nên các cột khóa ngoại dùng thường xuyên được liệt kê ở bảng đề xuất.
@@ -176,7 +166,7 @@ Chỉ mục được chọn theo truy vấn thực tế của hệ thống, khô
 %UNIQ%
 \end{flushleft}
 
-\noindent Các chỉ mục chuyên dụng phục vụ tìm kiếm:
+{\sloppy\noindent Chỉ mục B-tree thường: %PLAIN%. Các chỉ mục chuyên dụng phục vụ tìm kiếm:\par}
 
 \begingroup
 \tblsetup\tblzebra
@@ -201,7 +191,7 @@ Chỉ mục được chọn theo truy vấn thực tế của hệ thống, khô
 
 Chỉ mục \texttt{HNSW} của vector sản phẩm đã tạo ở migration nhưng bản hiện thực hiện giữ chỉ mục vector trong bộ nhớ của máy chủ, nên chỉ mục này chưa được dùng.
 
-\noindent\textbf{Chỉ mục đề xuất} theo truy vấn thực tế. Các chỉ mục dưới đây chưa khai trong \texttt{schema.prisma}; mỗi chỉ mục chỉ nên thêm sau khi kiểm bằng \texttt{EXPLAIN} hoặc \texttt{pg\_\allowbreak{}stat\_\allowbreak{}statements} trên dữ liệu đủ lớn (Chương~\ref{chap:danhgia}).
+\noindent\textbf{Chỉ mục đề xuất} theo truy vấn thực tế. Các chỉ mục dưới đây chưa khai trong lược đồ; mỗi chỉ mục chỉ nên thêm sau khi kiểm bằng \texttt{EXPLAIN} hoặc \texttt{pg\_\allowbreak{}stat\_\allowbreak{}statements} trên dữ liệu đủ lớn (Chương~\ref{chap:danhgia}).
 
 \begingroup
 \tblsetup\tblzebra
@@ -224,11 +214,11 @@ Chỉ mục \texttt{HNSW} của vector sản phẩm đã tạo ở migration nh�
 \end{longtable}
 \endgroup
 """
-    tex = (tex.replace("%REL%", rel).replace("%UNIQ%", uniq_lines).replace("%SPECIAL%", "\n".join(special_rows))
-           .replace("%PROP%", "\n".join(prop_rows)).replace("chimucdaco", "chimucdaco"))
+    tex = (tex.replace("%REL%", mapping_figures()).replace("%UNIQ%", uniq_lines).replace("%SPECIAL%", "\n".join(special_rows))
+           .replace("%PROP%", "\n".join(prop_rows)).replace("%PLAIN%", "; ".join(plain)))
     io.open(os.path.join("backmatter", "phuluc-quanhe.tex"), "w", encoding="utf-8", newline="").write(tex)
     print("stats:", s)
-    print("unique index:", sum(len(v) for v in uniq.values()), "| chuyên dụng:", len(special), "| đề xuất:", len(PROPOSED))
+    print("unique index:", sum(len(v) for v in uniq.values()), "| chuyên dụng:", len(special), "| B-tree thường:", len(plain), "| đề xuất:", len(props))
 
 
 if __name__ == "__main__":

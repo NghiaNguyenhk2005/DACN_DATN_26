@@ -18,7 +18,7 @@ export async function runQueries(t: TestApp, queries: EvalQuery[]): Promise<{ ta
     } else {
       params.q = query.q;
     }
-    const res = await request(t.http()).get("/api/products").query(params).expect(200);
+    const res = await request(t.http()).get("/api/products").set("X-Search-Log", "off").query(params).expect(200);
     results.push({ query, returned: (res.body.items as { id: string }[]).map((p) => p.id) });
   }
   const scores = results.map(scoreQuery);

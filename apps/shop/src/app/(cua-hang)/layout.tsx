@@ -1,4 +1,5 @@
 import { AnnouncementBar } from "@/components/farmery/announcement-bar";
+import { BuyerOnly } from "@/components/farmery/buyer-only";
 import { CategoryNav } from "@/components/farmery/category-nav";
 import { SiteFooter } from "@/components/farmery/site-footer";
 import { SiteHeader } from "@/components/farmery/site-header";
@@ -15,11 +16,17 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
 
   return (
     <>
-      <AnnouncementBar settings={settings} />
+      <BuyerOnly>
+        <AnnouncementBar settings={settings} />
+      </BuyerOnly>
       <SiteHeader />
-      <CategoryNav items={nav} />
+      <BuyerOnly>
+        <CategoryNav items={nav} />
+      </BuyerOnly>
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 md:px-12">{children}</main>
-      <SiteFooter categories={nav} />
+      <BuyerOnly>
+        <SiteFooter categories={nav} />
+      </BuyerOnly>
     </>
   );
 }

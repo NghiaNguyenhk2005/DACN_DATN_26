@@ -9,6 +9,15 @@ OUT = os.path.join(ROOT, 'tools', 'design')
 
 
 # ---------------------------------------------------------------- đọc DBML
+
+# Ghi chú trong schema.dbml còn nhãn cũ; báo cáo chỉ dùng hai nhãn: hiện thực, hướng phát triển.
+def two_labels(s):
+    for x, y in (('đã thiết kế, chưa hiện thực', 'hướng phát triển'), ('hiện thực tối giản', 'hiện thực'),
+                 ('đã bỏ khỏi phạm vi', 'hướng phát triển'), ('chỉ thiết kế', 'hướng phát triển'),
+                 ('chưa hiện thực', 'hướng phát triển'), ('đã bỏ)', 'hướng phát triển)')):
+        s = s.replace(x, y)
+    return s
+
 def split_attrs(s):
     out, cur, q = [], '', False
     for ch in s:
@@ -55,7 +64,7 @@ def parse(path):
                             t['pk'] = [c.strip() for c in k.group(1).split(',')]
                         i += 1
                 elif l.strip().startswith('Note:'):
-                    t['note'] = re.match(r"^\s+Note: '(.*)'", l).group(1)
+                    t['note'] = two_labels(re.match(r"^\s+Note: '(.*)'", l).group(1))
                 else:
                     c = re.match(r'^  (\w+) (\S+)(?: \[(.*)\])?$', l)
                     if c:
@@ -71,7 +80,7 @@ def parse(path):
                             elif a.startswith('ref:'):
                                 col['ref'] = ('1' if '-' in a.split()[1] else 'n', a.split()[2].rsplit('.', 1)[0])
                             elif a.startswith('note:'):
-                                col['note'] = re.match(r"note: '(.*)'", a).group(1)
+                                col['note'] = two_labels(re.match(r"note: '(.*)'", a).group(1))
                             elif a.startswith('default:'):
                                 col['default'] = a.split(':', 1)[1].strip().strip("'")
                         t['cols'].append(col)
@@ -220,7 +229,7 @@ def draw_cell(s, c, x, y, bw):
     name = c['name']
     sc, short = name.split('.')
     fill, stroke = BLOCK[SCHEMA_BLOCK[sc]]
-    design = bool(re.search(r'chỉ thiết kế\)$', TABLES[name]['note']))
+    design = bool(re.search(r'(chỉ thiết kế|chưa hiện thực|hướng phát triển)\)$', TABLES[name]['note']))
     s.rect(x, y, bw, c['h'], fill='#f6f7f6' if design else '#ffffff', stroke='#8a948f' if design else stroke,
            sw=2.2, rx=8, dash='8 6' if design else None)
     s.text(x + 12, y + 27, short, FS_NAME, 800, '#7d8882' if design else INK, 'start', mono=True)
@@ -646,7 +655,7 @@ def legend():
         return ('<svg width="54" height="24" viewBox="0 0 54 24"><line x1="0" y1="12" x2="52" y2="12" stroke="%s" '
                 'stroke-width="2.4"/>%s</svg>' % (col, sym_svg((52, 12), (-1, 0), spec, col)))
     return ('<span><i class="sw" style="background:#fff;border-color:#1f8a4c"></i>Bảng (khung màu theo schema)</span>'
-            '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Bảng chỉ thiết kế</span>'
+            '<span><i class="sw" style="background:#f6f7f6;border-color:#8a948f;border-style:dashed"></i>Bảng thuộc hướng phát triển</span>'
             '<span><i class="ln"></i>Khóa ngoại cùng schema</span>'
             '<span><i class="ln" style="border-top:3px dashed #6b7872"></i>Tham chiếu định danh (RB3)</span>'
             '<span>%sĐúng một (FK bắt buộc)</span>'
@@ -766,7 +775,7 @@ def appendix():
     L.append('Cơ sở dữ liệu gồm %d bảng, %d cột, chia thành 13 schema trùng tên và ranh giới với 13 mô-đun tại '
              'Bảng~\\ref{tab:module-io}; sơ đồ quan hệ ở Hình~\\ref{fig:erd-tong-quan} và các hình ERD theo miền cuối phụ lục này. '
              'Các Bảng~\\ref{tab:db-identity} đến~\\ref{tab:db-operations} ghi, với mỗi bảng, mục đích, số cột và các cột khóa. Danh sách đầy đủ từng cột (kiểu, ràng buộc, giá trị hợp lệ) '
-             'nằm trong tệp lược đồ \\texttt{report/schema.dbml} của dự án, nguồn sinh duy nhất của bảng này và các hình ERD nên luôn khớp nhau. '
+             'nằm trong tệp lược đồ của dự án, nguồn sinh duy nhất của bảng này và các hình ERD nên luôn khớp nhau. '
              'Quy ước cột cuối:' % (n_tab, n_col))
     L.append('\\begin{itemize}')
     L.append('    \\item \\textbf{PK} --- khóa chính; \\textbf{FK $\\to$ bảng} --- khóa ngoại tới bảng trong cùng schema '
@@ -775,8 +784,8 @@ def appendix():
              'ngoại vật lý, theo ràng buộc RB3 tại mục~\\ref{sec:kientruc}; tính nhất quán do mô-đun sở hữu bảng đích '
              'bảo đảm qua giao diện công khai và sự kiện.')
     L.append('\\end{itemize}')
-    L.append('Bảng ghi \\emph{chỉ thiết kế} có trong lược đồ để không phải đổi cấu trúc khi mở rộng, nhưng bản '
-             'hiện thực không ghi dữ liệu vào.')
+    L.append('Bảng có ghi chú \\emph{hướng phát triển} có '
+             'trong lược đồ để không phải đổi cấu trúc khi mở rộng, nhưng bản hiện thực không ghi dữ liệu vào.')
     L.append('')
     for bname, schemas in BLOCKS:
         L.append('\\paragraph*{Khối %s}' % bname)
@@ -813,7 +822,619 @@ def appendix():
 
 
 
+# ---------------------------------------------------------------- EERD khái niệm theo miền (thân Chương 5)
+# Ký hiệu Elmasri–Navathe: thực thể yếu khung đôi, quan hệ xác định hình thoi đôi, tham gia toàn phần nét đôi,
+# vòng d/o là chuyên biệt hóa rời nhau/chồng lấn, vòng U là kiểu hợp (category). Vị trí đặt tay trong EERD_FIGS.
+E_TITLE, E_TBL, E_ATTR, E_REL, E_CARD = 19, 16.5, 16.5, 17, 18
+E_KIND = {'strong': ('#ffffff', INK, None), 'weak': ('#ffffff', INK, None), 'ref': ('#f3f5f4', '#7d8882', None),
+          'design': ('#f6f7f6', '#8a948f', '8 6')}
+
+
+def e_height(e):
+    return 30 + (20 if e.get('table') else 0) + 22 * len(e.get('attrs', [])) + 12
+
+
+def e_anchor(e, side, off=0):
+    x, y, w, h = e['x'], e['y'], e['w'], e['h']
+    return {'t': (x + w / 2 + off, y), 'b': (x + w / 2 + off, y + h), 'l': (x, y + h / 2 + off),
+            'r': (x + w, y + h / 2 + off)}[side]
+
+
+def r_anchor(r, side):
+    x, y, hw, hh = r['x'], r['y'], r['hw'], 30
+    return {'t': (x, y - hh), 'b': (x, y + hh), 'l': (x - hw, y), 'r': (x + hw, y)}[side]
+
+
+def e_line(s, pts, total=False, dash=None, color='#44524b'):
+    p = ' '.join('%g,%g' % q for q in pts)
+    d = ' stroke-dasharray="%s"' % dash if dash else ''
+    if total:
+        s.add('<polyline points="%s" fill="none" stroke="%s" stroke-width="7.4"%s/>' % (p, color, d))
+        s.add('<polyline points="%s" fill="none" stroke="#ffffff" stroke-width="2.8"/>' % p)
+    else:
+        s.add('<polyline points="%s" fill="none" stroke="%s" stroke-width="2.4"%s/>' % (p, color, d))
+
+
+def subset_mark(s, a, b, color='#44524b'):
+    """Ký hiệu tập con (chữ U nằm ngang trên đoạn a→b, miệng quay về phía a)."""
+    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    L = max(1e-6, ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5)
+    ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+    nx, ny = -uy, ux
+    p0 = (mx + nx * 10 - ux * 6, my + ny * 10 - uy * 6)
+    p1 = (mx - nx * 10 - ux * 6, my - ny * 10 - uy * 6)
+    c = (mx + ux * 14, my + uy * 14)
+    s.add('<path d="M%g,%g Q%g,%g %g,%g" fill="none" stroke="%s" stroke-width="2.6"/>'
+          % (p0[0], p0[1], c[0], c[1], p1[0], p1[1], color))
+
+
+def route(a, side_a, b, via):
+    if via is not None:
+        return [a] + list(via) + [b]
+    if abs(a[0] - b[0]) < 0.5 or abs(a[1] - b[1]) < 0.5:
+        return [a, b]
+    return [a, (b[0], a[1]) if side_a in 'lr' else (a[0], b[1]), b]
+
+
+def draw_eerd(fname, spec):
+    ents = {e['id']: dict(e) for e in spec['entities']}
+    for e in ents.values():
+        e['h'] = e_height(e)
+    rels = {r['id']: dict(r, hw=r.get('hw', 64)) for r in spec.get('rels', [])}
+    s = Svg(spec['W'], spec['H'])
+    # đường nối thực thể – quan hệ
+    for ed in spec.get('edges', []):
+        eid, rid, card, total, se, sr = ed[:6]
+        opt = ed[6] if len(ed) > 6 else {}
+        e, r = ents[eid], rels[rid]
+        a, b = e_anchor(e, se, opt.get('off', 0)), r_anchor(r, sr)
+        pts = route(a, se, b, opt.get('via'))
+        dash = '8 6' if (e['kind'] == 'design' or r.get('design')) else None
+        e_line(s, pts, total, dash)
+        if card:
+            q, p = pts[-1], pts[-2]
+            L = max(1e-6, ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2) ** 0.5)
+            ux, uy = (p[0] - q[0]) / L, (p[1] - q[1]) / L
+            if 'lab' in opt:
+                lx, ly = q[0] + opt['lab'][0], q[1] + opt['lab'][1]
+            elif abs(uy) > 0.5:        # đoạn dọc: số đặt bên phải, sát đỉnh hình thoi
+                lx, ly = q[0] + 12, q[1] + uy * min(16, L / 2) + 6
+            else:                      # đoạn ngang: số đặt giữa đoạn, phía trên
+                lx, ly = (q[0] + p[0]) / 2, q[1] - 9
+            s.text(lx, ly, card, E_CARD, 700, '#16241e', 'start' if abs(uy) > 0.5 else 'middle')
+    # chuyên biệt hóa và kiểu hợp
+    for sp in spec.get('specs', []):
+        cx, cy, R = sp['x'], sp['y'], 19
+        if sp['kind'] in 'do':
+            sup = ents[sp['super']]
+            a = e_anchor(sup, 'b', sp.get('off', 0))
+            e_line(s, route(a, 'b', (cx, cy - R), sp.get('via')), sp.get('total', False))
+            for sid in sp['subs']:
+                sub = ents[sid]
+                t = e_anchor(sub, sp.get('sub_side', 't'))
+                if sp.get('sub_side', 't') == 't':
+                    ymid = sp.get('ymid', (cy + R + t[1]) / 2)
+                    pts = [(cx, cy + R), (cx, ymid), (t[0], ymid), t] if abs(t[0] - cx) > 0.5 else [(cx, cy + R), t]
+                else:
+                    pts = [(cx + (R if t[0] > cx else -R), cy), (t[0] + (-30 if t[0] > cx else 30), cy),
+                           (t[0] + (-30 if t[0] > cx else 30), t[1]), t]
+                e_line(s, pts)
+                subset_mark(s, pts[-2], pts[-1])
+            if sp.get('label'):
+                s.text(cx + R + 8, cy - R - 4, sp['label'], E_TBL, 400, '#4d5c55', 'start', mono=True)
+        else:   # U: các lớp cha nối vào vòng, vòng nối tới thực thể kiểu hợp
+            for sid, side, via in sp['supers']:
+                a = e_anchor(ents[sid], side)
+                e_line(s, route(a, side, (cx, cy), via))
+            cat = ents[sp['cat']]
+            t = e_anchor(cat, sp.get('cat_side', 't'))
+            pts = route((cx, cy), 'b', t, sp.get('cat_via'))
+            e_line(s, pts)
+            subset_mark(s, pts[-2], pts[-1])
+        s.add('<circle cx="%g" cy="%g" r="%g" fill="#ffffff" stroke="%s" stroke-width="2.4"/>' % (cx, cy, R, INK))
+        s.text(cx, cy + 7, sp['kind'] if sp['kind'] != 'U' else '∪', 21, 700, INK, 'middle')
+    # quan hệ
+    for r in rels.values():
+        x, y, hw, hh = r['x'], r['y'], r['hw'], 30
+        dash = ' stroke-dasharray="7 5"' if r.get('design') else ''
+        fill = '#f6f7f6' if r.get('design') else '#ffffff'
+        s.add('<polygon points="%g,%g %g,%g %g,%g %g,%g" fill="%s" stroke="%s" stroke-width="2.3"%s/>'
+              % (x, y - hh, x + hw, y, x, y + hh, x - hw, y, fill, INK, dash))
+        if r.get('ident'):
+            k = 6
+            s.add('<polygon points="%g,%g %g,%g %g,%g %g,%g" fill="none" stroke="%s" stroke-width="1.8"/>'
+                  % (x, y - hh + k, x + hw - 2 * k, y, x, y + hh - k, x - hw + 2 * k, y, INK))
+        s.text(x, y + 6, r['name'], E_REL, 600, INK, 'middle')
+        if r.get('attr'):
+            s.text(x, y + hh + 19, r['attr'], E_TBL, 400, '#33413a', 'middle', mono=True)
+    # thực thể
+    for e in ents.values():
+        x, y, w, h = e['x'], e['y'], e['w'], e['h']
+        fill, stroke, dash = E_KIND[e['kind']]
+        if e.get('block') and e['kind'] in ('strong', 'weak'):
+            fill = BLOCK[e['block']][0]
+            stroke = BLOCK[e['block']][1]
+        s.rect(x, y, w, h, fill=fill, stroke=stroke, sw=2.4, rx=4, dash=dash)
+        if e['kind'] == 'weak':
+            s.rect(x + 5, y + 5, w - 10, h - 10, fill='none', stroke=stroke, sw=1.8, rx=2)
+        tc = '#5d6a64' if e['kind'] in ('ref', 'design') else INK
+        fs = min(E_TITLE, (w - 18) / (0.66 * len(e['title'])))
+        s.text(x + w / 2, y + 25, e['title'], fs, 800, tc, 'middle')
+        yy = y + 30
+        if e.get('table'):
+            yy += 20
+            s.text(x + w / 2, yy - 3, e['table'], E_TBL, 400, '#4d5c55', 'middle', mono=True)
+        for (txt, st) in e.get('attrs', []):
+            yy += 22
+            shown = '{%s}' % txt if st == 'mv' else txt
+            tx = x + 14
+            if st == 'nt':
+                s.text(x + w / 2, yy - 4, shown, E_TBL + 0.5, 400, '#4d5c55', 'middle', italic=True)
+                continue
+            s.text(tx, yy - 4, shown, E_ATTR, 700 if st in ('key', 'pkey') else 400, tc, 'start', mono=True)
+            if st in ('key', 'pkey'):
+                ww = wmono(shown, E_ATTR) * 0.95
+                s.add('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="1.6"%s/>'
+                      % (tx, yy - 1, tx + ww, yy - 1, tc, ' stroke-dasharray="5 3"' if st == 'pkey' else ''))
+    for (x, y, txt) in spec.get('notes', []):
+        s.text(x, y, txt, E_TBL, 400, '#4d5c55', 'start', italic=True)
+    io.open(os.path.join(OUT, fname), 'w', encoding='utf-8').write(page(s.svg(), eerd_legend(), '', spec['W']))
+    over = [e['id'] for e in ents.values() if e['y'] + e['h'] > spec['H'] or e['x'] + e['w'] > spec['W']]
+    print('ok', fname, len(ents), 'entities', len(rels), 'rels', 'H=%d' % spec['H'], 'tràn:' if over else '', over)
+
+
+def eerd_legend():
+    def mini(inner, w=46, h=26):
+        return '<svg width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (w, h, w, h, inner)
+    ent = mini('<rect x="2" y="3" width="42" height="20" fill="#fff" stroke="#16241e" stroke-width="2"/>')
+    weak = mini('<rect x="2" y="3" width="42" height="20" fill="#fff" stroke="#16241e" stroke-width="2"/>'
+                '<rect x="6" y="7" width="34" height="12" fill="none" stroke="#16241e" stroke-width="1.5"/>')
+    dsg = mini('<rect x="2" y="3" width="42" height="20" fill="#f6f7f6" stroke="#8a948f" stroke-width="2" '
+               'stroke-dasharray="6 4"/>')
+    ref = mini('<rect x="2" y="3" width="42" height="20" fill="#f3f5f4" stroke="#7d8882" stroke-width="2"/>')
+    dia = mini('<polygon points="23,2 44,13 23,24 2,13" fill="#fff" stroke="#16241e" stroke-width="2"/>')
+    idia = mini('<polygon points="23,2 44,13 23,24 2,13" fill="#fff" stroke="#16241e" stroke-width="2"/>'
+                '<polygon points="23,6 37,13 23,20 9,13" fill="none" stroke="#16241e" stroke-width="1.5"/>')
+    tot = mini('<line x1="2" y1="13" x2="44" y2="13" stroke="#44524b" stroke-width="7"/>'
+               '<line x1="2" y1="13" x2="44" y2="13" stroke="#fff" stroke-width="2.6"/>')
+    return ('<span>%sThực thể (màu theo khối)</span><span>%sThực thể yếu</span><span>%sThực thể ở hình khác</span>'
+            '<span>%sHướng phát triển</span><span>%sQuan hệ</span><span>%sQuan hệ xác định</span>'
+            '<span>%sTham gia toàn phần</span><span><b>d</b>/<b>o</b>: chuyên biệt hóa rời nhau/chồng lấn; '
+            '<b>∪</b>: kiểu hợp</span><span><u>khóa</u>, khóa riêng phần gạch đứt, {thuộc tính đa trị}</span>'
+            ) % (ent, weak, ref, dsg, dia, idia, tot)
+
+
+def _e(id_, title, table, attrs, x, y, w=214, kind='strong', block=None):
+    return {'id': id_, 'title': title, 'table': table, 'attrs': attrs, 'x': x, 'y': y, 'w': w, 'kind': kind,
+            'block': block}
+
+
+K, PK_, MV, A, NT = 'key', 'pkey', 'mv', 'plain', 'nt'
+X0, X1, X2 = 16, 393, 770      # ba cột thực thể; tâm 123, 500, 877; hình thoi nằm ở tâm rãnh 311,5 và 688,5
+
+
+def _r(id_, name, x, y, **kw):
+    return dict({'id': id_, 'name': name, 'x': x, 'y': y, 'hw': 52}, **kw)
+
+
+EERD_FIGS = [
+    ('eerd-tai-khoan.html', {
+        'W': 1000, 'H': 612,
+        'entities': [
+            _e('otp', 'MÃ OTP', 'otp_challenges', [('id', K), ('purpose', A), ('expires_at', A)], X0, 43, block='chung'),
+            _e('user', 'TÀI KHOẢN', 'users', [('id', K), ('email', A), ('phone', A), ('totp_secret_enc', A),
+                                              ('status', A), ('role', MV)], X1, 10, block='chung'),
+            _e('addr', 'ĐỊA CHỈ', 'addresses', [('id', K), ('recipient_name', A), ('province', A)], X2, 43,
+               block='chung'),
+            _e('retail', 'KHÁCH LẺ', '', [('không có bảng riêng', NT)], 16, 330, 220, block='chung'),
+            _e('biz', 'KHÁCH SỈ', 'businesses', [('id', K), ('company_name', A), ('tax_code', A),
+                                                ('verification_status', A)], 266, 330, 220, kind='design'),
+            _e('sup', 'NHÀ CUNG CẤP', 'suppliers', [('id', K), ('display_name', A), ('growing_region', A),
+                                                   ('tax_type', A)], 516, 330, 220, block='cung'),
+            _e('staff', 'NHÂN VIÊN', '', [('sáu vai trò nội bộ,', NT), ('không có bảng riêng', NT)], 766, 330,
+               220, block='vh'),
+        ],
+        'rels': [_r('r_otp', 'nhận', 311.5, 107), _r('r_addr', 'có', 688.5, 107),
+                 _r('r_sa', 'phân công', 751, 540, hw=62, attr='support_assignments', design=True)],
+        'edges': [('user', 'r_otp', '1', False, 'l', 'r'), ('otp', 'r_otp', 'N', True, 'r', 'l'),
+                  ('user', 'r_addr', '1', False, 'r', 'l'), ('addr', 'r_addr', 'N', True, 'l', 'r'),
+                  ('sup', 'r_sa', 'N', False, 'b', 'l', {'off': -40}), ('staff', 'r_sa', 'M', False, 'b', 'r')],
+        'specs': [{'kind': 'o', 'x': 500, 'y': 250, 'super': 'user', 'subs': ['retail', 'biz', 'sup', 'staff'],
+                   'total': True, 'label': 'role', 'ymid': 298}],
+    }),
+    ('eerd-danh-muc.html', {
+        'W': 1000, 'H': 880,
+        'entities': [
+            _e('concept', 'KHÁI NIỆM TÌM KIẾM', 'search_concepts', [('id', K), ('key_phrase', A), ('status', A),
+                                                                  ('source', A), ('confidence', A)], X0, 10),
+            _e('sup', 'NHÀ CUNG CẤP', 'suppliers', [], X1, 10, kind='ref'),
+            _e('cert', 'CHỨNG NHẬN', 'certifications', [('id', K), ('type', A), ('expiry_date', A),
+                                                       ('approval_status', A)], X2, 10, block='cung'),
+            _e('cat', 'DANH MỤC', 'categories', [('id', K), ('name', A), ('is_leaf', A)], X0, 322, block='cung'),
+            _e('prod', 'SẢN PHẨM', 'products', [('id', K), ('name', A), ('unit', A), ('status', A),
+                                               ('search_tsv', A)], X1, 300, block='cung'),
+            _e('emb', 'VECTOR SẢN PHẨM', 'product_embeddings', [('embedding', A), ('model_version', A)], X2, 333,
+               kind='weak', block='cung'),
+            _e('qlog', 'NHẬT KÝ TRUY VẤN', 'search_query_logs', [('id', K), ('normalized_query', A),
+                                                               ('result_count', A), ('searched_at', A)], X0, 610),
+            _e('batch', 'LÔ HÀNG', 'batches', [('id', K), ('batch_code', A), ('qr_token', A), ('best_before', A),
+                                              ('recalled_at', A)], X1, 600, block='cung'),
+            _e('flog', 'NHẬT KÝ CANH TÁC', 'farming_logs', [('id', K), ('activity_date', A), ('activity', A),
+                                                           ('published_at', A)], X2, 611, block='cung'),
+        ],
+        'rels': [_r('r_cert', 'có', 688.5, 41), _r('r_cc', 'trỏ tới', 123, 245),
+                 _r('r_post', 'đăng', 500, 245), _r('r_in', 'thuộc', 311.5, 386), _r('r_emb', 'nhúng', 688.5, 386,
+                                                                                     ident=True),
+                 _r('r_par', 'cha của', 123, 520, hw=56), _r('r_has', 'gồm', 500, 540),
+                 _r('r_log', 'ghi', 688.5, 686), _r('r_fix', 'đính chính', 877, 826, hw=62),
+                 _r('r_cfix', 'thay thế', 877, 235, hw=62)],
+        'edges': [('sup', 'r_cert', '1', False, 'r', 'l'), ('cert', 'r_cert', 'N', True, 'l', 'r', {'off': -44}),
+                  ('cert', 'r_cfix', '1', False, 'b', 'l', {'off': -75, 'lab': (4, -20)}),
+                  ('cert', 'r_cfix', '1', False, 'b', 'r', {'off': 75, 'lab': (-4, -20)}),
+                  ('concept', 'r_cc', 'N', False, 'b', 't'), ('cat', 'r_cc', '1', False, 't', 'b'),
+                  ('sup', 'r_post', '1', False, 'b', 't'), ('prod', 'r_post', 'N', True, 't', 'b'),
+                  ('cat', 'r_in', '1', False, 'r', 'l'), ('prod', 'r_in', 'N', True, 'l', 'r'),
+                  ('prod', 'r_emb', '1', False, 'r', 'l'), ('emb', 'r_emb', '1', True, 'l', 'r'),
+                  ('cat', 'r_par', '1', False, 'b', 'l', {'off': -80, 'lab': (-12, -18)}),
+                  ('cat', 'r_par', 'N', False, 'b', 'r', {'off': 80, 'lab': (12, -18)}),
+                  ('prod', 'r_has', '1', False, 'b', 't'), ('batch', 'r_has', 'N', True, 't', 'b'),
+                  ('batch', 'r_log', '1', False, 'r', 'l'), ('flog', 'r_log', 'N', True, 'l', 'r'),
+                  ('flog', 'r_fix', '1', False, 'b', 'l', {'off': -70, 'lab': (-12, -18)}),
+                  ('flog', 'r_fix', 'N', False, 'b', 'r', {'off': 70, 'lab': (12, -18)})],
+        'notes': [(X0, 790, 'không gắn tài khoản hay phiên')],
+    }),
+    ('eerd-ton-kho.html', {
+        'W': 1000, 'H': 660,
+        'entities': [
+            _e('batch', 'LÔ HÀNG', 'batches', [], X1, 10, kind='ref'),
+            _e('recall', 'THU HỒI LÔ', 'batch_recalls', [('id', K), ('reason', A), ('initiated_at', A),
+                                                        ('closed_at', A)], X2, 10, block='cung'),
+            _e('res', 'GIỮ CHỖ', 'reservations', [('id', K), ('quantity', A), ('status', A), ('expires_at', A)],
+               X0, 252, block='cung'),
+            _e('hold', 'DÒNG TỒN', 'stock_holdings', [('id', K), ('owner_type', A), ('location_type', A),
+                                                     ('qty_on_hand', A), ('qty_reserved', A), ('is_locked', A)],
+               X1, 230, block='cung'),
+            _e('mov', 'BÚT TOÁN NHẬP XUẤT', 'stock_movements', [('id', K), ('movement_type', A), ('quantity', A),
+                                                               ('source_type', A), ('source_id', A)], X2, 241,
+               block='cung'),
+            _e('hs', 'TỒN CỦA NHÀ CUNG CẤP', '', [('owner_supplier_id', A)], 200, 560, 260, block='cung'),
+            _e('hf', 'TỒN CỦA FARMERY', '', [('hàng đã thu mua', NT)], 540, 560, 260, block='cung'),
+        ],
+        'rels': [_r('r_rc', 'thu hồi', 688.5, 41), _r('r_in', 'chứa', 500, 160),
+                 _r('r_res', 'giữ', 311.5, 327), _r('r_mov', 'ghi sổ', 688.5, 327),
+                 _r('r_cnt', 'đối ứng', 688.5, 450, hw=56)],
+        'edges': [('batch', 'r_rc', '1', False, 'r', 'l'), ('recall', 'r_rc', '1', False, 'l', 'r', {'off': -44}),
+                  ('batch', 'r_in', '1', False, 'b', 't'), ('hold', 'r_in', 'N', True, 't', 'b'),
+                  ('hold', 'r_res', '1', False, 'l', 'r'), ('res', 'r_res', 'N', True, 'r', 'l'),
+                  ('hold', 'r_mov', '1', False, 'r', 'l'), ('mov', 'r_mov', 'N', True, 'l', 'r'),
+                  ('hold', 'r_cnt', '1', False, 'b', 'l', {'off': 80}),
+                  ('mov', 'r_cnt', 'N', False, 'b', 'r', {'off': -80})],
+        'specs': [{'kind': 'd', 'x': 500, 'y': 480, 'super': 'hold', 'subs': ['hs', 'hf'], 'total': True,
+                   'ymid': 525}],
+        'notes': [(352, 466, 'theo owner_type')],
+    }),
+    ('eerd-ban-le.html', {
+        'W': 1000, 'H': 1145,
+        'entities': [
+            _e('cart', 'GIỎ HÀNG', 'carts', [('id', K), ('updated_at', A)], X0, 42, block='gd'),
+            _e('list', 'TIN BÁN LẺ', 'listings', [('id', K), ('sale_unit', A), ('unit_price', A), ('status', A)],
+               X1, 20, block='gd'),
+            _e('prod', 'SẢN PHẨM', 'products', [], X2, 64, kind='ref'),
+            _e('buyer', 'KHÁCH LẺ', 'users', [], X0, 344, kind='ref'),
+            _e('item', 'DÒNG ĐƠN', 'order_items', [('id', K), ('quantity', A), ('unit_price', A),
+                                                  ('line_total', A)], X1, 300, block='gd'),
+            _e('hold', 'DÒNG TỒN', 'stock_holdings', [], X2, 344, 214, kind='ref'),
+            _e('order', 'ĐƠN LẺ', 'orders', [('id', K), ('order_code', A), ('payment_option', A),
+                                            ('total_amount', A), ('status', A), ('reserve_expires_at', A)],
+               X1, 580, block='gd'),
+            _e('ship', 'VẬN ĐƠN', 'shipments', [('id', K), ('carrier', A), ('slot_start', A), ('status', A)], X2,
+               602, block='sau'),
+            _e('evt', 'MỐC TRẠNG THÁI', 'order_status_events', [('id', K), ('to_status', A), ('source', A),
+                                                              ('occurred_at', A)], X0, 785, block='gd'),
+            _e('ws', 'ĐƠN SỈ', 'wholesale_orders', [], X2, 849, kind='ref'),
+            _e('payable', 'ĐƠN CẦN THANH TOÁN', '', [('source_type', K), ('source_id', K)], X1, 950,
+               block='gd'),
+            _e('pay', 'THANH TOÁN', 'payments', [('id', K), ('method', A), ('amount', A), ('status', A),
+                                                ('gateway_txn_ref', A)], X0, 960, block='gd'),
+            _e('step', 'XÁC THỰC NÂNG', 'step_up_tokens', [('id', K), ('token_hash', A), ('expires_at', A),
+                                                          ('consumed_at', A)], X2, 960, kind='design'),
+        ],
+        'rels': [_r('r_cart', 'chứa', 311.5, 95, attr='cart_items'), _r('r_sell', 'bán qua', 688.5, 95, hw=56),
+                 _r('r_own', 'có', 123, 245), _r('r_of', 'theo', 500, 235), _r('r_from', 'lấy từ', 688.5, 375),
+                 _r('r_place', 'đặt', 311.5, 677), _r('r_line', 'gồm', 500, 515), _r('r_ship', 'có', 688.5, 677),
+                 _r('r_evt', 'qua', 311.5, 860), _r('r_pay', 'trả cho', 311.5, 993, hw=56),
+                 _r('r_step', 'cho phép', 688.5, 993, hw=56, design=True)],
+        'edges': [('cart', 'r_cart', 'M', False, 'r', 'l'), ('list', 'r_cart', 'N', False, 'l', 'r'),
+                  ('list', 'r_sell', 'N', True, 'r', 'l'), ('prod', 'r_sell', '1', False, 'l', 'r'),
+                  ('cart', 'r_own', '1', True, 'b', 't'), ('buyer', 'r_own', '1', False, 't', 'b'),
+                  ('list', 'r_of', '1', False, 'b', 't'), ('item', 'r_of', 'N', True, 't', 'b'),
+                  ('item', 'r_from', 'N', True, 'r', 'l'), ('hold', 'r_from', '1', False, 'l', 'r'),
+                  ('buyer', 'r_place', '1', False, 'b', 'l'), ('order', 'r_place', 'N', True, 'l', 'r'),
+                  ('order', 'r_line', '1', False, 't', 'b'), ('item', 'r_line', 'N', True, 'b', 't'),
+                  ('order', 'r_ship', '1', False, 'r', 'l'), ('ship', 'r_ship', '1', True, 'l', 'r'),
+                  ('order', 'r_evt', '1', False, 'b', 'r', {'off': -60}), ('evt', 'r_evt', 'N', True, 'r', 'l'),
+                  ('payable', 'r_pay', '1', False, 'l', 'r'), ('pay', 'r_pay', '1', True, 'r', 'l', {'off': -53}),
+                  ('payable', 'r_step', '1', False, 'r', 'l'), ('step', 'r_step', 'N', True, 'l', 'r',
+                                                                 {'off': -42})],
+        'specs': [{'kind': 'U', 'x': 500, 'y': 880, 'supers': [('order', 'b', None), ('ws', 'l', None)],
+                   'cat': 'payable', 'cat_side': 't'}],
+    }),
+    ('eerd-ban-si.html', {
+        'W': 1000, 'H': 1000,
+        'entities': [
+            _e('biz', 'KHÁCH SỈ', 'businesses', [], X0, 10, kind='ref'),
+            _e('prod', 'SẢN PHẨM', 'products', [], X1, 10, kind='ref'),
+            _e('sup', 'NHÀ CUNG CẤP', 'suppliers', [], X2, 10, kind='ref'),
+            _e('rfq', 'YÊU CẦU BÁO GIÁ', 'rfqs', [('id', K), ('requested_qty', A), ('desired_delivery', A),
+                                                  ('status', A)], X1, 210, block='gd'),
+            _e('quote', 'BÁO GIÁ', 'rfq_messages', [('id', K), ('proposed_qty', A), ('proposed_price', A),
+                                                   ('proposed_delivery', A)], X0, 395, block='gd'),
+            _e('ct', 'HỢP ĐỒNG', 'contracts', [('id', K), ('contract_code', A), ('agreed_unit_price', A),
+                                              ('total_amount', A), ('status', A)], X1, 520, block='gd'),
+            _e('conf', 'XÁC NHẬN GIAO KẾT', 'contract_confirmations', [('party', PK_), ('document_hash', A),
+                                                                     ('confirmed_at', A)],
+               X2, 541, kind='weak', block='gd'),
+            _e('otp', 'MÃ OTP', 'otp_challenges', [], X2, 800, kind='ref'),
+            _e('wo', 'ĐƠN SỈ', 'wholesale_orders', [('id', K), ('shipped_at', A), ('received_at', A),
+                                                   ('status', A)], X1, 830, block='gd'),
+            _e('hold', 'DÒNG TỒN', 'stock_holdings', [], X0, 874, kind='ref'),
+            _e('ver', 'PHIÊN BẢN HỢP ĐỒNG', 'contract_versions', [('version', PK_), ('document_hash', A),
+                                                                ('created_at', A)], X0, 640, kind='weak',
+               block='gd'),
+            _e('tier', 'BẬC GIÁ SỈ', 'price_tiers', [('id', K), ('min_qty', A), ('unit_price', A),
+                                                    ('lead_time_days', A)], X1, -230, block='gd'),
+        ],
+        'rels': [_r('r_send', 'gửi', 123, 140), _r('r_about', 'về', 500, 140), _r('r_recv', 'nhận', 877, 140),
+                 _r('r_reply', 'phản hồi', 311.5, 470, hw=58), _r('r_make', 'lập', 500, 440),
+                 _r('r_conf', 'được ký', 680, 606, hw=56, ident=True),
+                 _r('r_otp', 'bằng', 877, 740), _r('r_gen', 'sinh', 500, 760), _r('r_take', 'lấy từ', 311.5, 905),
+                 _r('r_ver', 'gồm', 311.5, 640, ident=True), _r('r_tier', 'có giá', 500, -40)],
+        'edges': [('biz', 'r_send', '1', False, 'b', 't'), ('rfq', 'r_send', 'N', True, 'l', 'b'),
+                  ('prod', 'r_about', '1', False, 'b', 't'), ('rfq', 'r_about', 'N', True, 't', 'b'),
+                  ('sup', 'r_recv', '1', False, 'b', 't'), ('rfq', 'r_recv', 'N', True, 'r', 'b'),
+                  ('rfq', 'r_reply', '1', False, 'b', 'r', {'off': -80}), ('quote', 'r_reply', 'N', True, 'r', 'l'),
+                  ('rfq', 'r_make', '1', False, 'b', 't'), ('ct', 'r_make', '1', True, 't', 'b'),
+                  ('ct', 'r_conf', '1', False, 'r', 'l'), ('conf', 'r_conf', 'N', True, 'l', 'r', {'lab': (13, -10)}),
+                  ('conf', 'r_otp', 'N', True, 'b', 't'), ('otp', 'r_otp', '1', False, 't', 'b'),
+                  ('ct', 'r_gen', '1', False, 'b', 't'), ('wo', 'r_gen', '1', True, 't', 'b'),
+                  ('wo', 'r_take', 'N', True, 'l', 'r'), ('hold', 'r_take', '1', False, 'r', 'l'),
+                  ('ct', 'r_ver', '1', False, 'l', 't'), ('ver', 'r_ver', 'N', True, 'r', 'b'),
+                  ('prod', 'r_tier', '1', False, 't', 'b'), ('tier', 'r_tier', 'N', True, 'b', 't')],
+    }),
+    ('eerd-thu-mua.html', {
+        'W': 1000, 'H': 930,
+        'entities': [
+            _e('sup', 'NHÀ CUNG CẤP', 'suppliers', [], X0, 54, kind='ref'),
+            _e('offer', 'CHÀO GIÁ LÔ', 'supplier_offers', [('id', K), ('offered_qty', A), ('unit_price', A),
+                                                          ('status', A)], X1, 10, block='gd'),
+            _e('batch', 'LÔ HÀNG', 'batches', [], X2, 54, kind='ref'),
+            _e('po', 'ĐƠN THU MUA', 'purchase_orders', [('id', K), ('ordered_qty', A), ('delivery_due', A),
+                                                       ('status', A)], X1, 260, block='gd'),
+            _e('fc', 'DỰ BÁO GIÁ', 'price_forecasts', [('id', K), ('week_start', A), ('predicted_price', A),
+                                                      ('model_name', A)], X2, 260, kind='design'),
+            _e('gr', 'PHIẾU NGHIỆM THU', 'goods_receipts', [('id', K), ('accepted_qty', A), ('rejected_qty', A),
+                                                           ('result', A)], X1, 510, block='gd'),
+            _e('cat', 'DANH MỤC', 'categories', [], X2, 520, kind='ref'),
+            _e('pack', 'LƯỢT ĐÓNG GÓI', 'packing_runs', [('id', K), ('input_qty', A), ('output_units', A),
+                                                        ('shrinkage_qty', A)], X0, 760, kind='design'),
+            _e('hold', 'DÒNG TỒN', 'stock_holdings', [('owner_type', A), ('location_type', A),
+                                                     ('qty_on_hand', A)], X1, 771, kind='ref'),
+        ],
+        'rels': [_r('r_offer', 'chào', 311.5, 85), _r('r_for', 'cho', 688.5, 85), _r('r_recv', 'nhận', 123, 335),
+                 _r('r_lead', 'dẫn tới', 500, 210, hw=56), _r('r_gr', 'nghiệm thu', 500, 460, hw=66),
+                 _r('r_in', 'nhập vào', 500, 710, hw=60), _r('r_src', 'đóng từ', 311.5, 800, hw=56, design=True),
+                 _r('r_out', 'tạo ra', 311.5, 870, design=True), _r('r_fc', 'dự báo', 877, 465, design=True)],
+        'edges': [('sup', 'r_offer', '1', False, 'r', 'l'), ('offer', 'r_offer', 'N', True, 'l', 'r'),
+                  ('offer', 'r_for', 'N', True, 'r', 'l'), ('batch', 'r_for', '1', False, 'l', 'r'),
+                  ('sup', 'r_recv', '1', False, 'b', 't'), ('po', 'r_recv', 'N', True, 'l', 'r'),
+                  ('offer', 'r_lead', '1', False, 'b', 't'), ('po', 'r_lead', 'N', False, 't', 'b'),
+                  ('po', 'r_gr', '1', False, 'b', 't'), ('gr', 'r_gr', 'N', True, 't', 'b'),
+                  ('gr', 'r_in', 'N', False, 'b', 't'), ('hold', 'r_in', '1', False, 't', 'b'),
+                  ('hold', 'r_src', '1', False, 'l', 'r', {'off': -35}),
+                  ('pack', 'r_src', 'N', True, 'r', 'l', {'off': -35}),
+                  ('hold', 'r_out', '1', False, 'l', 'r', {'off': 35}),
+                  ('pack', 'r_out', '1', True, 'r', 'l', {'off': 35}),
+                  ('fc', 'r_fc', 'N', True, 'b', 't'), ('cat', 'r_fc', '1', False, 't', 'b')],
+    }),
+    ('eerd-thanh-toan.html', {
+        'W': 1000, 'H': 870,
+        'entities': [
+            _e('pay', 'THANH TOÁN', 'payments', [], X0, 54, kind='ref'),
+            _e('refund', 'HOÀN TIỀN', 'refunds', [('id', K), ('amount', A), ('status', A),
+                                                 ('gateway_refund_ref', A)], X1, 10, block='gd'),
+            _e('ret', 'YÊU CẦU ĐỔI TRẢ', 'return_requests', [], X2, 54, kind='ref'),
+            _e('wo', 'ĐƠN SỈ', 'wholesale_orders', [], X0, 304, kind='ref'),
+            _e('com', 'ĐỐI SOÁT HOA HỒNG', 'commission_settlements', [('id', K), ('commission_rate', A),
+                                                                    ('commission_amount', A)], X1, 271,
+               block='gd'),
+            _e('inv', 'HÓA ĐƠN', 'invoices', [('id', K), ('kind', A), ('source_type', A), ('source_id', A),
+                                             ('lookup_code', A)], X2, 249, block='gd'),
+            _e('sup', 'NHÀ CUNG CẤP', 'suppliers', [], X1, 529, kind='ref'),
+            _e('po', 'ĐƠN THU MUA', 'purchase_orders', [], X0, 754, kind='ref'),
+            _e('payout', 'CHI TRẢ', 'supplier_payouts', [('id', K), ('amount', A), ('status', A),
+                                                        ('bank_reference', A)], X1, 710, kind='design'),
+        ],
+        'rels': [_r('r_ref', 'hoàn', 311.5, 85), _r('r_why', 'theo', 688.5, 85),
+                 _r('r_set', 'đối soát', 311.5, 335, hw=58), _r('r_bill', 'xuất', 688.5, 335),
+                 _r('r_of', 'của', 500, 464), _r('r_get', 'nhận', 500, 650, design=True),
+                 _r('r_paid', 'được trả', 311.5, 785, hw=58, design=True)],
+        'edges': [('pay', 'r_ref', '1', False, 'r', 'l'), ('refund', 'r_ref', 'N', True, 'l', 'r'),
+                  ('refund', 'r_why', 'N', False, 'r', 'l'), ('ret', 'r_why', '1', False, 'l', 'r'),
+                  ('wo', 'r_set', '1', False, 'r', 'l'), ('com', 'r_set', '1', True, 'l', 'r'),
+                  ('com', 'r_bill', '1', False, 'r', 'l'), ('inv', 'r_bill', '1', False, 'l', 'r'),
+                  ('com', 'r_of', 'N', True, 'b', 't'), ('sup', 'r_of', '1', False, 't', 'b'),
+                  ('sup', 'r_get', '1', False, 'b', 't'), ('payout', 'r_get', 'N', True, 't', 'b'),
+                  ('po', 'r_paid', '1', False, 'r', 'l'), ('payout', 'r_paid', '1', True, 'l', 'r')],
+    }),
+    ('eerd-giao-hang.html', {
+        'W': 1000, 'H': 730,
+        'entities': [
+            _e('trip', 'CHUYẾN TRUNG CHUYỂN', 'transfer_trips', [('id', K), ('trip_code', A), ('vehicle_plate', A),
+                                                               ('status', A)], X0, 10, block='sau'),
+            _e('order', 'ĐƠN LẺ', 'orders', [], X1, 54, kind='ref'),
+            _e('ship', 'VẬN ĐƠN', 'shipments', [('id', K), ('carrier', A), ('slot_start', A), ('status', A)], X0,
+               290, block='sau'),
+            _e('ret', 'YÊU CẦU ĐỔI TRẢ', 'return_requests', [('id', K), ('request_type', A), ('cause', A),
+                                                           ('decision', A), ('refund_amount', A), ('status', A)],
+               X1, 290, block='sau'),
+            _e('user', 'TÀI KHOẢN', 'users', [], X2, 356, kind='ref'),
+            _e('ev', 'SỰ KIỆN VẬN ĐƠN', 'shipment_events', [('id', K), ('status', A), ('carrier_event_id', A),
+                                                          ('occurred_at', A)], X0, 540, block='sau'),
+            _e('msg', 'TIN TRAO ĐỔI', 'messages', [('id', K), ('content', A), ('sent_at', A)], X1, 590,
+               kind='design'),
+        ],
+        'rels': [_r('r_load', 'chở', 311.5, 85, attr='trip_orders'), _r('r_carry', 'gồm', 123, 225),
+                 _r('r_by', 'giao bằng', 311.5, 235, hw=62), _r('r_track', 'ghi', 123, 490),
+                 _r('r_claim', 'khiếu nại', 500, 200, hw=62), _r('r_send', 'gửi', 688.5, 387),
+                 _r('r_talk', 'trao đổi', 500, 537, hw=58, design=True)],
+        'edges': [('trip', 'r_load', 'M', False, 'r', 'l'), ('order', 'r_load', 'N', False, 'l', 'r'),
+                  ('trip', 'r_carry', '1', False, 'b', 't'), ('ship', 'r_carry', 'N', False, 't', 'b'),
+                  ('order', 'r_by', '1', False, 'b', 'r', {'off': -75}),
+                  ('ship', 'r_by', '1', True, 't', 'l', {'off': 60}),
+                  ('ship', 'r_track', '1', False, 'b', 't'), ('ev', 'r_track', 'N', True, 't', 'b'),
+                  ('order', 'r_claim', '1', False, 'b', 't'), ('ret', 'r_claim', 'N', True, 't', 'b'),
+                  ('ret', 'r_send', 'N', True, 'r', 'l'), ('user', 'r_send', '1', False, 'l', 'r'),
+                  ('ret', 'r_talk', '1', False, 'b', 't'), ('msg', 'r_talk', 'N', True, 't', 'b')],
+    }),
+    ('eerd-danh-gia.html', {
+        'W': 1000, 'H': 820,
+        'entities': [
+            _e('item', 'DÒNG ĐƠN', 'order_items', [], X0, 65, kind='ref'),
+            _e('rev', 'ĐÁNH GIÁ', 'reviews', [('id', K), ('rating', A), ('content', A), ('status', A),
+                                             ('flag_reasons', A)], X1, 10, block='sau'),
+            _e('rep', 'PHẢN HỒI', 'review_replies', [('content', A), ('created_at', A)], X2, 43, kind='design'),
+            _e('user', 'KHÁCH LẺ', 'users', [], X0, 290, kind='ref'),
+            _e('prod', 'SẢN PHẨM', 'products', [], X1, 290, kind='ref'),
+            _e('sup', 'NHÀ CUNG CẤP', 'suppliers', [], X2, 290, kind='ref'),
+            _e('score', 'ĐIỂM UY TÍN', 'supplier_reputation', [('score', A), ('valid_review_count', A)], X2, 450,
+               kind='design'),
+            _e('stock', 'BÁO CÓ HÀNG', 'restock_subscriptions', [('id', K), ('kind', A), ('notified_at', A)], X1,
+               470, kind='design'),
+            _e('vou', 'MÃ GIẢM GIÁ', 'vouchers', [('id', K), ('code', A), ('discount_percent', A)], X1, 680,
+               kind='design'),
+            _e('order', 'ĐƠN LẺ', 'orders', [], X2, 713, kind='ref'),
+        ],
+        'rels': [_r('r_rate', 'đánh giá', 311.5, 96, hw=58), _r('r_rep', 'có', 688.5, 96, design=True, ident=True),
+                 _r('r_write', 'viết', 311.5, 235), _r('r_about', 'về', 500, 235), _r('r_of', 'của', 688.5, 235),
+                 _r('r_score', 'có', 877, 401, design=True, ident=True),
+                 _r('r_wish', 'yêu thích', 311.5, 321, hw=62, design=True, attr='wishlist_items'),
+                 _r('r_wait', 'chờ', 500, 411, design=True), _r('r_sub', 'đăng ký', 123, 534, hw=56, design=True),
+                 _r('r_use', 'giảm cho', 688.5, 744, hw=62, design=True)],
+        'edges': [('item', 'r_rate', '1', False, 'r', 'l'), ('rev', 'r_rate', '1', True, 'l', 'r'),
+                  ('rev', 'r_rep', '1', False, 'r', 'l'), ('rep', 'r_rep', '1', True, 'l', 'r'),
+                  ('user', 'r_write', '1', False, 't', 'l', {'off': 60}),
+                  ('rev', 'r_write', 'N', True, 'b', 'r', {'off': -75}),
+                  ('rev', 'r_about', 'N', True, 'b', 't'), ('prod', 'r_about', '1', False, 't', 'b'),
+                  ('rev', 'r_of', 'N', True, 'b', 'l', {'off': 75}),
+                  ('sup', 'r_of', '1', False, 't', 'r', {'off': -60}),
+                  ('sup', 'r_score', '1', False, 'b', 't'), ('score', 'r_score', '1', True, 't', 'b'),
+                  ('user', 'r_wish', 'M', False, 'r', 'l'), ('prod', 'r_wish', 'N', False, 'l', 'r'),
+                  ('prod', 'r_wait', '1', False, 'b', 't'), ('stock', 'r_wait', 'N', True, 't', 'b'),
+                  ('user', 'r_sub', '1', False, 'b', 't'), ('stock', 'r_sub', 'N', True, 'l', 'r'),
+                  ('vou', 'r_use', '1', False, 'r', 'l'), ('order', 'r_use', 'N', False, 'l', 'r')],
+    }),
+    ('eerd-ho-so.html', {
+        'W': 1000, 'H': 450,
+        'entities': [
+            _e('ekyc', 'GIẤY TỜ XÁC MINH', 'ekyc_documents', [('id', K), ('document_type', A), ('status', A)], X0,
+               21, kind='design'),
+            _e('user', 'TÀI KHOẢN', 'users', [], X1, 54, kind='ref'),
+            _e('consent', 'LẦN ĐỒNG Ý', 'consent_records', [('id', K), ('policy_type', A), ('policy_version', A),
+                                                          ('accepted_at', A)], X2, 10, kind='design'),
+            _e('media', 'TỆP', 'media_files', [('id', K), ('object_key', A), ('mime_type', A),
+                                              ('access_level', A)], X0, 290, block='chung'),
+            _e('req', 'YÊU CẦU DỮ LIỆU', 'data_requests', [('id', K), ('request_type', A), ('status', A),
+                                                         ('due_at', A)], X1, 290, kind='design'),
+        ],
+        'rels': [_r('r_sub', 'nộp', 311.5, 85, design=True), _r('r_ok', 'đồng ý', 688.5, 85, hw=56, design=True),
+                 _r('r_img', 'kèm ảnh', 123, 220, hw=60, design=True), _r('r_up', 'tải lên', 311.5, 235, hw=56),
+                 _r('r_ask', 'yêu cầu', 500, 200, hw=56, design=True)],
+        'edges': [('user', 'r_sub', '1', False, 'l', 'r'), ('ekyc', 'r_sub', 'N', True, 'r', 'l'),
+                  ('user', 'r_ok', '1', False, 'r', 'l'), ('consent', 'r_ok', 'N', True, 'l', 'r'),
+                  ('ekyc', 'r_img', '1', False, 'b', 't'), ('media', 'r_img', 'N', False, 't', 'b'),
+                  ('user', 'r_up', '1', False, 'b', 'r', {'off': -75}),
+                  ('media', 'r_up', 'N', True, 't', 'l', {'off': 60}),
+                  ('user', 'r_ask', '1', False, 'b', 't'), ('req', 'r_ask', 'N', True, 't', 'b')],
+    }),
+    ('eerd-thong-bao.html', {
+        'W': 1000, 'H': 430,
+        'entities': [
+            _e('user', 'TÀI KHOẢN', 'users', [], X0, 54, kind='ref'),
+            _e('noti', 'THÔNG BÁO', 'notifications', [('id', K), ('event_type', A), ('title', A), ('read_at', A)],
+               X1, 10, block='chung'),
+            _e('dlv', 'LẦN GỬI KÊNH NGOÀI', 'deliveries', [('id', K), ('channel', A), ('status', A),
+                                                         ('attempts', A)], X2, 10, kind='design'),
+            _e('pref', 'TÙY CHỌN NHẬN', 'preferences', [('event_group', PK_), ('channel', PK_), ('enabled', A)],
+               X0, 290, kind='design'),
+            _e('push', 'ĐĂNG KÝ ĐẨY', 'push_subscriptions', [('id', K), ('endpoint', A), ('revoked_at', A)], X1,
+               290, kind='design'),
+        ],
+        'rels': [_r('r_get', 'nhận', 311.5, 85), _r('r_via', 'gửi qua', 688.5, 85, hw=56, design=True),
+                 _r('r_pref', 'chọn', 123, 200, design=True, ident=True),
+                 _r('r_push', 'đăng ký', 311.5, 235, hw=56, design=True)],
+        'edges': [('user', 'r_get', '1', False, 'r', 'l'), ('noti', 'r_get', 'N', True, 'l', 'r'),
+                  ('noti', 'r_via', '1', False, 'r', 'l'), ('dlv', 'r_via', 'N', True, 'l', 'r'),
+                  ('user', 'r_pref', '1', False, 'b', 't'), ('pref', 'r_pref', 'N', True, 't', 'b'),
+                  ('user', 'r_push', '1', False, 'b', 'l', {'off': 60}),
+                  ('push', 'r_push', 'N', True, 't', 'r', {'off': -75})],
+    }),
+    ('eerd-van-hanh.html', {
+        'W': 1000, 'H': 445,
+        'entities': [
+            _e('task', 'VIỆC CHỜ DUYỆT', 'review_tasks', [('id', K), ('task_type', A), ('status', A),
+                                                        ('due_at', A)], X0, 10, block='vh'),
+            _e('staff', 'NHÂN VIÊN', 'users', [], X1, 54, kind='ref'),
+            _e('cfg', 'CẤU HÌNH NỀN TẢNG', 'platform_settings', [('key', K), ('value', A), ('updated_at', A)], X2,
+               21, block='vh'),
+            _e('vio', 'HỒ SƠ VI PHẠM', 'violation_records', [('id', K), ('violation_type', A), ('sanction', A),
+                                                           ('reason', A)], X0, 290, kind='design'),
+            _e('log', 'NHẬT KÝ THAO TÁC', 'staff_audit_logs', [('id', K), ('action', A), ('target_table', A),
+                                                             ('before_state', A)], X1, 290, kind='design'),
+            _e('alert', 'CẢNH BÁO NGƯỠNG', 'threshold_alerts', [('id', K), ('rule_key', A), ('observed_value', A),
+                                                              ('status', A)], X2, 290, kind='design'),
+        ],
+        'rels': [_r('r_do', 'xử lý', 311.5, 85), _r('r_set', 'cập nhật', 688.5, 85, hw=60),
+                 _r('r_lead', 'dẫn tới', 123, 225, hw=56, design=True), _r('r_write', 'ghi', 500, 200, design=True),
+                 _r('r_ack', 'xác nhận', 688.5, 235, hw=60, design=True)],
+        'edges': [('staff', 'r_do', '1', False, 'l', 'r'), ('task', 'r_do', 'N', False, 'r', 'l'),
+                  ('staff', 'r_set', '1', False, 'r', 'l'), ('cfg', 'r_set', 'N', False, 'l', 'r'),
+                  ('task', 'r_lead', '1', False, 'b', 't'), ('vio', 'r_lead', 'N', True, 't', 'b'),
+                  ('staff', 'r_write', '1', False, 'b', 't'), ('log', 'r_write', 'N', True, 't', 'b'),
+                  ('staff', 'r_ack', '1', False, 'b', 'l', {'off': 75}),
+                  ('alert', 'r_ack', 'N', False, 't', 'r', {'off': -60})],
+    }),
+]
+
+
+def _shift(spec, dy):
+    for item in spec['entities'] + spec['rels']:
+        item['y'] += dy
+    spec['H'] += dy
+
+
+_shift(dict(EERD_FIGS)['eerd-ban-si.html'], 240)
+
+# Vai trò là thuộc tính đa trị của TÀI KHOẢN nên không có thực thể riêng.
+EERD_SKIP = {'user_roles'}
+EERD_EXTRA = {'step_up_tokens'}
+
+
+def check_eerd():
+    shown = set()
+    for _, sp in EERD_FIGS:
+        shown |= {e['table'] for e in sp['entities'] if e['table'] and e['kind'] != 'ref'}
+        shown |= {r['attr'] for r in sp.get('rels', []) if r.get('attr')}
+    missing = sorted(({t.split('.', 1)[1] for t in ORDER} | EERD_EXTRA) - EERD_SKIP - shown)
+    if missing:
+        print('EERD CHECK FAILED, thiếu bảng:', missing)
+        sys.exit(1)
+    print('EERD phủ đủ bảng trong %d hình' % len(EERD_FIGS))
+
+
 if __name__ == '__main__':
+    for fn, sp in EERD_FIGS:
+        draw_eerd(fn, sp)
+    check_eerd()
     draw_overview('erd-tong-quan.html')
     bad = 0
     for fn, scs in FIGS:

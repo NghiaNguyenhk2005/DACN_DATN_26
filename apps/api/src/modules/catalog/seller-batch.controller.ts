@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from "@nestjs/common";
 import type { Schema } from "@farmery/contract";
 import { CatalogService } from "./catalog.service";
 import { CurrentUser } from "../../core/current-user.decorator";
@@ -20,6 +20,15 @@ export class SellerBatchController {
     @CurrentUser() user?: AuthUser,
   ): Promise<Schema<"SellerProduct">> {
     return this.catalog.createSellerProduct(user, body);
+  }
+
+  @Patch("seller/products/:productId")
+  updateSellerProduct(
+    @Param("productId") productId: string,
+    @Body() body: Schema<"ProductUpdateInput">,
+    @CurrentUser() user?: AuthUser,
+  ): Promise<Schema<"SellerProduct">> {
+    return this.catalog.updateSellerProduct(user, productId, body);
   }
 
   @Get("seller/batches")
@@ -45,6 +54,33 @@ export class SellerBatchController {
     @CurrentUser() user?: AuthUser,
   ): Promise<Batch> {
     return this.catalog.getSellerBatch(batchId, user);
+  }
+
+  @Patch("seller/batches/:batchId")
+  updateSellerBatch(
+    @Param("batchId") batchId: string,
+    @Body() body: Schema<"BatchUpdateInput">,
+    @CurrentUser() user?: AuthUser,
+  ): Promise<Batch> {
+    return this.catalog.updateSellerBatch(user, batchId, body);
+  }
+
+  @Post("seller/batches/:batchId/withdraw")
+  @HttpCode(HttpStatus.OK)
+  withdrawSellerBatch(
+    @Param("batchId") batchId: string,
+    @CurrentUser() user?: AuthUser,
+  ): Promise<Batch> {
+    return this.catalog.withdrawSellerBatch(user, batchId);
+  }
+
+  @Post("admin/batches/:batchId/recall")
+  @HttpCode(HttpStatus.OK)
+  recallBatch(
+    @Param("batchId") batchId: string,
+    @Body() body: { reason: string },
+  ): Promise<Batch> {
+    return this.catalog.recallBatch(batchId, body.reason);
   }
 
   @Get("seller/batches/:batchId/logs")

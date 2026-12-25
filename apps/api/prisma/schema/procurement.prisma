@@ -59,6 +59,9 @@ model PurchaseOrder {
   status              PoStatus  @default(draft)
   confirmDeadline     DateTime  @map("confirm_deadline") @db.Timestamp(6)
   supplierConfirmedAt DateTime? @map("supplier_confirmed_at") @db.Timestamp(6)
+  warehouseName       String?   @map("warehouse_name") @db.VarChar
+  note                String?   @db.Text
+  rejectReason        String?   @map("reject_reason") @db.Text
   createdBy           BigInt    @map("created_by")
   createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
 

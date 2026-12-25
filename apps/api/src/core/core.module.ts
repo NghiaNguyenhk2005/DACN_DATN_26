@@ -11,6 +11,7 @@ import { EventBus, NestEventBus } from "./events/event-bus";
 import { IdempotencyInterceptor } from "./idempotency.interceptor";
 import { prismaProviders, PRISMA_CLIENT } from "./prisma";
 import { ProblemFilter } from "./problem.filter";
+import { SessionGate } from "./session-gate";
 import { TokenService } from "./token.service";
 
 @Global()
@@ -25,6 +26,7 @@ import { TokenService } from "./token.service";
     { provide: APP_CONFIG, useFactory: () => loadConfig() },
     { provide: CONTRACT_DOCUMENT, useFactory: loadContractDocument },
     TokenService,
+    SessionGate,
     DemoResetRegistry,
     ...prismaProviders,
     { provide: EventBus, useClass: NestEventBus },
@@ -33,6 +35,6 @@ import { TokenService } from "./token.service";
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
   ],
-  exports: [APP_CONFIG, CONTRACT_DOCUMENT, TokenService, DemoResetRegistry, Clock, PRISMA_CLIENT, EventBus],
+  exports: [APP_CONFIG, CONTRACT_DOCUMENT, TokenService, SessionGate, DemoResetRegistry, Clock, PRISMA_CLIENT, EventBus],
 })
 export class CoreModule {}

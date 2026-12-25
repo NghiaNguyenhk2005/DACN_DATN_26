@@ -1,0 +1,12 @@
+\subsection{Chính sách với các bên thứ ba}
+\label{subsec:chinhsachbenthuba}
+
+Farmery làm việc với một số dịch vụ bên ngoài: cổng thanh toán, đơn vị vận chuyển, nhà cung cấp hóa đơn điện tử và dịch vụ AI nội bộ. Mục này nêu cách hệ thống xử lý dữ liệu và trách nhiệm của Farmery khi làm việc với từng bên, để người dùng biết dữ liệu của mình đi đâu và ai chịu trách nhiệm khi có sự cố. Mọi lời gọi ra bên ngoài đều có thời gian chờ tối đa 5 giây và tự thử lại khi lỗi tạm thời, nên một dịch vụ chậm không làm treo giao dịch của người dùng.
+
+\begin{itemize}
+    \item \textbf{Cổng thanh toán:} mọi khoản thanh toán và hoàn tiền đi qua cổng thanh toán được cấp phép; Farmery chỉ lưu mã giao dịch để đối soát, không lưu cardholder data của người dùng. Mỗi đơn chỉ gắn với một giao dịch, nên người mua không bị thu tiền hai lần. Đơn lẻ từ 2.000.000 đ và mọi đơn sỉ chỉ được chuyển sang cổng sau khi người mua xác thực thêm một lần. Kết quả thanh toán chỉ được ghi nhận khi thông báo từ cổng có chữ ký hợp lệ, và một thông báo gửi lại nhiều lần chỉ được xử lý một lần.
+    \item \textbf{Đơn vị vận chuyển chặng cuối:} vận đơn được tạo qua giao diện lập trình của đơn vị vận chuyển và trạng thái giao hàng được nhận về qua thông báo có chữ ký. Khi hàng hỏng hay giao trễ do lỗi vận chuyển, Farmery xử lý với khách trước rồi mới đòi bồi hoàn từ đơn vị vận chuyển sau, nên khách không phải tự làm việc với bên thứ ba.
+    \item \textbf{Hóa đơn điện tử và đăng nhập bên thứ ba:} hóa đơn được phát hành qua nhà cung cấp hóa đơn điện tử theo cùng một giao diện tích hợp. Khi hỗ trợ đăng nhập bằng tài khoản Google hay Facebook, các thao tác nhạy cảm vẫn phải xác thực thêm bằng mã dùng một lần.
+    \item \textbf{Dịch vụ AI:} dịch vụ AI chỉ nhận mô tả sản phẩm và câu tìm kiếm, không nhận thông tin tài khoản. Nhật ký truy vấn dùng để bổ sung từ điển tìm kiếm không gắn với danh tính người dùng.
+    \item \textbf{Xử lý nội bộ:} chứng nhận chất lượng được kiểm duyệt viên đối chiếu thủ công với cơ quan cấp; hệ thống giới hạn số lần nhập sai mã xác thực (mỗi mã sai tối đa 5 lần; sai 10 lần trong 15 phút với cùng một email thì tạm khóa đăng nhập 15 phút) và khóa dòng tồn khi đặt hàng để không bán vượt số hàng thực có.
+\end{itemize}

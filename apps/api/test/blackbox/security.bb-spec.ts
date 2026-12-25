@@ -204,13 +204,20 @@ describe("OTP chạy thật qua email (server kiểu production)", () => {
     expect(await mailCount(email)).toBe(1);
   });
 
-  it("email lạ: production trả y như thành công và không gửi thư (không lộ tài khoản); demo trả 404", async () => {
+  it("email mới: production gửi thư xác minh để đăng ký và giữ cùng dạng phản hồi; demo trả 404", async () => {
     const email = "nguoi-la-1@example.com";
     const res = await call(PROD(), "POST", "/api/auth/otp", { body: { email } });
     expect(res.status).toBe(200);
     expect(Object.keys(res.body).sort()).toEqual(["challengeId", "expiresAt"]);
-    expect(await mailCount(email)).toBe(0);
-    expect((await call(PROD(), "POST", "/api/auth/login", { body: { challengeId: res.body.challengeId, code: "123456" } })).status).toBe(401);
+    expect(await mailCount(email)).toBe(1);
+    const code = await otpFromMail(email);
+    const login = await call(PROD(), "POST", "/api/auth/login", { body: { challengeId: res.body.challengeId, code } });
+    expect(login.status).toBe(409);
+    expect(login.body.code).toBe("REGISTRATION_REQUIRED");
+    const registered = await call(PROD(), "POST", "/api/auth/register", {
+      body: { challengeId: res.body.challengeId, code, displayName: "Khách kiểm thử" },
+    });
+    expect(registered.status).toBe(201);
     expect((await call(MAIN(), "POST", "/api/auth/otp", { body: { email } })).status).toBe(404);
   });
 

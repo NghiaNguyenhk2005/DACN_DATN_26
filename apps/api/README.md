@@ -13,13 +13,13 @@ pnpm --filter @farmery/api test   # test e2e trong test/
 
 ## Lưu trữ: bộ nhớ hoặc PostgreSQL
 
-Mặc định `STORAGE=memory` (không cần cơ sở dữ liệu). Chạy trên PostgreSQL (hiện mới `GET /api/categories` đọc từ cơ sở dữ liệu):
+Mặc định `STORAGE=memory` (không cần cơ sở dữ liệu). Chạy trên PostgreSQL (đã có repository Prisma cho `catalog`, `engagement`, `identity`, `inventory`, `media`, `notification`, `payment`, `procurement`, `retail`, `supplier` và cảnh báo của bảng giám sát; `wholesale` và phần còn lại của `operations` vẫn trong bộ nhớ):
 
 ```bash
 pnpm generate     # sinh client Prisma vào src/generated (không commit; CI chạy sẵn)
 pnpm db:up        # PostgreSQL 17 + pgvector bằng docker-compose.yml, cần Docker
 pnpm db:migrate   # áp prisma/migrations
-pnpm db:seed      # danh mục + tài khoản mẫu, chạy lại được
+pnpm db:seed      # danh mục + tài khoản mẫu (thêm sản phẩm, tin bán, lô, địa chỉ mẫu khi DEMO_MODE bật), chạy lại được
 # trong apps/api/.env: STORAGE=prisma, DATABASE_URL=postgresql://farmery:farmery@localhost:5433/farmery
 pnpm --filter @farmery/api exec jest test/storage.e2e-spec.ts --coverage=false   # test trên PostgreSQL
 ```
@@ -98,7 +98,7 @@ Mô-đun: `identity` (OTP, tài khoản, địa chỉ), `retail` (giỏ, báo gi
 Mọi trạng thái đều nằm trong bộ nhớ và được `POST /dev/reset` đưa về ban đầu.
 
 **Tài khoản đăng nhập** (OTP luôn là `123456`; email lạ trả 404): `khachle@example.com` (khách lẻ, có sẵn một địa chỉ ở
-TP.HCM), `khachtuchoi@example.com` (từng từ chối COD), `seller@farmery.vn` hoặc `nongdan@example.com` (nhà cung cấp 101),
+TP.HCM), `khachtuchoi@example.com` (từng từ chối COD), `khachsi@example.com` (người mua sỉ, kiêm khách lẻ), `seller@farmery.vn` hoặc `nongdan@example.com` (nhà cung cấp 101),
 `vanhanh@farmery.vn`, `kho@farmery.vn`, `thumua@farmery.vn`, `hotro@farmery.vn`, `chu@farmery.vn` (mỗi vai trò một người),
 `staff@example.com` / `kiemduyet@farmery.vn` (tài khoản tổng hợp cho dev: kiểm duyệt, vận hành, kho, chủ nền tảng).
 
@@ -113,12 +113,13 @@ TP.HCM), `khachtuchoi@example.com` (từng từ chối COD), `seller@farmery.vn`
 - Sổ nhập xuất: `reserve`/`release` tính theo lượng còn bán được, các loại còn lại theo tồn thực; mới nhất trước.
 - Khung giờ giao: ba ngày liền từ hôm nay (giờ Việt Nam) × `deliverySlots`; hôm nay hết nhận từ `cutoffTime`.
 - Chuyển bước đơn: `staff_operations` đi mọi bước, `staff_warehouse` chỉ `paid → packing → on_trip → handed_to_3pl`
-  (bước khác 403 `FORBIDDEN_ROLE`). Máy trạng thái ở `retail/order-state-machine.ts`; `disputed`/`returned` đã khai nhưng
-  chưa có thao tác nào đi tới.
+  (bước khác 403 `FORBIDDEN_ROLE`). Máy trạng thái ở `retail/order-state-machine.ts`; `disputed`/`returned` do luồng đổi trả (FR8.3) đẩy vào.
+- Đánh giá (`engagement`): chỉ đơn hoàn tất, mỗi sản phẩm trong đơn một lần. Khóa tài khoản: token mang số lần đã bị khóa (`lck`), lệch thì 401; `core/session-gate.ts`.
+- Bảng giám sát (`operations/monitoring/`): luật là hàm thuần ở `monitoring-rules.ts`, ngưỡng đọc từ cấu hình nền tảng.
+- Nhiều yêu cầu cùng đọc một danh sách lớn thì dùng `core/shared-read.ts` để gộp lượt đọc; kết quả dùng chung, không sửa tại chỗ.
 - Thời gian lấy từ `Clock` (`core/clock.ts`); test thay bằng đồng hồ chỉnh tay (`test/support.ts`).
 
-**Còn thiếu có chủ ý:** hoàn tiền thật khi hủy đơn đã trả (chỉ đánh dấu `refunded`), hạn dùng của lô không chặn bán,
-khiếu nại/đổi trả (FR8.3), thông báo cho khách.
+**Còn thiếu có chủ ý:** hoàn tiền thật khi hủy đơn đã trả (chỉ đánh dấu `refunded`), chặn bán theo hạn dùng.
 
 ## Bảo mật, xử lý lỗi và kiểm thử blackbox
 
@@ -148,4 +149,4 @@ khiếu nại/đổi trả (FR8.3), thông báo cho khách.
   tranh chấp tồn, giữ chỗ hết hạn theo giờ thật ~70 giây). `BLACKBOX_SKIP_SLOW=1` bỏ phần chờ.
 
 **Placeholder còn lại:** cổng thanh toán giả lập (luôn thành công), trạng thái nằm trong bộ nhớ (mất khi khởi động lại, đúng quyết định prototype),
-Idempotency/giới hạn tần suất theo tiến trình (nhiều bản server cần Redis), token chưa có đăng xuất/thu hồi, `POST /seller/products` và `POST /media` trả 501.
+Idempotency/giới hạn tần suất theo tiến trình (nhiều bản server cần Redis), token chưa có đăng xuất (khóa tài khoản thì thu hồi mọi phiên).

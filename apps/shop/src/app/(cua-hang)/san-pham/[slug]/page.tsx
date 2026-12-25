@@ -4,17 +4,20 @@ import { Leaf } from "lucide-react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Schema } from "@farmery/contract";
+import { linkButtonClass } from "@/components/farmery/link-button";
 import { Breadcrumb, type Crumb } from "@/components/farmery/breadcrumb";
 import { BuyBox } from "@/components/farmery/buy-box";
 import { CertificateList } from "@/components/farmery/certificate-list";
 import { LotInfo } from "@/components/farmery/lot-info";
 import { ProductCard } from "@/components/farmery/product-card";
 import { ProductGallery } from "@/components/farmery/product-gallery";
+import { ProductReviews } from "@/components/farmery/product-reviews";
 import { ProductTabs } from "@/components/farmery/product-tabs";
+import { StarRating } from "@/components/farmery/star-rating";
 import { TraceQr } from "@/components/farmery/trace-qr";
 import { TraceTimeline } from "@/components/farmery/trace-timeline";
 import { WholesalePanel } from "@/components/farmery/wholesale-panel";
-import { getCategories, getDeliverySettings, getProduct, getSupplier, getTrace } from "@/lib/data";
+import { getCategories, getDeliverySettings, getProduct, getProductReviews, getSupplier, getTrace } from "@/lib/data";
 import { deliveryEstimate, freshness, harvestedText, pricePerKg, shelfLifeText, todayVn } from "@/lib/decision";
 import { formatDateVi, formatVnd } from "@/lib/format";
 import { CERT_LABELS } from "@/lib/labels";
@@ -51,12 +54,13 @@ export default async function ProductPage({ params }: PageProps<"/san-pham/[slug
 
   // Lô đang bán có hạn sử dụng sớm nhất: tab nhật ký và ô thông tin lô lấy theo lô này.
   const batch = [...product.batchesOnSale].sort((a, b) => a.bestBefore.localeCompare(b.bestBefore))[0];
-  const [supplier, trace, categories, h, settings] = await Promise.all([
+  const [supplier, trace, categories, h, settings, reviews] = await Promise.all([
     getSupplier(product.supplier.id).catch(() => null),
     batch ? getTrace(batch.traceCode).catch(() => null) : null,
     getCategories().catch(() => []),
     headers(),
     getDeliverySettings().catch(() => null),
+    getProductReviews(product.id).catch(() => null),
   ]);
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 
@@ -92,6 +96,12 @@ export default async function ProductPage({ params }: PageProps<"/san-pham/[slug
             </Link>{" "}
             · {product.supplier.growingRegion}
           </p>
+          {reviews?.averageRating != null && (
+            <a href="#danh-gia" className="mb-3 flex w-fit items-center gap-2 text-small text-ink-2 hover:text-primary">
+              <StarRating rating={reviews.averageRating} />
+              {reviews.averageRating.toLocaleString("vi-VN")} · {reviews.reviewCount} đánh giá
+            </a>
+          )}
           {listing ? (
             <>
               <p className="mb-1.5 flex items-baseline gap-2.5">
@@ -177,6 +187,8 @@ export default async function ProductPage({ params }: PageProps<"/san-pham/[slug
         />
       </div>
 
+      {reviews && <ProductReviews productId={product.id} initial={reviews} />}
+
       {product.similar.length > 0 && (
         <section className="pt-10" aria-labelledby="tuong-tu">
           <h2 id="tuong-tu" className="mb-3 text-h2-sm font-bold text-ink md:mb-4 md:text-h2">
@@ -210,7 +222,7 @@ function TraceTab({
 
   return (
     <>
-      <div className="mb-[18px] flex gap-4 md:gap-5">
+      <div className="mb-3 flex gap-4 md:gap-5">
         <div className="grid size-[110px] flex-none place-items-center rounded-tile border border-border p-2">
           <TraceQr value={`${origin}${href}`} />
         </div>
@@ -230,12 +242,12 @@ function TraceTab({
                 Cập nhật {formatDateVi(lastLog.activityDate)}
               </span>
             )}
-            <Link href={href} className="text-caption font-semibold">
-              Mở trang truy xuất →
-            </Link>
           </div>
         </div>
       </div>
+      <Link href={href} className={`${linkButtonClass.outline} mb-[18px] w-full`}>
+        Mở trang truy xuất
+      </Link>
       {trace ? (
         trace.logs.length > 0 ? (
           <TraceTimeline items={trace.logs} compact />

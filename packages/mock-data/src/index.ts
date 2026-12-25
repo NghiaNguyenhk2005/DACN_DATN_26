@@ -56,6 +56,7 @@ export function seedShiftDays(today: Date = new Date()): number {
 
 const shiftDate = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 const shiftTime = (iso: string, days: number) => new Date(Date.parse(iso) + days * DAY_MS).toISOString().replace(".000Z", "Z");
+const notAfter = (limit: Date, iso: string) => (Date.parse(iso) > limit.getTime() ? limit.toISOString().replace(/\.\d{3}Z$/, "Z") : iso);
 
 export function createSeed(today: Date = new Date()): Seed {
   const seed: Seed = structuredClone({
@@ -71,7 +72,7 @@ export function createSeed(today: Date = new Date()): Seed {
   for (const b of seed.batches) {
     b.harvestDate = shiftDate(b.harvestDate, days);
     b.bestBefore = shiftDate(b.bestBefore, days);
-    b.createdAt = shiftTime(b.createdAt, days);
+    b.createdAt = notAfter(today, shiftTime(b.createdAt, days));
     if (b.recalledAt) b.recalledAt = shiftTime(b.recalledAt, days);
   }
   for (const p of seed.products) {
@@ -82,7 +83,7 @@ export function createSeed(today: Date = new Date()): Seed {
   }
   for (const l of seed.farmingLogs) {
     l.activityDate = shiftDate(l.activityDate, days);
-    l.createdAt = shiftTime(l.createdAt, days);
+    l.createdAt = notAfter(today, shiftTime(l.createdAt, days));
   }
   return seed;
 }

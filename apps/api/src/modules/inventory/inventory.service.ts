@@ -97,6 +97,16 @@ export class InventoryService {
     return this.repo.settle(ref, "return", reason, this.now());
   }
 
+  /** Nhập kho từ nghiệm thu đơn thu mua (FR13.2, FR13.3); trả về id dòng tồn. */
+  receiveFromProcurement(input: OpenFromBatchInput & { sourceId: string; reason: string }): Promise<string> {
+    return this.repo.receiveFromProcurement(input, this.now());
+  }
+
+  /** Khóa toàn bộ dòng tồn của lô khi thu hồi lô (FR13.6). */
+  lockByBatch(batchId: string, reason: string): Promise<void> {
+    return this.repo.lockByBatch(batchId, reason, this.now());
+  }
+
   private now(): string {
     return this.clock.now().toISOString();
   }

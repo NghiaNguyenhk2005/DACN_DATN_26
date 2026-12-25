@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import type { Schema } from "@farmery/contract";
 import { createCertificationAction, type CertificationResult } from "@/lib/data/seller-actions";
+import { submitKeepingValues } from "@/lib/keep-form-values";
 import { CERT_LABELS } from "@/lib/labels";
 
 export const sellerField =
@@ -43,6 +44,7 @@ export function CertificationForm({
       onSubmit={(e) => {
         const input = e.currentTarget.elements.namedItem("idempotencyKey") as HTMLInputElement;
         input.value = crypto.randomUUID();
+        submitKeepingValues(action)(e);
       }}
       className="flex flex-col gap-4"
     >

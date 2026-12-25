@@ -541,3 +541,10 @@ Status: open
 - `pg_stat_statements` bật bằng tay (`CREATE EXTENSION`), chưa nằm trong migration; số `ci-pg` chưa kiểm vì chưa chạy trên CI.
 - Phát sự kiện vẫn trong khóa của bên phát (NOTES 2026-11-16), chưa chuyển sang sau commit hay outbox.
 - Kịch bản hợp đồng sỉ và đơn thu mua cùng giành tồn vẫn chưa đo được (wholesale chưa gọi `InventoryService`, `ProcurementModule` rỗng).
+
+### Dữ liệu mẫu báo giá sỉ dùng ngày cố định — Claude — 2026-12-11
+Yêu cầu báo giá mẫu ghi cứng ngày cần hàng và ngày giao trong khoảng 05–20/12/2026
+(`apps/api/src/modules/wholesale/quote-request.repository.ts`), nên lúc bảo vệ 06/01/2027 đều đã quá hạn. Đơn thu mua
+mẫu đã chuyển sang ngày tương đối; phần báo giá nên làm tương tự.
+CẬP NHẬT 2026-12-11: đã đổi sang ngày tính theo lúc nạp dữ liệu mẫu.
+Status: resolved

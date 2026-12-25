@@ -7,6 +7,25 @@ import { BASE, BUYERS, login, authHeaders, uuid, ensureAddress, firstSlot } from
 const QUERIES = ["dâu", "cà chua", "rau", "nấm", "chè", "cà phê", "khoai tây", "bơ"];
 const TRACE_CODES = ["TRC-DTDL-2610-01", "TRC-DTMD-2610-18", "TRC-CCCR-2610-03"];
 const ORDER_LISTING = __ENV.ORDER_LISTING || "217"; // dòng tồn lớn để luồng đặt đơn không cạn hàng giữa lượt đo
+// -e VUS=n: đo một mức tải cố định (tăng 20 s, giữ HOLD giây, mặc định 60, giảm 10 s); không đặt thì giữ bậc thang 10 → 50 → 100.
+const VUS = Number(__ENV.VUS || 0);
+const HOLD = Number(__ENV.HOLD || 60);
+const STAGES = VUS
+  ? [
+      { duration: "20s", target: VUS },
+      { duration: `${HOLD}s`, target: VUS },
+      { duration: "10s", target: 0 },
+    ]
+  : [
+      { duration: "20s", target: 10 },
+      { duration: "30s", target: 10 },
+      { duration: "20s", target: 50 },
+      { duration: "30s", target: 50 },
+      { duration: "20s", target: 100 },
+      { duration: "60s", target: 100 },
+      { duration: "10s", target: 0 },
+    ];
+const CHECKOUT_DURATION = VUS ? `${30 + HOLD}s` : "3m";
 
 export const options = {
   scenarios: {
@@ -14,22 +33,14 @@ export const options = {
       executor: "ramping-vus",
       exec: "browse",
       startVUs: 0,
-      stages: [
-        { duration: "20s", target: 10 },
-        { duration: "30s", target: 10 },
-        { duration: "20s", target: 50 },
-        { duration: "30s", target: 50 },
-        { duration: "20s", target: 100 },
-        { duration: "60s", target: 100 },
-        { duration: "10s", target: 0 },
-      ],
+      stages: STAGES,
       gracefulRampDown: "10s",
     },
     // Mỗi người mua một kịch bản 1 VU riêng để không hai VU dùng chung một giỏ.
     ...Object.fromEntries(
       BUYERS.map((_, i) => [
         `checkout_${i}`,
-        { executor: "constant-vus", exec: "checkout", vus: 1, duration: "3m", env: { BUYER_IDX: String(i) } },
+        { executor: "constant-vus", exec: "checkout", vus: 1, duration: CHECKOUT_DURATION, env: { BUYER_IDX: String(i) } },
       ]),
     ),
   },
@@ -39,8 +50,13 @@ export const options = {
     "http_req_failed{name:orders_create}": ["rate<0.01"],
     "http_req_failed{name:checkout_quote}": ["rate<0.01"],
     "http_req_duration{name:orders_create}": ["p(95)<2000"],
+    // Khai ngưỡng để k6 xuất số riêng từng endpoint.
+    "http_req_duration{name:products_search}": ["p(95)<2000"],
+    "http_req_duration{name:products_list}": ["p(95)<2000"],
+    "http_req_duration{name:products_detail}": ["p(95)<2000"],
+    "http_req_duration{name:trace}": ["p(95)<2000"],
   },
-  summaryTrendStats: ["avg", "med", "p(90)", "p(95)", "max"],
+  summaryTrendStats: ["avg", "min", "med", "p(90)", "p(95)", "p(99)", "max"],
 };
 
 export function setup() {
@@ -53,7 +69,7 @@ export function setup() {
 
 export function browse() {
   const q = QUERIES[Math.floor(Math.random() * QUERIES.length)];
-  const search = http.get(`${BASE}/products?q=${encodeURIComponent(q)}&limit=20`, { tags: { name: "products_search" } });
+  const search = http.get(`${BASE}/products?q=${encodeURIComponent(q)}&limit=20`, { tags: { name: "products_search" }, headers: { "X-Search-Log": "off" } });
   check(search, { "tìm kiếm 200": (r) => r.status === 200 });
   sleep(1);
 

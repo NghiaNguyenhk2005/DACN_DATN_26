@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Clock, TimerOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cancelOrder, payOrder } from "@/lib/data/order-actions";
+import type { Schema } from "@farmery/contract";
+import { PaymentOtpField } from "./payment-otp-field";
+import { cancelOrder, payOrder, requestRetailPaymentOtp, restoreExpiredCart } from "@/lib/data/order-actions";
 import { formatVnd } from "@/lib/format";
 
 interface Props {
@@ -27,6 +29,8 @@ export function PaymentPanel({ orderId, totalAmount, placedAt, reserveExpiresAt,
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const refreshed = useRef(false);
+  const [proof, setProof] = useState<Schema<"PaymentOtpProof">>();
+  const needsOtp = totalAmount >= 2_000_000;
 
   const expiresAt = Date.parse(reserveExpiresAt);
   const total = Math.max(1, expiresAt - Date.parse(placedAt));
@@ -46,10 +50,10 @@ export function PaymentPanel({ orderId, totalAmount, placedAt, reserveExpiresAt,
     }
   }, [expired, router]);
 
-  function run(action: (id: string) => ReturnType<typeof payOrder>) {
+  function pay() {
     setError(null);
     startTransition(async () => {
-      const r = await action(orderId);
+      const r = await payOrder(orderId, proof);
       if (!r.ok) setError(r.message);
     });
   }
@@ -97,11 +101,12 @@ export function PaymentPanel({ orderId, totalAmount, placedAt, reserveExpiresAt,
         />
       </div>
 
+      {needsOtp && <PaymentOtpField requestOtp={() => requestRetailPaymentOtp(orderId)} disabled={pending} onChange={setProof} />}
       <Button
         type="button"
-        disabled={pending}
+        disabled={pending || (needsOtp && !proof)}
         aria-busy={pending}
-        onClick={() => run(payOrder)}
+        onClick={pay}
         className="h-12 w-full rounded-btn bg-cta text-title font-semibold text-white hover:bg-cta-hover"
       >
         {pending ? "Đang xử lý…" : `Thanh toán ${formatVnd(totalAmount)}`}
@@ -114,6 +119,21 @@ export function PaymentPanel({ orderId, totalAmount, placedAt, reserveExpiresAt,
 
       {cancellable && <CancelOrderButton orderId={orderId} disabled={pending} />}
     </section>
+  );
+}
+
+export function RestoreCartButton({ orderId }: { orderId: string }) {
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+  return (
+    <>
+      <Button type="button" disabled={pending} onClick={() => startTransition(async () => {
+        setError("");
+        const result = await restoreExpiredCart(orderId);
+        if (!result.ok) setError(result.message);
+      })}>Đưa lại vào giỏ</Button>
+      {error && <p role="alert" className="mt-2 text-small text-danger">{error}</p>}
+    </>
   );
 }
 

@@ -86,6 +86,12 @@ paths:
         - { name: inSeason, in: query, description: Đang vào mùa — trang chủ dùng, schema: { type: boolean } }
         - { name: minPrice, in: query, schema: { type: integer, minimum: 0 } }
         - { name: maxPrice, in: query, schema: { type: integer, minimum: 0 } }
+        - name: sort
+          in: query
+          description: >-
+            Bỏ trống thì giữ thứ tự liên quan (khi có `q`) hoặc thứ tự mặc định. `price_per_kg_asc` quy đổi theo khối
+            lượng ghi trong đơn vị bán; sản phẩm thiếu dữ liệu để sắp xếp nằm cuối.
+          schema: { $ref: '#/components/schemas/ProductSort' }
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
       responses:
@@ -97,11 +103,12 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/PageBase'
                   - type: object
-                    required: [items]
+                    required: [items, total]
                     properties:
                       items:
                         type: array
                         items: { $ref: '#/components/schemas/ProductCard' }
+                      total: { type: integer, minimum: 0, description: 'Tổng số sản phẩm khớp bộ lọc, không tính phân trang' }
 
   /products/{productId}:
     get:
@@ -117,6 +124,24 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ProductDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /products/{productId}/reviews:
+    get:
+      tags: [Public]
+      operationId: listProductReviews
+      summary: Điểm trung bình và đánh giá của sản phẩm, mới nhất trước (FR5.5)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductReviews' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /public/trace/{traceCode}:
@@ -241,6 +266,11 @@ paths:
                   accessToken: { type: string, description: 'JWT; claim `roles` là mảng RoleCode' }
                   user: { $ref: '#/components/schemas/Me' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Tài khoản đang bị tạm khóa (ACCOUNT_LOCKED), kèm lý do
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
         '409':
           description: Email đã xác minh và cần đăng ký (REGISTRATION_REQUIRED)
           content:
@@ -324,6 +354,128 @@ paths:
               schema: { $ref: '#/components/schemas/Me' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /me/totp/setup:
+    post:
+      tags: [Auth]
+      operationId: setupMyTotp
+      summary: Bắt đầu bật xác thực hai lớp cho tài khoản của tôi (FR1.7)
+      description: |
+        Xác nhận bằng mã OTP gửi tới chính email của tài khoản (lấy từ `/auth/otp`), rồi trả khóa để quét.
+        Khóa chỉ có hiệu lực sau khi gọi `/me/totp/confirm` với mã đầu tiên.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [challengeId, code]
+              properties:
+                challengeId: { type: string, format: uuid }
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200':
+          description: URI bí mật để tạo mã QR trên thiết bị
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [provisioningUri]
+                properties:
+                  provisioningUri: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /me/totp/confirm:
+    post:
+      tags: [Auth]
+      operationId: confirmMyTotp
+      summary: Xác nhận mã đầu tiên để hoàn tất bật xác thực hai lớp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '204': { description: Đã bật }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /me/totp:
+    delete:
+      tags: [Auth]
+      operationId: disableMyTotp
+      summary: Tắt xác thực hai lớp bằng mã hiện tại (không áp dụng cho tài khoản nội bộ)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '204': { description: Đã tắt }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /me/notifications:
+    get:
+      tags: [Auth]
+      operationId: listNotifications
+      summary: Thông báo trong web của tôi, mới nhất trước (FR11.1)
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageBase'
+                  - type: object
+                    required: [items, unreadCount]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Notification' }
+                      unreadCount: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/notifications/read-all:
+    post:
+      tags: [Auth]
+      operationId: markAllNotificationsRead
+      summary: Đánh dấu đã đọc tất cả thông báo của tôi
+      responses:
+        '204': { description: Đã đánh dấu }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/notifications/{notificationId}/read:
+    post:
+      tags: [Auth]
+      operationId: markNotificationRead
+      summary: Đánh dấu đã đọc một thông báo
+      parameters:
+        - { name: notificationId, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '204': { description: Đã đánh dấu }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Không có thông báo này trong hộp của bạn }
+
   /me/addresses:
     get:
       tags: [Buyer]
@@ -355,6 +507,39 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Address' }
         '400': { $ref: '#/components/responses/BadRequest' }
+
+  /me/addresses/{addressId}:
+    parameters:
+      - name: addressId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    put:
+      tags: [Buyer]
+      operationId: updateAddress
+      summary: Sửa địa chỉ hoặc chọn làm mặc định
+      x-roles: [buyer_retail]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddressInput' }
+      responses:
+        '200':
+          description: Đã lưu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Address' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Buyer]
+      operationId: removeAddress
+      summary: Xóa địa chỉ đã lưu
+      x-roles: [buyer_retail]
+      responses:
+        '204': { description: Đã xóa }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   # ---------------------------------------------------------------- Buyer
   /cart:
@@ -485,6 +670,7 @@ paths:
               properties:
                 addressId: { $ref: '#/components/schemas/Id' }
                 deliveryDate: { type: string, format: date }
+                deliveryNote: { type: string, maxLength: 300 }
                 deliverySlot: { type: string, examples: ['08:00-11:00'] }
                 paymentOption: { $ref: '#/components/schemas/PaymentOption' }
       responses:
@@ -517,6 +703,46 @@ paths:
               schema: { $ref: '#/components/schemas/OrderDetail' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /orders/{orderId}/pay/otp:
+    post:
+      tags: [Buyer]
+      operationId: requestRetailPaymentOtp
+      summary: Gửi OTP xác nhận đơn lẻ từ 2.000.000 đồng
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Đã gửi mã qua email
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentOtpChallenge' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /orders/{orderId}/pay/confirm:
+    post:
+      tags: [Buyer]
+      operationId: confirmRetailPayment
+      summary: Thanh toán kèm OTP xác nhận
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentOtpProof' }
+      responses:
+        '200':
+          description: Đã ghi nhận thanh toán
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
   /orders/{orderId}/pay:
     post:
       tags: [Buyer]
@@ -535,7 +761,110 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/OrderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '409': { $ref: '#/components/responses/Conflict' }
+
+  /orders/{orderId}/return-request:
+    post:
+      tags: [Buyer]
+      operationId: fileRetailReturn
+      summary: Gửi yêu cầu đổi trả
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RetailReturnInput' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /orders/{orderId}/restore-cart:
+    post:
+      tags: [Buyer]
+      operationId: restoreExpiredOrderCart
+      summary: Đưa các món của đơn quá hạn giữ chỗ về giỏ hiện tại
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Giỏ đã cập nhật
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /orders/{orderId}/rebuy:
+    post:
+      tags: [Buyer]
+      operationId: rebuyOrder
+      summary: Mua lại, đưa các món còn bán của đơn cũ vào giỏ hiện tại (FR5.6)
+      description: |
+        Món đã ngừng bán hoặc hết hàng thì bỏ qua và liệt kê ở `skipped`; món còn ít hơn số đã mua thì lấy phần còn lại
+        và liệt kê ở `reduced`. Món đang có sẵn trong giỏ giữ số lượng lớn hơn, nên gọi lại không cộng lặp.
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Giỏ sau khi thêm và các món không lấy đủ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RebuyResult' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /orders/{orderId}/reviews:
+    get:
+      tags: [Buyer]
+      operationId: listMyOrderReviews
+      summary: Đánh giá tôi đã gửi cho đơn này (FR5.5)
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/OrderReview' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Buyer]
+      operationId: createReview
+      summary: Đánh giá một sản phẩm của đơn đã hoàn tất (FR5.5)
+      description: |
+        Đơn chưa `completed` trả 422 `ORDER_NOT_COMPLETED`. Mỗi sản phẩm của đơn đánh giá một lần, kể cả khi sản phẩm
+        được giao từ nhiều lô; gửi lần hai trả 409 `REVIEW_EXISTS`.
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewInput' }
+      responses:
+        '201':
+          description: Đánh giá vừa gửi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderReview' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /orders/{orderId}/cancel:
     post:
@@ -587,6 +916,33 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SellerProduct' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /seller/products/{productId}:
+    patch:
+      tags: [Seller]
+      operationId: updateSellerProduct
+      summary: Sửa sản phẩm bị từ chối rồi gửi duyệt lại (FR4.1)
+      x-roles: [seller]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductUpdateInput' }
+      responses:
+        '200':
+          description: Đã cập nhật và đưa lại về hàng đợi kiểm duyệt (`pending_review`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SellerProduct' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Unprocessable' }
 
   /seller/batches:
@@ -643,6 +999,46 @@ paths:
               schema: { $ref: '#/components/schemas/Batch' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Seller]
+      operationId: updateSellerBatch
+      summary: Sửa lô đang chờ duyệt hoặc nộp lại lô bị từ chối (giữ nhật ký canh tác)
+      x-roles: [seller]
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchUpdateInput' }
+      responses:
+        '200':
+          description: Đã cập nhật lô và đưa lại về trạng thái `pending_review`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Batch' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /seller/batches/{batchId}/withdraw:
+    post:
+      tags: [Seller]
+      operationId: withdrawSellerBatch
+      summary: Rút lô đang chờ duyệt (chuyển sang `hidden`)
+      x-roles: [seller]
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+      responses:
+        '200':
+          description: Đã rút lô đang chờ duyệt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Batch' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /seller/batches/{batchId}/logs:
     get:
@@ -767,6 +1163,64 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /seller/quote-requests/{id}/request-otp:
+    post:
+      tags: [Seller]
+      operationId: requestSellerContractOtp
+      summary: Nhà cung cấp xin mã OTP xác nhận giao kết hợp đồng sỉ sau khi khách sỉ đã ký (FR6.3)
+      description: |
+        Chỉ nhà cung cấp sở hữu yêu cầu báo giá được gọi. Khách sỉ ký trước, nhà cung cấp ký sau.
+        Lỗi: `FORBIDDEN` (không phải nhà cung cấp của yêu cầu), `INVALID_STATE` (hợp đồng chưa sẵn sàng, khách sỉ chưa ký hoặc nhà cung cấp đã ký).
+      x-roles: [seller]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Đã phát mã OTP tới email của nhà cung cấp
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContractOtpSent' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /seller/quote-requests/{id}/confirm-otp:
+    post:
+      tags: [Seller]
+      operationId: confirmSellerContractOtp
+      summary: Nhà cung cấp nhập mã OTP ký hợp đồng sỉ; đủ hai chữ ký thì hợp đồng được giao kết (FR6.3)
+      description: |
+        Ghi thời điểm và tài khoản ký của nhà cung cấp. Khi đủ chữ ký của hai bên, hợp đồng chuyển `concluded`, yêu cầu chuyển `confirmed`.
+        Lỗi: `OTP_INVALID` (mã sai), `FORBIDDEN`, `INVALID_STATE`.
+      x-roles: [seller]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, description: Mã OTP 6 chữ số }
+      responses:
+        '200':
+          description: Đã ghi chữ ký của nhà cung cấp
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuoteRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
   # ---------------------------------------------------------------- Wholesale
   /wholesale/quote-requests:
     get:
@@ -842,7 +1296,7 @@ paths:
     post:
       tags: [Wholesale]
       operationId: requestWholesaleContractOtp
-      summary: Yêu cầu mã OTP xác nhận giao kết hợp đồng bán sỉ (FR6.3)
+      summary: Khách sỉ xin mã OTP xác nhận giao kết hợp đồng bán sỉ, ký trước nhà cung cấp (FR6.3)
       x-roles: [buyer_wholesale]
       parameters:
         - name: id
@@ -854,21 +1308,16 @@ paths:
           description: Đã phát mã OTP
           content:
             application/json:
-              schema:
-                type: object
-                required: [sent, message]
-                properties:
-                  sent: { type: boolean }
-                  message: { type: string }
-                  devCode: { type: string }
+              schema: { $ref: '#/components/schemas/ContractOtpSent' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /wholesale/quote-requests/{id}/confirm-otp:
     post:
       tags: [Wholesale]
       operationId: confirmWholesaleContractOtp
-      summary: Nhập mã OTP để xác nhận giao kết hợp đồng sỉ (FR6.3)
+      summary: Khách sỉ nhập mã OTP ký hợp đồng sỉ; hợp đồng giao kết khi nhà cung cấp cũng đã ký (FR6.3)
       x-roles: [buyer_wholesale]
       parameters:
         - name: id
@@ -886,19 +1335,67 @@ paths:
                 code: { type: string, description: Mã OTP 6 chữ số }
       responses:
         '200':
-          description: Hợp đồng đã được giao kết thành công
+          description: Đã ghi chữ ký của khách sỉ, hợp đồng chờ nhà cung cấp ký
           content:
             application/json:
               schema: { $ref: '#/components/schemas/QuoteRequest' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /wholesale/quote-requests/{id}/pay/otp:
+    post:
+      tags: [Wholesale]
+      operationId: requestWholesalePaymentOtp
+      summary: Gửi OTP xác nhận thanh toán đơn sỉ
+      x-roles: [buyer_wholesale]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Đã gửi mã qua email
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentOtpChallenge' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /wholesale/quote-requests/{id}/pay/confirm:
+    post:
+      tags: [Wholesale]
+      operationId: confirmWholesalePayment
+      summary: Thanh toán kèm OTP xác nhận
+      x-roles: [buyer_wholesale]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentOtpProof' }
+      responses:
+        '200':
+          description: Đã ghi nhận thanh toán
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuoteRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /wholesale/quote-requests/{id}/pay:
     post:
       tags: [Wholesale]
       operationId: payWholesaleOrder
       summary: Thanh toán đơn sỉ qua cổng thanh toán giả lập DemoPaymentGateway (FR6.3)
+      description: Chỉ thanh toán được khi hợp đồng đã đủ chữ ký của hai bên; chưa đủ thì `INVALID_STATE`.
       x-roles: [buyer_wholesale]
       parameters:
         - name: id
@@ -914,6 +1411,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /wholesale/quote-requests/{id}/ship:
     post:
@@ -977,6 +1475,72 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/CommissionSettlement' }
         '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------------------------------------------------------------- Procurement (FR13.1)
+  /seller/purchase-orders:
+    get:
+      tags: [Seller]
+      operationId: listSellerPurchaseOrders
+      summary: Danh sách đơn thu mua từ Farmery gửi cho nhà cung cấp (FR13.1)
+      x-roles: [seller]
+      responses:
+        '200':
+          description: Danh sách đơn thu mua của nhà cung cấp
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /seller/purchase-orders/{id}/confirm:
+    post:
+      tags: [Seller]
+      operationId: confirmSellerPurchaseOrder
+      summary: Nhà cung cấp xác nhận đơn thu mua và giữ chỗ sản lượng lô (FR13.1)
+      x-roles: [seller]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Đã xác nhận đơn thu mua
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /seller/purchase-orders/{id}/reject:
+    post:
+      tags: [Seller]
+      operationId: rejectSellerPurchaseOrder
+      summary: Nhà cung cấp từ chối đơn thu mua (FR13.1)
+      x-roles: [seller]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Đã từ chối đơn thu mua
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   # ---------------------------------------------------------------- Moderation
   /admin/review-tasks:
@@ -1066,6 +1630,81 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
 
   # ---------------------------------------------------------------- Operations
+  /admin/transfer-trips:
+    get:
+      tags: [Operations]
+      operationId: listTransferTrips
+      summary: Danh sách chuyến trung chuyển
+      x-roles: [staff_warehouse]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/RetailTransferTrip' } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    post:
+      tags: [Operations]
+      operationId: departTransferTrip
+      summary: Gộp đơn đã đóng gói và cho chuyến khởi hành
+      x-roles: [staff_warehouse]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RetailTransferTripInput' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RetailTransferTrip' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/transfer-trips/{tripId}/handover:
+    post:
+      tags: [Operations]
+      operationId: handoverTransferTrip
+      summary: Bàn giao các đơn trong chuyến cho chặng cuối
+      x-roles: [staff_warehouse]
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RetailTransferTrip' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/orders/{orderId}/return-request/resolve:
+    post:
+      tags: [Operations]
+      operationId: resolveRetailReturn
+      summary: Quyết định xử lý yêu cầu đổi trả
+      x-roles: [staff_operations]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false, required: [decision], properties: { decision: { $ref: '#/components/schemas/RetailReturnDecision' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
   /admin/orders:
     get:
       tags: [Operations]
@@ -1073,6 +1712,7 @@ paths:
       summary: Giám sát đơn lẻ (FR10.3)
       x-roles: [staff_operations, staff_warehouse]
       parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 40 }, description: Mã đơn hoặc số điện thoại giao hàng }
         - { name: status, in: query, schema: { $ref: '#/components/schemas/OrderStatus' } }
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
@@ -1192,6 +1832,95 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/DeliverySettings' }
 
+  /admin/purchase-orders:
+    get:
+      tags: [Procurement]
+      operationId: listAdminPurchaseOrders
+      summary: Danh sách đơn thu mua (FR13.1, FR13.2)
+      x-roles: [staff_sourcing, staff_warehouse, platform_owner]
+      responses:
+        '200':
+          description: Danh sách đơn thu mua toàn nền tảng
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Procurement]
+      operationId: createPurchaseOrder
+      summary: Nhân viên thu mua lập đơn thu mua từ lô đã duyệt (FR13.1)
+      x-roles: [staff_sourcing, platform_owner]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseOrderInput' }
+      responses:
+        '201':
+          description: Đã lập đơn thu mua ở trạng thái chờ nhà cung cấp xác nhận
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /admin/purchase-orders/{id}/receive:
+    post:
+      tags: [Procurement]
+      operationId: receivePurchaseOrder
+      summary: Nhân viên kho nghiệm thu đơn thu mua và nhập dòng tồn cho Farmery (FR13.2, FR13.3)
+      x-roles: [staff_warehouse, platform_owner]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseOrderReceiptInput' }
+      responses:
+        '200':
+          description: Đã nghiệm thu đơn thu mua và ghi nhận sổ nhập xuất
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrder' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /admin/batches/{batchId}/recall:
+    post:
+      tags: [Moderation]
+      operationId: recallBatch
+      summary: Thu hồi lô hàng đã duyệt kèm lý do và khóa dòng tồn liên quan (FR13.6)
+      x-roles: [staff_moderation, platform_owner]
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 5, maxLength: 1000 }
+      responses:
+        '200':
+          description: Đã thu hồi lô, lưu lý do thu hồi và khóa dòng tồn
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Batch' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
   /admin/settings:
     get:
       tags: [Operations]
@@ -1221,6 +1950,239 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PlatformSettings' }
         '400': { $ref: '#/components/responses/BadRequest' }
+
+  /admin/monitoring:
+    get:
+      tags: [Operations]
+      operationId: getMonitoringBoard
+      summary: Bảng giám sát cảnh báo, chỉ gồm các ô thuộc vai trò người xem (FR10.5)
+      description: |
+        Mỗi ô đếm mục ở mức vàng (`warning`, sắp chạm ngưỡng) và đỏ (`critical`, đã vượt); `items` tối đa 50 mục, đỏ trước.
+        Ngưỡng lấy từ `PlatformSettings`.
+      x-roles: [staff_sourcing, staff_warehouse, staff_operations, platform_owner]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MonitoringBoard' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/monitoring/alerts/{alertId}/acknowledge:
+    post:
+      tags: [Operations]
+      operationId: acknowledgeOrderAlert
+      summary: Xác nhận đã xem một cảnh báo tỷ lệ khiếu nại hoặc hủy đơn (FR10.2)
+      description: Sau khi xác nhận, luật đó không báo lại trong 24 giờ kể từ lúc lập cảnh báo.
+      x-roles: [staff_operations, platform_owner]
+      parameters:
+        - in: path
+          name: alertId
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Đã xác nhận }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/users:
+    get:
+      tags: [Operations]
+      operationId: listAccounts
+      summary: Danh sách tài khoản, tìm theo tên hoặc email (FR10.1)
+      x-roles: [platform_owner]
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: status
+          required: false
+          schema: { $ref: '#/components/schemas/AccountStatus' }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageBase'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/AccountAdmin' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/users/{userId}/lock:
+    post:
+      tags: [Operations]
+      operationId: lockAccount
+      summary: Tạm khóa tài khoản vi phạm (FR10.1)
+      description: |
+        Tài khoản bị khóa không đăng nhập được, phiên đang mở bị từ chối ngay (401 `ACCOUNT_LOCKED`). Không tự khóa chính mình
+        (422 `CANNOT_LOCK_SELF`); đã khóa rồi trả 409 `ACCOUNT_ALREADY_LOCKED`.
+      x-roles: [platform_owner]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountLockInput' }
+      responses:
+        '200':
+          description: Tài khoản sau khi khóa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountAdmin' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /admin/users/{userId}/unlock:
+    post:
+      tags: [Operations]
+      operationId: unlockAccount
+      summary: Mở khóa tài khoản (FR10.1)
+      x-roles: [platform_owner]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountLockInput' }
+      responses:
+        '200':
+          description: Tài khoản hoạt động lại
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountAdmin' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/search-concepts:
+    get:
+      tags: [Operations]
+      operationId: listSearchConcepts
+      summary: Các cặp từ khóa mà từ điển tìm kiếm đã tự thêm, đã loại hoặc đã gỡ (FR12.4)
+      x-roles: [platform_owner, staff_operations]
+      parameters:
+        - in: query
+          name: status
+          required: false
+          schema: { $ref: '#/components/schemas/SearchConceptStatus' }
+      responses:
+        '200':
+          description: Mới nhất đứng trước
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SearchConcept' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/search-concepts/run:
+    post:
+      tags: [Operations]
+      operationId: runSearchDictionary
+      summary: Chạy ngay một vòng đề xuất khái niệm (FR12.4)
+      x-roles: [platform_owner]
+      responses:
+        '200':
+          description: Kết quả vòng chạy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchDictionaryRun' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/search-concepts/{conceptId}/remove:
+    post:
+      tags: [Operations]
+      operationId: removeSearchConcept
+      summary: Gỡ một cặp thêm sai và chặn không cho thêm lại
+      x-roles: [platform_owner]
+      parameters:
+        - in: path
+          name: conceptId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 3, maxLength: 300 }
+      responses:
+        '200':
+          description: Cặp đã gỡ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchConcept' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/search-dictionary:
+    get:
+      tags: [Operations]
+      operationId: getSearchDictionary
+      summary: Công tắc, danh sách chặn và cảnh báo đang mở của từ điển tìm kiếm (FR12.4)
+      x-roles: [platform_owner, staff_operations]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchDictionaryState' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Operations]
+      operationId: updateSearchDictionary
+      summary: Bật, tắt cơ chế tự bổ sung hoặc đổi danh sách chặn
+      x-roles: [platform_owner]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SearchDictionaryUpdate' }
+      responses:
+        '200':
+          description: Trạng thái sau khi đổi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchDictionaryState' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/search-dictionary/alerts/{alertId}/acknowledge:
+    post:
+      tags: [Operations]
+      operationId: acknowledgeSearchAlert
+      summary: Xác nhận đã xem một cảnh báo của từ điển tìm kiếm
+      x-roles: [platform_owner, staff_operations]
+      parameters:
+        - in: path
+          name: alertId
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Đã xác nhận }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   # ---------------------------------------------------------------- Media
   /media/presigned:
@@ -1409,6 +2371,11 @@ components:
       in: path
       required: true
       schema: { $ref: '#/components/schemas/Id' }
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
     TaskId:
       name: taskId
       in: path
@@ -1470,6 +2437,7 @@ components:
             Mã lỗi máy đọc được. Dùng ở prototype: CART_QTY_EXCEEDS_STOCK, CART_EMPTY, ADDRESS_NOT_FOUND,
             STOCK_CONFLICT, COD_NOT_ALLOWED, SLOT_UNAVAILABLE, RESERVATION_EXPIRED, ORDER_NOT_PAYABLE,
             PAYMENT_FAILED, ADDRESS_LIMIT_REACHED, CART_LIMIT_REACHED, ORDER_NOT_CANCELLABLE, ORDER_TRANSITION_INVALID, TASK_ALREADY_DECIDED,
+            ORDER_NOT_COMPLETED, REVIEW_EXISTS, ACCOUNT_LOCKED, ACCOUNT_ALREADY_LOCKED, ACCOUNT_NOT_LOCKED, CANNOT_LOCK_SELF,
             BATCH_DATE_INVALID, LOG_SUPERSEDES_INVALID, OTP_INVALID, OTP_EXPIRED, IDEMPOTENCY_KEY_REUSED,
             ORDER_STATUS_CHANGED (đơn đã được người khác chuyển bước trước `expectedStatus`).
             Mọi thao tác còn có thể trả 413 PAYLOAD_TOO_LARGE, 415 UNSUPPORTED_MEDIA_TYPE, 429 RATE_LIMITED (kèm Retry-After)
@@ -1481,6 +2449,17 @@ components:
             properties:
               field: { type: string }
               message: { type: string }
+    Notification:
+      type: object
+      required: [id, eventType, title, body, link, readAt, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        eventType: { type: string, description: Tên sự kiện nghiệp vụ sinh ra thông báo }
+        title: { type: string }
+        body: { type: string }
+        link: { type: [string, 'null'], description: Đường dẫn trong ứng dụng của người nhận }
+        readAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
     PageBase:
       type: object
       required: [nextCursor]
@@ -1569,6 +2548,9 @@ components:
         saleUnit: { type: string, examples: ['kg', 'gói 500 g'] }
         unitPrice: { type: integer, description: VND }
         available: { type: number, description: Lượng còn bán được = tồn − đang giữ chỗ }
+    ProductSort:
+      type: string
+      enum: [price_asc, price_desc, price_per_kg_asc, harvest_desc, best_before_desc]
     ProductCard:
       type: object
       required: [id, name, imageUrl, supplier, certifications, inSeason, listing]
@@ -1744,7 +2726,7 @@ components:
         status:
           type: string
           enum: [sent, quoted, accepted, rejected, confirmed, paid, completed]
-          description: "Trạng thái: sent (chờ NCC), quoted (đã báo giá 1 lượt), accepted (chấp nhận giá), rejected (từ chối), confirmed (đã ký OTP), paid (đã thanh toán), completed (đã giao 1 đợt)"
+          description: "Trạng thái: sent (chờ NCC), quoted (đã báo giá 1 lượt), accepted (chấp nhận giá, chờ hai bên ký), rejected (từ chối), confirmed (hai bên đã ký OTP), paid (đã thanh toán), completed (đã giao 1 đợt)"
         rejectReason: { type: [string, 'null'] }
         createdAt: { type: string, format: date-time }
         quoteResponse:
@@ -1764,8 +2746,12 @@ components:
             totalAmount: { type: integer, description: Tổng giá trị hợp đồng }
             deliveryDate: { type: string, format: date, description: Ngày giao cam kết 1 đợt }
             documentHash: { type: string, description: Mã băm SHA-256 }
-            status: { type: string, enum: [draft, concluded] }
+            status: { type: string, enum: [draft, concluded], description: concluded khi đủ chữ ký của hai bên }
             concludedAt: { type: [string, 'null'], format: date-time }
+            buyerSignedAt: { type: [string, 'null'], format: date-time, description: Thời điểm khách sỉ ký bằng OTP }
+            buyerSignedBy: { type: [string, 'null'], description: Tài khoản khách sỉ đã ký }
+            supplierSignedAt: { type: [string, 'null'], format: date-time, description: Thời điểm nhà cung cấp ký bằng OTP }
+            supplierSignedBy: { type: [string, 'null'], description: Tài khoản nhà cung cấp đã ký }
         payment:
           type: object
           properties:
@@ -1792,6 +2778,13 @@ components:
             rejectedQty: { type: number }
         settlement:
           $ref: '#/components/schemas/CommissionSettlement'
+    ContractOtpSent:
+      type: object
+      required: [sent, message]
+      properties:
+        sent: { type: boolean }
+        message: { type: string }
+        devCode: { type: string, description: Chỉ có khi bật chế độ demo }
     CommissionSettlement:
       type: object
       required: [id, wholesaleOrderId, contractCode, supplierId, grossAmount, commissionRate, commissionAmount, netPayout, settledAt]
@@ -1803,9 +2796,7 @@ components:
         grossAmount: { type: integer, description: Tổng giá trị đơn sỉ }
         commissionRate: { type: number, description: Tỉ lệ hoa hồng sàn }
         commissionAmount: { type: integer, description: Tiền hoa hồng sàn }
-        withholdingRate: { type: [number, 'null'], description: Thuế khấu trừ nếu có }
-        withholdingAmount: { type: [integer, 'null'] }
-        netPayout: { type: integer, description: Thực nhận của nhà cung cấp }
+        netPayout: { type: integer, description: Thực nhận của nhà cung cấp (tổng giá trị trừ hoa hồng sàn) }
         settledAt: { type: string, format: date-time }
     SearchSuggest:
       type: object
@@ -1864,6 +2855,7 @@ components:
         categoryId: { $ref: '#/components/schemas/Id' }
         unit: { type: string }
         status: { $ref: '#/components/schemas/ReviewStatus' }
+        rejectReason: { type: [string, 'null'] }
         imageUrl: { type: [string, 'null'], format: uri }
     BatchInput:
       type: object
@@ -1873,7 +2865,7 @@ components:
         harvestDate:
           type: string
           format: date
-          description: Ngày thu hoạch (dự kiến nếu khai lô trước khi thu hoạch); bestBefore phải sau ngày này
+          description: Ngày thu hoạch (dự kiến nếu khai lô trước khi thu hoạch, muộn nhất là hôm nay + 2 ngày theo giờ Việt Nam, quá thì trả 422 VALIDATION_FAILED); bestBefore phải sau ngày này
         bestBefore: { type: string, format: date }
         declaredQuantity: { type: number, exclusiveMinimum: 0, maximum: 10000000, description: Theo đơn vị của sản phẩm }
     Batch:
@@ -1889,10 +2881,35 @@ components:
         declaredQuantity: { type: number }
         status: { $ref: '#/components/schemas/ReviewStatus' }
         rejectReason: { type: [string, 'null'] }
+        recallReason: { type: [string, 'null'], description: Lý do thu hồi lô (FR13.6) }
         traceCode: { type: [string, 'null'], description: Chỉ có khi đã duyệt }
         traceUrl: { type: [string, 'null'], format: uri, description: Đường dẫn in vào QR; chỉ có khi đã duyệt }
         recalledAt: { type: [string, 'null'], format: date-time }
         createdAt: { type: string, format: date-time }
+    BatchUpdateInput:
+      type: object
+      additionalProperties: false
+      properties:
+        harvestDate: { type: string, format: date }
+        bestBefore: { type: string, format: date }
+        declaredQuantity: { type: number, exclusiveMinimum: 0, maximum: 10000000 }
+    ProductUpdateInput:
+      type: object
+      additionalProperties: false
+      properties:
+        categoryId: { $ref: '#/components/schemas/Id' }
+        name: { type: string, minLength: 2, maxLength: 200 }
+        description: { type: string, maxLength: 5000 }
+        unit: { type: string, maxLength: 50 }
+        imageIds:
+          type: array
+          items: { $ref: '#/components/schemas/Id' }
+        referenceRetailPrice: { type: integer, minimum: 0 }
+        seasonality: { type: string, maxLength: 100 }
+        certifications:
+          type: array
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/CertType' }
     FarmingLogInput:
       type: object
       required: [activityDate, activity]
@@ -1983,6 +3000,36 @@ components:
             recalledAt: { type: [string, 'null'], format: date-time }
 
     # ------------------------------------------------------------ tài khoản
+    AccountStatus:
+      type: string
+      enum: [active, locked]
+    AccountLockInput:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 300 }
+    AccountAdmin:
+      type: object
+      required: [id, displayName, email, roles, status, lock]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        displayName: { type: string }
+        email: { type: [string, 'null'] }
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/RoleCode' }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+        lock:
+          description: Lần khóa đang có hiệu lực; null khi tài khoản hoạt động
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [reason, lockedAt, lockedBy]
+              properties:
+                reason: { type: string }
+                lockedAt: { type: string, format: date-time }
+                lockedBy: { type: string, description: Tên người khóa }
     Me:
       type: object
       required: [id, displayName, roles]
@@ -1997,6 +3044,29 @@ components:
         supplierId:
           oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }]
           description: Có khi tài khoản là nhà cung cấp
+        totpEnabled:
+          type: boolean
+          description: Tài khoản đã bật xác thực hai lớp bằng ứng dụng tạo mã (FR1.7)
+    PaymentOtpProof:
+      type: object
+      additionalProperties: false
+      required: [challengeId, code]
+      properties:
+        challengeId: { type: string, format: uuid }
+        code: { type: string, pattern: '^[0-9]{6}$' }
+    PaymentOtpChallenge:
+      type: object
+      required: [challengeId, expiresAt]
+      properties:
+        challengeId: { type: string, format: uuid }
+        expiresAt: { type: string, format: date-time }
+        devCode: { type: string, pattern: '^[0-9]{6}$' }
+        method:
+          type: string
+          enum: [email, totp]
+          description: |
+            `email`: mã 6 số đã gửi tới email. `totp`: tài khoản đã bật TOTP nên không gửi email;
+            nhập mã từ ứng dụng xác thực vào trường `code` của `PaymentOtpProof`.
     AddressInput:
       type: object
       additionalProperties: false
@@ -2073,6 +3143,10 @@ components:
       type: object
       required: [productName, quantity, unitPrice, lineTotal, batchCode, traceCode]
       properties:
+        id:
+          $ref: '#/components/schemas/Id'
+          description: Mã dòng đơn, dùng khi gửi đánh giá; có khi đọc chi tiết đơn
+        listingId: { $ref: '#/components/schemas/Id' }
         productName: { type: string }
         saleUnit: { type: string }
         quantity: { type: number }
@@ -2080,6 +3154,66 @@ components:
         lineTotal: { type: integer }
         batchCode: { type: string }
         traceCode: { type: string, description: Mở trang truy xuất của đúng lô đã giao }
+    ReviewInput:
+      type: object
+      additionalProperties: false
+      required: [orderItemId, rating]
+      properties:
+        orderItemId: { $ref: '#/components/schemas/Id' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        content: { type: string, maxLength: 1000 }
+    OrderReview:
+      type: object
+      required: [id, orderItemId, listingId, rating, content, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        orderItemId: { $ref: '#/components/schemas/Id' }
+        listingId: { $ref: '#/components/schemas/Id' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        content: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+    ProductReview:
+      type: object
+      required: [id, rating, content, buyerName, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        content: { type: [string, 'null'] }
+        buyerName: { type: string, description: 'Tên đã che bớt, vd T*** Anh' }
+        createdAt: { type: string, format: date-time }
+    ProductReviews:
+      allOf:
+        - $ref: '#/components/schemas/PageBase'
+        - type: object
+          required: [averageRating, reviewCount, items]
+          properties:
+            averageRating: { type: [number, 'null'], description: Làm tròn một chữ số thập phân; null khi chưa có đánh giá }
+            reviewCount: { type: integer, minimum: 0 }
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ProductReview' }
+    RebuyResult:
+      type: object
+      required: [cart, skipped, reduced]
+      properties:
+        cart: { $ref: '#/components/schemas/Cart' }
+        skipped:
+          type: array
+          items:
+            type: object
+            required: [productName, reason]
+            properties:
+              productName: { type: string }
+              reason: { type: string, enum: [not_on_sale, out_of_stock, cart_full] }
+        reduced:
+          type: array
+          items:
+            type: object
+            required: [productName, wanted, added]
+            properties:
+              productName: { type: string }
+              wanted: { type: number }
+              added: { type: number }
     OrderStatusEvent:
       type: object
       required: [toStatus, source, occurredAt]
@@ -2093,12 +3227,50 @@ components:
       required: [id, orderCode, status, totalAmount, placedAt, itemCount]
       properties:
         id: { $ref: '#/components/schemas/Id' }
+        paymentOption: { $ref: '#/components/schemas/PaymentOption' }
+        deliveryDate: { type: string, format: date }
+        deliverySlot: { type: string }
         orderCode: { type: string, examples: ['FM-261018-0007'] }
         status: { $ref: '#/components/schemas/OrderStatus' }
         totalAmount: { type: integer }
         itemCount: { type: integer }
         buyerName: { type: string, description: Chỉ có ở API nội bộ }
         placedAt: { type: string, format: date-time }
+    RetailTransferTripInput:
+      type: object
+      additionalProperties: false
+      required: [orderIds]
+      properties:
+        orderIds: { type: array, minItems: 1, maxItems: 50, uniqueItems: true, items: { $ref: '#/components/schemas/Id' } }
+    RetailTransferTrip:
+      type: object
+      required: [id, code, orderIds, status]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        code: { type: string }
+        orderIds: { type: array, items: { $ref: '#/components/schemas/Id' } }
+        status: { type: string, enum: [departed, handed_over] }
+    RetailReturnInput:
+      type: object
+      additionalProperties: false
+      required: [reason, photoUrl]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 500 }
+        photoUrl: { type: string, minLength: 10, maxLength: 2048, pattern: '^https://' }
+    RetailReturnDecision:
+      type: string
+      enum: [full_refund, replacement, rejected]
+    RetailReturnCase:
+      type: object
+      additionalProperties: false
+      required: [id, reason, photoUrl, decision]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        reason: { type: string }
+        photoUrl: { type: string }
+        decision:
+          type: [string, 'null']
+          enum: [full_refund, replacement, rejected, null]
     OrderDetail:
       allOf:
         - $ref: '#/components/schemas/OrderSummary'
@@ -2109,8 +3281,16 @@ components:
               type: array
               items: { $ref: '#/components/schemas/OrderItem' }
             address: { $ref: '#/components/schemas/AddressInput' }
+            returnCase: { $ref: '#/components/schemas/RetailReturnCase' }
+            invoice:
+              type: object
+              required: [lookupCode, total]
+              properties:
+                lookupCode: { type: string }
+                total: { type: number }
             deliveryDate: { type: string, format: date }
             deliverySlot: { type: string }
+            deliveryNote: { type: string, maxLength: 300 }
             paymentOption: { $ref: '#/components/schemas/PaymentOption' }
             subtotal: { type: integer }
             taxAmount: { type: integer }
@@ -2249,7 +3429,8 @@ components:
         operations.platform_settings, đủ mọi khóa. `default` là giá trị nạp sẵn ở prototype.
         Cập nhật dùng `PlatformSettingsUpdate` (không có `default`, vì bộ kiểm sẽ tự điền `default` vào body).
       additionalProperties: false
-      required: [codMaxAmount, cutoffTime, deliverySlots, shippingFee, freeShippingThreshold, reservationMinutes, retailVatPercent, wholesaleCommissionRate]
+      required: [codMaxAmount, cutoffTime, deliverySlots, shippingFee, freeShippingThreshold, reservationMinutes, retailVatPercent, wholesaleCommissionRate,
+                 expiryWarnDays, tripDepartureTime, tripLateMinutes, deliveryWarnMinutes, complaintDecisionDays, complaintWarnHours, complaintRatePercent, cancelRatePercent, alertMinOrders]
       properties:
         codMaxAmount: { type: integer, minimum: 0, maximum: 1000000000, default: 1000000, description: VND }
         cutoffTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', default: '16:00' }
@@ -2261,6 +3442,15 @@ components:
           default: ['08:00-11:00', '14:00-17:00', '18:00-21:00']
         shippingFee: { type: integer, minimum: 0, maximum: 10000000, default: 25000, description: 'VND, đã gồm thuế' }
         freeShippingThreshold: { type: integer, minimum: 0, maximum: 1000000000, default: 300000, description: Tiền hàng từ mức này thì miễn phí giao }
+        expiryWarnDays: { type: integer, minimum: 0, maximum: 30, default: 2, description: 'Lô còn từ số ngày này trở xuống thì cảnh báo cận hạn' }
+        tripDepartureTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', default: '18:00', description: 'Giờ xuất bến chuyến trung chuyển; không sớm hơn giờ chốt đơn' }
+        tripLateMinutes: { type: integer, minimum: 0, maximum: 720, default: 60, description: 'Quá giờ xuất bến số phút này mà chưa rời kho là mức đỏ' }
+        deliveryWarnMinutes: { type: integer, minimum: 0, maximum: 240, default: 30, description: 'Báo trước khi hết khung giờ giao' }
+        complaintDecisionDays: { type: integer, minimum: 1, maximum: 30, default: 3, description: 'Hạn quyết định yêu cầu đổi trả, tính theo ngày làm việc' }
+        complaintWarnHours: { type: integer, minimum: 0, maximum: 72, default: 4, description: 'Báo trước hạn quyết định yêu cầu đổi trả' }
+        complaintRatePercent: { type: number, minimum: 1, maximum: 100, default: 10, description: 'Ngưỡng tỷ lệ khiếu nại trên đơn giao trong 7 ngày' }
+        cancelRatePercent: { type: number, minimum: 1, maximum: 100, default: 30, description: 'Ngưỡng tỷ lệ hủy trên đơn đặt trong 24 giờ' }
+        alertMinOrders: { type: integer, minimum: 1, maximum: 1000, default: 5, description: 'Số đơn tối thiểu để xét hai ngưỡng tỷ lệ' }
         wholesaleCommissionRate: { type: number, minimum: 0, maximum: 1, default: 0, description: Tỷ lệ hoa hồng sỉ với tối đa 4 chữ số thập phân }
         reservationMinutes: { type: integer, minimum: 1, maximum: 120, default: 15 }
         retailVatPercent:
@@ -2272,6 +3462,90 @@ components:
             Thuế suất GTGT khi Farmery bán nông sản chưa chế biến hoặc chỉ sơ chế thông thường cho cá nhân
             (Luật 48/2024/QH15; Nghị định 181/2025, sửa bởi Nghị định 359/2025). Hàng đã chế biến theo
             nhóm thuế riêng của sản phẩm, ngoài phạm vi prototype.
+    SearchConceptStatus:
+      type: string
+      enum: [proposed, applied, rejected, blocked, removed]
+
+    SearchConcept:
+      type: object
+      required: [id, keyPhrase, targetType, targetValue, status, source, confidence, queryCount, rejectReason, decidedBy, createdAt, decidedAt]
+      properties:
+        id: { type: string }
+        keyPhrase: { type: string }
+        targetType: { type: string, enum: [category, term, certification, none] }
+        targetValue: { type: string }
+        status: { $ref: '#/components/schemas/SearchConceptStatus' }
+        source: { type: string, enum: [handwritten, auto, admin] }
+        confidence: { type: [number, 'null'], description: Cosine với sản phẩm gần nhất }
+        queryCount: { type: [integer, 'null'] }
+        rejectReason:
+          type: [string, 'null']
+          description: 'Bị loại: duplicate_key, blocked_term, too_few_repeats, below_similarity, daily_quota. Đã gỡ: lý do người gỡ ghi.'
+        decidedBy: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        decidedAt: { type: [string, 'null'], format: date-time }
+
+    MonitoringItem:
+      type: object
+      required: [kind, refId, level, title, detail, dueAt]
+      properties:
+        kind: { type: string, enum: [holding, order, order_alert, search_alert] }
+        refId: { type: string, description: 'Mã dòng tồn, đơn hoặc cảnh báo tùy theo `kind`' }
+        level: { type: string, enum: [warning, critical] }
+        title: { type: string }
+        detail: { type: string }
+        dueAt: { type: string, format: date-time, description: 'Mốc hạn của mục; với cảnh báo là lúc lập' }
+    MonitoringTile:
+      type: object
+      required: [key, warning, critical, items]
+      properties:
+        key: { type: string, enum: [expiring_lots, trips, late_orders, complaints, alerts] }
+        warning: { type: integer }
+        critical: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/MonitoringItem' } }
+    MonitoringBoard:
+      type: object
+      required: [generatedAt, tiles]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        tiles: { type: array, items: { $ref: '#/components/schemas/MonitoringTile' } }
+    SearchAlert:
+      type: object
+      required: [id, rule, observedValue, thresholdValue, createdAt]
+      properties:
+        id: { type: string }
+        rule: { type: string, enum: [empty_rate_spike, quota_exceeded, ai_unavailable] }
+        observedValue: { type: number }
+        thresholdValue: { type: number }
+        createdAt: { type: string, format: date-time }
+
+    SearchDictionaryState:
+      type: object
+      required: [enabled, blockedTerms, alerts]
+      properties:
+        enabled: { type: boolean }
+        blockedTerms: { type: array, items: { type: string } }
+        alerts: { type: array, items: { $ref: '#/components/schemas/SearchAlert' } }
+
+    SearchDictionaryUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        enabled: { type: boolean }
+        blockedTerms:
+          type: array
+          maxItems: 200
+          items: { type: string, minLength: 1, maxLength: 60 }
+
+    SearchDictionaryRun:
+      type: object
+      required: [ran, applied, rejected]
+      properties:
+        ran: { type: boolean, description: false khi công tắc tắt hoặc dịch vụ AI không phản hồi }
+        applied: { type: integer }
+        rejected: { type: integer }
+
     PlatformSettingsUpdate:
       type: object
       description: |
@@ -2289,6 +3563,15 @@ components:
           items: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$' }
         shippingFee: { type: integer, minimum: 0, maximum: 10000000, description: 'VND, đã gồm thuế' }
         freeShippingThreshold: { type: integer, minimum: 0, maximum: 1000000000, description: Tiền hàng từ mức này thì miễn phí giao }
+        expiryWarnDays: { type: integer, minimum: 0, maximum: 30, description: 'Lô còn từ số ngày này trở xuống thì cảnh báo cận hạn' }
+        tripDepartureTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: 'Giờ xuất bến chuyến trung chuyển; không sớm hơn giờ chốt đơn' }
+        tripLateMinutes: { type: integer, minimum: 0, maximum: 720, description: 'Quá giờ xuất bến số phút này mà chưa rời kho là mức đỏ' }
+        deliveryWarnMinutes: { type: integer, minimum: 0, maximum: 240, description: 'Báo trước khi hết khung giờ giao' }
+        complaintDecisionDays: { type: integer, minimum: 1, maximum: 30, description: 'Hạn quyết định yêu cầu đổi trả, tính theo ngày làm việc' }
+        complaintWarnHours: { type: integer, minimum: 0, maximum: 72, description: 'Báo trước hạn quyết định yêu cầu đổi trả' }
+        complaintRatePercent: { type: number, minimum: 1, maximum: 100, description: 'Ngưỡng tỷ lệ khiếu nại trên đơn giao trong 7 ngày' }
+        cancelRatePercent: { type: number, minimum: 1, maximum: 100, description: 'Ngưỡng tỷ lệ hủy trên đơn đặt trong 24 giờ' }
+        alertMinOrders: { type: integer, minimum: 1, maximum: 1000, description: 'Số đơn tối thiểu để xét hai ngưỡng tỷ lệ' }
         wholesaleCommissionRate: { type: number, minimum: 0, maximum: 1, description: Tỷ lệ hoa hồng sỉ với tối đa 4 chữ số thập phân }
         reservationMinutes: { type: integer, minimum: 1, maximum: 120 }
         retailVatPercent:
@@ -2299,3 +3582,88 @@ components:
             Thuế suất GTGT khi Farmery bán nông sản chưa chế biến hoặc chỉ sơ chế thông thường cho cá nhân
             (Luật 48/2024/QH15; Nghị định 181/2025, sửa bởi Nghị định 359/2025). Hàng đã chế biến theo
             nhóm thuế riêng của sản phẩm, ngoài phạm vi prototype.
+    PurchaseOrderStatus:
+      type: string
+      enum: [draft, sent, supplier_confirmed, receiving, completed, cancelled, expired]
+    PurchaseOrderInput:
+      type: object
+      additionalProperties: false
+      required: [batchId, orderedQty, unitPrice, deliveryDue]
+      properties:
+        batchId: { $ref: '#/components/schemas/Id' }
+        offerId: { $ref: '#/components/schemas/Id' }
+        orderedQty: { type: number, minimum: 0.01 }
+        unitPrice: { type: integer, minimum: 1 }
+        deliveryDue: { type: string, format: date }
+        warehouseName: { type: string, maxLength: 200 }
+        note: { type: string, maxLength: 1000 }
+    PurchaseOrder:
+      type: object
+      required:
+        - id
+        - code
+        - supplierId
+        - supplierName
+        - batchId
+        - batchCode
+        - productId
+        - productName
+        - unit
+        - orderedQty
+        - unitPrice
+        - totalAmount
+        - deliveryDue
+        - warehouseName
+        - status
+        - confirmDeadline
+        - createdBy
+        - createdAt
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        code: { type: string }
+        offerId: { type: [string, 'null'] }
+        supplierId: { $ref: '#/components/schemas/Id' }
+        supplierName: { type: string }
+        batchId: { $ref: '#/components/schemas/Id' }
+        batchCode: { type: string }
+        productId: { $ref: '#/components/schemas/Id' }
+        productName: { type: string }
+        unit: { type: string }
+        orderedQty: { type: number }
+        unitPrice: { type: integer }
+        totalAmount: { type: integer }
+        deliveryDue: { type: string, format: date }
+        warehouseName: { type: string }
+        status: { $ref: '#/components/schemas/PurchaseOrderStatus' }
+        confirmDeadline: { type: string, format: date-time }
+        supplierConfirmedAt: { type: [string, 'null'], format: date-time }
+        rejectReason: { type: [string, 'null'] }
+        note: { type: [string, 'null'] }
+        goodsReceipt:
+          oneOf:
+            - $ref: '#/components/schemas/GoodsReceipt'
+            - type: 'null'
+        createdBy: { $ref: '#/components/schemas/Id' }
+        createdAt: { type: string, format: date-time }
+    PurchaseOrderReceiptInput:
+      type: object
+      additionalProperties: false
+      required: [acceptedQty]
+      properties:
+        acceptedQty: { type: number, minimum: 0 }
+        rejectedQty: { type: number, minimum: 0, default: 0 }
+        shrinkageQty: { type: number, minimum: 0, default: 0 }
+        note: { type: string, maxLength: 1000 }
+    GoodsReceipt:
+      type: object
+      required: [id, acceptedQty, rejectedQty, shrinkageQty, result, inspectedBy, inspectedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        acceptedQty: { type: number }
+        rejectedQty: { type: number }
+        shrinkageQty: { type: number }
+        result: { type: string, enum: [accepted, partially_accepted, rejected] }
+        targetHoldingId: { type: [string, 'null'] }
+        note: { type: [string, 'null'] }
+        inspectedBy: { $ref: '#/components/schemas/Id' }
+        inspectedAt: { type: string, format: date-time }

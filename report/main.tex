@@ -10,6 +10,7 @@
 \usepackage{color}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage{placeins}
 % Thu hẹp khoảng trắng quanh hình/bảng — mặc định của lớp report khá rộng,
 % gây cảm giác trang bị loãng khi có nhiều hình liên tiếp.
 \setlength{\intextsep}{8pt plus 2pt minus 2pt}
@@ -41,6 +42,16 @@
 \usepackage{csquotes}
 \usepackage[style=ieee,backend=biber]{biblatex}
 \addbibresource{references.bib}
+\addbibresource{refs/w1.bib}
+\addbibresource{refs/w2.bib}
+\addbibresource{refs/w3.bib}
+\addbibresource{refs/w4.bib}
+\addbibresource{refs/w5.bib}
+\addbibresource{refs/w6a.bib}
+\addbibresource{refs/w6b.bib}
+\addbibresource{refs/w7.bib}
+\addbibresource{refs/w8.bib}
+\addbibresource{refs/w9.bib}
 \usepackage{hyperref}
 \usepackage{mdframed}
 \usepackage{tcolorbox}
@@ -56,6 +67,34 @@
 % dòng dữ liệu cho bảng đối sánh, danh mục, ma trận. Gọi bên trong \begingroup.
 \newcommand{\tblsetup}{\small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{5pt}}
 \newcommand{\tblzebra}{\rowcolors{2}{}{tblaltbg}}
+% Bảng so sánh phương án: đầu bảng màu, dòng nhóm, dòng được chọn, nhãn quyết định, chấm đánh giá, ký hiệu đáp ứng
+\definecolor{cmphead}{HTML}{2F6B4F}
+\definecolor{cmpgroup}{HTML}{DCEBE1}
+\definecolor{cmpchosen}{HTML}{EAF6EC}
+\definecolor{cmpfarm}{HTML}{E4F2E7}
+\definecolor{bgchon}{HTML}{2E7D32}
+\definecolor{bgdoichung}{HTML}{1F5FA8}
+\definecolor{bgloai}{HTML}{8C8C8C}
+\definecolor{bgphattrien}{HTML}{C77700}
+\definecolor{iconno}{HTML}{C62828}
+\newcommand{\cmphead}{\rowcolor{cmphead}}
+\definecolor{hlcolor}{HTML}{0057D9}
+\newcommand{\hl}[1]{\textbf{\textcolor{hlcolor}{#1}}}
+\newcommand{\cth}[1]{\textcolor{white}{\textbf{#1}}}
+\newcommand{\cmpgrp}[2]{\rowcolor{cmpgroup}\multicolumn{#1}{l}{\textbf{#2}}}
+\newcommand{\cmpchosen}{\rowcolor{cmpchosen}}
+\newcommand{\cbadge}[2]{\tikz[baseline=(b.base)]\node[fill=#1,text=white,font=\scriptsize\bfseries,inner sep=1.6pt,rounded corners=1.5pt,align=center](b){#2};}
+\newcommand{\bChon}{\cbadge{bgchon}{Chọn}}
+\newcommand{\bDoichung}{\cbadge{bgdoichung}{Đối chứng}}
+\newcommand{\bLoai}{\cbadge{bgloai}{Không chọn}}
+\newcommand{\bPhattrien}{\cbadge{bgphattrien}{Hướng\\phát triển}}
+\newcommand{\bMoc}{\cbadge{bgdoichung}{Mốc so sánh}}
+\newcommand{\rfull}{\tikz[baseline=-0.6ex]\fill[cmphead](0,0)circle(2.3pt);}
+\newcommand{\rempty}{\tikz[baseline=-0.6ex]\draw[cmphead,line width=0.5pt](0,0)circle(2.1pt);}
+\newcommand{\rate}[1]{\ifcase#1\rempty\,\rempty\,\rempty\or\rfull\,\rempty\,\rempty\or\rfull\,\rfull\,\rempty\or\rfull\,\rfull\,\rfull\fi}
+\newcommand{\iyes}{\textcolor{bgchon}{\boldmath$\checkmark$}}
+\newcommand{\ino}{\textcolor{iconno}{\boldmath$\times$}}
+\newcommand{\ipart}{\tikz[baseline=-0.6ex]{\draw[bgphattrien,line width=0.6pt](0,0)circle(2.6pt);\fill[bgphattrien](0,-2.6pt)arc(-90:90:2.6pt)--cycle;}}
 \hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
 
 \newtheorem{definition}{{\bf Định nghĩa}}
@@ -108,6 +147,18 @@
 \renewcommand*\l@table{\@dottedtocline{1}{1.5em}{3.2em}}
 \makeatother
 
+% Phụ lục đánh chữ tự động theo thứ tự \input trong backmatter/phuluc.tex;
+% \ref{apdx:...} trả về chữ (A, B...) hoặc số mục con (B.1, B.2.1).
+\newcounter{apdx}
+\renewcommand{\theapdx}{\Alph{apdx}}
+\newcounter{apdxsub}[apdx]
+\renewcommand{\theapdxsub}{\theapdx.\arabic{apdxsub}}
+\newcounter{apdxsubsub}[apdxsub]
+\renewcommand{\theapdxsubsub}{\theapdxsub.\arabic{apdxsubsub}}
+\newcommand{\apdxsection}[2]{\refstepcounter{apdx}\section*{Phụ lục \theapdx. #1}\label{#2}\addcontentsline{toc}{section}{Phụ lục \theapdx. #1}}
+\newcommand{\apdxsub}[1]{\refstepcounter{apdxsub}\subsection*{\theapdxsub. #1}}
+\newcommand{\apdxsubsub}[1]{\refstepcounter{apdxsubsub}\subsubsection*{\theapdxsubsub. #1}}
+
 \definecolor{backcolour}{rgb}{0.95,0.95,0.92}
  \lstset{frame=tb,
     backgroundcolor=\color{backcolour},
@@ -155,31 +206,37 @@ KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH
 \begin{center}
 Giảng viên hướng dẫn: Võ Thị Ngọc Châu\\
 \vspace{0.7cm}
-\begin{tabular}{|c|c|c|c|}
+\begin{tabular}{|c|c|c|}
 \hline
-\textbf{STT} & \textbf{Họ tên SV} & \textbf{MSSV} & \textbf{\% Hoàn thành}\\
+\textbf{STT} & \textbf{Họ tên SV} & \textbf{MSSV}\\
 \hline
-{1} & {Nguyễn Đức Nghĩa}& {2312266} & \multirow{1}{*}{100\%}\\
+{1} & {Nguyễn Đức Nghĩa}& {2312266}\\
 \hline
-{2} & {Trần Tiến Khải} & {2311566} & \multirow{1}{*}{100\%}\\
+{2} & {Trần Tiến Khải} & {2311566}\\
 \hline
-{3} & {Phạm Bùi Trí Dũng} & {2310569} & \multirow{1}{*}{100\%}\\
+{3} & {Phạm Bùi Trí Dũng} & {2310569}\\
 \hline
 \end{tabular}
 
 \vfill
-Thành phố Hồ Chí Minh, tháng ... năm 2026
+Thành phố Hồ Chí Minh, tháng 12 năm 2026
 
 \end{center}
 \end{titlepage}
 
-% ===================== TRANG BÌA PHỤ =====================
-\input{frontmatter/biaphu}
+% ===================== TRANG BÌA PHỤ (tạm tắt; bỏ dấu % ở dòng dưới để bật lại) =====================
+%\input{frontmatter/biaphu}
 
 \pagenumbering{roman}
 
+% ===================== LỜI CAM ĐOAN =====================
+\input{frontmatter/loicamdoan}
+
 % ===================== LỜI CẢM ƠN =====================
 \input{frontmatter/loicamon}
+
+% ===================== TUYÊN BỐ SỬ DỤNG AI =====================
+\input{frontmatter/tuyenbo-ai}
 
 % ===================== TÓM TẮT =====================
 \input{frontmatter/tomtat}
@@ -212,20 +269,14 @@ Thành phố Hồ Chí Minh, tháng ... năm 2026
 \input{chapters/chuong8-tongket}
 
 % ===================== PHẦN KẾT THÚC =====================
-% Phần sau Chương 8 không thuộc chương nào, nên đổi cách đánh số hình/bảng
-% để không bị nối tiếp số của Chương 8 (trước đây sinh ra "Bảng 8.9" trong phụ lục).
-\setcounter{table}{0}
-\setcounter{figure}{0}
-\renewcommand{\thetable}{KH.\arabic{table}}
-\renewcommand{\thefigure}{KH.\arabic{figure}}
-\input{backmatter/kehoach}
-
 \input{backmatter/tailieuthamkhao}
 
 \setcounter{table}{0}
 \setcounter{figure}{0}
 \renewcommand{\thetable}{PL.\arabic{table}}
 \renewcommand{\thefigure}{PL.\arabic{figure}}
+\setcounter{equation}{0}
+\renewcommand{\theequation}{PL.\arabic{equation}}
 \input{backmatter/phuluc}
 
 \end{document}

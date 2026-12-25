@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import type { Schema } from "@farmery/contract";
 import { AppConfig, APP_CONFIG } from "../../core/app-config";
@@ -8,9 +8,20 @@ import { vnClock } from "../../core/vn-time";
 import { OtpSender } from "../../integrations/otp-sender";
 import { CatalogService } from "../catalog/catalog.service";
 import { IdentityService } from "../identity/identity.service";
+import { InventoryService } from "../inventory/inventory.service";
+import { SettingsService } from "../operations/settings.service";
 import { PaymentService } from "../payment/payment.service";
 import { SupplierService } from "../supplier/supplier.service";
 import { QuoteRequestRepository, type QuoteRequest } from "./quote-request.repository";
+
+const DEMO_CONTRACT_OTP = "123456";
+const CONTRACT_OTP_TTL_MS = 10 * 60 * 1000;
+const CONTRACT_OTP_MAX_ATTEMPTS = 5;
+
+type SigningParty = "buyer" | "supplier";
+type SigningChallenge = { codeHash: Buffer; expiresAt: number; attemptsLeft: number };
+
+type SigningOtpResult = { sent: boolean; message: string; devCode?: string };
 
 /** Đơn giá theo bậc: bậc có lượng tối thiểu lớn nhất mà sản lượng đạt tới. */
 export function tierPrice(offer: Schema<"WholesaleOffer">, quantity: number): number | null {
@@ -20,12 +31,16 @@ export function tierPrice(offer: Schema<"WholesaleOffer">, quantity: number): nu
 
 @Injectable()
 export class WholesaleService {
+  private readonly signingChallenges = new Map<string, SigningChallenge>();
+
   constructor(
     private readonly requests: QuoteRequestRepository,
     private readonly catalog: CatalogService,
     private readonly identity: IdentityService,
+    private readonly inventory: InventoryService,
     private readonly suppliers: SupplierService,
     private readonly payments: PaymentService,
+    private readonly settings: SettingsService,
     private readonly otpSender: OtpSender,
     private readonly clock: Clock,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
@@ -98,11 +113,7 @@ export class WholesaleService {
     id: string,
     input: { proposedPrice: number; proposedQty: number; proposedDelivery: string; note?: string },
   ): Promise<QuoteRequest> {
-    const supplierId = await this.suppliers.requireSupplierId(userId);
-    const req = await this.getQuoteRequest(id);
-    if (req.supplier.id !== supplierId) {
-      throw new ProblemException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Yêu cầu báo giá không thuộc nhà cung cấp của bạn.");
-    }
+    const req = await this.getOwnedBySupplier(userId, id);
     if (req.status !== "sent") {
       throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Bán sỉ chỉ phản hồi báo giá 1 lượt duy nhất.");
     }
@@ -153,26 +164,94 @@ export class WholesaleService {
       documentHash,
       status: "draft",
       concludedAt: null,
+      buyerSignedAt: null,
+      buyerSignedBy: null,
+      supplierSignedAt: null,
+      supplierSignedBy: null,
     };
     req.status = "accepted";
     return this.requests.update(req);
   }
 
-  /** Phát OTP để ký xác nhận hợp đồng (FR6.3). */
-  async requestContractOtp(userId: string | undefined, id: string): Promise<{ sent: boolean; message: string; devCode?: string }> {
+  /** Khách sỉ xin mã xác nhận giao kết hợp đồng; khách sỉ ký trước, nhà cung cấp ký sau (FR6.3). */
+  async requestContractOtp(userId: string | undefined, id: string): Promise<SigningOtpResult> {
     const req = await this.getQuoteRequest(id);
+    this.assertBuyer(req, userId);
+    this.assertAwaitingSignature(req, "buyer");
+    return this.sendSigningOtp(req.id, "buyer", req.buyerEmail || "thumua@greenmart.example.com");
+  }
+
+  /** Khách sỉ nhập mã để ghi chữ ký của mình lên hợp đồng (FR6.3). */
+  async confirmContractOtp(userId: string | undefined, id: string, code: string): Promise<QuoteRequest> {
+    const req = await this.getQuoteRequest(id);
+    this.assertBuyer(req, userId);
+    this.assertAwaitingSignature(req, "buyer");
+    this.verifySigningCode(req.id, "buyer", code);
+    return this.recordSignature(req, "buyer", userId);
+  }
+
+  /** Nhà cung cấp của yêu cầu xin mã xác nhận giao kết sau khi khách sỉ đã ký (FR6.3). */
+  async sellerRequestContractOtp(userId: string | undefined, id: string): Promise<SigningOtpResult> {
+    const req = await this.getOwnedBySupplier(userId, id);
+    this.assertAwaitingSignature(req, "supplier");
+    const seller = await this.identity.getMe(userId).catch(() => null);
+    return this.sendSigningOtp(req.id, "supplier", seller?.email || "seller@farmery.vn");
+  }
+
+  /** Nhà cung cấp nhập mã; đủ hai chữ ký thì hợp đồng được giao kết (FR6.3). */
+  async sellerConfirmContractOtp(userId: string | undefined, id: string, code: string): Promise<QuoteRequest> {
+    const req = await this.getOwnedBySupplier(userId, id);
+    this.assertAwaitingSignature(req, "supplier");
+    this.verifySigningCode(req.id, "supplier", code);
+    return this.recordSignature(req, "supplier", userId);
+  }
+
+  private async getOwnedBySupplier(userId: string | undefined, id: string): Promise<QuoteRequest> {
+    const supplierId = await this.suppliers.requireSupplierId(userId);
+    const req = await this.getQuoteRequest(id);
+    if (req.supplier.id !== supplierId) {
+      throw new ProblemException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Yêu cầu báo giá không thuộc nhà cung cấp của bạn.");
+    }
+    return req;
+  }
+
+  private assertBuyer(req: QuoteRequest, userId: string | undefined): void {
+    if (req.buyerId && req.buyerId !== userId) {
+      throw new ProblemException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Hợp đồng không thuộc doanh nghiệp của bạn.");
+    }
+  }
+
+  private assertAwaitingSignature(req: QuoteRequest, party: "buyer" | "supplier"): void {
     if (req.status !== "accepted" || !req.contract) {
       throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Hợp đồng chưa sẵn sàng để ký xác nhận OTP.");
     }
+    if (party === "buyer" && req.contract.buyerSignedAt) {
+      throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Khách sỉ đã ký hợp đồng này, đang chờ nhà cung cấp ký.");
+    }
+    if (party === "supplier" && !req.contract.buyerSignedAt) {
+      throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Khách sỉ cần ký hợp đồng trước khi nhà cung cấp ký.");
+    }
+    if (party === "supplier" && req.contract.supplierSignedAt) {
+      throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Nhà cung cấp đã ký hợp đồng này.");
+    }
+  }
 
-    const email = req.buyerEmail || "thumua@greenmart.example.com";
-    const code = "123456";
+  private async sendSigningOtp(requestId: string, party: SigningParty, email: string): Promise<SigningOtpResult> {
+    const key = `${requestId}:${party}`;
+    const code = this.config.demoMode ? DEMO_CONTRACT_OTP : String(randomInt(0, 1_000_000)).padStart(6, "0");
+    this.signingChallenges.set(key, {
+      codeHash: this.hashSigningCode(key, code),
+      expiresAt: this.clock.now().getTime() + CONTRACT_OTP_TTL_MS,
+      attemptsLeft: CONTRACT_OTP_MAX_ATTEMPTS,
+    });
     try {
       await this.otpSender.send(email, code);
-    } catch {
-      // Bỏ qua lỗi gửi thư trong môi trường demo/test
+    } catch (error) {
+      if (!this.config.demoMode) {
+        this.signingChallenges.delete(key);
+        throw error;
+      }
     }
-
     return {
       sent: true,
       message: `Mã OTP đã được gửi tới email ${email}.`,
@@ -180,41 +259,98 @@ export class WholesaleService {
     };
   }
 
-  /** Xác thực OTP để giao kết hợp đồng (FR6.3). */
-  async confirmContractOtp(userId: string | undefined, id: string, code: string): Promise<QuoteRequest> {
-    const req = await this.getQuoteRequest(id);
-    if (req.status !== "accepted" || !req.contract) {
-      throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Hợp đồng chưa sẵn sàng để ký xác nhận OTP.");
+  /** Mã ký hợp đồng: dùng một lần, hết hạn sau 10 phút, sai 5 lần thì phải xin mã mới. */
+  private verifySigningCode(requestId: string, party: SigningParty, code: string): void {
+    const key = `${requestId}:${party}`;
+    const challenge = this.signingChallenges.get(key);
+    if (!challenge || challenge.expiresAt <= this.clock.now().getTime()) {
+      this.signingChallenges.delete(key);
+      throw new ProblemException(HttpStatus.BAD_REQUEST, "OTP_INVALID", "Mã OTP đã hết hạn hoặc chưa được gửi. Vui lòng xin mã mới.");
     }
-
-    const trimmed = (code ?? "").trim();
-    if (trimmed !== "123456") {
+    if (!timingSafeEqual(challenge.codeHash, this.hashSigningCode(key, (code ?? "").trim()))) {
+      challenge.attemptsLeft -= 1;
+      if (challenge.attemptsLeft <= 0) this.signingChallenges.delete(key);
       throw new ProblemException(HttpStatus.BAD_REQUEST, "OTP_INVALID", "Mã OTP không đúng. Vui lòng nhập đúng 6 chữ số.");
     }
+    this.signingChallenges.delete(key);
+  }
 
+  private hashSigningCode(key: string, code: string): Buffer {
+    return createHash("sha256").update(`${key}:${code}`).digest();
+  }
+
+  private async recordSignature(req: QuoteRequest, party: "buyer" | "supplier", userId: string | undefined): Promise<QuoteRequest> {
+    const contract = req.contract!;
     const now = this.clock.now().toISOString();
-    req.contract.status = "concluded";
-    req.contract.concludedAt = now;
-    req.status = "confirmed";
+    if (party === "buyer") {
+      contract.buyerSignedAt = now;
+      contract.buyerSignedBy = userId ?? null;
+    } else {
+      contract.supplierSignedAt = now;
+      contract.supplierSignedBy = userId ?? null;
+    }
+    if (contract.buyerSignedAt && contract.supplierSignedAt) {
+      contract.status = "concluded";
+      contract.concludedAt = now;
+      req.status = "confirmed";
+    }
     return this.requests.update(req);
   }
 
-  /** Thanh toán đơn hàng sỉ qua PaymentService (bản giả DemoPaymentGateway) (FR6.3). */
-  async payWholesaleOrder(userId: string | undefined, id: string): Promise<QuoteRequest> {
+  async requestPaymentOtp(userId: string, id: string): Promise<Schema<"PaymentOtpChallenge">> {
+    const { orderRef, amount } = await this.requirePayable(userId, id);
+    return this.identity.requestPaymentOtp(userId, orderRef, amount);
+  }
+
+  private async requirePayable(userId: string, id: string) {
     const req = await this.getQuoteRequest(id);
+    this.assertBuyer(req, userId);
     if (req.status !== "confirmed" || !req.contract) {
-      throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Hợp đồng cần được ký xác nhận OTP trước khi thanh toán.");
+      throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Hợp đồng cần đủ chữ ký của khách sỉ và nhà cung cấp trước khi thanh toán.");
     }
 
-    const orderId = `WS-ORDER-${req.id}`;
+    const orderRef = `WS-ORDER-${req.id}`;
     const amount = req.contract.totalAmount;
     if (!amount || amount <= 0) {
       throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_AMOUNT", "Số tiền thanh toán hợp đồng không hợp lệ.");
     }
 
+    return { req, contract: req.contract, orderRef, amount };
+  }
+
+  async payWholesaleOrder(userId: string, id: string, proof?: Schema<"PaymentOtpProof">): Promise<QuoteRequest> {
+    const { req, contract, orderRef: orderId, amount } = await this.requirePayable(userId, id);
+    await this.identity.verifyPaymentOtp(userId, orderId, amount, proof);
+
+    // Kiểm tra tồn kho trước khi gọi PaymentService, sau đó giữ chỗ thực qua InventoryService (FR6.4)
+    const wholesaleRef = String(800000 + Number(req.id));
+    const agreedQty = contract.agreedQty ?? req.quantity;
+    const product = await this.catalog.getProduct(req.productId).catch(() => null);
+    let canReserve = false;
+    if (product?.listing?.id) {
+      const holdings = await this.inventory.listHoldings({ productId: req.productId });
+      const availableQty = holdings.reduce((sum, h) => sum + (h.isLocked ? 0 : Math.max(0, h.qtyOnHand - h.qtyReserved)), 0);
+      canReserve = availableQty >= agreedQty;
+    }
+
     const chargeResult = await this.payments.charge(orderId, amount);
     if (chargeResult.status !== "succeeded") {
       throw new ProblemException(HttpStatus.CONFLICT, "PAYMENT_FAILED", "Cổng thanh toán chưa xác nhận giao dịch");
+    }
+
+    let holdingId = `HOLD-${req.supplier.id}-${req.productId}`;
+    if (canReserve && product?.listing?.id) {
+      const allocations = await this.inventory.reserve(wholesaleRef, [
+        {
+          listingId: product.listing.id,
+          quantity: agreedQty,
+          productName: req.productName,
+          saleUnit: req.saleUnit,
+        },
+      ]);
+      if (allocations[0]?.holdingId) {
+        holdingId = allocations[0].holdingId;
+      }
     }
 
     req.payment = {
@@ -227,7 +363,7 @@ export class WholesaleService {
 
     // Thiết lập kế hoạch giao 1 đợt và đơn sỉ (FR6.4)
     req.delivery = {
-      deliveryDate: req.contract.deliveryDate,
+      deliveryDate: contract.deliveryDate,
       deliveryType: "single_batch",
       status: "awaiting_delivery",
       warehouseHub: "Kho trung chuyển Farmery Đức Trọng, Lâm Đồng",
@@ -235,7 +371,7 @@ export class WholesaleService {
 
     req.wholesaleOrder = {
       orderId,
-      holdingId: `HOLD-${req.supplier.id}-${req.productId}`,
+      holdingId,
       status: "awaiting_delivery",
       shippedAt: null,
       receivedAt: null,
@@ -269,9 +405,13 @@ export class WholesaleService {
   /** Khách sỉ nhận hàng giao 1 đợt, trừ tồn và sinh đối soát hoa hồng (FR6.4, FR7.4). */
   async deliverWholesaleOrder(userId: string | undefined, id: string, rejectedQty = 0): Promise<QuoteRequest> {
     const req = await this.getQuoteRequest(id);
+    this.assertBuyer(req, userId);
     if (!req.wholesaleOrder || req.wholesaleOrder.status !== "shipping") {
       throw new ProblemException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATE", "Đơn hàng sỉ chưa được xuất kho vận chuyển.");
     }
+
+    const wholesaleRef = String(800000 + Number(req.id));
+    await this.inventory.consume(wholesaleRef);
 
     const now = this.clock.now().toISOString();
     req.wholesaleOrder.status = "delivered";
@@ -284,11 +424,9 @@ export class WholesaleService {
 
     // Sinh đối soát hoa hồng cho nhà cung cấp (FR7.4)
     const grossAmount = req.contract?.totalAmount || 0;
-    const commissionRate = 0.05; // 5% hoa hồng sàn
+    const { wholesaleCommissionRate: commissionRate } = await this.settings.get();
     const commissionAmount = Math.round(grossAmount * commissionRate);
-    const withholdingRate = 0.01; // 1% tạm khấu trừ thuế
-    const withholdingAmount = Math.round(grossAmount * withholdingRate);
-    const netPayout = grossAmount - commissionAmount - withholdingAmount;
+    const netPayout = grossAmount - commissionAmount;
 
     req.settlement = {
       id: String(90000 + Number(req.id)),
@@ -298,8 +436,6 @@ export class WholesaleService {
       grossAmount,
       commissionRate,
       commissionAmount,
-      withholdingRate,
-      withholdingAmount,
       netPayout,
       settledAt: now,
     };

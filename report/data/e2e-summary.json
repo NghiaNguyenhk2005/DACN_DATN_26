@@ -1,0 +1,286 @@
+{
+  "generatedAt": "2026-12-03T16:59:19.678Z",
+  "commit": "d9370c3",
+  "branch": "feat/do-ai-at-k",
+  "dirty": false,
+  "playwright": "1.63.0",
+  "command": "pnpm e2e (turbo build contract + mock-data, rồi playwright test; webServer tự bật api/shop/admin bản dev)",
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "threads": 12,
+    "ramGB": 15.7,
+    "os": "Windows_NT 10.0.26300"
+  },
+  "startTime": "2026-12-03T16:54:32.610Z",
+  "durationSeconds": 279,
+  "wallSeconds": 299,
+  "totals": {
+    "total": 28,
+    "passed": 27,
+    "failed": 1,
+    "flaky": 0,
+    "skipped": 0
+  },
+  "byProject": {
+    "shop": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    "admin": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    "kich-ban": {
+      "total": 6,
+      "passed": 5,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [
+    {
+      "project": "kich-ban",
+      "file": "kich-ban/mua-hang.spec.ts",
+      "title": "tìm 'dau tay', đăng nhập khi thêm giỏ, đặt đơn trả trước; vận hành chuyển bước, khách thấy dòng thời gian",
+      "error": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+    }
+  ],
+  "tests": [
+    {
+      "project": "shop",
+      "file": "shop/dang-nhap.spec.ts",
+      "title": "nhận mã demo, đăng nhập rồi thấy tên tài khoản trên đầu trang",
+      "status": "expected",
+      "durationMs": 6465,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/dang-nhap.spec.ts",
+      "title": "sai mã OTP thì báo lỗi và ở lại trang",
+      "status": "expected",
+      "durationMs": 2514,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/dang-nhap.spec.ts",
+      "title": "sai mã quá 5 lần thì mã hết hiệu lực, gửi lại mã mới vẫn đăng nhập được",
+      "status": "expected",
+      "durationMs": 8611,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/dang-nhap.spec.ts",
+      "title": "gửi lại bị giới hạn vẫn dùng được mã cũ và đếm ngược",
+      "status": "expected",
+      "durationMs": 3003,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/dang-nhap.spec.ts",
+      "title": "email sai định dạng thì không gửi mã",
+      "status": "expected",
+      "durationMs": 1663,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/dang-san-pham.spec.ts",
+      "title": "mở từ nút Đăng sản phẩm, thêm chứng nhận tại chỗ, gửi duyệt rồi thấy ở Sản phẩm",
+      "status": "expected",
+      "durationMs": 11811,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/so-luong.spec.ts",
+      "title": "hàng bán theo kg nhập lẻ được, tạm tính theo số lẻ",
+      "status": "expected",
+      "durationMs": 5157,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/so-luong.spec.ts",
+      "title": "hàng đóng hộp chỉ nhận số nguyên, có câu giải thích",
+      "status": "expected",
+      "durationMs": 2048,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/so-luong.spec.ts",
+      "title": "giỏ hàng: cập nhật số lượng lỗi thì ô quay về số đang có trong giỏ",
+      "status": "expected",
+      "durationMs": 6937,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/tim-kiem-mua-si.spec.ts",
+      "title": "câu tìm có cụm lọc được chuyển thành bộ lọc, còn link tìm nguyên văn",
+      "status": "expected",
+      "durationMs": 4510,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/tim-kiem-mua-si.spec.ts",
+      "title": "gõ ở ô tìm kiếm hiện gợi ý, chọn bằng bàn phím mở trang sản phẩm",
+      "status": "expected",
+      "durationMs": 2745,
+      "retries": 0
+    },
+    {
+      "project": "shop",
+      "file": "shop/tim-kiem-mua-si.spec.ts",
+      "title": "doanh nghiệp mua sỉ gửi yêu cầu báo giá từ khung mua",
+      "status": "expected",
+      "durationMs": 8477,
+      "retries": 0
+    },
+    {
+      "project": "admin",
+      "file": "admin/dang-nhap.spec.ts",
+      "title": "cán bộ kiểm duyệt đăng nhập, vào Tổng quan và thấy menu Kiểm duyệt",
+      "status": "expected",
+      "durationMs": 3767,
+      "retries": 0
+    },
+    {
+      "project": "admin",
+      "file": "admin/dang-nhap.spec.ts",
+      "title": "menu theo vai trò: chủ nền tảng thấy Cấu hình, không thấy Tồn kho",
+      "status": "expected",
+      "durationMs": 3571,
+      "retries": 0
+    },
+    {
+      "project": "admin",
+      "file": "admin/dang-nhap.spec.ts",
+      "title": "tài khoản không phải nhân viên bị chặn",
+      "status": "expected",
+      "durationMs": 3056,
+      "retries": 0
+    },
+    {
+      "project": "admin",
+      "file": "admin/dang-nhap.spec.ts",
+      "title": "gửi lại bị giới hạn, đếm ngược và giữ mã cũ còn hiệu lực",
+      "status": "expected",
+      "durationMs": 8275,
+      "retries": 0
+    },
+    {
+      "project": "admin",
+      "file": "admin/dang-nhap.spec.ts",
+      "title": "nhập sai năm lần làm hết hiệu lực mã và mở nút gửi mã mới",
+      "status": "expected",
+      "durationMs": 8907,
+      "retries": 0
+    },
+    {
+      "project": "admin",
+      "file": "admin/dang-nhap.spec.ts",
+      "title": "phiên hết hạn trên / thì tự về đăng nhập",
+      "status": "expected",
+      "durationMs": 4840,
+      "retries": 0
+    },
+    {
+      "project": "admin",
+      "file": "admin/dang-nhap.spec.ts",
+      "title": "phiên hết hạn trên /van-hanh thì tự về đăng nhập",
+      "status": "expected",
+      "durationMs": 5322,
+      "retries": 0
+    },
+    {
+      "project": "admin",
+      "file": "admin/dang-nhap.spec.ts",
+      "title": "phiên hết hạn trên /kho thì tự về đăng nhập",
+      "status": "expected",
+      "durationMs": 4843,
+      "retries": 0
+    },
+    {
+      "project": "admin",
+      "file": "admin/dang-nhap.spec.ts",
+      "title": "phiên hết hạn trên /cau-hinh thì tự về đăng nhập",
+      "status": "expected",
+      "durationMs": 5108,
+      "retries": 0
+    },
+    {
+      "project": "admin",
+      "file": "admin/dang-nhap.spec.ts",
+      "title": "chưa đăng nhập thì bị đưa về /login",
+      "status": "expected",
+      "durationMs": 2005,
+      "retries": 0
+    },
+    {
+      "project": "kich-ban",
+      "file": "kich-ban/lo-hang.spec.ts",
+      "title": "đăng lô, ghi nhật ký, kiểm duyệt viên duyệt, khách mở trang truy xuất",
+      "status": "expected",
+      "durationMs": 22068,
+      "retries": 0
+    },
+    {
+      "project": "kich-ban",
+      "file": "kich-ban/lo-hang.spec.ts",
+      "title": "kiểm duyệt viên từ chối lô kèm lý do, nhà cung cấp thấy lô bị từ chối",
+      "status": "expected",
+      "durationMs": 14047,
+      "retries": 0
+    },
+    {
+      "project": "kich-ban",
+      "file": "kich-ban/mua-hang.spec.ts",
+      "title": "tìm 'dau tay', đăng nhập khi thêm giỏ, đặt đơn trả trước; vận hành chuyển bước, khách thấy dòng thời gian",
+      "status": "unexpected",
+      "durationMs": 30699,
+      "retries": 0
+    },
+    {
+      "project": "kich-ban",
+      "file": "kich-ban/mua-hang.spec.ts",
+      "title": "đơn trên 1.000.000₫ thì không chọn được COD và hiện lý do",
+      "status": "expected",
+      "durationMs": 9641,
+      "retries": 0
+    },
+    {
+      "project": "kich-ban",
+      "file": "kich-ban/t01-prototype.spec.ts",
+      "title": "điện thoại: báo tên món hết hàng cạnh nút đặt, kho hiển thị hạn sử dụng và lọc dòng hết tồn",
+      "status": "expected",
+      "durationMs": 13745,
+      "retries": 0
+    },
+    {
+      "project": "kich-ban",
+      "file": "kich-ban/t01-prototype.spec.ts",
+      "title": "trang chờ tự đổi trạng thái khi thanh toán ở nơi khác và cho hủy đơn đã trả",
+      "status": "expected",
+      "durationMs": 15641,
+      "retries": 0
+    }
+  ],
+  "notes": [
+    "Ca lỗi duy nhất (kich-ban/mua-hang.spec.ts, kịch bản mua hàng đầu-cuối) vượt giới hạn 30 s mặc định của Playwright; ảnh chụp trang lúc hết giờ cho thấy luồng đã chạy tới bước cuối (dòng thời gian 'Lên chuyến trung chuyển — Hiện tại'), nên đây là lỗi thời gian chứ chưa thấy lỗi chức năng.",
+    "Chạy lại riêng file này một lần (00:0x 04/12): vẫn hết giờ ở ca đó, ca còn lại của file đạt. Máy dùng chung với phiên khác đang biên dịch LaTeX; server là bản dev (biên dịch trang lần đầu khi gọi).",
+    "Lỗi 'getaddrinfo ENOTFOUND k-gardennongsandalat.com' trong log server là ảnh sản phẩm từ máy chủ ngoài không phân giải được; không làm ca nào lỗi."
+  ]
+}
