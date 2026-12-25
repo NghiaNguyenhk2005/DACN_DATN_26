@@ -1725,3 +1725,4 @@ Tags: #status/active #type/decision #area/ai #area/docs
 - `report/` giữ nguyên bản đã nộp; nội dung sau ngày nộp ghi ở `bao-cao-bo-sung/`.
 **Bối cảnh:** BGE-M3 thật, Precision@5 (chia cho 5): chung 0,657; 39 sản phẩm cũ 0,687; 14 sản phẩm mới 0,571; chỉ cùng danh mục 0,596. Trần theo nhãn 0,85 → 0,95 nên không so trực tiếp với 0,56 của báo cáo.
 **Đánh đổi:** tập đo có sản phẩm khách không thấy trên trang.
+SỬA 2026-12-25: thành viên nhóm đã xem và duyệt nhãn của 14 sản phẩm, không đổi nhãn nào; 0,657 là số chính thức của tập 53 sản phẩm. Khi duyệt có thấy tập nhãn thiếu cặp tỏi tây với cải thảo và súp lơ trắng (thêm vào ước khoảng 0,665); giữ nguyên để không sửa nhãn sau khi đã thấy kết quả.
