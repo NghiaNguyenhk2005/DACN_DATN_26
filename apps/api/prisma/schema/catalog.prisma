@@ -49,7 +49,10 @@ model Product {
   taxGroup             String?                  @map("tax_group") @db.VarChar
   seasonality          String?                  @db.VarChar
   searchTsv            Unsupported("tsvector")? @map("search_tsv")
+  certificationTypes   CertType[]               @default([]) @map("certification_types")
+  inSeason             Boolean                  @default(true) @map("in_season")
   status               ReviewStatus             @default(draft)
+  rejectReason         String?                  @map("reject_reason") @db.Text
   reviewedBy           BigInt?                  @map("reviewed_by")
   createdAt            DateTime                 @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt            DateTime?                @map("updated_at") @db.Timestamp(6)
@@ -76,6 +79,9 @@ model Batch {
   approvedBy       BigInt?      @map("approved_by")
   approvedAt       DateTime?    @map("approved_at") @db.Timestamp(6)
   recalledAt       DateTime?    @map("recalled_at") @db.Timestamp(6)
+  /// Lý do từ chối; khi lô đã thu hồi thì là lý do thu hồi
+  rejectReason     String?      @map("reject_reason") @db.Text
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamp(6)
 
   product     Product      @relation("Batch_product", fields: [productId], references: [id])
   farmingLogs FarmingLog[] @relation("FarmingLog_batch")

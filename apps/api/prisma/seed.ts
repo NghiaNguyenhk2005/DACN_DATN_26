@@ -1,10 +1,14 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { categories, createSeed, products } from "@farmery/mock-data";
+import { categories } from "@farmery/mock-data";
 import type { Schema } from "@farmery/contract";
+import { syncSequence } from "../src/core/prisma";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { backfillDemoProducts, seedDemoCatalog } from "../src/modules/catalog/prisma-demo-catalog";
 import { DEMO_ADDRESS } from "../src/modules/identity/in-memory-address.repository";
 import { loadtestBuyerAccounts } from "../src/modules/identity/loadtest-accounts";
 import { SEED_ACCOUNTS } from "../src/modules/identity/seed-accounts";
+import { seedDemoPurchaseOrders } from "../src/modules/procurement/prisma-demo-purchase-orders";
+import { seedDemoSuppliers } from "../src/modules/supplier/prisma-demo-suppliers";
 
 // Nạp danh mục và tài khoản mẫu vào PostgreSQL; chạy lại nhiều lần không nhân đôi. Chạy qua: pnpm db:seed.
 const prisma = new PrismaClient({
@@ -39,59 +43,23 @@ async function seedAccounts(): Promise<void> {
   }
 }
 
-// Id nạp tường minh nên phải đẩy sequence lên trên id lớn nhất, nếu không INSERT sau đó đụng khóa chính.
-async function syncSequence(table: string): Promise<void> {
-  await prisma.$executeRawUnsafe(
-    `SELECT setval(pg_get_serial_sequence('${table}', 'id'), COALESCE((SELECT MAX(id) FROM ${table}), 1))`,
-  );
-}
-
-async function seedRetailCatalog(): Promise<void> {
-  const { batches } = createSeed();
-  for (const p of products) {
-    const id = BigInt(p.id);
-    await prisma.product.upsert({
-      where: { id }, update: {}, create: {
-        id, supplierId: BigInt(p.supplier.id), categoryId: BigInt(p.categoryId), name: p.name,
-        description: p.description, unit: p.unit, referenceRetailPrice: p.listing?.unitPrice,
-        status: "approved",
-      },
-    });
-    if (p.listing) {
-      const listingId = BigInt(p.listing.id);
-      await prisma.listing.upsert({
-        where: { id: listingId }, update: {}, create: {
-          id: listingId, productId: id, saleUnit: p.listing.saleUnit, unitPrice: p.listing.unitPrice,
-          status: "active", pricedBy: 301n,
-        },
-      });
-    }
-  }
-  for (const b of batches) {
-    const id = BigInt(b.id);
-    await prisma.batch.upsert({
-      where: { id }, update: {}, create: {
-        id, productId: BigInt(b.productId), batchCode: b.batchCode, harvestDate: new Date(b.harvestDate),
-        bestBefore: new Date(b.bestBefore), declaredQuantity: b.declaredQuantity,
-        qrToken: b.traceCode ?? `unpublished-${b.id}`, status: b.status,
-      },
-    });
-  }
-  for (const table of ["catalog.products", "catalog.batches", "retail.listings"]) await syncSequence(table);
-}
-
 async function main(): Promise<void> {
   await seedCategories(categories);
   await seedAccounts();
   if (process.env.DEMO_MODE !== "false") {
-    await seedRetailCatalog();
+    await prisma.$transaction(async (tx) => {
+      await seedDemoSuppliers(tx);
+      await seedDemoCatalog(tx);
+      await backfillDemoProducts(tx);
+      await seedDemoPurchaseOrders(tx);
+    }, { maxWait: 15_000, timeout: 60_000 });
     const userId = BigInt(DEMO_ADDRESS.userId);
     if (!await prisma.address.count({ where: { userId } })) {
       await prisma.address.create({ data: { ...DEMO_ADDRESS.input, userId } });
     }
   }
-  await syncSequence("catalog.categories");
-  await syncSequence("identity.users");
+  await syncSequence(prisma, "catalog.categories");
+  await syncSequence(prisma, "identity.users");
   const [c, u] = await Promise.all([prisma.category.count(), prisma.user.count()]);
   console.log(`Seed xong: ${c} danh mục, ${u} tài khoản.`);
 }

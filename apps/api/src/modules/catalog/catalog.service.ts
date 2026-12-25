@@ -584,9 +584,13 @@ export class CatalogService {
         .slice(0, 4)
         .join("") || "LO";
     const yymm = todayVN().slice(2, 7).replace("-", "");
-    const existing = await this.batches.findBatches({ productId: product.id });
-    const seq = String(existing.length + 1).padStart(2, "0");
-    const batchCode = `${initials}-${yymm}-${seq}`;
+    const all = await this.batches.findBatches({});
+    const codes = new Set(all.map((b) => b.batchCode));
+    const codeOf = (seq: number) => `${initials}-${yymm}-${String(seq).padStart(2, "0")}`;
+    // Hai sản phẩm có thể trùng chữ cái đầu, mã lô phải duy nhất toàn sàn.
+    let seq = all.filter((b) => b.productId === product.id).length + 1;
+    while (codes.has(codeOf(seq))) seq++;
+    const batchCode = codeOf(seq);
 
     const id = String(Date.now());
     const now = new Date().toISOString();

@@ -9,7 +9,7 @@ const timeFromNow = (days: number) => fromNow(days).toISOString();
 const dateFromNow = (days: number) => fromNow(days).toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
 
 // Đơn còn hiệu lực lấy ngày theo lúc nạp dữ liệu mẫu, để không bị quá hạn.
-const seedPurchaseOrders = (): PurchaseOrder[] => [
+export const seedPurchaseOrders = (): PurchaseOrder[] => [
   {
     id: "7001",
     code: "PO-2026-7001",

@@ -5,7 +5,7 @@ import { SupplierRepository, type CertificationRecord, type SupplierProfile } fr
 
 const FIRST_CERT_ID = 9001;
 
-function seedCertifications(profiles: SupplierProfile[]): CertificationRecord[] {
+export function seedCertifications(profiles: SupplierProfile[]): CertificationRecord[] {
   let id = FIRST_CERT_ID;
   return profiles.flatMap((p) =>
     p.certifications.map(({ valid, ...c }) => ({

@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.registry";
 import { PRISMA_CLIENT, type PrismaClient } from "../../core/prisma";
 import { NotificationRepository, type NewNotification, type NotificationItem } from "./notification.repository";
 
@@ -24,9 +25,14 @@ const toItem = (r: Row): NotificationItem => ({
 });
 
 @Injectable()
-export class PrismaNotificationRepository extends NotificationRepository {
-  constructor(@Inject(PRISMA_CLIENT) private readonly prisma: PrismaClient) {
+export class PrismaNotificationRepository extends NotificationRepository implements Resettable {
+  constructor(@Inject(PRISMA_CLIENT) private readonly prisma: PrismaClient, registry: DemoResetRegistry) {
     super();
+    registry.register(this);
+  }
+
+  async reset(): Promise<void> {
+    await this.prisma.notification.deleteMany();
   }
 
   async add(input: NewNotification): Promise<void> {

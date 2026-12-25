@@ -68,13 +68,15 @@ model Certification {
   type              CertType
   certificateNumber String         @map("certificate_number") @db.VarChar
   issuingAuthority  String         @map("issuing_authority") @db.VarChar
-  evidenceFileId    BigInt         @map("evidence_file_id")
+  evidenceFileId    BigInt?        @map("evidence_file_id")
   issuedDate        DateTime       @map("issued_date") @db.Date
   expiryDate        DateTime       @map("expiry_date") @db.Date
   approvalStatus    ApprovalStatus @default(pending) @map("approval_status")
+  rejectReason      String?        @map("reject_reason") @db.Text
   reviewedBy        BigInt?        @map("reviewed_by")
   reviewedAt        DateTime?      @map("reviewed_at") @db.Timestamp(6)
   supersedesId      BigInt?        @map("supersedes_id")
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamp(6)
 
   supplier       Supplier        @relation("Certification_supplier", fields: [supplierId], references: [id])
   supersedes     Certification?  @relation("Certification_supersedes", fields: [supersedesId], references: [id])
