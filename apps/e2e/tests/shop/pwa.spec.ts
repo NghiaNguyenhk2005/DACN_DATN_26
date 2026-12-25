@@ -18,6 +18,11 @@ test("mất mạng thì hiện trang báo mất kết nối, có mạng lại th
   await page.goto("/");
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
+  // Chế độ offline áp lên service worker chậm hơn lên trang: chờ tới khi chính nó không ra mạng được.
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  await expect
+    .poll(() => worker.evaluate(() => fetch("/manifest.webmanifest", { cache: "no-store" }).then(() => "có mạng", () => "mất mạng")))
+    .toBe("mất mạng");
   await page.goto("/tim-kiem?q=dau");
   await expect(page.getByRole("heading", { name: "Bạn đang mất kết nối mạng" })).toBeVisible();
   await context.setOffline(false);
