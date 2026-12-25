@@ -3,7 +3,7 @@ import { SIMILAR_LABELS } from "./labels";
 
 /**
  * Tập đo mở rộng của sản phẩm tương tự: 39 sản phẩm mẫu + 14 sản phẩm chỉ dùng để đo, không có trong dữ liệu trình diễn.
- * Nhãn phần mở rộng là BẢN NHÁP, gán theo đúng quy tắc nhóm của labels.ts trước khi chạy đo; chưa có người duyệt.
+ * Nhãn phần mở rộng do công cụ AI soạn theo quy tắc nhóm của labels.ts trước khi chạy đo; thành viên nhóm duyệt ngày 25/12/2026.
  */
 type Spec = [id: string, name: string, categoryId: string, categoryName: string, region: string, description: string];
 

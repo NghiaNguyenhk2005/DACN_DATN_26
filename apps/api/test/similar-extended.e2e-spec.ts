@@ -58,7 +58,7 @@ describeReal("Đo sản phẩm tương tự trên tập mở rộng với BGE-M3
     const out = process.env.AI_EVAL_EXT_OUT;
     if (out) {
       mkdirSync(dirname(out), { recursive: true });
-      writeFileSync(out, `${JSON.stringify({ generatedAt: new Date().toISOString(), products: ids.length, labels: "nháp, chờ người duyệt", modes: report }, null, 2)}\n`);
+      writeFileSync(out, `${JSON.stringify({ generatedAt: new Date().toISOString(), products: ids.length, labels: "AI soạn, thành viên nhóm đã duyệt", modes: report }, null, 2)}\n`);
     }
   });
 });
