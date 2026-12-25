@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Image cho api, shop, admin (và api-migrate khi chạy PostgreSQL); dùng qua docker-compose.yml, context là gốc repo.
+# Image cho api (kiêm bước migrate + seed), shop, admin; dùng qua docker-compose.yml, context là gốc repo.
 
 FROM node:22-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm \
@@ -38,13 +38,10 @@ ARG VITE_API_URL=http://localhost:4000/api
 ENV VITE_API_URL=$VITE_API_URL
 RUN pnpm turbo run build --filter=@farmery/admin...
 
-# Áp migration + seed vào PostgreSQL rồi thoát (cần prisma CLI, tsx và mã nguồn nên dùng nguyên tầng build).
-FROM build-api AS api-migrate
-WORKDIR /app/apps/api
-CMD ["sh", "-c", "pnpm db:migrate && pnpm db:seed"]
-
+# openssl: schema engine của Prisma cần khi áp migration.
 FROM node:22-bookworm-slim AS api
 ENV NODE_ENV=production
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build-api --chown=node:node /out/api ./
 USER node

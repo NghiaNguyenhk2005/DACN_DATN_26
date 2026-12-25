@@ -9,6 +9,6 @@ const LOCAL_URL = "postgresql://farmery:farmery@localhost:5433/farmery";
 
 export default defineConfig({
   schema: "prisma/schema",
-  migrations: { path: "prisma/migrations", seed: "tsx prisma/seed.ts" },
+  migrations: { path: "prisma/migrations", seed: "tsx src/system/prisma-seed.ts" },
   datasource: { url: process.env.DATABASE_URL ?? LOCAL_URL },
 });

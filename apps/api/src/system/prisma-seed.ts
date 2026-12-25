@@ -1,14 +1,14 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { categories } from "@farmery/mock-data";
 import type { Schema } from "@farmery/contract";
-import { syncSequence } from "../src/core/prisma";
-import { PrismaClient } from "../src/generated/prisma/client";
-import { backfillDemoProducts, seedDemoCatalog } from "../src/modules/catalog/prisma-demo-catalog";
-import { DEMO_ADDRESS } from "../src/modules/identity/in-memory-address.repository";
-import { loadtestBuyerAccounts } from "../src/modules/identity/loadtest-accounts";
-import { SEED_ACCOUNTS } from "../src/modules/identity/seed-accounts";
-import { seedDemoPurchaseOrders } from "../src/modules/procurement/prisma-demo-purchase-orders";
-import { seedDemoSuppliers } from "../src/modules/supplier/prisma-demo-suppliers";
+import { syncSequence } from "../core/prisma";
+import { PrismaClient } from "../generated/prisma/client";
+import { backfillDemoProducts, seedDemoCatalog } from "../modules/catalog/prisma-demo-catalog";
+import { DEMO_ADDRESS } from "../modules/identity/in-memory-address.repository";
+import { loadtestBuyerAccounts } from "../modules/identity/loadtest-accounts";
+import { SEED_ACCOUNTS } from "../modules/identity/seed-accounts";
+import { seedDemoPurchaseOrders } from "../modules/procurement/prisma-demo-purchase-orders";
+import { seedDemoSuppliers } from "../modules/supplier/prisma-demo-suppliers";
 
 // Nạp danh mục và tài khoản mẫu vào PostgreSQL; chạy lại nhiều lần không nhân đôi. Chạy qua: pnpm db:seed.
 const prisma = new PrismaClient({
@@ -31,8 +31,8 @@ async function seedAccounts(): Promise<void> {
   const now = new Date();
   for (const a of [...SEED_ACCOUNTS, ...loadtestBuyerAccounts(Number(process.env.LOADTEST_BUYERS ?? 0))]) {
     const id = BigInt(a.id);
-    const data = { fullName: a.displayName, email: a.emails[0] ?? null, phone: a.phone, status: "active" as const };
-    await prisma.user.upsert({ where: { id }, create: { id, ...data, emailVerifiedAt: now }, update: data });
+    const data = { fullName: a.displayName, email: a.emails[0] ?? null, phone: a.phone };
+    await prisma.user.upsert({ where: { id }, create: { id, ...data, status: "active", emailVerifiedAt: now }, update: data });
     for (const role of a.roles) {
       await prisma.userRole.upsert({
         where: { userId_role: { userId: id, role } },

@@ -131,7 +131,7 @@ const machine = {
   os: `${os.type()} ${os.release()}`,
   node: process.version,
   k6: execSync("k6 version").toString().split("\n")[0].trim(),
-  postgres: "pgvector/pgvector:pg17 trong Docker (docker compose, farmery-db)",
+  postgres: "pgvector/pgvector:pg17 trong Docker (docker compose, dịch vụ db)",
 };
 const out = {
   generatedAt: new Date().toISOString(),

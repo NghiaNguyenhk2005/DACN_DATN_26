@@ -1,0 +1,8 @@
+# Thêm vào docker-compose.yml để API giữ dữ liệu trong bộ nhớ, không cần PostgreSQL: pnpm docker:up:memory.
+# Nhẹ và luôn bắt đầu từ dữ liệu mẫu, nhưng tắt là mất thay đổi.
+services:
+  api:
+    environment:
+      STORAGE: memory
+      DATABASE_URL: ""
+    depends_on: !reset {}

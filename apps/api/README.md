@@ -40,7 +40,7 @@ Bus chạy trong tiến trình, chưa qua Redis.
 | Thư mục | Nội dung |
 |---|---|
 | `src/core/` | Nền chung: cấu hình, đọc `openapi.yaml`, bộ kiểm dữ liệu theo hợp đồng, `AuthGuard`, JWT (`TokenService`), lỗi RFC 9457, `Idempotency-Key`, `DemoResetRegistry` |
-| `prisma/` | `schema/*.prisma`, `migrations/`, `seed.ts`; cấu hình CLI ở `prisma.config.ts` |
+| `prisma/` | `schema/*.prisma`, `migrations/`; dữ liệu mẫu ở `src/system/prisma-seed.ts`; cấu hình CLI ở `prisma.config.ts` |
 | `src/modules/` | 13 mô-đun nghiệp vụ theo báo cáo (bảng `tab:module-io`); `catalog` là mô-đun mẫu |
 | `src/integrations/` | Interface dịch vụ bên ngoài (`OtpSender`, `PaymentGateway`) kèm bản giả cho prototype |
 | `src/system/` | `GET /api/health`, `POST /api/dev/reset` |
