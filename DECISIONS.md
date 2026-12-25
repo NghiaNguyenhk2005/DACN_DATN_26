@@ -1708,3 +1708,11 @@ Tags: #status/active #type/decision #area/shop
 **Bối cảnh:** LCP trên điện thoại 2,6–3,0 s, vượt ngưỡng 2,5 s của NFR1.1. React giữ khung chờ khoảng 300 ms trước khi thay bằng nội dung thật, nên nội dung đã về vẫn hiện muộn. Lighthouse cấu hình điện thoại, trung vị 3 lượt, cùng máy: trang chủ 2,90 → 1,91 s, tìm kiếm 2,95 → 1,76 s, chi tiết 3,02 → 1,90 s, truy xuất 2,59 → 1,97 s; CLS bằng 0.
 **Đánh đổi:** khi máy chủ phản hồi chậm, khách thấy trang cũ kèm vạch chạy thay vì khung xám của trang mới.
 
+### Gộp lượt đọc danh mục, tồn và lô bán trước khi chạy trên PostgreSQL — 2026-12-25
+Tags: #status/active #type/decision #area/api #area/perf
+**Quyết định:**
+- Các yêu cầu tới cùng lúc dùng chung một lượt đọc danh sách sản phẩm công khai, lượng còn bán được và lô bán trước. Yêu cầu chỉ ghép vào lượt chưa bắt đầu, nên dữ liệu luôn được đọc sau thời điểm yêu cầu tới; không dùng cache có hạn. Trong giao dịch thì đọc riêng.
+- Công cụ đo tải nhận `STORAGE` và `PG_CONTAINER` để đo trọn bản PostgreSQL trên cơ sở dữ liệu riêng.
+**Bối cảnh:** ở 200 người dùng đồng thời, mỗi lượt tìm, liệt kê, xem chi tiết đều đọc và dựng lại cả danh mục; tiến trình Node dùng hết một nhân CPU trong khi PostgreSQL gần như rảnh. k6, 3 lượt liên tiếp, cùng máy: p95 1,77 / 1,83 / 1,90 s → 0,58 / 0,54 / 0,46 s; thông lượng khoảng 105 → 173 yêu cầu/giây; 0 lỗi. Đo với 39 sản phẩm mẫu, không bật dịch vụ AI.
+**Đánh đổi:** kết quả dùng chung nên bên nhận không được sửa tại chỗ. Mỗi lượt vẫn đọc cả danh mục, khi có hàng nghìn sản phẩm thì phải chuyển lọc và phân trang xuống PostgreSQL.
+

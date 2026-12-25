@@ -18,6 +18,11 @@ export function currentPrisma(client: PrismaClient): Prisma.TransactionClient {
   return activeTransaction(client) ?? client;
 }
 
+/** Đang ở trong giao dịch thì không dùng chung lượt đọc với yêu cầu khác. */
+export function insideTransaction(client: PrismaClient): boolean {
+  return activeTransaction(client) !== undefined;
+}
+
 export function inPrismaTransaction<T>(
   client: PrismaClient,
   work: (tx: Prisma.TransactionClient) => Promise<T>,

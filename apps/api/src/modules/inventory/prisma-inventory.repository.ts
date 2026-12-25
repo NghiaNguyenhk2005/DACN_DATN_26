@@ -3,6 +3,7 @@ import { APP_CONFIG, type AppConfig } from "../../core/app-config";
 import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.registry";
 import { ProblemException } from "../../core/problem";
 import { PRISMA_CLIENT, currentPrisma, inPrismaTransaction, type PrismaClient } from "../../core/prisma";
+import { SharedRead } from "../../core/shared-read";
 import { Prisma } from "../../generated/prisma/client";
 import { InventoryRepository } from "./inventory.repository";
 import { buildSeedStock } from "./seed-stock";
@@ -111,6 +112,8 @@ function fromModel(m: {
 // SELECT ... FOR UPDATE theo thứ tự id để hai đơn nhiều dòng không khóa chéo nhau. CHECK stock_holdings_qty_check là chốt chặn cuối.
 @Injectable()
 export class PrismaInventoryRepository extends InventoryRepository implements Resettable, OnModuleInit {
+  private readonly availability = new SharedRead(() => this.loadAvailability());
+
   constructor(
     @Inject(PRISMA_CLIENT) private readonly prisma: PrismaClient,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
@@ -162,7 +165,11 @@ export class PrismaInventoryRepository extends InventoryRepository implements Re
     }));
   }
 
-  async availabilityByListing(): Promise<Map<string, number>> {
+  availabilityByListing(): Promise<Map<string, number>> {
+    return this.availability.get();
+  }
+
+  private async loadAvailability(): Promise<Map<string, number>> {
     const rows = await this.prisma.$queryRaw<{ listing_id: bigint; available: Prisma.Decimal }[]>(Prisma.sql`
       SELECT listing_id, COALESCE(SUM(qty_on_hand - qty_reserved) FILTER (WHERE NOT is_locked), 0) AS available
       FROM inventory.stock_holdings GROUP BY listing_id`);

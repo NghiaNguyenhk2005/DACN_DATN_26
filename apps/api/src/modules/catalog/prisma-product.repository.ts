@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.registry";
-import { PRISMA_CLIENT, currentPrisma, inPrismaTransaction, nullIfMissing, toDbId, type PrismaClient } from "../../core/prisma";
+import { PRISMA_CLIENT, currentPrisma, inPrismaTransaction, insideTransaction, nullIfMissing, toDbId, type PrismaClient } from "../../core/prisma";
+import { SharedRead } from "../../core/shared-read";
 import type { Prisma } from "../../generated/prisma/client";
 import { mediaIdFromUrl } from "../media/prisma-media-urls";
 import { resetDemoCatalog } from "./prisma-demo-catalog";
@@ -17,6 +18,8 @@ import { fold } from "./search/text-match";
 
 @Injectable()
 export class PrismaProductRepository extends ProductRepository implements Resettable {
+  private readonly publicRecords = new SharedRead(() => this.load({ status: "approved" }));
+
   constructor(@Inject(PRISMA_CLIENT) private readonly prisma: PrismaClient, registry: DemoResetRegistry) {
     super();
     registry.register(this);
@@ -39,7 +42,7 @@ export class PrismaProductRepository extends ProductRepository implements Resett
   }
 
   listPublicRecords(): Promise<ProductRecord[]> {
-    return this.load({ status: "approved" });
+    return insideTransaction(this.prisma) ? this.load({ status: "approved" }) : this.publicRecords.get();
   }
 
   async search(filter: ProductFilter): Promise<ProductSearchResult> {
