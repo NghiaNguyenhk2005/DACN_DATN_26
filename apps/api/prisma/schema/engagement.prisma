@@ -25,6 +25,8 @@ model Review {
 
   reviewReply ReviewReply? @relation("ReviewReply_review")
 
+  @@unique([orderId, productId])
+  @@index([productId, status, id])
   @@map("reviews")
   @@schema("engagement")
 }

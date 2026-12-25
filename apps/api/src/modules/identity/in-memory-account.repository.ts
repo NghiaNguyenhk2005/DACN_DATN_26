@@ -1,7 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { APP_CONFIG, type AppConfig } from "../../core/app-config";
 import { DemoResetRegistry, type Resettable } from "../../core/demo-reset.registry";
-import { AccountRepository, type Account, type RoleCode } from "./account.repository";
+import type { LockState } from "../../core/session-gate";
+import { AccountRepository, type Account, type AccountFilter, type AccountLock, type LockChange, type RoleCode } from "./account.repository";
 import { loadtestBuyerAccounts } from "./loadtest-accounts";
 import { SEED_ACCOUNTS } from "./seed-accounts";
 
@@ -11,6 +12,7 @@ export class InMemoryAccountRepository extends AccountRepository implements Rese
   private accounts: Account[];
   private nextId = 1000;
   private totpSteps = new Map<string, bigint>();
+  private lockHistory = new Map<string, LockChange[]>();
 
   constructor(registry: DemoResetRegistry, @Inject(APP_CONFIG) config: AppConfig) {
     super();
@@ -23,6 +25,7 @@ export class InMemoryAccountRepository extends AccountRepository implements Rese
     this.accounts = structuredClone(this.initial);
     this.nextId = 1000;
     this.totpSteps.clear();
+    this.lockHistory.clear();
   }
 
   async findByEmail(email: string): Promise<Account | null> {
@@ -75,5 +78,39 @@ export class InMemoryAccountRepository extends AccountRepository implements Rese
     if (last === undefined || step <= last) return false;
     this.totpSteps.set(id, step);
     return true;
+  }
+
+  async lockState(id: string): Promise<LockState> {
+    return {
+      locked: this.accounts.find((a) => a.id === id)?.locked ?? false,
+      lockCount: (this.lockHistory.get(id) ?? []).filter((c) => c.action === "lock").length,
+    };
+  }
+
+  async findLock(id: string): Promise<AccountLock | null> {
+    if (!(await this.lockState(id)).locked) return null;
+    const last = this.lockHistory.get(id)?.at(-1);
+    if (!last) return null;
+    const actor = this.accounts.find((a) => a.id === last.actorId);
+    return { reason: last.reason, lockedAt: last.at.toISOString(), lockedBy: actor?.displayName ?? "" };
+  }
+
+  async changeLock(id: string, change: LockChange): Promise<boolean> {
+    const account = this.accounts.find((a) => a.id === id);
+    const locking = change.action === "lock";
+    if (!account || (account.locked ?? false) === locking) return false;
+    account.locked = locking;
+    this.lockHistory.set(id, [...(this.lockHistory.get(id) ?? []), change]);
+    return true;
+  }
+
+  async search({ q, status, offset, limit }: AccountFilter): Promise<Account[]> {
+    const key = q?.trim().toLowerCase();
+    return this.accounts
+      .filter((a) => !status || (a.locked ?? false) === (status === "locked"))
+      .filter((a) => !key || [a.displayName, a.emails[0] ?? ""].some((text) => text.toLowerCase().includes(key)))
+      .sort((a, b) => Number(a.id) - Number(b.id))
+      .slice(offset, offset + limit)
+      .map((a) => structuredClone(a));
   }
 }

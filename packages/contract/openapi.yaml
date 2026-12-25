@@ -126,6 +126,24 @@ paths:
               schema: { $ref: '#/components/schemas/ProductDetail' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /products/{productId}/reviews:
+    get:
+      tags: [Public]
+      operationId: listProductReviews
+      summary: Điểm trung bình và đánh giá của sản phẩm, mới nhất trước (FR5.5)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductReviews' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /public/trace/{traceCode}:
     get:
       tags: [Public]
@@ -248,6 +266,11 @@ paths:
                   accessToken: { type: string, description: 'JWT; claim `roles` là mảng RoleCode' }
                   user: { $ref: '#/components/schemas/Me' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Tài khoản đang bị tạm khóa (ACCOUNT_LOCKED), kèm lý do
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
         '409':
           description: Email đã xác minh và cần đăng ký (REGISTRATION_REQUIRED)
           content:
@@ -777,6 +800,68 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Cart' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /orders/{orderId}/rebuy:
+    post:
+      tags: [Buyer]
+      operationId: rebuyOrder
+      summary: Mua lại, đưa các món còn bán của đơn cũ vào giỏ hiện tại (FR5.6)
+      description: |
+        Món đã ngừng bán hoặc hết hàng thì bỏ qua và liệt kê ở `skipped`; món còn ít hơn số đã mua thì lấy phần còn lại
+        và liệt kê ở `reduced`. Món đang có sẵn trong giỏ giữ số lượng lớn hơn, nên gọi lại không cộng lặp.
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Giỏ sau khi thêm và các món không lấy đủ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RebuyResult' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /orders/{orderId}/reviews:
+    get:
+      tags: [Buyer]
+      operationId: listMyOrderReviews
+      summary: Đánh giá tôi đã gửi cho đơn này (FR5.5)
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/OrderReview' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Buyer]
+      operationId: createReview
+      summary: Đánh giá một sản phẩm của đơn đã hoàn tất (FR5.5)
+      description: |
+        Đơn chưa `completed` trả 422 `ORDER_NOT_COMPLETED`. Mỗi sản phẩm của đơn đánh giá một lần, kể cả khi sản phẩm
+        được giao từ nhiều lô; gửi lần hai trả 409 `REVIEW_EXISTS`.
+      x-roles: [buyer_retail]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewInput' }
+      responses:
+        '201':
+          description: Đánh giá vừa gửi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderReview' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Unprocessable' }
@@ -1866,6 +1951,91 @@ paths:
               schema: { $ref: '#/components/schemas/PlatformSettings' }
         '400': { $ref: '#/components/responses/BadRequest' }
 
+  /admin/users:
+    get:
+      tags: [Operations]
+      operationId: listAccounts
+      summary: Danh sách tài khoản, tìm theo tên hoặc email (FR10.1)
+      x-roles: [platform_owner]
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: status
+          required: false
+          schema: { $ref: '#/components/schemas/AccountStatus' }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageBase'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/AccountAdmin' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/users/{userId}/lock:
+    post:
+      tags: [Operations]
+      operationId: lockAccount
+      summary: Tạm khóa tài khoản vi phạm (FR10.1)
+      description: |
+        Tài khoản bị khóa không đăng nhập được, phiên đang mở bị từ chối ngay (401 `ACCOUNT_LOCKED`). Không tự khóa chính mình
+        (422 `CANNOT_LOCK_SELF`); đã khóa rồi trả 409 `ACCOUNT_ALREADY_LOCKED`.
+      x-roles: [platform_owner]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountLockInput' }
+      responses:
+        '200':
+          description: Tài khoản sau khi khóa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountAdmin' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /admin/users/{userId}/unlock:
+    post:
+      tags: [Operations]
+      operationId: unlockAccount
+      summary: Mở khóa tài khoản (FR10.1)
+      x-roles: [platform_owner]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountLockInput' }
+      responses:
+        '200':
+          description: Tài khoản hoạt động lại
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountAdmin' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
   /admin/search-concepts:
     get:
       tags: [Operations]
@@ -2167,6 +2337,11 @@ components:
       in: path
       required: true
       schema: { $ref: '#/components/schemas/Id' }
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
     TaskId:
       name: taskId
       in: path
@@ -2228,6 +2403,7 @@ components:
             Mã lỗi máy đọc được. Dùng ở prototype: CART_QTY_EXCEEDS_STOCK, CART_EMPTY, ADDRESS_NOT_FOUND,
             STOCK_CONFLICT, COD_NOT_ALLOWED, SLOT_UNAVAILABLE, RESERVATION_EXPIRED, ORDER_NOT_PAYABLE,
             PAYMENT_FAILED, ADDRESS_LIMIT_REACHED, CART_LIMIT_REACHED, ORDER_NOT_CANCELLABLE, ORDER_TRANSITION_INVALID, TASK_ALREADY_DECIDED,
+            ORDER_NOT_COMPLETED, REVIEW_EXISTS, ACCOUNT_LOCKED, ACCOUNT_ALREADY_LOCKED, ACCOUNT_NOT_LOCKED, CANNOT_LOCK_SELF,
             BATCH_DATE_INVALID, LOG_SUPERSEDES_INVALID, OTP_INVALID, OTP_EXPIRED, IDEMPOTENCY_KEY_REUSED,
             ORDER_STATUS_CHANGED (đơn đã được người khác chuyển bước trước `expectedStatus`).
             Mọi thao tác còn có thể trả 413 PAYLOAD_TOO_LARGE, 415 UNSUPPORTED_MEDIA_TYPE, 429 RATE_LIMITED (kèm Retry-After)
@@ -2790,6 +2966,36 @@ components:
             recalledAt: { type: [string, 'null'], format: date-time }
 
     # ------------------------------------------------------------ tài khoản
+    AccountStatus:
+      type: string
+      enum: [active, locked]
+    AccountLockInput:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 300 }
+    AccountAdmin:
+      type: object
+      required: [id, displayName, email, roles, status, lock]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        displayName: { type: string }
+        email: { type: [string, 'null'] }
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/RoleCode' }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+        lock:
+          description: Lần khóa đang có hiệu lực; null khi tài khoản hoạt động
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [reason, lockedAt, lockedBy]
+              properties:
+                reason: { type: string }
+                lockedAt: { type: string, format: date-time }
+                lockedBy: { type: string, description: Tên người khóa }
     Me:
       type: object
       required: [id, displayName, roles]
@@ -2903,6 +3109,10 @@ components:
       type: object
       required: [productName, quantity, unitPrice, lineTotal, batchCode, traceCode]
       properties:
+        id:
+          $ref: '#/components/schemas/Id'
+          description: Mã dòng đơn, dùng khi gửi đánh giá; có khi đọc chi tiết đơn
+        listingId: { $ref: '#/components/schemas/Id' }
         productName: { type: string }
         saleUnit: { type: string }
         quantity: { type: number }
@@ -2910,6 +3120,66 @@ components:
         lineTotal: { type: integer }
         batchCode: { type: string }
         traceCode: { type: string, description: Mở trang truy xuất của đúng lô đã giao }
+    ReviewInput:
+      type: object
+      additionalProperties: false
+      required: [orderItemId, rating]
+      properties:
+        orderItemId: { $ref: '#/components/schemas/Id' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        content: { type: string, maxLength: 1000 }
+    OrderReview:
+      type: object
+      required: [id, orderItemId, listingId, rating, content, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        orderItemId: { $ref: '#/components/schemas/Id' }
+        listingId: { $ref: '#/components/schemas/Id' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        content: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+    ProductReview:
+      type: object
+      required: [id, rating, content, buyerName, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        content: { type: [string, 'null'] }
+        buyerName: { type: string, description: 'Tên đã che bớt, vd T*** Anh' }
+        createdAt: { type: string, format: date-time }
+    ProductReviews:
+      allOf:
+        - $ref: '#/components/schemas/PageBase'
+        - type: object
+          required: [averageRating, reviewCount, items]
+          properties:
+            averageRating: { type: [number, 'null'], description: Làm tròn một chữ số thập phân; null khi chưa có đánh giá }
+            reviewCount: { type: integer, minimum: 0 }
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ProductReview' }
+    RebuyResult:
+      type: object
+      required: [cart, skipped, reduced]
+      properties:
+        cart: { $ref: '#/components/schemas/Cart' }
+        skipped:
+          type: array
+          items:
+            type: object
+            required: [productName, reason]
+            properties:
+              productName: { type: string }
+              reason: { type: string, enum: [not_on_sale, out_of_stock, cart_full] }
+        reduced:
+          type: array
+          items:
+            type: object
+            required: [productName, wanted, added]
+            properties:
+              productName: { type: string }
+              wanted: { type: number }
+              added: { type: number }
     OrderStatusEvent:
       type: object
       required: [toStatus, source, occurredAt]

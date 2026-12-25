@@ -1,4 +1,4 @@
-import { AuditOutlined, DashboardOutlined, InboxOutlined, SearchOutlined, SettingOutlined, ShoppingCartOutlined } from "@ant-design/icons";
+import { AuditOutlined, DashboardOutlined, InboxOutlined, SearchOutlined, SettingOutlined, ShoppingCartOutlined, TeamOutlined } from "@ant-design/icons";
 import { ErrorComponent, ThemedLayout, ThemedTitle, useNotificationProvider } from "@refinedev/antd";
 import { Authenticated, CanAccess, Refine } from "@refinedev/core";
 import routerProvider, {
@@ -12,6 +12,7 @@ import { App as AntdApp, ConfigProvider, Grid, Result } from "antd";
 import viVN from "antd/locale/vi_VN";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router";
 import { NotificationHeader } from "./components/notification-header";
+import { AccountList } from "./pages/accounts/list";
 import { DashboardPage } from "./pages/dashboard";
 import { InventoryList } from "./pages/inventory/list";
 import { LoginPage } from "./pages/login";
@@ -80,6 +81,11 @@ export function App() {
                 meta: { label: "Từ điển tìm kiếm", icon: <SearchOutlined />, roles: ["platform_owner", "staff_operations"] },
               },
               {
+                name: "accounts",
+                list: "/tai-khoan",
+                meta: { label: "Tài khoản", icon: <TeamOutlined />, roles: ["platform_owner"] },
+              },
+              {
                 name: "settings",
                 list: "/cau-hinh",
                 meta: { label: "Cấu hình", icon: <SettingOutlined />, roles: ["platform_owner", "staff_operations"] },
@@ -118,6 +124,7 @@ export function App() {
                 </Route>
                 <Route path="/kho" element={<InventoryList />} />
                 <Route path="/tu-dien-tim-kiem" element={<SearchDictionaryPage />} />
+                <Route path="/tai-khoan" element={<AccountList />} />
                 <Route path="/cau-hinh" element={<SettingsPage />} />
                 <Route path="*" element={<ErrorComponent />} />
               </Route>

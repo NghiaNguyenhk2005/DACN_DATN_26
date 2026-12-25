@@ -133,6 +133,22 @@ export async function restoreExpiredCart(orderId: string): Promise<ActionResult>
   redirect("/gio-hang");
 }
 
+/** Mua lại: lấy đủ món thì chuyển tới giỏ, thiếu món thì trả kết quả để trang liệt kê. */
+export async function rebuyOrder(orderId: string): Promise<ActionResult<Schema<"RebuyResult">>> {
+  if (!ID.test(orderId)) return INVALID;
+  const result = await mutate(
+    (api) => api.POST("/orders/{orderId}/rebuy", { params: { path: { orderId } } }),
+    "Chưa đưa được các món vào giỏ.",
+  );
+  if (!result.ok) {
+    if (result.code === "UNAUTHENTICATED") redirect(loginHref(`/don-hang/${orderId}`));
+    return result;
+  }
+  revalidatePath("/", "layout");
+  if (!result.data.skipped.length && !result.data.reduced.length) redirect("/gio-hang");
+  return result;
+}
+
 export async function cancelOrder(orderId: string): Promise<ActionResult> {
   if (!ID.test(orderId)) return INVALID;
   const result = await mutate(

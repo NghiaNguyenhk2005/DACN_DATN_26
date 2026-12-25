@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
 import { CoreModule } from "../../core/core.module";
 import { storageProvider } from "../../core/storage";
+import { AccountAdminController } from "./account-admin.controller";
+import { AccountAdminService } from "./account-admin.service";
 import { AccountRepository } from "./account.repository";
 import { AddressRepository } from "./address.repository";
 import { IdentityController } from "./identity.controller";
@@ -12,9 +14,10 @@ import { PrismaAddressRepository } from "./prisma-address.repository";
 
 @Module({
   imports: [CoreModule],
-  controllers: [IdentityController],
+  controllers: [IdentityController, AccountAdminController],
   providers: [
     IdentityService,
+    AccountAdminService,
     storageProvider(AccountRepository, InMemoryAccountRepository, PrismaAccountRepository),
     storageProvider(AddressRepository, InMemoryAddressRepository, PrismaAddressRepository),
   ],

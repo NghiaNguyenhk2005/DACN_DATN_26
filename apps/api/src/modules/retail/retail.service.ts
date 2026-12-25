@@ -28,6 +28,12 @@ export interface OrderPage {
   items: OrderSummary[];
   nextCursor: string | null;
 }
+/** Dòng hàng của một đơn đã đặt, dành cho mô-đun đánh giá. */
+export interface PurchasedItem {
+  id: string;
+  listingId: string;
+  batchId: string;
+}
 export interface PlaceOrderInput {
   addressId: string;
   deliveryDate: string;
@@ -391,8 +397,7 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
       throw problem(HttpStatus.CONFLICT, "ORDER_NOT_EXPIRED", "Chỉ đặt lại từ đơn đã quá hạn giữ chỗ");
     }
     return this.withCart(userId, async () => {
-      const requested = new Map<string, number>();
-      for (const item of order.items) requested.set(item.listingId, qty((requested.get(item.listingId) ?? 0) + item.quantity));
+      const requested = this.orderedQuantities(order);
       const current = new Map((await this.carts.findLines(userId)).map((line) => [line.listingId, line.quantity]));
       if (new Set([...requested.keys(), ...current.keys()]).size > MAX_CART_LINES) {
         throw problem(HttpStatus.UNPROCESSABLE_ENTITY, "CART_LIMIT_REACHED", `Giỏ hàng tối đa ${MAX_CART_LINES} loại sản phẩm`);
@@ -409,6 +414,42 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
       }
       return this.getCart(userId);
     });
+  }
+
+  /** Mua lại (FR5.6): món nào còn bán thì vào giỏ, món thiếu được liệt kê thay vì chặn cả đơn. */
+  async rebuy(userId: string, orderId: string): Promise<Schema<"RebuyResult">> {
+    const order = await this.loadFresh(orderId);
+    if (!order || order.userId !== userId) throw this.notFound(orderId);
+    return this.withCart(userId, async () => {
+      const skipped: Schema<"RebuyResult">["skipped"] = [];
+      const reduced: Schema<"RebuyResult">["reduced"] = [];
+      const current = new Map((await this.carts.findLines(userId)).map((line) => [line.listingId, line.quantity]));
+      for (const [listingId, ordered] of this.orderedQuantities(order)) {
+        const productName = order.items.find((item) => item.listingId === listingId)?.productName ?? "";
+        const available = (await this.catalog.getListing(listingId)) ? await this.inventory.availableForListing(listingId) : null;
+        if (!available || available <= 0) {
+          skipped.push({ productName, reason: available === null ? "not_on_sale" : "out_of_stock" });
+          continue;
+        }
+        if (!current.has(listingId) && current.size >= MAX_CART_LINES) {
+          skipped.push({ productName, reason: "cart_full" });
+          continue;
+        }
+        const wanted = Math.max(ordered, current.get(listingId) ?? 0);
+        const quantity = Math.min(wanted, available);
+        if (quantity < wanted) reduced.push({ productName, wanted, added: quantity });
+        await this.carts.setLine(userId, { listingId, quantity });
+        current.set(listingId, quantity);
+      }
+      return { cart: await this.getCart(userId), skipped, reduced };
+    });
+  }
+
+  /** Dành cho mô-đun đánh giá: trạng thái và các dòng hàng của đơn thuộc đúng người mua. */
+  async purchasedItems(userId: string, orderId: string): Promise<{ status: OrderStatus; items: PurchasedItem[] }> {
+    const order = await this.loadFresh(orderId);
+    if (!order || order.userId !== userId) throw this.notFound(orderId);
+    return { status: order.status, items: order.items.map(({ id = "", listingId, batchId }) => ({ id, listingId, batchId })) };
   }
 
   cancelMyOrder(userId: string, orderId: string): Promise<OrderDetail> {
@@ -653,6 +694,13 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
     order.timeline.push({ toStatus: to, source, note, occurredAt: at ?? this.clock.now().toISOString() });
   }
 
+  /** Gộp các dòng tách theo lô về số lượng của từng tin bán. */
+  private orderedQuantities(order: OrderRecord): Map<string, number> {
+    const totals = new Map<string, number>();
+    for (const item of order.items) totals.set(item.listingId, qty((totals.get(item.listingId) ?? 0) + item.quantity));
+    return totals;
+  }
+
   private notFound(orderId: string): ProblemException {
     return problem(HttpStatus.NOT_FOUND, "NOT_FOUND", `Không tìm thấy đơn với ID: ${orderId}`);
   }
@@ -682,8 +730,8 @@ export class RetailService implements OnModuleInit, OnModuleDestroy {
   private toDetail(o: OrderRecord): OrderDetail {
     return {
       ...this.toSummary(o),
-      items: o.items.map(({ productName, saleUnit, quantity, unitPrice, lineTotal, batchCode, traceCode }) => ({
-        productName, saleUnit, quantity, unitPrice, lineTotal, batchCode, traceCode,
+      items: o.items.map(({ id, listingId, productName, saleUnit, quantity, unitPrice, lineTotal, batchCode, traceCode }) => ({
+        ...(id ? { id } : {}), listingId, productName, saleUnit, quantity, unitPrice, lineTotal, batchCode, traceCode,
       })),
       address: o.address,
       deliveryDate: o.deliveryDate,

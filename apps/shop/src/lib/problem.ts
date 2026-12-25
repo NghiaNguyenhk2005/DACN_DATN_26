@@ -17,6 +17,8 @@ const MESSAGES: Record<string, string> = {
   SLOT_UNAVAILABLE: "Khung giờ này không còn nhận đơn. Vui lòng chọn khung giờ khác.",
   RESERVATION_EXPIRED: "Đã hết 15 phút giữ chỗ, đơn đã tự hủy. Vui lòng đặt lại.",
   ORDER_NOT_CANCELLABLE: "Đơn đã qua bước có thể hủy.",
+  ORDER_NOT_COMPLETED: "Chỉ đánh giá được sau khi đơn hoàn tất.",
+  REVIEW_EXISTS: "Bạn đã đánh giá sản phẩm này cho đơn này.",
   FORBIDDEN_ROLE: "Tài khoản này không dùng được chức năng mua hàng.",
   BATCH_DATE_INVALID: "Ngày khai báo chưa hợp lệ (không được ở tương lai, hạn sử dụng phải sau ngày thu hoạch).",
   LOG_SUPERSEDES_INVALID: "Mục nhật ký cần đính chính không tồn tại hoặc không thuộc lô này.",
@@ -52,6 +54,7 @@ export function waitText(seconds: number): string {
 /** Câu báo lỗi tiếng Việt theo `Problem.code`; mã lạ thì dùng câu dự phòng của từng thao tác. */
 export function problemMessage(problem: Partial<Problem> | undefined, status: number, fallback: string): string {
   if (isStockCode(problem?.code) && problem?.detail) return `${problem.detail}. Vui lòng điều chỉnh số lượng trong giỏ hàng.`;
+  if (problem?.code === "ACCOUNT_LOCKED") return problem.detail ?? "Tài khoản đang bị tạm khóa.";
   if (problem?.code && MESSAGES[problem.code]) return MESSAGES[problem.code];
   if (status === 429) return MESSAGES.RATE_LIMITED;
   if (status === 501) return MESSAGES.NOT_IMPLEMENTED;

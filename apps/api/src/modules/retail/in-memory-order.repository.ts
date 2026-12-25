@@ -9,6 +9,7 @@ const FIRST_ORDER_ID = 9001;
 export class InMemoryOrderRepository extends OrderRepository implements Resettable {
   private orders: OrderRecord[] = [];
   private nextOrderId = FIRST_ORDER_ID;
+  private nextItemId = 1;
   private sequences = new Map<string, number>();
 
   constructor(registry: DemoResetRegistry) {
@@ -19,6 +20,7 @@ export class InMemoryOrderRepository extends OrderRepository implements Resettab
   reset(): void {
     this.orders = [];
     this.nextOrderId = FIRST_ORDER_ID;
+    this.nextItemId = 1;
     this.sequences.clear();
   }
 
@@ -33,7 +35,8 @@ export class InMemoryOrderRepository extends OrderRepository implements Resettab
   }
 
   async create(order: OrderRecord): Promise<void> {
-    this.orders.push(structuredClone(order));
+    const items = order.items.map((item) => ({ ...item, id: String(this.nextItemId++) }));
+    this.orders.push(structuredClone({ ...order, items }));
   }
 
   async update(order: OrderRecord): Promise<void> {

@@ -19,6 +19,7 @@ function record(row: Row): OrderRecord {
     reserveExpiresAt: row.reserveExpiresAt?.toISOString() ?? null, cancelReason: row.cancelReason as CancelReason | null,
     lineCount: row.lineCount ?? new Set(row.orderItems.map((item) => item.listingId)).size,
     items: row.orderItems.map((item) => ({
+      id: String(item.id),
       listingId: String(item.listingId), batchId: String(item.batchId), holdingId: String(item.holdingId),
       productName: item.productName, ...(item.saleUnit ? { saleUnit: item.saleUnit } : {}),
       quantity: Number(item.quantity), unitPrice: Number(item.unitPrice), lineTotal: Number(item.lineTotal),
@@ -79,7 +80,9 @@ export class PrismaOrderRepository extends OrderRepository implements Resettable
       placedAt: new Date(order.placedAt), reserveExpiresAt: order.reserveExpiresAt ? new Date(order.reserveExpiresAt) : null,
       lineCount: order.lineCount, cancelReason: order.cancelReason,
       orderItems: { createMany: { data: order.items.map((item) => ({
-        ...item, listingId: BigInt(item.listingId), batchId: BigInt(item.batchId), holdingId: BigInt(item.holdingId),
+        listingId: BigInt(item.listingId), batchId: BigInt(item.batchId), holdingId: BigInt(item.holdingId),
+        productName: item.productName, saleUnit: item.saleUnit, quantity: item.quantity, unitPrice: item.unitPrice,
+        lineTotal: item.lineTotal, batchCode: item.batchCode, traceCode: item.traceCode,
       })) } },
       orderStatusEvents: { create: order.timeline.map(eventData) },
     } });

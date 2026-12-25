@@ -94,6 +94,12 @@ export class RetailController {
     return this.retail.restoreExpiredCart(user.id, orderId);
   }
 
+  @Post("orders/:orderId/rebuy")
+  @HttpCode(HttpStatus.OK)
+  rebuy(@CurrentUser() user: AuthUser, @Param("orderId") orderId: string): Promise<Schema<"RebuyResult">> {
+    return this.retail.rebuy(user.id, orderId);
+  }
+
   @Post("orders/:orderId/cancel")
   @HttpCode(HttpStatus.OK)
   cancelMyOrder(@CurrentUser() user: AuthUser, @Param("orderId") orderId: string): Promise<Schema<"OrderDetail">> {

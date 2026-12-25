@@ -5,11 +5,14 @@ import type { RoleCode } from "@farmery/contract";
 export interface AuthUser {
   id: string;
   roles: RoleCode[];
+  /** Số lần tài khoản đã bị khóa khi cấp phiên; SessionGate đối chiếu để thu hồi phiên cũ. */
+  lockCount?: number;
 }
 
 interface Claims {
   sub: string;
   roles: RoleCode[];
+  lck?: number;
 }
 
 export const JWT_ISSUER = "farmery-api";
@@ -24,7 +27,7 @@ export class TokenService {
   constructor(private readonly jwt: JwtService) {}
 
   sign(user: AuthUser): Promise<string> {
-    const claims: Claims = { sub: user.id, roles: user.roles };
+    const claims: Claims = { sub: user.id, roles: user.roles, ...(user.lockCount ? { lck: user.lockCount } : {}) };
     return this.jwt.signAsync(claims, { algorithm: JWT_ALGORITHM, issuer: JWT_ISSUER, audience: JWT_AUDIENCE });
   }
 
@@ -35,14 +38,15 @@ export class TokenService {
         issuer: JWT_ISSUER,
         audience: JWT_AUDIENCE,
       });
-      const { sub, roles } = claims;
+      const { sub, roles, lck } = claims;
       const wellFormed =
         typeof sub === "string" &&
         /^[0-9]{1,18}$/.test(sub) &&
         Array.isArray(roles) &&
         roles.length <= MAX_ROLES &&
-        roles.every((r) => typeof r === "string");
-      return wellFormed ? { id: sub, roles } : undefined;
+        roles.every((r) => typeof r === "string") &&
+        (lck === undefined || Number.isSafeInteger(lck));
+      return wellFormed ? { id: sub, roles, ...(lck ? { lockCount: lck } : {}) } : undefined;
     } catch {
       return undefined;
     }

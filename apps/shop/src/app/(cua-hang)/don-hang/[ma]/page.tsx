@@ -7,15 +7,20 @@ import { BackLink } from "@/components/farmery/link-button";
 import { AutoRefresh } from "@/components/farmery/auto-refresh";
 import { CheckoutSteps } from "@/components/farmery/checkout-steps";
 import { isNotImplemented, NotReadyState } from "@/components/farmery/not-ready-state";
+import { OrderReviewPanel } from "@/components/farmery/order-review-panel";
+import { RebuyButton } from "@/components/farmery/rebuy-button";
 import { ReturnRequestPanel } from "@/components/farmery/return-request-panel";
 import { OrderTimeline } from "@/components/farmery/order-timeline";
 import { RestoreCartButton, CancelOrderButton, PaymentPanel } from "@/components/farmery/payment-panel";
-import { getOrder, requireViewer } from "@/lib/data/account";
+import { getOrder, getOrderReviews, requireViewer } from "@/lib/data/account";
 import { formatDayVi, formatQty, formatSlot, formatVnd } from "@/lib/format";
 import { ORDER_STATUS_LABELS } from "@/lib/labels";
 import { traceHref } from "@/lib/slug";
 
 export const metadata: Metadata = { title: "Đơn hàng" };
+
+/** Đơn đã kết thúc hoặc đã tới tay: mua lại được các món cũ. */
+const REBUY_STATUSES: readonly Schema<"OrderStatus">[] = ["delivered", "completed", "returned"];
 
 /** Đơn còn đang chạy trên dòng thời gian: trang tự hỏi lại API mỗi 5 giây. */
 const LIVE_STATUSES: readonly Schema<"OrderStatus">[] = [
@@ -44,6 +49,7 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[ma]">)
 
   const awaitingPayment = order.status === "placed" && order.paymentOption === "prepaid" && !!order.reserveExpiresAt;
 
+  const reviews = order.status === "completed" ? await getOrderReviews(order.id).catch(() => null) : null;
   const justOrdered = awaitingPayment || order.status === "paid";
 
   return (
@@ -72,6 +78,8 @@ export default async function OrderPage({ params }: PageProps<"/don-hang/[ma]">)
           )}
           {!awaitingPayment && order.cancellable && <CancelOrderButton orderId={order.id} />}
           {!awaitingPayment && order.status !== "cancelled" && <OrderTimeline order={order} />}
+          {REBUY_STATUSES.includes(order.status) && <RebuyButton orderId={order.id} />}
+          {reviews && <OrderReviewPanel order={order} reviews={reviews} />}
           <ReturnRequestPanel order={order} />
           {order.invoice && (
             <section className="rounded-panel border border-border p-4">
